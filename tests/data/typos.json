@@ -1,0 +1,15002 @@
+[
+{
+"typo": "trse",
+"want": "tree",
+"kind": "near"
+},
+{
+"typo": "plteah",
+"want": "plateau",
+"kind": "two"
+},
+{
+"typo": "arisin",
+"want": "raisin",
+"kind": "swap"
+},
+{
+"typo": "sldker",
+"want": "soldier",
+"kind": "two"
+},
+{
+"typo": "brookk",
+"want": "brook",
+"kind": "double"
+},
+{
+"typo": "taally",
+"want": "tally",
+"kind": "double"
+},
+{
+"typo": "planetariuj",
+"want": "planetarium",
+"kind": "near"
+},
+{
+"typo": "crocadile",
+"want": "crocodile",
+"kind": "common"
+},
+{
+"typo": "jackdts",
+"want": "jackets",
+"kind": "near"
+},
+{
+"typo": "pifture",
+"want": "picture",
+"kind": "near"
+},
+{
+"typo": "itellectuao",
+"want": "intellectual",
+"kind": "two"
+},
+{
+"typo": "grose",
+"want": "grouse",
+"kind": "drop"
+},
+{
+"typo": "chmpipn",
+"want": "champion",
+"kind": "two"
+},
+{
+"typo": "piiranha",
+"want": "piranha",
+"kind": "double"
+},
+{
+"typo": "cwnoe",
+"want": "canoe",
+"kind": "near"
+},
+{
+"typo": "hyenna",
+"want": "hyena",
+"kind": "double"
+},
+{
+"typo": "ddoughnut",
+"want": "doughnut",
+"kind": "double"
+},
+{
+"typo": "stdaium",
+"want": "stadium",
+"kind": "swap"
+},
+{
+"typo": "yaacht",
+"want": "yacht",
+"kind": "double"
+},
+{
+"typo": "crqyon",
+"want": "crayon",
+"kind": "near"
+},
+{
+"typo": "jt",
+"want": "jet",
+"kind": "drop"
+},
+{
+"typo": "caulflower",
+"want": "cauliflower",
+"kind": "drop"
+},
+{
+"typo": "te",
+"want": "toe",
+"kind": "drop"
+},
+{
+"typo": "spcie",
+"want": "spice",
+"kind": "swap"
+},
+{
+"typo": "bll",
+"want": "bull",
+"kind": "drop"
+},
+{
+"typo": "budggie",
+"want": "budgie",
+"kind": "double"
+},
+{
+"typo": "clotesoin",
+"want": "clothespin",
+"kind": "two"
+},
+{
+"typo": "traih",
+"want": "train",
+"kind": "near"
+},
+{
+"typo": "resposne",
+"want": "response",
+"kind": "swap"
+},
+{
+"typo": "skinncare",
+"want": "skincare",
+"kind": "double"
+},
+{
+"typo": "baptim",
+"want": "baptism",
+"kind": "drop"
+},
+{
+"typo": "dutbkn",
+"want": "dustbin",
+"kind": "two"
+},
+{
+"typo": "gyjastics",
+"want": "gymnastics",
+"kind": "two"
+},
+{
+"typo": "lzard",
+"want": "lizard",
+"kind": "drop"
+},
+{
+"typo": "pllrn",
+"want": "pollen",
+"kind": "two"
+},
+{
+"typo": "cauliflowdr",
+"want": "cauliflower",
+"kind": "near"
+},
+{
+"typo": "lockr",
+"want": "locker",
+"kind": "drop"
+},
+{
+"typo": "viilently",
+"want": "violently",
+"kind": "near"
+},
+{
+"typo": "pargrqphs",
+"want": "paragraphs",
+"kind": "two"
+},
+{
+"typo": "ostrch",
+"want": "ostrich",
+"kind": "drop"
+},
+{
+"typo": "substiitution",
+"want": "substitution",
+"kind": "double"
+},
+{
+"typo": "sattion",
+"want": "station",
+"kind": "swap"
+},
+{
+"typo": "spaceeship",
+"want": "spaceship",
+"kind": "double"
+},
+{
+"typo": "swimsuti",
+"want": "swimsuit",
+"kind": "swap"
+},
+{
+"typo": "miteh",
+"want": "mitten",
+"kind": "two"
+},
+{
+"typo": "unpecrdented",
+"want": "unprecedented",
+"kind": "two"
+},
+{
+"typo": "hadphomes",
+"want": "headphones",
+"kind": "two"
+},
+{
+"typo": "haromnica",
+"want": "harmonica",
+"kind": "swap"
+},
+{
+"typo": "hamste",
+"want": "hamster",
+"kind": "drop"
+},
+{
+"typo": "washignton",
+"want": "washington",
+"kind": "swap"
+},
+{
+"typo": "rfog",
+"want": "frog",
+"kind": "swap"
+},
+{
+"typo": "flagpol",
+"want": "flagpole",
+"kind": "drop"
+},
+{
+"typo": "maintianing",
+"want": "maintaining",
+"kind": "swap"
+},
+{
+"typo": "baplet",
+"want": "ballet",
+"kind": "near"
+},
+{
+"typo": "binnoculars",
+"want": "binoculars",
+"kind": "double"
+},
+{
+"typo": "reated",
+"want": "reacted",
+"kind": "drop"
+},
+{
+"typo": "badegr",
+"want": "badger",
+"kind": "swap"
+},
+{
+"typo": "romo",
+"want": "room",
+"kind": "swap"
+},
+{
+"typo": "flooor",
+"want": "floor",
+"kind": "double"
+},
+{
+"typo": "tehrmos",
+"want": "thermos",
+"kind": "swap"
+},
+{
+"typo": "butetr",
+"want": "butter",
+"kind": "swap"
+},
+{
+"typo": "keyirng",
+"want": "keyring",
+"kind": "swap"
+},
+{
+"typo": "eeditions",
+"want": "editions",
+"kind": "double"
+},
+{
+"typo": "makeeup",
+"want": "makeup",
+"kind": "double"
+},
+{
+"typo": "taining",
+"want": "gaining",
+"kind": "near"
+},
+{
+"typo": "vold",
+"want": "vole",
+"kind": "near"
+},
+{
+"typo": "ctumpet",
+"want": "crumpet",
+"kind": "near"
+},
+{
+"typo": "cinnaomn",
+"want": "cinnamon",
+"kind": "swap"
+},
+{
+"typo": "walys",
+"want": "walrus",
+"kind": "two"
+},
+{
+"typo": "sfork",
+"want": "stork",
+"kind": "near"
+},
+{
+"typo": "donsole",
+"want": "console",
+"kind": "near"
+},
+{
+"typo": "basebaall",
+"want": "baseball",
+"kind": "double"
+},
+{
+"typo": "riof",
+"want": "roof",
+"kind": "near"
+},
+{
+"typo": "mivies",
+"want": "movies",
+"kind": "near"
+},
+{
+"typo": "cocckroach",
+"want": "cockroach",
+"kind": "double"
+},
+{
+"typo": "piin",
+"want": "pin",
+"kind": "double"
+},
+{
+"typo": "cakke",
+"want": "cake",
+"kind": "double"
+},
+{
+"typo": "scossors",
+"want": "scissors",
+"kind": "near"
+},
+{
+"typo": "vanlila",
+"want": "vanilla",
+"kind": "swap"
+},
+{
+"typo": "gutar",
+"want": "guitar",
+"kind": "drop"
+},
+{
+"typo": "cornfake",
+"want": "cornflake",
+"kind": "drop"
+},
+{
+"typo": "boler",
+"want": "boiler",
+"kind": "drop"
+},
+{
+"typo": "roange",
+"want": "orange",
+"kind": "swap"
+},
+{
+"typo": "moutnain",
+"want": "mountain",
+"kind": "swap"
+},
+{
+"typo": "gus",
+"want": "gust",
+"kind": "drop"
+},
+{
+"typo": "edaling",
+"want": "dealing",
+"kind": "swap"
+},
+{
+"typo": "daling",
+"want": "dealing",
+"kind": "drop"
+},
+{
+"typo": "thndef",
+"want": "thunder",
+"kind": "two"
+},
+{
+"typo": "beann",
+"want": "bean",
+"kind": "double"
+},
+{
+"typo": "tipss",
+"want": "tips",
+"kind": "double"
+},
+{
+"typo": "privilge",
+"want": "privilege",
+"kind": "drop"
+},
+{
+"typo": "corap",
+"want": "coral",
+"kind": "near"
+},
+{
+"typo": "floewr",
+"want": "flower",
+"kind": "swap"
+},
+{
+"typo": "choptsicks",
+"want": "chopsticks",
+"kind": "swap"
+},
+{
+"typo": "candeliet",
+"want": "chandelier",
+"kind": "two"
+},
+{
+"typo": "hsed",
+"want": "shed",
+"kind": "swap"
+},
+{
+"typo": "eime",
+"want": "dime",
+"kind": "near"
+},
+{
+"typo": "bmaboo",
+"want": "bamboo",
+"kind": "swap"
+},
+{
+"typo": "cnsumed",
+"want": "consumed",
+"kind": "drop"
+},
+{
+"typo": "hegeroe",
+"want": "hedgerow",
+"kind": "two"
+},
+{
+"typo": "breakfwst",
+"want": "breakfast",
+"kind": "near"
+},
+{
+"typo": "centipde",
+"want": "centipede",
+"kind": "drop"
+},
+{
+"typo": "thrats",
+"want": "threats",
+"kind": "two"
+},
+{
+"typo": "shrk",
+"want": "shark",
+"kind": "drop"
+},
+{
+"typo": "treehosue",
+"want": "treehouse",
+"kind": "swap"
+},
+{
+"typo": "butrito",
+"want": "burrito",
+"kind": "near"
+},
+{
+"typo": "sturggle",
+"want": "struggle",
+"kind": "swap"
+},
+{
+"typo": "gwilight",
+"want": "twilight",
+"kind": "near"
+},
+{
+"typo": "vneswa",
+"want": "vanessa",
+"kind": "two"
+},
+{
+"typo": "sardiw",
+"want": "sardine",
+"kind": "two"
+},
+{
+"typo": "lightbubl",
+"want": "lightbulb",
+"kind": "swap"
+},
+{
+"typo": "fictin",
+"want": "fiction",
+"kind": "drop"
+},
+{
+"typo": "miicrophone",
+"want": "microphone",
+"kind": "double"
+},
+{
+"typo": "qualiffy",
+"want": "qualify",
+"kind": "double"
+},
+{
+"typo": "hookl",
+"want": "hookup",
+"kind": "two"
+},
+{
+"typo": "prncess",
+"want": "princess",
+"kind": "drop"
+},
+{
+"typo": "baniter",
+"want": "banister",
+"kind": "drop"
+},
+{
+"typo": "signsge",
+"want": "signage",
+"kind": "near"
+},
+{
+"typo": "weve",
+"want": "weave",
+"kind": "drop"
+},
+{
+"typo": "ghosr",
+"want": "ghost",
+"kind": "near"
+},
+{
+"typo": "cupbarf",
+"want": "cupboard",
+"kind": "two"
+},
+{
+"typo": "seagul",
+"want": "seagull",
+"kind": "drop"
+},
+{
+"typo": "sasgell",
+"want": "seashell",
+"kind": "two"
+},
+{
+"typo": "amulancw",
+"want": "ambulance",
+"kind": "two"
+},
+{
+"typo": "wasel",
+"want": "weasel",
+"kind": "drop"
+},
+{
+"typo": "jwwel",
+"want": "jewel",
+"kind": "near"
+},
+{
+"typo": "spectrral",
+"want": "spectral",
+"kind": "double"
+},
+{
+"typo": "shhark",
+"want": "shark",
+"kind": "double"
+},
+{
+"typo": "unprecedened",
+"want": "unprecedented",
+"kind": "drop"
+},
+{
+"typo": "pacek",
+"want": "parcel",
+"kind": "two"
+},
+{
+"typo": "diabeyes",
+"want": "diabetes",
+"kind": "near"
+},
+{
+"typo": "psrsnip",
+"want": "parsnip",
+"kind": "near"
+},
+{
+"typo": "platteau",
+"want": "plateau",
+"kind": "double"
+},
+{
+"typo": "krnament",
+"want": "ornament",
+"kind": "near"
+},
+{
+"typo": "plaxing",
+"want": "placing",
+"kind": "near"
+},
+{
+"typo": "alligtof",
+"want": "alligator",
+"kind": "two"
+},
+{
+"typo": "durabpe",
+"want": "durable",
+"kind": "near"
+},
+{
+"typo": "seeen",
+"want": "screen",
+"kind": "two"
+},
+{
+"typo": "bllimp",
+"want": "blimp",
+"kind": "double"
+},
+{
+"typo": "ornamentt",
+"want": "ornament",
+"kind": "double"
+},
+{
+"typo": "trraffic",
+"want": "traffic",
+"kind": "double"
+},
+{
+"typo": "picinc",
+"want": "picnic",
+"kind": "swap"
+},
+{
+"typo": "grakla",
+"want": "granola",
+"kind": "two"
+},
+{
+"typo": "gaven",
+"want": "haven",
+"kind": "near"
+},
+{
+"typo": "cupacke",
+"want": "cupcake",
+"kind": "swap"
+},
+{
+"typo": "bandahe",
+"want": "bandage",
+"kind": "near"
+},
+{
+"typo": "tuckeed",
+"want": "tucked",
+"kind": "double"
+},
+{
+"typo": "iinserts",
+"want": "inserts",
+"kind": "double"
+},
+{
+"typo": "occtober",
+"want": "october",
+"kind": "double"
+},
+{
+"typo": "crwal",
+"want": "cereal",
+"kind": "two"
+},
+{
+"typo": "canyonn",
+"want": "canyon",
+"kind": "double"
+},
+{
+"typo": "beamfast",
+"want": "breakfast",
+"kind": "two"
+},
+{
+"typo": "tullip",
+"want": "tulip",
+"kind": "double"
+},
+{
+"typo": "nectarr",
+"want": "nectar",
+"kind": "double"
+},
+{
+"typo": "saxophnoe",
+"want": "saxophone",
+"kind": "swap"
+},
+{
+"typo": "butterlfy",
+"want": "butterfly",
+"kind": "swap"
+},
+{
+"typo": "beddroom",
+"want": "bedroom",
+"kind": "double"
+},
+{
+"typo": "sppeaker",
+"want": "speaker",
+"kind": "double"
+},
+{
+"typo": "preapred",
+"want": "prepared",
+"kind": "swap"
+},
+{
+"typo": "tpae",
+"want": "tape",
+"kind": "swap"
+},
+{
+"typo": "umberella",
+"want": "umbrella",
+"kind": "common"
+},
+{
+"typo": "vvole",
+"want": "vole",
+"kind": "double"
+},
+{
+"typo": "womman",
+"want": "woman",
+"kind": "double"
+},
+{
+"typo": "evacuatio",
+"want": "evacuation",
+"kind": "drop"
+},
+{
+"typo": "imagijative",
+"want": "imaginative",
+"kind": "near"
+},
+{
+"typo": "konb",
+"want": "knob",
+"kind": "swap"
+},
+{
+"typo": "typhooon",
+"want": "typhoon",
+"kind": "double"
+},
+{
+"typo": "reidser",
+"want": "reindeer",
+"kind": "two"
+},
+{
+"typo": "coook",
+"want": "cook",
+"kind": "double"
+},
+{
+"typo": "frk",
+"want": "fork",
+"kind": "drop"
+},
+{
+"typo": "flamr",
+"want": "flame",
+"kind": "near"
+},
+{
+"typo": "dutspan",
+"want": "dustpan",
+"kind": "swap"
+},
+{
+"typo": "barnaacle",
+"want": "barnacle",
+"kind": "double"
+},
+{
+"typo": "giinger",
+"want": "ginger",
+"kind": "double"
+},
+{
+"typo": "seeens",
+"want": "screens",
+"kind": "two"
+},
+{
+"typo": "htorn",
+"want": "thorn",
+"kind": "swap"
+},
+{
+"typo": "beeluga",
+"want": "beluga",
+"kind": "double"
+},
+{
+"typo": "shoee",
+"want": "shoe",
+"kind": "double"
+},
+{
+"typo": "afrther",
+"want": "farther",
+"kind": "swap"
+},
+{
+"typo": "snowflaek",
+"want": "snowflake",
+"kind": "swap"
+},
+{
+"typo": "shoulderr",
+"want": "shoulder",
+"kind": "double"
+},
+{
+"typo": "piillowcase",
+"want": "pillowcase",
+"kind": "double"
+},
+{
+"typo": "gemstonee",
+"want": "gemstone",
+"kind": "double"
+},
+{
+"typo": "te",
+"want": "tea",
+"kind": "drop"
+},
+{
+"typo": "marshmalolw",
+"want": "marshmallow",
+"kind": "swap"
+},
+{
+"typo": "strwet",
+"want": "street",
+"kind": "near"
+},
+{
+"typo": "thhief",
+"want": "thief",
+"kind": "double"
+},
+{
+"typo": "ivolently",
+"want": "violently",
+"kind": "swap"
+},
+{
+"typo": "crtwin",
+"want": "curtain",
+"kind": "two"
+},
+{
+"typo": "repleid",
+"want": "replied",
+"kind": "swap"
+},
+{
+"typo": "scssofs",
+"want": "scissors",
+"kind": "two"
+},
+{
+"typo": "lihyning",
+"want": "lightning",
+"kind": "two"
+},
+{
+"typo": "cucumbar",
+"want": "cucumber",
+"kind": "common"
+},
+{
+"typo": "hakw",
+"want": "hawk",
+"kind": "swap"
+},
+{
+"typo": "suhtter",
+"want": "shutter",
+"kind": "swap"
+},
+{
+"typo": "xrater",
+"want": "crater",
+"kind": "near"
+},
+{
+"typo": "laav",
+"want": "lava",
+"kind": "swap"
+},
+{
+"typo": "prajid",
+"want": "pyramid",
+"kind": "two"
+},
+{
+"typo": "glacidr",
+"want": "glacier",
+"kind": "near"
+},
+{
+"typo": "weating",
+"want": "seating",
+"kind": "near"
+},
+{
+"typo": "diosahr",
+"want": "dinosaur",
+"kind": "two"
+},
+{
+"typo": "mermadi",
+"want": "mermaid",
+"kind": "swap"
+},
+{
+"typo": "sccone",
+"want": "scone",
+"kind": "double"
+},
+{
+"typo": "ktcnup",
+"want": "ketchup",
+"kind": "two"
+},
+{
+"typo": "ghot",
+"want": "ghost",
+"kind": "drop"
+},
+{
+"typo": "volenfly",
+"want": "violently",
+"kind": "two"
+},
+{
+"typo": "cottaeg",
+"want": "cottage",
+"kind": "swap"
+},
+{
+"typo": "audtor",
+"want": "auditor",
+"kind": "drop"
+},
+{
+"typo": "philipx",
+"want": "philips",
+"kind": "near"
+},
+{
+"typo": "gaiining",
+"want": "gaining",
+"kind": "double"
+},
+{
+"typo": "mvoie",
+"want": "movie",
+"kind": "swap"
+},
+{
+"typo": "dlohin",
+"want": "dolphin",
+"kind": "two"
+},
+{
+"typo": "purelg",
+"want": "purely",
+"kind": "near"
+},
+{
+"typo": "cloander",
+"want": "colander",
+"kind": "swap"
+},
+{
+"typo": "acnnon",
+"want": "cannon",
+"kind": "swap"
+},
+{
+"typo": "savannnah",
+"want": "savannah",
+"kind": "double"
+},
+{
+"typo": "inetractions",
+"want": "interactions",
+"kind": "swap"
+},
+{
+"typo": "pratr",
+"want": "pirate",
+"kind": "two"
+},
+{
+"typo": "vutterfly",
+"want": "butterfly",
+"kind": "near"
+},
+{
+"typo": "cranberty",
+"want": "cranberry",
+"kind": "near"
+},
+{
+"typo": "avocaado",
+"want": "avocado",
+"kind": "double"
+},
+{
+"typo": "submittrd",
+"want": "submitted",
+"kind": "near"
+},
+{
+"typo": "resk",
+"want": "desk",
+"kind": "near"
+},
+{
+"typo": "siland",
+"want": "island",
+"kind": "swap"
+},
+{
+"typo": "stvoe",
+"want": "stove",
+"kind": "swap"
+},
+{
+"typo": "ca",
+"want": "cat",
+"kind": "drop"
+},
+{
+"typo": "piillow",
+"want": "pillow",
+"kind": "double"
+},
+{
+"typo": "lmobade",
+"want": "lemonade",
+"kind": "two"
+},
+{
+"typo": "wsivel",
+"want": "swivel",
+"kind": "swap"
+},
+{
+"typo": "detetor",
+"want": "detector",
+"kind": "drop"
+},
+{
+"typo": "bthrook",
+"want": "bathroom",
+"kind": "two"
+},
+{
+"typo": "tangeibe",
+"want": "tangerine",
+"kind": "two"
+},
+{
+"typo": "volleybzll",
+"want": "volleyball",
+"kind": "near"
+},
+{
+"typo": "tempr",
+"want": "temple",
+"kind": "two"
+},
+{
+"typo": "hojey",
+"want": "honey",
+"kind": "near"
+},
+{
+"typo": "usstained",
+"want": "sustained",
+"kind": "swap"
+},
+{
+"typo": "graage",
+"want": "garage",
+"kind": "swap"
+},
+{
+"typo": "reyccling",
+"want": "recycling",
+"kind": "swap"
+},
+{
+"typo": "toolsshed",
+"want": "toolshed",
+"kind": "double"
+},
+{
+"typo": "cowkys",
+"want": "cowboys",
+"kind": "two"
+},
+{
+"typo": "superehro",
+"want": "superhero",
+"kind": "swap"
+},
+{
+"typo": "tiiara",
+"want": "tiara",
+"kind": "double"
+},
+{
+"typo": "junper",
+"want": "jumper",
+"kind": "near"
+},
+{
+"typo": "wsard",
+"want": "wizard",
+"kind": "two"
+},
+{
+"typo": "phlips",
+"want": "philips",
+"kind": "drop"
+},
+{
+"typo": "pistacuo",
+"want": "pistachio",
+"kind": "two"
+},
+{
+"typo": "humns",
+"want": "humans",
+"kind": "drop"
+},
+{
+"typo": "teachet",
+"want": "teacher",
+"kind": "near"
+},
+{
+"typo": "therometer",
+"want": "thermometer",
+"kind": "drop"
+},
+{
+"typo": "bronwie",
+"want": "brownie",
+"kind": "swap"
+},
+{
+"typo": "uechin",
+"want": "urchin",
+"kind": "near"
+},
+{
+"typo": "scew",
+"want": "screw",
+"kind": "drop"
+},
+{
+"typo": "adrker",
+"want": "darker",
+"kind": "swap"
+},
+{
+"typo": "deadlline",
+"want": "deadline",
+"kind": "double"
+},
+{
+"typo": "emplywd",
+"want": "employed",
+"kind": "two"
+},
+{
+"typo": "crmble",
+"want": "crumble",
+"kind": "drop"
+},
+{
+"typo": "brpom",
+"want": "broom",
+"kind": "near"
+},
+{
+"typo": "trohpy",
+"want": "trophy",
+"kind": "swap"
+},
+{
+"typo": "rribbon",
+"want": "ribbon",
+"kind": "double"
+},
+{
+"typo": "iflm",
+"want": "film",
+"kind": "swap"
+},
+{
+"typo": "rattoesnake",
+"want": "rattlesnake",
+"kind": "near"
+},
+{
+"typo": "solpe",
+"want": "slope",
+"kind": "swap"
+},
+{
+"typo": "porcypine",
+"want": "porcupine",
+"kind": "near"
+},
+{
+"typo": "statib",
+"want": "station",
+"kind": "two"
+},
+{
+"typo": "monky",
+"want": "monkey",
+"kind": "common"
+},
+{
+"typo": "ukulee",
+"want": "ukulele",
+"kind": "drop"
+},
+{
+"typo": "srknkler",
+"want": "sprinkler",
+"kind": "two"
+},
+{
+"typo": "celerating",
+"want": "celebrating",
+"kind": "drop"
+},
+{
+"typo": "cedbrating",
+"want": "celebrating",
+"kind": "two"
+},
+{
+"typo": "walnit",
+"want": "walnut",
+"kind": "near"
+},
+{
+"typo": "badmonton",
+"want": "badminton",
+"kind": "near"
+},
+{
+"typo": "sterong",
+"want": "steering",
+"kind": "two"
+},
+{
+"typo": "pperfume",
+"want": "perfume",
+"kind": "double"
+},
+{
+"typo": "parastes",
+"want": "parasites",
+"kind": "drop"
+},
+{
+"typo": "paagraphs",
+"want": "paragraphs",
+"kind": "drop"
+},
+{
+"typo": "borhe",
+"want": "borne",
+"kind": "near"
+},
+{
+"typo": "fosskl",
+"want": "fossil",
+"kind": "near"
+},
+{
+"typo": "garhe",
+"want": "garage",
+"kind": "two"
+},
+{
+"typo": "pplanet",
+"want": "planet",
+"kind": "double"
+},
+{
+"typo": "doctd",
+"want": "doctor",
+"kind": "two"
+},
+{
+"typo": "bullldozer",
+"want": "bulldozer",
+"kind": "double"
+},
+{
+"typo": "intelelctual",
+"want": "intellectual",
+"kind": "swap"
+},
+{
+"typo": "rrug",
+"want": "rug",
+"kind": "double"
+},
+{
+"typo": "breaakfast",
+"want": "breakfast",
+"kind": "double"
+},
+{
+"typo": "ha",
+"want": "hay",
+"kind": "drop"
+},
+{
+"typo": "connetcing",
+"want": "connecting",
+"kind": "swap"
+},
+{
+"typo": "xylopuone",
+"want": "xylophone",
+"kind": "near"
+},
+{
+"typo": "llkies",
+"want": "lollies",
+"kind": "two"
+},
+{
+"typo": "sufvoard",
+"want": "surfboard",
+"kind": "two"
+},
+{
+"typo": "eueos",
+"want": "euros",
+"kind": "near"
+},
+{
+"typo": "ggravity",
+"want": "gravity",
+"kind": "double"
+},
+{
+"typo": "absrg",
+"want": "absorb",
+"kind": "two"
+},
+{
+"typo": "jckal",
+"want": "jackal",
+"kind": "drop"
+},
+{
+"typo": "hoome",
+"want": "home",
+"kind": "double"
+},
+{
+"typo": "cjpcake",
+"want": "cupcake",
+"kind": "near"
+},
+{
+"typo": "womr",
+"want": "worm",
+"kind": "swap"
+},
+{
+"typo": "slipepr",
+"want": "slipper",
+"kind": "swap"
+},
+{
+"typo": "psarkler",
+"want": "sparkler",
+"kind": "swap"
+},
+{
+"typo": "bosss",
+"want": "boss",
+"kind": "double"
+},
+{
+"typo": "cnoverted",
+"want": "converted",
+"kind": "swap"
+},
+{
+"typo": "buny",
+"want": "bunny",
+"kind": "drop"
+},
+{
+"typo": "regfession",
+"want": "regression",
+"kind": "near"
+},
+{
+"typo": "gumm",
+"want": "gummy",
+"kind": "drop"
+},
+{
+"typo": "authorizef",
+"want": "authorized",
+"kind": "near"
+},
+{
+"typo": "hhawk",
+"want": "hawk",
+"kind": "double"
+},
+{
+"typo": "casheew",
+"want": "cashew",
+"kind": "double"
+},
+{
+"typo": "cbain",
+"want": "chain",
+"kind": "near"
+},
+{
+"typo": "idnetification",
+"want": "identification",
+"kind": "swap"
+},
+{
+"typo": "lavendef",
+"want": "lavender",
+"kind": "near"
+},
+{
+"typo": "watrefall",
+"want": "waterfall",
+"kind": "swap"
+},
+{
+"typo": "viillage",
+"want": "village",
+"kind": "double"
+},
+{
+"typo": "quslify",
+"want": "qualify",
+"kind": "near"
+},
+{
+"typo": "bowlng",
+"want": "bowling",
+"kind": "drop"
+},
+{
+"typo": "xoncert",
+"want": "concert",
+"kind": "near"
+},
+{
+"typo": "apliances",
+"want": "appliances",
+"kind": "drop"
+},
+{
+"typo": "sshovel",
+"want": "shovel",
+"kind": "double"
+},
+{
+"typo": "maueity",
+"want": "maturity",
+"kind": "two"
+},
+{
+"typo": "chalkboarrd",
+"want": "chalkboard",
+"kind": "double"
+},
+{
+"typo": "bbanjo",
+"want": "banjo",
+"kind": "double"
+},
+{
+"typo": "saaxophone",
+"want": "saxophone",
+"kind": "double"
+},
+{
+"typo": "singger",
+"want": "singer",
+"kind": "double"
+},
+{
+"typo": "trusz",
+"want": "trusts",
+"kind": "two"
+},
+{
+"typo": "neftar",
+"want": "nectar",
+"kind": "near"
+},
+{
+"typo": "jewell",
+"want": "jewel",
+"kind": "double"
+},
+{
+"typo": "basiin",
+"want": "basin",
+"kind": "double"
+},
+{
+"typo": "lasred",
+"want": "lasted",
+"kind": "near"
+},
+{
+"typo": "capiak",
+"want": "capital",
+"kind": "two"
+},
+{
+"typo": "hlil",
+"want": "hill",
+"kind": "swap"
+},
+{
+"typo": "hopscocth",
+"want": "hopscotch",
+"kind": "swap"
+},
+{
+"typo": "confessde",
+"want": "confessed",
+"kind": "swap"
+},
+{
+"typo": "absodb",
+"want": "absorb",
+"kind": "near"
+},
+{
+"typo": "destt",
+"want": "desert",
+"kind": "two"
+},
+{
+"typo": "cultur",
+"want": "culture",
+"kind": "two"
+},
+{
+"typo": "thimg",
+"want": "thing",
+"kind": "near"
+},
+{
+"typo": "lemjr",
+"want": "lemur",
+"kind": "near"
+},
+{
+"typo": "sndal",
+"want": "sandal",
+"kind": "drop"
+},
+{
+"typo": "comiter",
+"want": "computer",
+"kind": "two"
+},
+{
+"typo": "forrehead",
+"want": "forehead",
+"kind": "double"
+},
+{
+"typo": "csientist",
+"want": "scientist",
+"kind": "swap"
+},
+{
+"typo": "liehp",
+"want": "lineup",
+"kind": "two"
+},
+{
+"typo": "chan",
+"want": "chain",
+"kind": "drop"
+},
+{
+"typo": "trxycle",
+"want": "tricycle",
+"kind": "two"
+},
+{
+"typo": "pelvx",
+"want": "pelvic",
+"kind": "two"
+},
+{
+"typo": "truats",
+"want": "trusts",
+"kind": "near"
+},
+{
+"typo": "mmantis",
+"want": "mantis",
+"kind": "double"
+},
+{
+"typo": "grravel",
+"want": "gravel",
+"kind": "double"
+},
+{
+"typo": "popicle",
+"want": "popsicle",
+"kind": "drop"
+},
+{
+"typo": "anemoe",
+"want": "anemone",
+"kind": "drop"
+},
+{
+"typo": "hazenlut",
+"want": "hazelnut",
+"kind": "swap"
+},
+{
+"typo": "fingerr",
+"want": "finger",
+"kind": "double"
+},
+{
+"typo": "tfash",
+"want": "trash",
+"kind": "near"
+},
+{
+"typo": "lightnign",
+"want": "lightning",
+"kind": "swap"
+},
+{
+"typo": "gsling",
+"want": "gosling",
+"kind": "drop"
+},
+{
+"typo": "icebberg",
+"want": "iceberg",
+"kind": "double"
+},
+{
+"typo": "ubrrito",
+"want": "burrito",
+"kind": "swap"
+},
+{
+"typo": "toohbrush",
+"want": "toothbrush",
+"kind": "drop"
+},
+{
+"typo": "mrror",
+"want": "mirror",
+"kind": "drop"
+},
+{
+"typo": "lenitl",
+"want": "lentil",
+"kind": "swap"
+},
+{
+"typo": "pajamsa",
+"want": "pajamas",
+"kind": "swap"
+},
+{
+"typo": "porrcupine",
+"want": "porcupine",
+"kind": "double"
+},
+{
+"typo": "ljthuania",
+"want": "lithuania",
+"kind": "near"
+},
+{
+"typo": "magazne",
+"want": "magazine",
+"kind": "drop"
+},
+{
+"typo": "mohey",
+"want": "money",
+"kind": "near"
+},
+{
+"typo": "haedphones",
+"want": "headphones",
+"kind": "swap"
+},
+{
+"typo": "stwm",
+"want": "stem",
+"kind": "near"
+},
+{
+"typo": "croocdile",
+"want": "crocodile",
+"kind": "swap"
+},
+{
+"typo": "raod",
+"want": "road",
+"kind": "swap"
+},
+{
+"typo": "prood",
+"want": "proof",
+"kind": "near"
+},
+{
+"typo": "sugurbs",
+"want": "suburbs",
+"kind": "near"
+},
+{
+"typo": "sutcasd",
+"want": "suitcase",
+"kind": "two"
+},
+{
+"typo": "jice",
+"want": "juice",
+"kind": "drop"
+},
+{
+"typo": "ppalace",
+"want": "palace",
+"kind": "double"
+},
+{
+"typo": "syrinbe",
+"want": "syringe",
+"kind": "near"
+},
+{
+"typo": "marziipan",
+"want": "marzipan",
+"kind": "double"
+},
+{
+"typo": "villgd",
+"want": "village",
+"kind": "two"
+},
+{
+"typo": "fadm",
+"want": "farm",
+"kind": "near"
+},
+{
+"typo": "directorry",
+"want": "directory",
+"kind": "double"
+},
+{
+"typo": "mjsse",
+"want": "mousse",
+"kind": "two"
+},
+{
+"typo": "toothlaste",
+"want": "toothpaste",
+"kind": "near"
+},
+{
+"typo": "owrth",
+"want": "worth",
+"kind": "swap"
+},
+{
+"typo": "hanress",
+"want": "harness",
+"kind": "swap"
+},
+{
+"typo": "trupdt",
+"want": "trumpet",
+"kind": "two"
+},
+{
+"typo": "galaixes",
+"want": "galaxies",
+"kind": "swap"
+},
+{
+"typo": "printe",
+"want": "printer",
+"kind": "drop"
+},
+{
+"typo": "plcaing",
+"want": "placing",
+"kind": "swap"
+},
+{
+"typo": "possumm",
+"want": "possum",
+"kind": "double"
+},
+{
+"typo": "milkk",
+"want": "milk",
+"kind": "double"
+},
+{
+"typo": "foret",
+"want": "forest",
+"kind": "drop"
+},
+{
+"typo": "barism",
+"want": "baptism",
+"kind": "two"
+},
+{
+"typo": "drqgon",
+"want": "dragon",
+"kind": "near"
+},
+{
+"typo": "cqrnival",
+"want": "carnival",
+"kind": "near"
+},
+{
+"typo": "vper",
+"want": "viper",
+"kind": "drop"
+},
+{
+"typo": "ccoral",
+"want": "coral",
+"kind": "double"
+},
+{
+"typo": "thumtback",
+"want": "thumbtack",
+"kind": "swap"
+},
+{
+"typo": "koal",
+"want": "koala",
+"kind": "drop"
+},
+{
+"typo": "clesred",
+"want": "cleared",
+"kind": "near"
+},
+{
+"typo": "tabble",
+"want": "table",
+"kind": "double"
+},
+{
+"typo": "ddfense",
+"want": "defense",
+"kind": "near"
+},
+{
+"typo": "raams",
+"want": "rams",
+"kind": "double"
+},
+{
+"typo": "fladhlight",
+"want": "flashlight",
+"kind": "near"
+},
+{
+"typo": "complainning",
+"want": "complaining",
+"kind": "double"
+},
+{
+"typo": "goslinb",
+"want": "gosling",
+"kind": "near"
+},
+{
+"typo": "sshop",
+"want": "shop",
+"kind": "double"
+},
+{
+"typo": "chunnk",
+"want": "chunk",
+"kind": "double"
+},
+{
+"typo": "buttond",
+"want": "buttons",
+"kind": "near"
+},
+{
+"typo": "traffc",
+"want": "traffic",
+"kind": "drop"
+},
+{
+"typo": "heelicopter",
+"want": "helicopter",
+"kind": "double"
+},
+{
+"typo": "bictcle",
+"want": "bicycle",
+"kind": "near"
+},
+{
+"typo": "clariyf",
+"want": "clarify",
+"kind": "swap"
+},
+{
+"typo": "hcickpea",
+"want": "chickpea",
+"kind": "swap"
+},
+{
+"typo": "coottage",
+"want": "cottage",
+"kind": "double"
+},
+{
+"typo": "mesay",
+"want": "messy",
+"kind": "near"
+},
+{
+"typo": "fishig",
+"want": "fishing",
+"kind": "drop"
+},
+{
+"typo": "cammp",
+"want": "camp",
+"kind": "double"
+},
+{
+"typo": "thingg",
+"want": "thing",
+"kind": "double"
+},
+{
+"typo": "micowave",
+"want": "microwave",
+"kind": "drop"
+},
+{
+"typo": "ttortilla",
+"want": "tortilla",
+"kind": "double"
+},
+{
+"typo": "biscut",
+"want": "biscuit",
+"kind": "drop"
+},
+{
+"typo": "ksirt",
+"want": "skirt",
+"kind": "swap"
+},
+{
+"typo": "saalt",
+"want": "salt",
+"kind": "double"
+},
+{
+"typo": "paer",
+"want": "pear",
+"kind": "swap"
+},
+{
+"typo": "clidf",
+"want": "cliff",
+"kind": "near"
+},
+{
+"typo": "ef",
+"want": "elf",
+"kind": "drop"
+},
+{
+"typo": "troueers",
+"want": "trousers",
+"kind": "near"
+},
+{
+"typo": "heeel",
+"want": "heel",
+"kind": "double"
+},
+{
+"typo": "josyick",
+"want": "joystick",
+"kind": "two"
+},
+{
+"typo": "linep",
+"want": "lineup",
+"kind": "drop"
+},
+{
+"typo": "spokwsman",
+"want": "spokesman",
+"kind": "near"
+},
+{
+"typo": "dg",
+"want": "dog",
+"kind": "drop"
+},
+{
+"typo": "soothis",
+"want": "smoothie",
+"kind": "two"
+},
+{
+"typo": "meedium",
+"want": "medium",
+"kind": "double"
+},
+{
+"typo": "ehroes",
+"want": "heroes",
+"kind": "swap"
+},
+{
+"typo": "zzombie",
+"want": "zombie",
+"kind": "double"
+},
+{
+"typo": "wharnot",
+"want": "whatnot",
+"kind": "near"
+},
+{
+"typo": "drker",
+"want": "darker",
+"kind": "drop"
+},
+{
+"typo": "cenntipede",
+"want": "centipede",
+"kind": "double"
+},
+{
+"typo": "smotohie",
+"want": "smoothie",
+"kind": "swap"
+},
+{
+"typo": "nucehs",
+"want": "nucleus",
+"kind": "two"
+},
+{
+"typo": "bxing",
+"want": "boxing",
+"kind": "drop"
+},
+{
+"typo": "initiatves",
+"want": "initiatives",
+"kind": "drop"
+},
+{
+"typo": "wrappign",
+"want": "wrapping",
+"kind": "swap"
+},
+{
+"typo": "benchmarkd",
+"want": "benchmarks",
+"kind": "near"
+},
+{
+"typo": "cudated",
+"want": "curated",
+"kind": "near"
+},
+{
+"typo": "andrewws",
+"want": "andrews",
+"kind": "double"
+},
+{
+"typo": "shelvss",
+"want": "shelves",
+"kind": "near"
+},
+{
+"typo": "htumb",
+"want": "thumb",
+"kind": "swap"
+},
+{
+"typo": "bskdt",
+"want": "basket",
+"kind": "two"
+},
+{
+"typo": "cultur",
+"want": "culture",
+"kind": "drop"
+},
+{
+"typo": "glasss",
+"want": "glass",
+"kind": "double"
+},
+{
+"typo": "opmed",
+"want": "opened",
+"kind": "two"
+},
+{
+"typo": "floding",
+"want": "folding",
+"kind": "swap"
+},
+{
+"typo": "seasshell",
+"want": "seashell",
+"kind": "double"
+},
+{
+"typo": "anteate",
+"want": "anteater",
+"kind": "two"
+},
+{
+"typo": "swpe",
+"want": "swipe",
+"kind": "drop"
+},
+{
+"typo": "cardt",
+"want": "carpet",
+"kind": "two"
+},
+{
+"typo": "spongs",
+"want": "sponge",
+"kind": "near"
+},
+{
+"typo": "dirctorh",
+"want": "directory",
+"kind": "two"
+},
+{
+"typo": "lnuchbox",
+"want": "lunchbox",
+"kind": "swap"
+},
+{
+"typo": "doorbel",
+"want": "doorbell",
+"kind": "drop"
+},
+{
+"typo": "perfomed",
+"want": "performed",
+"kind": "drop"
+},
+{
+"typo": "cinmea",
+"want": "cinema",
+"kind": "swap"
+},
+{
+"typo": "mnoey",
+"want": "money",
+"kind": "swap"
+},
+{
+"typo": "recips",
+"want": "recipes",
+"kind": "drop"
+},
+{
+"typo": "dufk",
+"want": "duck",
+"kind": "near"
+},
+{
+"typo": "stadij",
+"want": "stadium",
+"kind": "two"
+},
+{
+"typo": "monoraip",
+"want": "monorail",
+"kind": "near"
+},
+{
+"typo": "farmrr",
+"want": "farmer",
+"kind": "near"
+},
+{
+"typo": "skiillet",
+"want": "skillet",
+"kind": "double"
+},
+{
+"typo": "minkk",
+"want": "mink",
+"kind": "double"
+},
+{
+"typo": "postcarrd",
+"want": "postcard",
+"kind": "double"
+},
+{
+"typo": "beryr",
+"want": "berry",
+"kind": "swap"
+},
+{
+"typo": "towerr",
+"want": "tower",
+"kind": "double"
+},
+{
+"typo": "amonx",
+"want": "almond",
+"kind": "two"
+},
+{
+"typo": "ribon",
+"want": "ribbon",
+"kind": "drop"
+},
+{
+"typo": "strraw",
+"want": "straw",
+"kind": "double"
+},
+{
+"typo": "tiiet",
+"want": "ticket",
+"kind": "two"
+},
+{
+"typo": "raviopi",
+"want": "ravioli",
+"kind": "near"
+},
+{
+"typo": "tphion",
+"want": "typhoon",
+"kind": "two"
+},
+{
+"typo": "glof",
+"want": "golf",
+"kind": "swap"
+},
+{
+"typo": "roge",
+"want": "rouge",
+"kind": "drop"
+},
+{
+"typo": "sprojt",
+"want": "sprout",
+"kind": "near"
+},
+{
+"typo": "ccabbage",
+"want": "cabbage",
+"kind": "double"
+},
+{
+"typo": "rplked",
+"want": "replied",
+"kind": "two"
+},
+{
+"typo": "afctory",
+"want": "factory",
+"kind": "swap"
+},
+{
+"typo": "cacent",
+"want": "accent",
+"kind": "swap"
+},
+{
+"typo": "orof",
+"want": "roof",
+"kind": "swap"
+},
+{
+"typo": "aeroplain",
+"want": "aeroplane",
+"kind": "common"
+},
+{
+"typo": "conksr",
+"want": "conker",
+"kind": "near"
+},
+{
+"typo": "panrty",
+"want": "pantry",
+"kind": "swap"
+},
+{
+"typo": "icrcle",
+"want": "circle",
+"kind": "swap"
+},
+{
+"typo": "submarien",
+"want": "submarine",
+"kind": "swap"
+},
+{
+"typo": "feyus",
+"want": "fetus",
+"kind": "near"
+},
+{
+"typo": "rbuik",
+"want": "rubik",
+"kind": "swap"
+},
+{
+"typo": "sgjage",
+"want": "signage",
+"kind": "two"
+},
+{
+"typo": "boadrwalk",
+"want": "boardwalk",
+"kind": "swap"
+},
+{
+"typo": "hqil",
+"want": "hail",
+"kind": "near"
+},
+{
+"typo": "knor",
+"want": "knot",
+"kind": "near"
+},
+{
+"typo": "brownnie",
+"want": "brownie",
+"kind": "double"
+},
+{
+"typo": "panst",
+"want": "pants",
+"kind": "swap"
+},
+{
+"typo": "signgae",
+"want": "signage",
+"kind": "swap"
+},
+{
+"typo": "officef",
+"want": "officer",
+"kind": "near"
+},
+{
+"typo": "caaught",
+"want": "caught",
+"kind": "double"
+},
+{
+"typo": "recyclig",
+"want": "recycling",
+"kind": "drop"
+},
+{
+"typo": "gidelibe",
+"want": "guideline",
+"kind": "two"
+},
+{
+"typo": "loospy",
+"want": "loosely",
+"kind": "two"
+},
+{
+"typo": "bg",
+"want": "bog",
+"kind": "drop"
+},
+{
+"typo": "univerde",
+"want": "universe",
+"kind": "near"
+},
+{
+"typo": "seylements",
+"want": "settlements",
+"kind": "two"
+},
+{
+"typo": "backpcak",
+"want": "backpack",
+"kind": "swap"
+},
+{
+"typo": "bbaptism",
+"want": "baptism",
+"kind": "double"
+},
+{
+"typo": "buree",
+"want": "burger",
+"kind": "two"
+},
+{
+"typo": "prely",
+"want": "purely",
+"kind": "drop"
+},
+{
+"typo": "euross",
+"want": "euros",
+"kind": "double"
+},
+{
+"typo": "wehel",
+"want": "wheel",
+"kind": "swap"
+},
+{
+"typo": "speamer",
+"want": "speaker",
+"kind": "near"
+},
+{
+"typo": "coliskon",
+"want": "collision",
+"kind": "two"
+},
+{
+"typo": "co",
+"want": "cot",
+"kind": "drop"
+},
+{
+"typo": "foconut",
+"want": "coconut",
+"kind": "near"
+},
+{
+"typo": "wollf",
+"want": "wolf",
+"kind": "double"
+},
+{
+"typo": "yanger",
+"want": "hanger",
+"kind": "near"
+},
+{
+"typo": "hhill",
+"want": "hill",
+"kind": "double"
+},
+{
+"typo": "eunglasses",
+"want": "sunglasses",
+"kind": "near"
+},
+{
+"typo": "coplakning",
+"want": "complaining",
+"kind": "two"
+},
+{
+"typo": "sbset",
+"want": "sunset",
+"kind": "two"
+},
+{
+"typo": "glzto",
+"want": "gelato",
+"kind": "two"
+},
+{
+"typo": "croissannt",
+"want": "croissant",
+"kind": "double"
+},
+{
+"typo": "boiing",
+"want": "boiling",
+"kind": "drop"
+},
+{
+"typo": "faily",
+"want": "family",
+"kind": "drop"
+},
+{
+"typo": "dru",
+"want": "drum",
+"kind": "drop"
+},
+{
+"typo": "prjncess",
+"want": "princess",
+"kind": "near"
+},
+{
+"typo": "scaallop",
+"want": "scallop",
+"kind": "double"
+},
+{
+"typo": "gollf",
+"want": "golf",
+"kind": "double"
+},
+{
+"typo": "ssleigh",
+"want": "sleigh",
+"kind": "double"
+},
+{
+"typo": "hgana",
+"want": "ghana",
+"kind": "swap"
+},
+{
+"typo": "hrkonica",
+"want": "harmonica",
+"kind": "two"
+},
+{
+"typo": "profoud",
+"want": "profound",
+"kind": "drop"
+},
+{
+"typo": "hmumus",
+"want": "hummus",
+"kind": "swap"
+},
+{
+"typo": "seess",
+"want": "sees",
+"kind": "double"
+},
+{
+"typo": "supermrket",
+"want": "supermarket",
+"kind": "drop"
+},
+{
+"typo": "jelyfish",
+"want": "jellyfish",
+"kind": "drop"
+},
+{
+"typo": "noat",
+"want": "boat",
+"kind": "near"
+},
+{
+"typo": "fesponse",
+"want": "response",
+"kind": "near"
+},
+{
+"typo": "toothgrush",
+"want": "toothbrush",
+"kind": "near"
+},
+{
+"typo": "pheasay",
+"want": "pheasant",
+"kind": "two"
+},
+{
+"typo": "siggnage",
+"want": "signage",
+"kind": "double"
+},
+{
+"typo": "planetariium",
+"want": "planetarium",
+"kind": "double"
+},
+{
+"typo": "villagd",
+"want": "village",
+"kind": "near"
+},
+{
+"typo": "fasitng",
+"want": "fasting",
+"kind": "swap"
+},
+{
+"typo": "managnese",
+"want": "manganese",
+"kind": "swap"
+},
+{
+"typo": "peacocm",
+"want": "peacock",
+"kind": "near"
+},
+{
+"typo": "cheesrcake",
+"want": "cheesecake",
+"kind": "near"
+},
+{
+"typo": "evelope",
+"want": "envelope",
+"kind": "drop"
+},
+{
+"typo": "dentst",
+"want": "dentist",
+"kind": "drop"
+},
+{
+"typo": "deought",
+"want": "drought",
+"kind": "near"
+},
+{
+"typo": "osais",
+"want": "oasis",
+"kind": "swap"
+},
+{
+"typo": "kitchdn",
+"want": "kitchen",
+"kind": "near"
+},
+{
+"typo": "wolpaper",
+"want": "wallpaper",
+"kind": "two"
+},
+{
+"typo": "buldozer",
+"want": "bulldozer",
+"kind": "drop"
+},
+{
+"typo": "pranw",
+"want": "prawn",
+"kind": "swap"
+},
+{
+"typo": "raveen",
+"want": "raven",
+"kind": "double"
+},
+{
+"typo": "veas",
+"want": "vegas",
+"kind": "drop"
+},
+{
+"typo": "emergemcies",
+"want": "emergencies",
+"kind": "near"
+},
+{
+"typo": "mecklace",
+"want": "necklace",
+"kind": "near"
+},
+{
+"typo": "ywm",
+"want": "yam",
+"kind": "near"
+},
+{
+"typo": "unicoorn",
+"want": "unicorn",
+"kind": "double"
+},
+{
+"typo": "submarune",
+"want": "submarine",
+"kind": "near"
+},
+{
+"typo": "cajdle",
+"want": "candle",
+"kind": "near"
+},
+{
+"typo": "volleybaall",
+"want": "volleyball",
+"kind": "double"
+},
+{
+"typo": "vodeo",
+"want": "video",
+"kind": "near"
+},
+{
+"typo": "quiltt",
+"want": "quilt",
+"kind": "double"
+},
+{
+"typo": "keyrbg",
+"want": "keyring",
+"kind": "two"
+},
+{
+"typo": "gldaly",
+"want": "gladly",
+"kind": "swap"
+},
+{
+"typo": "wwindowsill",
+"want": "windowsill",
+"kind": "double"
+},
+{
+"typo": "parcdl",
+"want": "parcel",
+"kind": "near"
+},
+{
+"typo": "gaint",
+"want": "giant",
+"kind": "swap"
+},
+{
+"typo": "airdhip",
+"want": "airship",
+"kind": "near"
+},
+{
+"typo": "vlilage",
+"want": "village",
+"kind": "swap"
+},
+{
+"typo": "badks",
+"want": "backs",
+"kind": "near"
+},
+{
+"typo": "moht",
+"want": "moth",
+"kind": "swap"
+},
+{
+"typo": "vineyrd",
+"want": "vineyard",
+"kind": "drop"
+},
+{
+"typo": "ponnd",
+"want": "pond",
+"kind": "double"
+},
+{
+"typo": "marupan",
+"want": "marzipan",
+"kind": "two"
+},
+{
+"typo": "giner",
+"want": "ginger",
+"kind": "drop"
+},
+{
+"typo": "danc",
+"want": "dance",
+"kind": "drop"
+},
+{
+"typo": "skj",
+"want": "ski",
+"kind": "near"
+},
+{
+"typo": "nuiform",
+"want": "uniform",
+"kind": "swap"
+},
+{
+"typo": "carwon",
+"want": "carson",
+"kind": "near"
+},
+{
+"typo": "stteak",
+"want": "steak",
+"kind": "double"
+},
+{
+"typo": "capiatl",
+"want": "capital",
+"kind": "swap"
+},
+{
+"typo": "hedgeorw",
+"want": "hedgerow",
+"kind": "swap"
+},
+{
+"typo": "ferryy",
+"want": "ferry",
+"kind": "double"
+},
+{
+"typo": "musuk",
+"want": "museum",
+"kind": "two"
+},
+{
+"typo": "gymnawtics",
+"want": "gymnastics",
+"kind": "near"
+},
+{
+"typo": "npkun",
+"want": "napkin",
+"kind": "two"
+},
+{
+"typo": "ponyy",
+"want": "pony",
+"kind": "double"
+},
+{
+"typo": "olane",
+"want": "plane",
+"kind": "near"
+},
+{
+"typo": "mustrad",
+"want": "mustard",
+"kind": "swap"
+},
+{
+"typo": "connectifity",
+"want": "connectivity",
+"kind": "near"
+},
+{
+"typo": "goosr",
+"want": "goose",
+"kind": "near"
+},
+{
+"typo": "srwet",
+"want": "street",
+"kind": "two"
+},
+{
+"typo": "superheeo",
+"want": "superhero",
+"kind": "near"
+},
+{
+"typo": "miroscope",
+"want": "microscope",
+"kind": "drop"
+},
+{
+"typo": "pcoket",
+"want": "pocket",
+"kind": "swap"
+},
+{
+"typo": "illustraed",
+"want": "illustrated",
+"kind": "drop"
+},
+{
+"typo": "dacet",
+"want": "dancer",
+"kind": "two"
+},
+{
+"typo": "ey",
+"want": "eye",
+"kind": "drop"
+},
+{
+"typo": "baank",
+"want": "bank",
+"kind": "double"
+},
+{
+"typo": "streett",
+"want": "street",
+"kind": "double"
+},
+{
+"typo": "ddarker",
+"want": "darker",
+"kind": "double"
+},
+{
+"typo": "cihmney",
+"want": "chimney",
+"kind": "swap"
+},
+{
+"typo": "chhocolate",
+"want": "chocolate",
+"kind": "double"
+},
+{
+"typo": "siller",
+"want": "skillet",
+"kind": "two"
+},
+{
+"typo": "nule",
+"want": "mule",
+"kind": "near"
+},
+{
+"typo": "stabb",
+"want": "stab",
+"kind": "double"
+},
+{
+"typo": "repanent",
+"want": "repayment",
+"kind": "two"
+},
+{
+"typo": "peannutbutter",
+"want": "peanutbutter",
+"kind": "double"
+},
+{
+"typo": "oxcurs",
+"want": "occurs",
+"kind": "near"
+},
+{
+"typo": "rlatinv",
+"want": "relating",
+"kind": "two"
+},
+{
+"typo": "bathroomm",
+"want": "bathroom",
+"kind": "double"
+},
+{
+"typo": "sring",
+"want": "spring",
+"kind": "drop"
+},
+{
+"typo": "stomah",
+"want": "stomach",
+"kind": "drop"
+},
+{
+"typo": "cyccling",
+"want": "cycling",
+"kind": "double"
+},
+{
+"typo": "pck",
+"want": "puck",
+"kind": "drop"
+},
+{
+"typo": "ieland",
+"want": "island",
+"kind": "near"
+},
+{
+"typo": "salwd",
+"want": "salad",
+"kind": "near"
+},
+{
+"typo": "subarind",
+"want": "submarine",
+"kind": "two"
+},
+{
+"typo": "bynk",
+"want": "bunk",
+"kind": "near"
+},
+{
+"typo": "hcain",
+"want": "chain",
+"kind": "swap"
+},
+{
+"typo": "detctice",
+"want": "detective",
+"kind": "two"
+},
+{
+"typo": "hsots",
+"want": "shots",
+"kind": "swap"
+},
+{
+"typo": "stokr",
+"want": "stork",
+"kind": "swap"
+},
+{
+"typo": "skillte",
+"want": "skillet",
+"kind": "swap"
+},
+{
+"typo": "guiitar",
+"want": "guitar",
+"kind": "double"
+},
+{
+"typo": "catroon",
+"want": "cartoon",
+"kind": "swap"
+},
+{
+"typo": "oaint",
+"want": "paint",
+"kind": "near"
+},
+{
+"typo": "overwhelmmingly",
+"want": "overwhelmingly",
+"kind": "double"
+},
+{
+"typo": "olcks",
+"want": "locks",
+"kind": "swap"
+},
+{
+"typo": "dimgo",
+"want": "dingo",
+"kind": "near"
+},
+{
+"typo": "wmoan",
+"want": "woman",
+"kind": "swap"
+},
+{
+"typo": "easetr",
+"want": "easter",
+"kind": "swap"
+},
+{
+"typo": "manjs",
+"want": "mantis",
+"kind": "two"
+},
+{
+"typo": "eell",
+"want": "eel",
+"kind": "double"
+},
+{
+"typo": "jornal",
+"want": "journal",
+"kind": "drop"
+},
+{
+"typo": "htreats",
+"want": "threats",
+"kind": "swap"
+},
+{
+"typo": "puzzlw",
+"want": "puzzle",
+"kind": "near"
+},
+{
+"typo": "gredey",
+"want": "greedy",
+"kind": "swap"
+},
+{
+"typo": "vzn",
+"want": "van",
+"kind": "near"
+},
+{
+"typo": "arcaed",
+"want": "arcade",
+"kind": "swap"
+},
+{
+"typo": "brutalify",
+"want": "brutality",
+"kind": "near"
+},
+{
+"typo": "cusafd",
+"want": "custard",
+"kind": "two"
+},
+{
+"typo": "tippped",
+"want": "tipped",
+"kind": "double"
+},
+{
+"typo": "lcorice",
+"want": "licorice",
+"kind": "drop"
+},
+{
+"typo": "propozition",
+"want": "proposition",
+"kind": "near"
+},
+{
+"typo": "inspiredd",
+"want": "inspired",
+"kind": "double"
+},
+{
+"typo": "grwpe",
+"want": "grape",
+"kind": "near"
+},
+{
+"typo": "roaad",
+"want": "road",
+"kind": "double"
+},
+{
+"typo": "oifeguard",
+"want": "lifeguard",
+"kind": "near"
+},
+{
+"typo": "piket",
+"want": "piglet",
+"kind": "two"
+},
+{
+"typo": "widnmill",
+"want": "windmill",
+"kind": "swap"
+},
+{
+"typo": "steret",
+"want": "street",
+"kind": "swap"
+},
+{
+"typo": "prch",
+"want": "porch",
+"kind": "drop"
+},
+{
+"typo": "warth",
+"want": "warmth",
+"kind": "drop"
+},
+{
+"typo": "dzgon",
+"want": "dragon",
+"kind": "two"
+},
+{
+"typo": "lamposy",
+"want": "lamppost",
+"kind": "two"
+},
+{
+"typo": "veegetable",
+"want": "vegetable",
+"kind": "double"
+},
+{
+"typo": "jdge",
+"want": "judge",
+"kind": "drop"
+},
+{
+"typo": "watemrelon",
+"want": "watermelon",
+"kind": "swap"
+},
+{
+"typo": "ranihg",
+"want": "ranging",
+"kind": "two"
+},
+{
+"typo": "prijce",
+"want": "prince",
+"kind": "near"
+},
+{
+"typo": "vanesssa",
+"want": "vanessa",
+"kind": "double"
+},
+{
+"typo": "subursb",
+"want": "suburbs",
+"kind": "swap"
+},
+{
+"typo": "rooar",
+"want": "roar",
+"kind": "double"
+},
+{
+"typo": "mooe",
+"want": "mole",
+"kind": "near"
+},
+{
+"typo": "fiish",
+"want": "fish",
+"kind": "double"
+},
+{
+"typo": "andrwe",
+"want": "andrew",
+"kind": "swap"
+},
+{
+"typo": "vegeable",
+"want": "vegetable",
+"kind": "drop"
+},
+{
+"typo": "molee",
+"want": "mole",
+"kind": "double"
+},
+{
+"typo": "friefly",
+"want": "firefly",
+"kind": "swap"
+},
+{
+"typo": "parakeett",
+"want": "parakeet",
+"kind": "double"
+},
+{
+"typo": "wasijgton",
+"want": "washington",
+"kind": "two"
+},
+{
+"typo": "babon",
+"want": "baboon",
+"kind": "drop"
+},
+{
+"typo": "cuub",
+"want": "cub",
+"kind": "double"
+},
+{
+"typo": "ccalf",
+"want": "calf",
+"kind": "double"
+},
+{
+"typo": "caramk",
+"want": "caramel",
+"kind": "two"
+},
+{
+"typo": "benhmwrks",
+"want": "benchmarks",
+"kind": "two"
+},
+{
+"typo": "pretzl",
+"want": "pretzel",
+"kind": "drop"
+},
+{
+"typo": "omelege",
+"want": "omelette",
+"kind": "two"
+},
+{
+"typo": "vircus",
+"want": "circus",
+"kind": "near"
+},
+{
+"typo": "chipmuunk",
+"want": "chipmunk",
+"kind": "double"
+},
+{
+"typo": "attractng",
+"want": "attracting",
+"kind": "drop"
+},
+{
+"typo": "apdicot",
+"want": "apricot",
+"kind": "near"
+},
+{
+"typo": "crjssant",
+"want": "croissant",
+"kind": "two"
+},
+{
+"typo": "pa",
+"want": "pan",
+"kind": "drop"
+},
+{
+"typo": "pomegranatte",
+"want": "pomegranate",
+"kind": "double"
+},
+{
+"typo": "ostrij",
+"want": "ostrich",
+"kind": "two"
+},
+{
+"typo": "stan",
+"want": "stab",
+"kind": "near"
+},
+{
+"typo": "econnomies",
+"want": "economies",
+"kind": "double"
+},
+{
+"typo": "carort",
+"want": "carrot",
+"kind": "swap"
+},
+{
+"typo": "ssword",
+"want": "sword",
+"kind": "double"
+},
+{
+"typo": "viedo",
+"want": "video",
+"kind": "swap"
+},
+{
+"typo": "girll",
+"want": "grill",
+"kind": "swap"
+},
+{
+"typo": "donutt",
+"want": "donut",
+"kind": "double"
+},
+{
+"typo": "lfour",
+"want": "flour",
+"kind": "swap"
+},
+{
+"typo": "sharpenerr",
+"want": "sharpener",
+"kind": "double"
+},
+{
+"typo": "pigler",
+"want": "piglet",
+"kind": "near"
+},
+{
+"typo": "llayoffs",
+"want": "playoffs",
+"kind": "near"
+},
+{
+"typo": "avalanchhe",
+"want": "avalanche",
+"kind": "double"
+},
+{
+"typo": "podn",
+"want": "pond",
+"kind": "swap"
+},
+{
+"typo": "slimd",
+"want": "slime",
+"kind": "near"
+},
+{
+"typo": "fisotto",
+"want": "risotto",
+"kind": "near"
+},
+{
+"typo": "muske",
+"want": "muscle",
+"kind": "two"
+},
+{
+"typo": "shoeld",
+"want": "shield",
+"kind": "near"
+},
+{
+"typo": "steww",
+"want": "stew",
+"kind": "double"
+},
+{
+"typo": "dpecies",
+"want": "species",
+"kind": "near"
+},
+{
+"typo": "penguon",
+"want": "penguin",
+"kind": "near"
+},
+{
+"typo": "manatse",
+"want": "manatee",
+"kind": "near"
+},
+{
+"typo": "raspbedry",
+"want": "raspberry",
+"kind": "near"
+},
+{
+"typo": "grapefriit",
+"want": "grapefruit",
+"kind": "near"
+},
+{
+"typo": "raiincoat",
+"want": "raincoat",
+"kind": "double"
+},
+{
+"typo": "porriidge",
+"want": "porridge",
+"kind": "double"
+},
+{
+"typo": "fctoey",
+"want": "factory",
+"kind": "two"
+},
+{
+"typo": "ffirefly",
+"want": "firefly",
+"kind": "double"
+},
+{
+"typo": "baocn",
+"want": "bacon",
+"kind": "swap"
+},
+{
+"typo": "hcandelier",
+"want": "chandelier",
+"kind": "swap"
+},
+{
+"typo": "doughur",
+"want": "doughnut",
+"kind": "two"
+},
+{
+"typo": "flamngo",
+"want": "flamingo",
+"kind": "drop"
+},
+{
+"typo": "gobdola",
+"want": "gondola",
+"kind": "near"
+},
+{
+"typo": "sllope",
+"want": "slope",
+"kind": "double"
+},
+{
+"typo": "cheeqh",
+"want": "cheetah",
+"kind": "two"
+},
+{
+"typo": "defens",
+"want": "defense",
+"kind": "drop"
+},
+{
+"typo": "guitra",
+"want": "guitar",
+"kind": "swap"
+},
+{
+"typo": "to",
+"want": "toy",
+"kind": "drop"
+},
+{
+"typo": "workshets",
+"want": "worksheets",
+"kind": "drop"
+},
+{
+"typo": "seaweeed",
+"want": "seaweed",
+"kind": "double"
+},
+{
+"typo": "cobm",
+"want": "comb",
+"kind": "swap"
+},
+{
+"typo": "baocony",
+"want": "balcony",
+"kind": "near"
+},
+{
+"typo": "pellican",
+"want": "pelican",
+"kind": "double"
+},
+{
+"typo": "tngie",
+"want": "tongue",
+"kind": "two"
+},
+{
+"typo": "brngw",
+"want": "brings",
+"kind": "two"
+},
+{
+"typo": "tarctor",
+"want": "tractor",
+"kind": "swap"
+},
+{
+"typo": "tongur",
+"want": "tongue",
+"kind": "near"
+},
+{
+"typo": "bsain",
+"want": "basin",
+"kind": "swap"
+},
+{
+"typo": "propoistion",
+"want": "proposition",
+"kind": "swap"
+},
+{
+"typo": "dmoke",
+"want": "smoke",
+"kind": "near"
+},
+{
+"typo": "magnifie",
+"want": "magnifier",
+"kind": "drop"
+},
+{
+"typo": "wassr",
+"want": "washer",
+"kind": "two"
+},
+{
+"typo": "confirmde",
+"want": "confirmed",
+"kind": "swap"
+},
+{
+"typo": "ticiet",
+"want": "ticket",
+"kind": "near"
+},
+{
+"typo": "skaing",
+"want": "skating",
+"kind": "drop"
+},
+{
+"typo": "tortilka",
+"want": "tortilla",
+"kind": "near"
+},
+{
+"typo": "oranutah",
+"want": "orangutan",
+"kind": "two"
+},
+{
+"typo": "steerig",
+"want": "steering",
+"kind": "drop"
+},
+{
+"typo": "bolkng",
+"want": "boiling",
+"kind": "two"
+},
+{
+"typo": "prbble",
+"want": "pebble",
+"kind": "near"
+},
+{
+"typo": "fluuctuations",
+"want": "fluctuations",
+"kind": "double"
+},
+{
+"typo": "weavr",
+"want": "weave",
+"kind": "near"
+},
+{
+"typo": "woorm",
+"want": "worm",
+"kind": "double"
+},
+{
+"typo": "lessno",
+"want": "lesson",
+"kind": "swap"
+},
+{
+"typo": "snil",
+"want": "snail",
+"kind": "drop"
+},
+{
+"typo": "ttoy",
+"want": "toy",
+"kind": "double"
+},
+{
+"typo": "bakert",
+"want": "bakery",
+"kind": "near"
+},
+{
+"typo": "cashq",
+"want": "cashew",
+"kind": "two"
+},
+{
+"typo": "nooodle",
+"want": "noodle",
+"kind": "double"
+},
+{
+"typo": "mazripan",
+"want": "marzipan",
+"kind": "swap"
+},
+{
+"typo": "replieed",
+"want": "replied",
+"kind": "double"
+},
+{
+"typo": "sxooter",
+"want": "scooter",
+"kind": "near"
+},
+{
+"typo": "nousse",
+"want": "mousse",
+"kind": "near"
+},
+{
+"typo": "deww",
+"want": "dew",
+"kind": "double"
+},
+{
+"typo": "masculnity",
+"want": "masculinity",
+"kind": "drop"
+},
+{
+"typo": "illustarte",
+"want": "illustrate",
+"kind": "swap"
+},
+{
+"typo": "flasshlight",
+"want": "flashlight",
+"kind": "double"
+},
+{
+"typo": "sicknesss",
+"want": "sickness",
+"kind": "double"
+},
+{
+"typo": "peatl",
+"want": "petal",
+"kind": "swap"
+},
+{
+"typo": "gladlyy",
+"want": "gladly",
+"kind": "double"
+},
+{
+"typo": "pyramix",
+"want": "pyramid",
+"kind": "near"
+},
+{
+"typo": "gqter",
+"want": "grater",
+"kind": "two"
+},
+{
+"typo": "bnoe",
+"want": "bone",
+"kind": "swap"
+},
+{
+"typo": "clownvish",
+"want": "clownfish",
+"kind": "near"
+},
+{
+"typo": "aambulance",
+"want": "ambulance",
+"kind": "double"
+},
+{
+"typo": "toastt",
+"want": "toast",
+"kind": "double"
+},
+{
+"typo": "plumbre",
+"want": "plumber",
+"kind": "swap"
+},
+{
+"typo": "holital",
+"want": "hospital",
+"kind": "two"
+},
+{
+"typo": "lantry",
+"want": "pantry",
+"kind": "near"
+},
+{
+"typo": "whsik",
+"want": "whisk",
+"kind": "swap"
+},
+{
+"typo": "nkee",
+"want": "knee",
+"kind": "swap"
+},
+{
+"typo": "complianing",
+"want": "complaining",
+"kind": "swap"
+},
+{
+"typo": "bakerry",
+"want": "bakery",
+"kind": "double"
+},
+{
+"typo": "ivvy",
+"want": "ivy",
+"kind": "double"
+},
+{
+"typo": "pondds",
+"want": "ponds",
+"kind": "double"
+},
+{
+"typo": "msic",
+"want": "music",
+"kind": "drop"
+},
+{
+"typo": "nctat",
+"want": "nectar",
+"kind": "two"
+},
+{
+"typo": "coomie",
+"want": "cookie",
+"kind": "near"
+},
+{
+"typo": "privilgee",
+"want": "privilege",
+"kind": "swap"
+},
+{
+"typo": "connectimg",
+"want": "connecting",
+"kind": "near"
+},
+{
+"typo": "aeroospace",
+"want": "aerospace",
+"kind": "double"
+},
+{
+"typo": "brrep",
+"want": "barrel",
+"kind": "two"
+},
+{
+"typo": "popiclw",
+"want": "popsicle",
+"kind": "two"
+},
+{
+"typo": "emabrrassed",
+"want": "embarrassed",
+"kind": "swap"
+},
+{
+"typo": "sufer",
+"want": "saucer",
+"kind": "two"
+},
+{
+"typo": "htief",
+"want": "thief",
+"kind": "swap"
+},
+{
+"typo": "daffdoil",
+"want": "daffodil",
+"kind": "swap"
+},
+{
+"typo": "trucck",
+"want": "truck",
+"kind": "double"
+},
+{
+"typo": "crmpet",
+"want": "crumpet",
+"kind": "drop"
+},
+{
+"typo": "bulebell",
+"want": "bluebell",
+"kind": "swap"
+},
+{
+"typo": "aflcon",
+"want": "falcon",
+"kind": "swap"
+},
+{
+"typo": "employyed",
+"want": "employed",
+"kind": "double"
+},
+{
+"typo": "newwt",
+"want": "newt",
+"kind": "double"
+},
+{
+"typo": "mosqito",
+"want": "mosquito",
+"kind": "drop"
+},
+{
+"typo": "garag",
+"want": "garage",
+"kind": "drop"
+},
+{
+"typo": "batthub",
+"want": "bathtub",
+"kind": "swap"
+},
+{
+"typo": "mmirror",
+"want": "mirror",
+"kind": "double"
+},
+{
+"typo": "dutet",
+"want": "duster",
+"kind": "two"
+},
+{
+"typo": "spnieh",
+"want": "spanish",
+"kind": "two"
+},
+{
+"typo": "employemnt",
+"want": "employment",
+"kind": "swap"
+},
+{
+"typo": "supdhero",
+"want": "superhero",
+"kind": "two"
+},
+{
+"typo": "ccustoms",
+"want": "customs",
+"kind": "double"
+},
+{
+"typo": "arbbit",
+"want": "rabbit",
+"kind": "swap"
+},
+{
+"typo": "wahle",
+"want": "whale",
+"kind": "swap"
+},
+{
+"typo": "spong",
+"want": "sponge",
+"kind": "drop"
+},
+{
+"typo": "connectiviity",
+"want": "connectivity",
+"kind": "double"
+},
+{
+"typo": "statiom",
+"want": "station",
+"kind": "near"
+},
+{
+"typo": "popsicel",
+"want": "popsicle",
+"kind": "swap"
+},
+{
+"typo": "dafodol",
+"want": "daffodil",
+"kind": "two"
+},
+{
+"typo": "ppillow",
+"want": "pillow",
+"kind": "double"
+},
+{
+"typo": "scrrwdriver",
+"want": "screwdriver",
+"kind": "near"
+},
+{
+"typo": "lannce",
+"want": "lance",
+"kind": "double"
+},
+{
+"typo": "pienapple",
+"want": "pineapple",
+"kind": "swap"
+},
+{
+"typo": "chhicken",
+"want": "chicken",
+"kind": "double"
+},
+{
+"typo": "alond",
+"want": "almond",
+"kind": "drop"
+},
+{
+"typo": "syring",
+"want": "syringe",
+"kind": "drop"
+},
+{
+"typo": "ppmegranate",
+"want": "pomegranate",
+"kind": "near"
+},
+{
+"typo": "blim",
+"want": "blimp",
+"kind": "drop"
+},
+{
+"typo": "blleed",
+"want": "bleed",
+"kind": "double"
+},
+{
+"typo": "feductible",
+"want": "deductible",
+"kind": "near"
+},
+{
+"typo": "arriw",
+"want": "arrow",
+"kind": "near"
+},
+{
+"typo": "sgrainer",
+"want": "strainer",
+"kind": "near"
+},
+{
+"typo": "keybard",
+"want": "keyboard",
+"kind": "drop"
+},
+{
+"typo": "lfoor",
+"want": "floor",
+"kind": "swap"
+},
+{
+"typo": "mushrokm",
+"want": "mushroom",
+"kind": "near"
+},
+{
+"typo": "deitions",
+"want": "editions",
+"kind": "swap"
+},
+{
+"typo": "freeser",
+"want": "freezer",
+"kind": "near"
+},
+{
+"typo": "mcirowave",
+"want": "microwave",
+"kind": "swap"
+},
+{
+"typo": "uuptake",
+"want": "uptake",
+"kind": "double"
+},
+{
+"typo": "volano",
+"want": "volcano",
+"kind": "drop"
+},
+{
+"typo": "leoprad",
+"want": "leopard",
+"kind": "swap"
+},
+{
+"typo": "canndle",
+"want": "candle",
+"kind": "double"
+},
+{
+"typo": "grranola",
+"want": "granola",
+"kind": "double"
+},
+{
+"typo": "bulbb",
+"want": "bulb",
+"kind": "double"
+},
+{
+"typo": "aindowsill",
+"want": "windowsill",
+"kind": "near"
+},
+{
+"typo": "prairir",
+"want": "prairie",
+"kind": "near"
+},
+{
+"typo": "highlgihter",
+"want": "highlighter",
+"kind": "swap"
+},
+{
+"typo": "unprecedetned",
+"want": "unprecedented",
+"kind": "swap"
+},
+{
+"typo": "artostic",
+"want": "artistic",
+"kind": "near"
+},
+{
+"typo": "tenniis",
+"want": "tennis",
+"kind": "double"
+},
+{
+"typo": "popocrn",
+"want": "popcorn",
+"kind": "swap"
+},
+{
+"typo": "churc",
+"want": "church",
+"kind": "drop"
+},
+{
+"typo": "prxnip",
+"want": "parsnip",
+"kind": "two"
+},
+{
+"typo": "sleev",
+"want": "sleeve",
+"kind": "drop"
+},
+{
+"typo": "tatr",
+"want": "tart",
+"kind": "swap"
+},
+{
+"typo": "ineradtions",
+"want": "interactions",
+"kind": "two"
+},
+{
+"typo": "sdean",
+"want": "sedan",
+"kind": "swap"
+},
+{
+"typo": "pickc",
+"want": "picked",
+"kind": "two"
+},
+{
+"typo": "silifon",
+"want": "silicon",
+"kind": "near"
+},
+{
+"typo": "thumbgack",
+"want": "thumbtack",
+"kind": "near"
+},
+{
+"typo": "accompay",
+"want": "accompany",
+"kind": "drop"
+},
+{
+"typo": "damel",
+"want": "camel",
+"kind": "near"
+},
+{
+"typo": "cooar",
+"want": "collar",
+"kind": "two"
+},
+{
+"typo": "naachos",
+"want": "nachos",
+"kind": "double"
+},
+{
+"typo": "pisachio",
+"want": "pistachio",
+"kind": "drop"
+},
+{
+"typo": "townshpi",
+"want": "township",
+"kind": "swap"
+},
+{
+"typo": "rattleesnake",
+"want": "rattlesnake",
+"kind": "double"
+},
+{
+"typo": "ttorch",
+"want": "torch",
+"kind": "double"
+},
+{
+"typo": "saksa",
+"want": "salsa",
+"kind": "near"
+},
+{
+"typo": "farrther",
+"want": "farther",
+"kind": "double"
+},
+{
+"typo": "andrqs",
+"want": "andrews",
+"kind": "two"
+},
+{
+"typo": "suprpessant",
+"want": "suppressant",
+"kind": "swap"
+},
+{
+"typo": "catus",
+"want": "cactus",
+"kind": "drop"
+},
+{
+"typo": "chandellier",
+"want": "chandelier",
+"kind": "double"
+},
+{
+"typo": "tidde",
+"want": "tide",
+"kind": "double"
+},
+{
+"typo": "rubebrband",
+"want": "rubberband",
+"kind": "swap"
+},
+{
+"typo": "skincre",
+"want": "skincare",
+"kind": "drop"
+},
+{
+"typo": "enginne",
+"want": "engine",
+"kind": "double"
+},
+{
+"typo": "ssmoke",
+"want": "smoke",
+"kind": "double"
+},
+{
+"typo": "rejpes",
+"want": "recipes",
+"kind": "two"
+},
+{
+"typo": "sapmon",
+"want": "salmon",
+"kind": "near"
+},
+{
+"typo": "eyyelash",
+"want": "eyelash",
+"kind": "double"
+},
+{
+"typo": "bmob",
+"want": "bomb",
+"kind": "swap"
+},
+{
+"typo": "piget",
+"want": "piglet",
+"kind": "drop"
+},
+{
+"typo": "hazelnt",
+"want": "hazelnut",
+"kind": "drop"
+},
+{
+"typo": "ffirefighter",
+"want": "firefighter",
+"kind": "double"
+},
+{
+"typo": "cyclome",
+"want": "cyclone",
+"kind": "near"
+},
+{
+"typo": "pilof",
+"want": "pilot",
+"kind": "near"
+},
+{
+"typo": "rbother",
+"want": "brother",
+"kind": "swap"
+},
+{
+"typo": "carnberry",
+"want": "cranberry",
+"kind": "swap"
+},
+{
+"typo": "dreek",
+"want": "creek",
+"kind": "near"
+},
+{
+"typo": "accorn",
+"want": "acorn",
+"kind": "double"
+},
+{
+"typo": "selvws",
+"want": "shelves",
+"kind": "two"
+},
+{
+"typo": "unierse",
+"want": "universe",
+"kind": "drop"
+},
+{
+"typo": "wrisst",
+"want": "wrist",
+"kind": "double"
+},
+{
+"typo": "deks",
+"want": "desk",
+"kind": "swap"
+},
+{
+"typo": "picklee",
+"want": "pickle",
+"kind": "double"
+},
+{
+"typo": "posym",
+"want": "possum",
+"kind": "two"
+},
+{
+"typo": "imagoning",
+"want": "imagining",
+"kind": "near"
+},
+{
+"typo": "yyak",
+"want": "yak",
+"kind": "double"
+},
+{
+"typo": "hoodei",
+"want": "hoodie",
+"kind": "swap"
+},
+{
+"typo": "equiments",
+"want": "equipments",
+"kind": "drop"
+},
+{
+"typo": "eraaser",
+"want": "eraser",
+"kind": "double"
+},
+{
+"typo": "mmoth",
+"want": "moth",
+"kind": "double"
+},
+{
+"typo": "interruptef",
+"want": "interrupted",
+"kind": "near"
+},
+{
+"typo": "fiiction",
+"want": "fiction",
+"kind": "double"
+},
+{
+"typo": "lurkng",
+"want": "lurking",
+"kind": "drop"
+},
+{
+"typo": "ukkulele",
+"want": "ukulele",
+"kind": "double"
+},
+{
+"typo": "contaminats",
+"want": "contaminants",
+"kind": "drop"
+},
+{
+"typo": "kketchup",
+"want": "ketchup",
+"kind": "double"
+},
+{
+"typo": "hiar",
+"want": "hair",
+"kind": "swap"
+},
+{
+"typo": "hokup",
+"want": "hookup",
+"kind": "drop"
+},
+{
+"typo": "postcatd",
+"want": "postcard",
+"kind": "near"
+},
+{
+"typo": "roostre",
+"want": "rooster",
+"kind": "swap"
+},
+{
+"typo": "sikor",
+"want": "sailor",
+"kind": "two"
+},
+{
+"typo": "rradiator",
+"want": "radiator",
+"kind": "double"
+},
+{
+"typo": "craterr",
+"want": "crater",
+"kind": "double"
+},
+{
+"typo": "cannoh",
+"want": "cannon",
+"kind": "near"
+},
+{
+"typo": "ten",
+"want": "tent",
+"kind": "drop"
+},
+{
+"typo": "paamas",
+"want": "pajamas",
+"kind": "drop"
+},
+{
+"typo": "piccture",
+"want": "picture",
+"kind": "double"
+},
+{
+"typo": "milj",
+"want": "milk",
+"kind": "near"
+},
+{
+"typo": "lsted",
+"want": "lasted",
+"kind": "drop"
+},
+{
+"typo": "ladybiird",
+"want": "ladybird",
+"kind": "double"
+},
+{
+"typo": "sandcastlee",
+"want": "sandcastle",
+"kind": "double"
+},
+{
+"typo": "maatee",
+"want": "manatee",
+"kind": "drop"
+},
+{
+"typo": "placiing",
+"want": "placing",
+"kind": "double"
+},
+{
+"typo": "fdidge",
+"want": "fridge",
+"kind": "near"
+},
+{
+"typo": "seqer",
+"want": "skewer",
+"kind": "two"
+},
+{
+"typo": "galaxis",
+"want": "galaxies",
+"kind": "drop"
+},
+{
+"typo": "by",
+"want": "bay",
+"kind": "drop"
+},
+{
+"typo": "ccimber",
+"want": "cucumber",
+"kind": "two"
+},
+{
+"typo": "shit",
+"want": "shirt",
+"kind": "drop"
+},
+{
+"typo": "castld",
+"want": "castle",
+"kind": "near"
+},
+{
+"typo": "mustardd",
+"want": "mustard",
+"kind": "double"
+},
+{
+"typo": "pe",
+"want": "pie",
+"kind": "drop"
+},
+{
+"typo": "rhtyhm",
+"want": "rhythm",
+"kind": "swap"
+},
+{
+"typo": "laava",
+"want": "lava",
+"kind": "double"
+},
+{
+"typo": "blossm",
+"want": "blossom",
+"kind": "drop"
+},
+{
+"typo": "vineegar",
+"want": "vinegar",
+"kind": "double"
+},
+{
+"typo": "bakset",
+"want": "basket",
+"kind": "swap"
+},
+{
+"typo": "mmargarine",
+"want": "margarine",
+"kind": "double"
+},
+{
+"typo": "flucyations",
+"want": "fluctuations",
+"kind": "two"
+},
+{
+"typo": "xylophonne",
+"want": "xylophone",
+"kind": "double"
+},
+{
+"typo": "cllogged",
+"want": "clogged",
+"kind": "double"
+},
+{
+"typo": "motivatio",
+"want": "motivation",
+"kind": "drop"
+},
+{
+"typo": "zebr",
+"want": "zebra",
+"kind": "drop"
+},
+{
+"typo": "mintainkng",
+"want": "maintaining",
+"kind": "two"
+},
+{
+"typo": "ssymbols",
+"want": "symbols",
+"kind": "double"
+},
+{
+"typo": "xleeve",
+"want": "sleeve",
+"kind": "near"
+},
+{
+"typo": "ceek",
+"want": "creek",
+"kind": "drop"
+},
+{
+"typo": "windmol",
+"want": "windmill",
+"kind": "two"
+},
+{
+"typo": "prinetr",
+"want": "printer",
+"kind": "swap"
+},
+{
+"typo": "freeet",
+"want": "freezer",
+"kind": "two"
+},
+{
+"typo": "hospita",
+"want": "hospital",
+"kind": "drop"
+},
+{
+"typo": "oyjamas",
+"want": "pyjamas",
+"kind": "near"
+},
+{
+"typo": "carrriage",
+"want": "carriage",
+"kind": "double"
+},
+{
+"typo": "socccer",
+"want": "soccer",
+"kind": "double"
+},
+{
+"typo": "barnscle",
+"want": "barnacle",
+"kind": "near"
+},
+{
+"typo": "faify",
+"want": "fairy",
+"kind": "near"
+},
+{
+"typo": "vegetwble",
+"want": "vegetable",
+"kind": "near"
+},
+{
+"typo": "directpry",
+"want": "directory",
+"kind": "near"
+},
+{
+"typo": "rxiator",
+"want": "radiator",
+"kind": "two"
+},
+{
+"typo": "magciian",
+"want": "magician",
+"kind": "swap"
+},
+{
+"typo": "saalsa",
+"want": "salsa",
+"kind": "double"
+},
+{
+"typo": "toaet",
+"want": "toast",
+"kind": "near"
+},
+{
+"typo": "bluebelll",
+"want": "bluebell",
+"kind": "double"
+},
+{
+"typo": "warinngs",
+"want": "warnings",
+"kind": "swap"
+},
+{
+"typo": "mirkr",
+"want": "mirror",
+"kind": "two"
+},
+{
+"typo": "icebeeg",
+"want": "iceberg",
+"kind": "near"
+},
+{
+"typo": "helicoyer",
+"want": "helicopter",
+"kind": "two"
+},
+{
+"typo": "diasdvantaged",
+"want": "disadvantaged",
+"kind": "swap"
+},
+{
+"typo": "basetvall",
+"want": "basketball",
+"kind": "two"
+},
+{
+"typo": "henn",
+"want": "hen",
+"kind": "double"
+},
+{
+"typo": "thrille",
+"want": "thriller",
+"kind": "drop"
+},
+{
+"typo": "montzin",
+"want": "mountain",
+"kind": "two"
+},
+{
+"typo": "painnting",
+"want": "painting",
+"kind": "double"
+},
+{
+"typo": "cabate",
+"want": "cabbage",
+"kind": "two"
+},
+{
+"typo": "ztatue",
+"want": "statue",
+"kind": "near"
+},
+{
+"typo": "atble",
+"want": "table",
+"kind": "swap"
+},
+{
+"typo": "mattrdss",
+"want": "mattress",
+"kind": "near"
+},
+{
+"typo": "horion",
+"want": "horizon",
+"kind": "drop"
+},
+{
+"typo": "microphon",
+"want": "microphone",
+"kind": "drop"
+},
+{
+"typo": "dayhs",
+"want": "deaths",
+"kind": "two"
+},
+{
+"typo": "isnerts",
+"want": "inserts",
+"kind": "swap"
+},
+{
+"typo": "slmln",
+"want": "salmon",
+"kind": "two"
+},
+{
+"typo": "octobe",
+"want": "october",
+"kind": "drop"
+},
+{
+"typo": "edsks",
+"want": "desks",
+"kind": "swap"
+},
+{
+"typo": "lepperoni",
+"want": "pepperoni",
+"kind": "near"
+},
+{
+"typo": "wheelnarrow",
+"want": "wheelbarrow",
+"kind": "near"
+},
+{
+"typo": "ecuaodr",
+"want": "ecuador",
+"kind": "swap"
+},
+{
+"typo": "birdhluse",
+"want": "birdhouse",
+"kind": "near"
+},
+{
+"typo": "raing",
+"want": "racing",
+"kind": "drop"
+},
+{
+"typo": "screenss",
+"want": "screens",
+"kind": "double"
+},
+{
+"typo": "glaxses",
+"want": "glasses",
+"kind": "near"
+},
+{
+"typo": "sunliwer",
+"want": "sunflower",
+"kind": "two"
+},
+{
+"typo": "emdal",
+"want": "medal",
+"kind": "swap"
+},
+{
+"typo": "ebar",
+"want": "bear",
+"kind": "swap"
+},
+{
+"typo": "brushh",
+"want": "brush",
+"kind": "double"
+},
+{
+"typo": "andew",
+"want": "andrew",
+"kind": "drop"
+},
+{
+"typo": "cagge",
+"want": "cage",
+"kind": "double"
+},
+{
+"typo": "pickd",
+"want": "picked",
+"kind": "drop"
+},
+{
+"typo": "spriinkler",
+"want": "sprinkler",
+"kind": "double"
+},
+{
+"typo": "sunshhine",
+"want": "sunshine",
+"kind": "double"
+},
+{
+"typo": "mardh",
+"want": "marsh",
+"kind": "near"
+},
+{
+"typo": "fairh",
+"want": "fairly",
+"kind": "two"
+},
+{
+"typo": "scopiom",
+"want": "scorpion",
+"kind": "two"
+},
+{
+"typo": "vsitirs",
+"want": "visitors",
+"kind": "two"
+},
+{
+"typo": "tomat",
+"want": "tomato",
+"kind": "drop"
+},
+{
+"typo": "cyclung",
+"want": "cycling",
+"kind": "near"
+},
+{
+"typo": "rloor",
+"want": "floor",
+"kind": "near"
+},
+{
+"typo": "bpldozer",
+"want": "bulldozer",
+"kind": "two"
+},
+{
+"typo": "suppressnt",
+"want": "suppressant",
+"kind": "drop"
+},
+{
+"typo": "ambulwnce",
+"want": "ambulance",
+"kind": "near"
+},
+{
+"typo": "poodl",
+"want": "poodle",
+"kind": "drop"
+},
+{
+"typo": "tlks",
+"want": "talks",
+"kind": "drop"
+},
+{
+"typo": "silboat",
+"want": "sailboat",
+"kind": "drop"
+},
+{
+"typo": "hosue",
+"want": "house",
+"kind": "swap"
+},
+{
+"typo": "poto",
+"want": "photo",
+"kind": "drop"
+},
+{
+"typo": "aaxe",
+"want": "axe",
+"kind": "double"
+},
+{
+"typo": "bwl",
+"want": "bowl",
+"kind": "drop"
+},
+{
+"typo": "bborne",
+"want": "borne",
+"kind": "double"
+},
+{
+"typo": "pimeapple",
+"want": "pineapple",
+"kind": "near"
+},
+{
+"typo": "conveert",
+"want": "convert",
+"kind": "double"
+},
+{
+"typo": "mosqutio",
+"want": "mosquito",
+"kind": "swap"
+},
+{
+"typo": "toamto",
+"want": "tomato",
+"kind": "swap"
+},
+{
+"typo": "stvoe",
+"want": "stove",
+"kind": "swap"
+},
+{
+"typo": "rianbow",
+"want": "rainbow",
+"kind": "swap"
+},
+{
+"typo": "pupy",
+"want": "puppy",
+"kind": "drop"
+},
+{
+"typo": "huumans",
+"want": "humans",
+"kind": "double"
+},
+{
+"typo": "octopjs",
+"want": "octopus",
+"kind": "near"
+},
+{
+"typo": "unbiaseed",
+"want": "unbiased",
+"kind": "double"
+},
+{
+"typo": "ckmb",
+"want": "comb",
+"kind": "near"
+},
+{
+"typo": "sinavh",
+"want": "spinach",
+"kind": "two"
+},
+{
+"typo": "gorehead",
+"want": "forehead",
+"kind": "near"
+},
+{
+"typo": "jlelybean",
+"want": "jellybean",
+"kind": "swap"
+},
+{
+"typo": "eheel",
+"want": "wheel",
+"kind": "near"
+},
+{
+"typo": "cooperste",
+"want": "cooperate",
+"kind": "near"
+},
+{
+"typo": "cutsoms",
+"want": "customs",
+"kind": "swap"
+},
+{
+"typo": "ffries",
+"want": "fries",
+"kind": "double"
+},
+{
+"typo": "budgei",
+"want": "budgie",
+"kind": "swap"
+},
+{
+"typo": "wiych",
+"want": "witch",
+"kind": "near"
+},
+{
+"typo": "macaronni",
+"want": "macaroni",
+"kind": "double"
+},
+{
+"typo": "diabets",
+"want": "diabetes",
+"kind": "drop"
+},
+{
+"typo": "hself",
+"want": "shelf",
+"kind": "swap"
+},
+{
+"typo": "amsculinity",
+"want": "masculinity",
+"kind": "swap"
+},
+{
+"typo": "bredstuck",
+"want": "breadstick",
+"kind": "two"
+},
+{
+"typo": "abafross",
+"want": "albatross",
+"kind": "two"
+},
+{
+"typo": "spinac",
+"want": "spinach",
+"kind": "drop"
+},
+{
+"typo": "zpiper",
+"want": "zipper",
+"kind": "swap"
+},
+{
+"typo": "friework",
+"want": "firework",
+"kind": "swap"
+},
+{
+"typo": "partrideg",
+"want": "partridge",
+"kind": "swap"
+},
+{
+"typo": "postt",
+"want": "poster",
+"kind": "two"
+},
+{
+"typo": "fraksd",
+"want": "freaked",
+"kind": "two"
+},
+{
+"typo": "swimkng",
+"want": "swimming",
+"kind": "two"
+},
+{
+"typo": "trbunr",
+"want": "tribune",
+"kind": "two"
+},
+{
+"typo": "spder",
+"want": "spider",
+"kind": "drop"
+},
+{
+"typo": "lssoj",
+"want": "lesson",
+"kind": "two"
+},
+{
+"typo": "crystall",
+"want": "crystal",
+"kind": "double"
+},
+{
+"typo": "diaabetes",
+"want": "diabetes",
+"kind": "double"
+},
+{
+"typo": "infoking",
+"want": "informing",
+"kind": "two"
+},
+{
+"typo": "innofate",
+"want": "innovate",
+"kind": "near"
+},
+{
+"typo": "sivek",
+"want": "swivel",
+"kind": "two"
+},
+{
+"typo": "bloiwng",
+"want": "blowing",
+"kind": "swap"
+},
+{
+"typo": "vaildity",
+"want": "validity",
+"kind": "swap"
+},
+{
+"typo": "icebeg",
+"want": "iceberg",
+"kind": "drop"
+},
+{
+"typo": "fecne",
+"want": "fence",
+"kind": "swap"
+},
+{
+"typo": "sandwitch",
+"want": "sandwich",
+"kind": "common"
+},
+{
+"typo": "waterall",
+"want": "waterfall",
+"kind": "drop"
+},
+{
+"typo": "croal",
+"want": "coral",
+"kind": "swap"
+},
+{
+"typo": "ardio",
+"want": "radio",
+"kind": "swap"
+},
+{
+"typo": "pecnil",
+"want": "pencil",
+"kind": "swap"
+},
+{
+"typo": "parawites",
+"want": "parasites",
+"kind": "near"
+},
+{
+"typo": "aubergiine",
+"want": "aubergine",
+"kind": "double"
+},
+{
+"typo": "stiker",
+"want": "sticker",
+"kind": "drop"
+},
+{
+"typo": "epaborate",
+"want": "elaborate",
+"kind": "near"
+},
+{
+"typo": "justache",
+"want": "mustache",
+"kind": "near"
+},
+{
+"typo": "ssedan",
+"want": "sedan",
+"kind": "double"
+},
+{
+"typo": "candh",
+"want": "candy",
+"kind": "near"
+},
+{
+"typo": "jydge",
+"want": "judge",
+"kind": "near"
+},
+{
+"typo": "costme",
+"want": "costume",
+"kind": "drop"
+},
+{
+"typo": "airhip",
+"want": "airship",
+"kind": "drop"
+},
+{
+"typo": "pastsr",
+"want": "plaster",
+"kind": "two"
+},
+{
+"typo": "uge",
+"want": "urge",
+"kind": "drop"
+},
+{
+"typo": "stethosscope",
+"want": "stethoscope",
+"kind": "double"
+},
+{
+"typo": "rsotyo",
+"want": "risotto",
+"kind": "two"
+},
+{
+"typo": "sekwer",
+"want": "skewer",
+"kind": "swap"
+},
+{
+"typo": "jacakl",
+"want": "jackal",
+"kind": "swap"
+},
+{
+"typo": "lanwrn",
+"want": "lantern",
+"kind": "two"
+},
+{
+"typo": "kaayk",
+"want": "kayak",
+"kind": "swap"
+},
+{
+"typo": "hovercragt",
+"want": "hovercraft",
+"kind": "near"
+},
+{
+"typo": "puriicatjon",
+"want": "purification",
+"kind": "two"
+},
+{
+"typo": "rainow",
+"want": "rainbow",
+"kind": "drop"
+},
+{
+"typo": "ccupboard",
+"want": "cupboard",
+"kind": "double"
+},
+{
+"typo": "pancaek",
+"want": "pancake",
+"kind": "swap"
+},
+{
+"typo": "toiley",
+"want": "toilet",
+"kind": "near"
+},
+{
+"typo": "nwet",
+"want": "newt",
+"kind": "swap"
+},
+{
+"typo": "latpop",
+"want": "laptop",
+"kind": "swap"
+},
+{
+"typo": "pidr",
+"want": "pier",
+"kind": "near"
+},
+{
+"typo": "hummongbird",
+"want": "hummingbird",
+"kind": "near"
+},
+{
+"typo": "spidder",
+"want": "spider",
+"kind": "double"
+},
+{
+"typo": "lidt",
+"want": "list",
+"kind": "near"
+},
+{
+"typo": "prescchool",
+"want": "preschool",
+"kind": "double"
+},
+{
+"typo": "caamel",
+"want": "camel",
+"kind": "double"
+},
+{
+"typo": "waon",
+"want": "wagon",
+"kind": "drop"
+},
+{
+"typo": "sccooter",
+"want": "scooter",
+"kind": "double"
+},
+{
+"typo": "temlle",
+"want": "temple",
+"kind": "near"
+},
+{
+"typo": "prchestra",
+"want": "orchestra",
+"kind": "near"
+},
+{
+"typo": "airplanne",
+"want": "airplane",
+"kind": "double"
+},
+{
+"typo": "watfmelon",
+"want": "watermelon",
+"kind": "two"
+},
+{
+"typo": "arce",
+"want": "race",
+"kind": "swap"
+},
+{
+"typo": "calehdar",
+"want": "calendar",
+"kind": "near"
+},
+{
+"typo": "laptoop",
+"want": "laptop",
+"kind": "double"
+},
+{
+"typo": "birthhday",
+"want": "birthday",
+"kind": "double"
+},
+{
+"typo": "spirnkler",
+"want": "sprinkler",
+"kind": "swap"
+},
+{
+"typo": "abemone",
+"want": "anemone",
+"kind": "near"
+},
+{
+"typo": "roocket",
+"want": "rocket",
+"kind": "double"
+},
+{
+"typo": "twapot",
+"want": "teapot",
+"kind": "near"
+},
+{
+"typo": "nwchos",
+"want": "nachos",
+"kind": "near"
+},
+{
+"typo": "ramz",
+"want": "rams",
+"kind": "near"
+},
+{
+"typo": "modfy",
+"want": "modify",
+"kind": "drop"
+},
+{
+"typo": "gzelke",
+"want": "gazelle",
+"kind": "two"
+},
+{
+"typo": "ankoe",
+"want": "ankle",
+"kind": "near"
+},
+{
+"typo": "slpe",
+"want": "slope",
+"kind": "drop"
+},
+{
+"typo": "gaalaxies",
+"want": "galaxies",
+"kind": "double"
+},
+{
+"typo": "nectatine",
+"want": "nectarine",
+"kind": "near"
+},
+{
+"typo": "rion",
+"want": "iron",
+"kind": "swap"
+},
+{
+"typo": "cayght",
+"want": "caught",
+"kind": "near"
+},
+{
+"typo": "benchmraks",
+"want": "benchmarks",
+"kind": "swap"
+},
+{
+"typo": "tiire",
+"want": "tire",
+"kind": "double"
+},
+{
+"typo": "mnsger",
+"want": "monster",
+"kind": "two"
+},
+{
+"typo": "aauditor",
+"want": "auditor",
+"kind": "double"
+},
+{
+"typo": "lobsee",
+"want": "lobster",
+"kind": "two"
+},
+{
+"typo": "pappaya",
+"want": "papaya",
+"kind": "double"
+},
+{
+"typo": "wsp",
+"want": "wasp",
+"kind": "drop"
+},
+{
+"typo": "dolphi",
+"want": "dolphin",
+"kind": "drop"
+},
+{
+"typo": "stalef",
+"want": "stapler",
+"kind": "two"
+},
+{
+"typo": "upake",
+"want": "uptake",
+"kind": "drop"
+},
+{
+"typo": "acccessory",
+"want": "accessory",
+"kind": "double"
+},
+{
+"typo": "gndolq",
+"want": "gondola",
+"kind": "two"
+},
+{
+"typo": "scisors",
+"want": "scissors",
+"kind": "drop"
+},
+{
+"typo": "motorccycle",
+"want": "motorcycle",
+"kind": "double"
+},
+{
+"typo": "mouuntain",
+"want": "mountain",
+"kind": "double"
+},
+{
+"typo": "nattery",
+"want": "battery",
+"kind": "near"
+},
+{
+"typo": "spogw",
+"want": "sponge",
+"kind": "two"
+},
+{
+"typo": "moonligght",
+"want": "moonlight",
+"kind": "double"
+},
+{
+"typo": "accotdion",
+"want": "accordion",
+"kind": "near"
+},
+{
+"typo": "vcauum",
+"want": "vacuum",
+"kind": "swap"
+},
+{
+"typo": "ipllow",
+"want": "pillow",
+"kind": "swap"
+},
+{
+"typo": "couurgette",
+"want": "courgette",
+"kind": "double"
+},
+{
+"typo": "lgeo",
+"want": "lego",
+"kind": "swap"
+},
+{
+"typo": "vegae",
+"want": "vegas",
+"kind": "near"
+},
+{
+"typo": "heatre",
+"want": "heater",
+"kind": "swap"
+},
+{
+"typo": "lader",
+"want": "ladder",
+"kind": "drop"
+},
+{
+"typo": "bahtib",
+"want": "bathtub",
+"kind": "two"
+},
+{
+"typo": "troophies",
+"want": "trophies",
+"kind": "double"
+},
+{
+"typo": "evnt",
+"want": "vent",
+"kind": "swap"
+},
+{
+"typo": "oramdnt",
+"want": "ornament",
+"kind": "two"
+},
+{
+"typo": "vacjum",
+"want": "vacuum",
+"kind": "near"
+},
+{
+"typo": "symbod",
+"want": "symbols",
+"kind": "two"
+},
+{
+"typo": "snxbar",
+"want": "sandbar",
+"kind": "two"
+},
+{
+"typo": "reemodel",
+"want": "remodel",
+"kind": "double"
+},
+{
+"typo": "nneedle",
+"want": "needle",
+"kind": "double"
+},
+{
+"typo": "buttnos",
+"want": "buttons",
+"kind": "swap"
+},
+{
+"typo": "baptisk",
+"want": "baptism",
+"kind": "near"
+},
+{
+"typo": "bw",
+"want": "bow",
+"kind": "drop"
+},
+{
+"typo": "highliighter",
+"want": "highlighter",
+"kind": "double"
+},
+{
+"typo": "gumym",
+"want": "gummy",
+"kind": "swap"
+},
+{
+"typo": "parasitse",
+"want": "parasites",
+"kind": "swap"
+},
+{
+"typo": "ribik",
+"want": "rubik",
+"kind": "near"
+},
+{
+"typo": "armaidllo",
+"want": "armadillo",
+"kind": "swap"
+},
+{
+"typo": "pebpe",
+"want": "pebble",
+"kind": "two"
+},
+{
+"typo": "bardz",
+"want": "boards",
+"kind": "two"
+},
+{
+"typo": "craon",
+"want": "crayon",
+"kind": "drop"
+},
+{
+"typo": "onkon",
+"want": "onion",
+"kind": "near"
+},
+{
+"typo": "smoothl",
+"want": "smoothly",
+"kind": "drop"
+},
+{
+"typo": "lpatypus",
+"want": "platypus",
+"kind": "swap"
+},
+{
+"typo": "aaccent",
+"want": "accent",
+"kind": "double"
+},
+{
+"typo": "donkee",
+"want": "donkey",
+"kind": "common"
+},
+{
+"typo": "casseroe",
+"want": "casserole",
+"kind": "drop"
+},
+{
+"typo": "skiiing",
+"want": "skiing",
+"kind": "double"
+},
+{
+"typo": "atttic",
+"want": "attic",
+"kind": "double"
+},
+{
+"typo": "dustan",
+"want": "dustpan",
+"kind": "drop"
+},
+{
+"typo": "spellng",
+"want": "spelling",
+"kind": "drop"
+},
+{
+"typo": "gooose",
+"want": "goose",
+"kind": "double"
+},
+{
+"typo": "kehel",
+"want": "kennel",
+"kind": "two"
+},
+{
+"typo": "paintrbush",
+"want": "paintbrush",
+"kind": "swap"
+},
+{
+"typo": "wolt",
+"want": "wolf",
+"kind": "near"
+},
+{
+"typo": "poitucians",
+"want": "politicians",
+"kind": "two"
+},
+{
+"typo": "cinstellation",
+"want": "constellation",
+"kind": "near"
+},
+{
+"typo": "pi",
+"want": "pig",
+"kind": "drop"
+},
+{
+"typo": "loklies",
+"want": "lollies",
+"kind": "near"
+},
+{
+"typo": "trafric",
+"want": "traffic",
+"kind": "near"
+},
+{
+"typo": "saani",
+"want": "salami",
+"kind": "two"
+},
+{
+"typo": "thdrmos",
+"want": "thermos",
+"kind": "near"
+},
+{
+"typo": "raake",
+"want": "rake",
+"kind": "double"
+},
+{
+"typo": "rockpoool",
+"want": "rockpool",
+"kind": "double"
+},
+{
+"typo": "diabeets",
+"want": "diabetes",
+"kind": "swap"
+},
+{
+"typo": "avalacnhe",
+"want": "avalanche",
+"kind": "swap"
+},
+{
+"typo": "pillocwase",
+"want": "pillowcase",
+"kind": "swap"
+},
+{
+"typo": "ghhana",
+"want": "ghana",
+"kind": "double"
+},
+{
+"typo": "vesst",
+"want": "vest",
+"kind": "double"
+},
+{
+"typo": "racerack",
+"want": "racetrack",
+"kind": "drop"
+},
+{
+"typo": "spanidh",
+"want": "spanish",
+"kind": "near"
+},
+{
+"typo": "snke",
+"want": "snake",
+"kind": "drop"
+},
+{
+"typo": "tornaddo",
+"want": "tornado",
+"kind": "double"
+},
+{
+"typo": "sunhsine",
+"want": "sunshine",
+"kind": "swap"
+},
+{
+"typo": "pddinv",
+"want": "pudding",
+"kind": "two"
+},
+{
+"typo": "scohe",
+"want": "scone",
+"kind": "near"
+},
+{
+"typo": "padlok",
+"want": "padlock",
+"kind": "drop"
+},
+{
+"typo": "donnuts",
+"want": "donuts",
+"kind": "double"
+},
+{
+"typo": "trukc",
+"want": "truck",
+"kind": "swap"
+},
+{
+"typo": "seaglul",
+"want": "seagull",
+"kind": "swap"
+},
+{
+"typo": "snowlaje",
+"want": "snowflake",
+"kind": "two"
+},
+{
+"typo": "marshmalkow",
+"want": "marshmallow",
+"kind": "near"
+},
+{
+"typo": "fridg",
+"want": "fridge",
+"kind": "drop"
+},
+{
+"typo": "evacuatoin",
+"want": "evacuation",
+"kind": "swap"
+},
+{
+"typo": "sanndal",
+"want": "sandal",
+"kind": "double"
+},
+{
+"typo": "conenctivity",
+"want": "connectivity",
+"kind": "swap"
+},
+{
+"typo": "beacy",
+"want": "beach",
+"kind": "near"
+},
+{
+"typo": "slmon",
+"want": "salmon",
+"kind": "drop"
+},
+{
+"typo": "possesisons",
+"want": "possessions",
+"kind": "swap"
+},
+{
+"typo": "hqm",
+"want": "ham",
+"kind": "near"
+},
+{
+"typo": "socce",
+"want": "soccer",
+"kind": "drop"
+},
+{
+"typo": "blvony",
+"want": "balcony",
+"kind": "two"
+},
+{
+"typo": "goorge",
+"want": "gorge",
+"kind": "double"
+},
+{
+"typo": "epotlight",
+"want": "spotlight",
+"kind": "near"
+},
+{
+"typo": "aporn",
+"want": "apron",
+"kind": "swap"
+},
+{
+"typo": "niforming",
+"want": "informing",
+"kind": "swap"
+},
+{
+"typo": "skni",
+"want": "skin",
+"kind": "swap"
+},
+{
+"typo": "founr",
+"want": "found",
+"kind": "near"
+},
+{
+"typo": "astronuat",
+"want": "astronaut",
+"kind": "swap"
+},
+{
+"typo": "palzce",
+"want": "palace",
+"kind": "near"
+},
+{
+"typo": "histtorian",
+"want": "historian",
+"kind": "double"
+},
+{
+"typo": "srobet",
+"want": "sorbet",
+"kind": "swap"
+},
+{
+"typo": "stramlined",
+"want": "streamlined",
+"kind": "two"
+},
+{
+"typo": "pantrry",
+"want": "pantry",
+"kind": "double"
+},
+{
+"typo": "antetaer",
+"want": "anteater",
+"kind": "swap"
+},
+{
+"typo": "kouth",
+"want": "mouth",
+"kind": "near"
+},
+{
+"typo": "frab",
+"want": "crab",
+"kind": "near"
+},
+{
+"typo": "rfiend",
+"want": "friend",
+"kind": "swap"
+},
+{
+"typo": "volluntary",
+"want": "voluntary",
+"kind": "double"
+},
+{
+"typo": "chhopsticks",
+"want": "chopsticks",
+"kind": "double"
+},
+{
+"typo": "strawberrt",
+"want": "strawberry",
+"kind": "near"
+},
+{
+"typo": "townsip",
+"want": "township",
+"kind": "drop"
+},
+{
+"typo": "babono",
+"want": "baboon",
+"kind": "swap"
+},
+{
+"typo": "enst",
+"want": "nest",
+"kind": "swap"
+},
+{
+"typo": "kebqb",
+"want": "kebab",
+"kind": "near"
+},
+{
+"typo": "steo",
+"want": "step",
+"kind": "near"
+},
+{
+"typo": "pillo",
+"want": "pillow",
+"kind": "drop"
+},
+{
+"typo": "flamongo",
+"want": "flamingo",
+"kind": "near"
+},
+{
+"typo": "helpping",
+"want": "helping",
+"kind": "double"
+},
+{
+"typo": "puddel",
+"want": "puddle",
+"kind": "swap"
+},
+{
+"typo": "specrql",
+"want": "spectral",
+"kind": "two"
+},
+{
+"typo": "bearung",
+"want": "bearing",
+"kind": "near"
+},
+{
+"typo": "manganesse",
+"want": "manganese",
+"kind": "double"
+},
+{
+"typo": "mewrkat",
+"want": "meerkat",
+"kind": "near"
+},
+{
+"typo": "mmoon",
+"want": "moon",
+"kind": "double"
+},
+{
+"typo": "profoundd",
+"want": "profound",
+"kind": "double"
+},
+{
+"typo": "piot",
+"want": "pilot",
+"kind": "drop"
+},
+{
+"typo": "doughunt",
+"want": "doughnut",
+"kind": "swap"
+},
+{
+"typo": "leemur",
+"want": "lemur",
+"kind": "double"
+},
+{
+"typo": "seeagull",
+"want": "seagull",
+"kind": "double"
+},
+{
+"typo": "pnfry",
+"want": "pantry",
+"kind": "two"
+},
+{
+"typo": "pillwcase",
+"want": "pillowcase",
+"kind": "two"
+},
+{
+"typo": "cinvert",
+"want": "convert",
+"kind": "near"
+},
+{
+"typo": "ggalvanized",
+"want": "galvanized",
+"kind": "double"
+},
+{
+"typo": "pierr",
+"want": "pier",
+"kind": "double"
+},
+{
+"typo": "badmiinton",
+"want": "badminton",
+"kind": "double"
+},
+{
+"typo": "peacockk",
+"want": "peacock",
+"kind": "double"
+},
+{
+"typo": "fosisl",
+"want": "fossil",
+"kind": "swap"
+},
+{
+"typo": "ceiiling",
+"want": "ceiling",
+"kind": "double"
+},
+{
+"typo": "plastre",
+"want": "plaster",
+"kind": "swap"
+},
+{
+"typo": "sskull",
+"want": "skull",
+"kind": "double"
+},
+{
+"typo": "sanbdar",
+"want": "sandbar",
+"kind": "swap"
+},
+{
+"typo": "scalpop",
+"want": "scallop",
+"kind": "near"
+},
+{
+"typo": "baaguette",
+"want": "baguette",
+"kind": "double"
+},
+{
+"typo": "betle",
+"want": "beetle",
+"kind": "drop"
+},
+{
+"typo": "absketball",
+"want": "basketball",
+"kind": "swap"
+},
+{
+"typo": "plaane",
+"want": "plane",
+"kind": "double"
+},
+{
+"typo": "satellit",
+"want": "satellite",
+"kind": "drop"
+},
+{
+"typo": "adwn",
+"want": "dawn",
+"kind": "swap"
+},
+{
+"typo": "dentisy",
+"want": "dentist",
+"kind": "near"
+},
+{
+"typo": "liazrd",
+"want": "lizard",
+"kind": "swap"
+},
+{
+"typo": "elepahnt",
+"want": "elephant",
+"kind": "swap"
+},
+{
+"typo": "arrwo",
+"want": "arrow",
+"kind": "swap"
+},
+{
+"typo": "turtel",
+"want": "turtle",
+"kind": "common"
+},
+{
+"typo": "eyefow",
+"want": "eyebrow",
+"kind": "two"
+},
+{
+"typo": "girafffe",
+"want": "giraffe",
+"kind": "double"
+},
+{
+"typo": "rooth",
+"want": "tooth",
+"kind": "near"
+},
+{
+"typo": "rdagonfly",
+"want": "dragonfly",
+"kind": "swap"
+},
+{
+"typo": "detsctive",
+"want": "detective",
+"kind": "near"
+},
+{
+"typo": "aplhabet",
+"want": "alphabet",
+"kind": "swap"
+},
+{
+"typo": "pegnuin",
+"want": "penguin",
+"kind": "swap"
+},
+{
+"typo": "clcukator",
+"want": "calculator",
+"kind": "two"
+},
+{
+"typo": "tramkline",
+"want": "trampoline",
+"kind": "two"
+},
+{
+"typo": "potat",
+"want": "potato",
+"kind": "drop"
+},
+{
+"typo": "raetfack",
+"want": "racetrack",
+"kind": "two"
+},
+{
+"typo": "sarrcrow",
+"want": "scarecrow",
+"kind": "two"
+},
+{
+"typo": "paloxk",
+"want": "padlock",
+"kind": "two"
+},
+{
+"typo": "tpiped",
+"want": "tipped",
+"kind": "swap"
+},
+{
+"typo": "afucet",
+"want": "faucet",
+"kind": "swap"
+},
+{
+"typo": "fherry",
+"want": "cherry",
+"kind": "near"
+},
+{
+"typo": "hurricain",
+"want": "hurricane",
+"kind": "common"
+},
+{
+"typo": "pufifn",
+"want": "puffin",
+"kind": "swap"
+},
+{
+"typo": "seeesaw",
+"want": "seesaw",
+"kind": "double"
+},
+{
+"typo": "pigglet",
+"want": "piglet",
+"kind": "double"
+},
+{
+"typo": "bfook",
+"want": "brook",
+"kind": "near"
+},
+{
+"typo": "parachutte",
+"want": "parachute",
+"kind": "double"
+},
+{
+"typo": "caave",
+"want": "cave",
+"kind": "double"
+},
+{
+"typo": "craetr",
+"want": "crater",
+"kind": "swap"
+},
+{
+"typo": "vnaessa",
+"want": "vanessa",
+"kind": "swap"
+},
+{
+"typo": "seguol",
+"want": "seagull",
+"kind": "two"
+},
+{
+"typo": "ppan",
+"want": "pan",
+"kind": "double"
+},
+{
+"typo": "mothre",
+"want": "mother",
+"kind": "swap"
+},
+{
+"typo": "vhef",
+"want": "chef",
+"kind": "near"
+},
+{
+"typo": "plaofvs",
+"want": "playoffs",
+"kind": "two"
+},
+{
+"typo": "cocnut",
+"want": "coconut",
+"kind": "drop"
+},
+{
+"typo": "ferrst",
+"want": "ferret",
+"kind": "near"
+},
+{
+"typo": "dimojd",
+"want": "diamond",
+"kind": "two"
+},
+{
+"typo": "hheron",
+"want": "heron",
+"kind": "double"
+},
+{
+"typo": "idshwasher",
+"want": "dishwasher",
+"kind": "swap"
+},
+{
+"typo": "forrest",
+"want": "forest",
+"kind": "double"
+},
+{
+"typo": "tricycpe",
+"want": "tricycle",
+"kind": "near"
+},
+{
+"typo": "reggistering",
+"want": "registering",
+"kind": "double"
+},
+{
+"typo": "bnanw",
+"want": "banana",
+"kind": "two"
+},
+{
+"typo": "glvoe",
+"want": "glove",
+"kind": "swap"
+},
+{
+"typo": "crissant",
+"want": "croissant",
+"kind": "drop"
+},
+{
+"typo": "parrcel",
+"want": "parcel",
+"kind": "double"
+},
+{
+"typo": "ambualnce",
+"want": "ambulance",
+"kind": "swap"
+},
+{
+"typo": "seadline",
+"want": "deadline",
+"kind": "near"
+},
+{
+"typo": "plmu",
+"want": "plum",
+"kind": "swap"
+},
+{
+"typo": "surfbord",
+"want": "surfboard",
+"kind": "drop"
+},
+{
+"typo": "shaow",
+"want": "shadow",
+"kind": "drop"
+},
+{
+"typo": "identificatioon",
+"want": "identification",
+"kind": "double"
+},
+{
+"typo": "ccowboy",
+"want": "cowboy",
+"kind": "double"
+},
+{
+"typo": "cbale",
+"want": "cable",
+"kind": "swap"
+},
+{
+"typo": "duxtbin",
+"want": "dustbin",
+"kind": "near"
+},
+{
+"typo": "aalloy",
+"want": "alloy",
+"kind": "double"
+},
+{
+"typo": "anres",
+"want": "andrew",
+"kind": "two"
+},
+{
+"typo": "ssprout",
+"want": "sprout",
+"kind": "double"
+},
+{
+"typo": "wresling",
+"want": "wrestling",
+"kind": "drop"
+},
+{
+"typo": "udsk",
+"want": "dusk",
+"kind": "swap"
+},
+{
+"typo": "zhop",
+"want": "shop",
+"kind": "near"
+},
+{
+"typo": "hhazelnut",
+"want": "hazelnut",
+"kind": "double"
+},
+{
+"typo": "totrilla",
+"want": "tortilla",
+"kind": "swap"
+},
+{
+"typo": "pupppet",
+"want": "puppet",
+"kind": "double"
+},
+{
+"typo": "puddig",
+"want": "pudding",
+"kind": "drop"
+},
+{
+"typo": "waasher",
+"want": "washer",
+"kind": "double"
+},
+{
+"typo": "eclipae",
+"want": "eclipse",
+"kind": "near"
+},
+{
+"typo": "noss",
+"want": "moss",
+"kind": "near"
+},
+{
+"typo": "insipred",
+"want": "inspired",
+"kind": "swap"
+},
+{
+"typo": "boyy",
+"want": "boy",
+"kind": "double"
+},
+{
+"typo": "lettucce",
+"want": "lettuce",
+"kind": "double"
+},
+{
+"typo": "accodrion",
+"want": "accordion",
+"kind": "swap"
+},
+{
+"typo": "raavioli",
+"want": "ravioli",
+"kind": "double"
+},
+{
+"typo": "telescoep",
+"want": "telescope",
+"kind": "swap"
+},
+{
+"typo": "sala",
+"want": "salad",
+"kind": "drop"
+},
+{
+"typo": "disabbility",
+"want": "disability",
+"kind": "double"
+},
+{
+"typo": "cheteah",
+"want": "cheetah",
+"kind": "swap"
+},
+{
+"typo": "resks",
+"want": "desks",
+"kind": "near"
+},
+{
+"typo": "parrsnip",
+"want": "parsnip",
+"kind": "double"
+},
+{
+"typo": "pkllow",
+"want": "pillow",
+"kind": "near"
+},
+{
+"typo": "bdar",
+"want": "bear",
+"kind": "near"
+},
+{
+"typo": "shaek",
+"want": "shark",
+"kind": "near"
+},
+{
+"typo": "roim",
+"want": "room",
+"kind": "near"
+},
+{
+"typo": "coander",
+"want": "colander",
+"kind": "drop"
+},
+{
+"typo": "ba",
+"want": "bag",
+"kind": "drop"
+},
+{
+"typo": "rafy",
+"want": "raft",
+"kind": "near"
+},
+{
+"typo": "dooll",
+"want": "doll",
+"kind": "double"
+},
+{
+"typo": "intellectuaal",
+"want": "intellectual",
+"kind": "double"
+},
+{
+"typo": "clwnfish",
+"want": "clownfish",
+"kind": "drop"
+},
+{
+"typo": "syeup",
+"want": "syrup",
+"kind": "near"
+},
+{
+"typo": "firefihter",
+"want": "firefighter",
+"kind": "drop"
+},
+{
+"typo": "coocoa",
+"want": "cocoa",
+"kind": "double"
+},
+{
+"typo": "inxperiencer",
+"want": "inexperienced",
+"kind": "two"
+},
+{
+"typo": "warrmth",
+"want": "warmth",
+"kind": "double"
+},
+{
+"typo": "starksh",
+"want": "starfish",
+"kind": "two"
+},
+{
+"typo": "raindrlp",
+"want": "raindrop",
+"kind": "near"
+},
+{
+"typo": "gadlg",
+"want": "gladly",
+"kind": "two"
+},
+{
+"typo": "guacajole",
+"want": "guacamole",
+"kind": "near"
+},
+{
+"typo": "pltato",
+"want": "potato",
+"kind": "near"
+},
+{
+"typo": "ssauce",
+"want": "sauce",
+"kind": "double"
+},
+{
+"typo": "shorfs",
+"want": "shorts",
+"kind": "near"
+},
+{
+"typo": "sster",
+"want": "sister",
+"kind": "drop"
+},
+{
+"typo": "shheep",
+"want": "sheep",
+"kind": "double"
+},
+{
+"typo": "impkications",
+"want": "implications",
+"kind": "near"
+},
+{
+"typo": "skincade",
+"want": "skincare",
+"kind": "near"
+},
+{
+"typo": "brokr",
+"want": "broke",
+"kind": "near"
+},
+{
+"typo": "omeelette",
+"want": "omelette",
+"kind": "double"
+},
+{
+"typo": "saussge",
+"want": "sausage",
+"kind": "near"
+},
+{
+"typo": "srping",
+"want": "spring",
+"kind": "swap"
+},
+{
+"typo": "poodlle",
+"want": "poodle",
+"kind": "double"
+},
+{
+"typo": "qulit",
+"want": "quilt",
+"kind": "swap"
+},
+{
+"typo": "caanoe",
+"want": "canoe",
+"kind": "double"
+},
+{
+"typo": "bathrom",
+"want": "bathroom",
+"kind": "drop"
+},
+{
+"typo": "rsetless",
+"want": "restless",
+"kind": "swap"
+},
+{
+"typo": "torillq",
+"want": "tortilla",
+"kind": "two"
+},
+{
+"typo": "chethut",
+"want": "chestnut",
+"kind": "two"
+},
+{
+"typo": "intrfupted",
+"want": "interrupted",
+"kind": "two"
+},
+{
+"typo": "mossque",
+"want": "mosque",
+"kind": "double"
+},
+{
+"typo": "dewdfop",
+"want": "dewdrop",
+"kind": "near"
+},
+{
+"typo": "aplace",
+"want": "palace",
+"kind": "swap"
+},
+{
+"typo": "slpper",
+"want": "slipper",
+"kind": "drop"
+},
+{
+"typo": "porridte",
+"want": "porridge",
+"kind": "near"
+},
+{
+"typo": "rougge",
+"want": "rouge",
+"kind": "double"
+},
+{
+"typo": "nucoeus",
+"want": "nucleus",
+"kind": "near"
+},
+{
+"typo": "npon",
+"want": "noon",
+"kind": "near"
+},
+{
+"typo": "svanba",
+"want": "savanna",
+"kind": "two"
+},
+{
+"typo": "iimaginative",
+"want": "imaginative",
+"kind": "double"
+},
+{
+"typo": "fzctory",
+"want": "factory",
+"kind": "near"
+},
+{
+"typo": "icidle",
+"want": "icicle",
+"kind": "near"
+},
+{
+"typo": "umle",
+"want": "mule",
+"kind": "swap"
+},
+{
+"typo": "lfashlight",
+"want": "flashlight",
+"kind": "swap"
+},
+{
+"typo": "shimp",
+"want": "shrimp",
+"kind": "drop"
+},
+{
+"typo": "wiizard",
+"want": "wizard",
+"kind": "double"
+},
+{
+"typo": "mitetn",
+"want": "mitten",
+"kind": "swap"
+},
+{
+"typo": "jeyring",
+"want": "keyring",
+"kind": "near"
+},
+{
+"typo": "tapdole",
+"want": "tadpole",
+"kind": "swap"
+},
+{
+"typo": "conscuous",
+"want": "conscious",
+"kind": "near"
+},
+{
+"typo": "trumpeet",
+"want": "trumpet",
+"kind": "double"
+},
+{
+"typo": "epanutbutter",
+"want": "peanutbutter",
+"kind": "swap"
+},
+{
+"typo": "sceluded",
+"want": "secluded",
+"kind": "swap"
+},
+{
+"typo": "vn",
+"want": "van",
+"kind": "drop"
+},
+{
+"typo": "lampppost",
+"want": "lamppost",
+"kind": "double"
+},
+{
+"typo": "delebrating",
+"want": "celebrating",
+"kind": "near"
+},
+{
+"typo": "windmilk",
+"want": "windmill",
+"kind": "near"
+},
+{
+"typo": "whal",
+"want": "whale",
+"kind": "drop"
+},
+{
+"typo": "occcurs",
+"want": "occurs",
+"kind": "double"
+},
+{
+"typo": "takibg",
+"want": "talking",
+"kind": "two"
+},
+{
+"typo": "tnneo",
+"want": "tunnel",
+"kind": "two"
+},
+{
+"typo": "hial",
+"want": "hail",
+"kind": "swap"
+},
+{
+"typo": "illusttated",
+"want": "illustrated",
+"kind": "near"
+},
+{
+"typo": "ppopcorn",
+"want": "popcorn",
+"kind": "double"
+},
+{
+"typo": "forensc",
+"want": "forensic",
+"kind": "drop"
+},
+{
+"typo": "llolies",
+"want": "lollies",
+"kind": "swap"
+},
+{
+"typo": "swmduit",
+"want": "swimsuit",
+"kind": "two"
+},
+{
+"typo": "per",
+"want": "pier",
+"kind": "drop"
+},
+{
+"typo": "arttistic",
+"want": "artistic",
+"kind": "double"
+},
+{
+"typo": "scorpin",
+"want": "scorpion",
+"kind": "drop"
+},
+{
+"typo": "midinght",
+"want": "midnight",
+"kind": "swap"
+},
+{
+"typo": "harobr",
+"want": "harbor",
+"kind": "swap"
+},
+{
+"typo": "lunfhbox",
+"want": "lunchbox",
+"kind": "near"
+},
+{
+"typo": "vienyard",
+"want": "vineyard",
+"kind": "swap"
+},
+{
+"typo": "slinng",
+"want": "sling",
+"kind": "double"
+},
+{
+"typo": "surfnig",
+"want": "surfing",
+"kind": "swap"
+},
+{
+"typo": "pacaje",
+"want": "pancake",
+"kind": "two"
+},
+{
+"typo": "fihsing",
+"want": "fishing",
+"kind": "swap"
+},
+{
+"typo": "pirahna",
+"want": "piranha",
+"kind": "swap"
+},
+{
+"typo": "mermaiid",
+"want": "mermaid",
+"kind": "double"
+},
+{
+"typo": "backppack",
+"want": "backpack",
+"kind": "double"
+},
+{
+"typo": "nsck",
+"want": "neck",
+"kind": "near"
+},
+{
+"typo": "hhay",
+"want": "hay",
+"kind": "double"
+},
+{
+"typo": "midnighht",
+"want": "midnight",
+"kind": "double"
+},
+{
+"typo": "chrst",
+"want": "chest",
+"kind": "near"
+},
+{
+"typo": "grabola",
+"want": "granola",
+"kind": "near"
+},
+{
+"typo": "pymber",
+"want": "plumber",
+"kind": "two"
+},
+{
+"typo": "tacco",
+"want": "taco",
+"kind": "double"
+},
+{
+"typo": "motivatiin",
+"want": "motivation",
+"kind": "near"
+},
+{
+"typo": "jvy",
+"want": "ivy",
+"kind": "near"
+},
+{
+"typo": "xylophnoe",
+"want": "xylophone",
+"kind": "swap"
+},
+{
+"typo": "highlightet",
+"want": "highlighter",
+"kind": "near"
+},
+{
+"typo": "wesrling",
+"want": "wrestling",
+"kind": "two"
+},
+{
+"typo": "piqno",
+"want": "piano",
+"kind": "near"
+},
+{
+"typo": "eastef",
+"want": "easter",
+"kind": "near"
+},
+{
+"typo": "artisti",
+"want": "artistic",
+"kind": "drop"
+},
+{
+"typo": "bpsses",
+"want": "bosses",
+"kind": "near"
+},
+{
+"typo": "shiml",
+"want": "shrimp",
+"kind": "two"
+},
+{
+"typo": "xavannah",
+"want": "savannah",
+"kind": "near"
+},
+{
+"typo": "wheochair",
+"want": "wheelchair",
+"kind": "two"
+},
+{
+"typo": "straiiner",
+"want": "strainer",
+"kind": "double"
+},
+{
+"typo": "failry",
+"want": "fairly",
+"kind": "swap"
+},
+{
+"typo": "vuitar",
+"want": "guitar",
+"kind": "near"
+},
+{
+"typo": "masculnie",
+"want": "masculine",
+"kind": "swap"
+},
+{
+"typo": "fahter",
+"want": "father",
+"kind": "swap"
+},
+{
+"typo": "sjicidal",
+"want": "suicidal",
+"kind": "near"
+},
+{
+"typo": "wardrne",
+"want": "wardrobe",
+"kind": "two"
+},
+{
+"typo": "lentkl",
+"want": "lentil",
+"kind": "near"
+},
+{
+"typo": "chestnutt",
+"want": "chestnut",
+"kind": "double"
+},
+{
+"typo": "amblahce",
+"want": "ambulance",
+"kind": "two"
+},
+{
+"typo": "mayoonnaise",
+"want": "mayonnaise",
+"kind": "double"
+},
+{
+"typo": "ejans",
+"want": "jeans",
+"kind": "swap"
+},
+{
+"typo": "prtoects",
+"want": "protects",
+"kind": "swap"
+},
+{
+"typo": "teevusion",
+"want": "television",
+"kind": "two"
+},
+{
+"typo": "glssew",
+"want": "glasses",
+"kind": "two"
+},
+{
+"typo": "vacuj",
+"want": "vacuum",
+"kind": "two"
+},
+{
+"typo": "spacesgip",
+"want": "spaceship",
+"kind": "near"
+},
+{
+"typo": "rjte",
+"want": "rite",
+"kind": "near"
+},
+{
+"typo": "propoiyion",
+"want": "proposition",
+"kind": "two"
+},
+{
+"typo": "mavaroni",
+"want": "macaroni",
+"kind": "near"
+},
+{
+"typo": "ccontaminants",
+"want": "contaminants",
+"kind": "double"
+},
+{
+"typo": "breadd",
+"want": "bread",
+"kind": "double"
+},
+{
+"typo": "poridve",
+"want": "porridge",
+"kind": "two"
+},
+{
+"typo": "speaer",
+"want": "speaker",
+"kind": "drop"
+},
+{
+"typo": "waterlark",
+"want": "waterpark",
+"kind": "near"
+},
+{
+"typo": "otmeal",
+"want": "oatmeal",
+"kind": "drop"
+},
+{
+"typo": "saxoponw",
+"want": "saxophone",
+"kind": "two"
+},
+{
+"typo": "cble",
+"want": "cable",
+"kind": "drop"
+},
+{
+"typo": "assembledd",
+"want": "assembled",
+"kind": "double"
+},
+{
+"typo": "tresuee",
+"want": "treasure",
+"kind": "two"
+},
+{
+"typo": "larle",
+"want": "ladle",
+"kind": "near"
+},
+{
+"typo": "gft",
+"want": "gift",
+"kind": "drop"
+},
+{
+"typo": "soldker",
+"want": "soldier",
+"kind": "near"
+},
+{
+"typo": "crriage",
+"want": "carriage",
+"kind": "drop"
+},
+{
+"typo": "mongkose",
+"want": "mongoose",
+"kind": "near"
+},
+{
+"typo": "armmadillo",
+"want": "armadillo",
+"kind": "double"
+},
+{
+"typo": "bleuberry",
+"want": "blueberry",
+"kind": "swap"
+},
+{
+"typo": "heilcopter",
+"want": "helicopter",
+"kind": "swap"
+},
+{
+"typo": "ppark",
+"want": "park",
+"kind": "double"
+},
+{
+"typo": "ganjte",
+"want": "granite",
+"kind": "two"
+},
+{
+"typo": "onoin",
+"want": "onion",
+"kind": "swap"
+},
+{
+"typo": "insoired",
+"want": "inspired",
+"kind": "near"
+},
+{
+"typo": "bublbe",
+"want": "bubble",
+"kind": "swap"
+},
+{
+"typo": "dsalpoint",
+"want": "disappoint",
+"kind": "two"
+},
+{
+"typo": "senimdntal",
+"want": "sentimental",
+"kind": "two"
+},
+{
+"typo": "starlgiht",
+"want": "starlight",
+"kind": "swap"
+},
+{
+"typo": "steerinh",
+"want": "steering",
+"kind": "near"
+},
+{
+"typo": "grikl",
+"want": "grill",
+"kind": "near"
+},
+{
+"typo": "pockett",
+"want": "pocket",
+"kind": "double"
+},
+{
+"typo": "rzin",
+"want": "rain",
+"kind": "near"
+},
+{
+"typo": "esashell",
+"want": "seashell",
+"kind": "swap"
+},
+{
+"typo": "gutar",
+"want": "guitar",
+"kind": "two"
+},
+{
+"typo": "raspbery",
+"want": "raspberry",
+"kind": "drop"
+},
+{
+"typo": "batery",
+"want": "battery",
+"kind": "drop"
+},
+{
+"typo": "envellope",
+"want": "envelope",
+"kind": "double"
+},
+{
+"typo": "windmilll",
+"want": "windmill",
+"kind": "double"
+},
+{
+"typo": "defbse",
+"want": "defense",
+"kind": "two"
+},
+{
+"typo": "pyamaa",
+"want": "pyjamas",
+"kind": "two"
+},
+{
+"typo": "oassis",
+"want": "oasis",
+"kind": "double"
+},
+{
+"typo": "eliibilitg",
+"want": "eligibility",
+"kind": "two"
+},
+{
+"typo": "dictiionary",
+"want": "dictionary",
+"kind": "double"
+},
+{
+"typo": "ssord",
+"want": "sword",
+"kind": "near"
+},
+{
+"typo": "volunary",
+"want": "voluntary",
+"kind": "drop"
+},
+{
+"typo": "suicidla",
+"want": "suicidal",
+"kind": "swap"
+},
+{
+"typo": "egale",
+"want": "eagle",
+"kind": "swap"
+},
+{
+"typo": "crawr",
+"want": "crater",
+"kind": "two"
+},
+{
+"typo": "despisee",
+"want": "despise",
+"kind": "double"
+},
+{
+"typo": "jezns",
+"want": "jeans",
+"kind": "near"
+},
+{
+"typo": "rubberbandd",
+"want": "rubberband",
+"kind": "double"
+},
+{
+"typo": "pplet",
+"want": "puppet",
+"kind": "two"
+},
+{
+"typo": "vutude",
+"want": "vulture",
+"kind": "two"
+},
+{
+"typo": "repaymeht",
+"want": "repayment",
+"kind": "near"
+},
+{
+"typo": "twel",
+"want": "towel",
+"kind": "drop"
+},
+{
+"typo": "crin",
+"want": "crib",
+"kind": "near"
+},
+{
+"typo": "climmbing",
+"want": "climbing",
+"kind": "double"
+},
+{
+"typo": "prlvic",
+"want": "pelvic",
+"kind": "near"
+},
+{
+"typo": "ltuuania",
+"want": "lithuania",
+"kind": "two"
+},
+{
+"typo": "muisc",
+"want": "music",
+"kind": "swap"
+},
+{
+"typo": "fomic",
+"want": "comic",
+"kind": "near"
+},
+{
+"typo": "drifftwood",
+"want": "driftwood",
+"kind": "double"
+},
+{
+"typo": "drrawer",
+"want": "drawer",
+"kind": "double"
+},
+{
+"typo": "tooshed",
+"want": "toolshed",
+"kind": "drop"
+},
+{
+"typo": "elbwo",
+"want": "elbow",
+"kind": "swap"
+},
+{
+"typo": "iternet",
+"want": "internet",
+"kind": "drop"
+},
+{
+"typo": "atnhem",
+"want": "anthem",
+"kind": "swap"
+},
+{
+"typo": "piaano",
+"want": "piano",
+"kind": "double"
+},
+{
+"typo": "parra",
+"want": "para",
+"kind": "double"
+},
+{
+"typo": "bathromo",
+"want": "bathroom",
+"kind": "swap"
+},
+{
+"typo": "outstandiy",
+"want": "outstanding",
+"kind": "two"
+},
+{
+"typo": "massk",
+"want": "mask",
+"kind": "double"
+},
+{
+"typo": "limme",
+"want": "lime",
+"kind": "double"
+},
+{
+"typo": "ccow",
+"want": "cow",
+"kind": "double"
+},
+{
+"typo": "emarrassed",
+"want": "embarrassed",
+"kind": "drop"
+},
+{
+"typo": "volleyblal",
+"want": "volleyball",
+"kind": "swap"
+},
+{
+"typo": "shhield",
+"want": "shield",
+"kind": "double"
+},
+{
+"typo": "froost",
+"want": "frost",
+"kind": "double"
+},
+{
+"typo": "wwrmth",
+"want": "warmth",
+"kind": "near"
+},
+{
+"typo": "caml",
+"want": "camp",
+"kind": "near"
+},
+{
+"typo": "baskett",
+"want": "basket",
+"kind": "double"
+},
+{
+"typo": "turtlw",
+"want": "turtle",
+"kind": "near"
+},
+{
+"typo": "babmoo",
+"want": "bamboo",
+"kind": "swap"
+},
+{
+"typo": "gemsome",
+"want": "gemstone",
+"kind": "two"
+},
+{
+"typo": "convrrted",
+"want": "converted",
+"kind": "near"
+},
+{
+"typo": "rabbitt",
+"want": "rabbit",
+"kind": "double"
+},
+{
+"typo": "kne",
+"want": "knee",
+"kind": "drop"
+},
+{
+"typo": "edktions",
+"want": "editions",
+"kind": "near"
+},
+{
+"typo": "validityy",
+"want": "validity",
+"kind": "double"
+},
+{
+"typo": "cdore",
+"want": "crore",
+"kind": "near"
+},
+{
+"typo": "durrable",
+"want": "durable",
+"kind": "double"
+},
+{
+"typo": "disadfantaged",
+"want": "disadvantaged",
+"kind": "near"
+},
+{
+"typo": "voleyball",
+"want": "volleyball",
+"kind": "drop"
+},
+{
+"typo": "picurw",
+"want": "picture",
+"kind": "two"
+},
+{
+"typo": "eg",
+"want": "egg",
+"kind": "drop"
+},
+{
+"typo": "pirncess",
+"want": "princess",
+"kind": "swap"
+},
+{
+"typo": "strw",
+"want": "straw",
+"kind": "drop"
+},
+{
+"typo": "ghumb",
+"want": "thumb",
+"kind": "near"
+},
+{
+"typo": "froog",
+"want": "frog",
+"kind": "double"
+},
+{
+"typo": "lurknig",
+"want": "lurking",
+"kind": "swap"
+},
+{
+"typo": "masculiinity",
+"want": "masculinity",
+"kind": "double"
+},
+{
+"typo": "swarer",
+"want": "sweater",
+"kind": "two"
+},
+{
+"typo": "nming",
+"want": "naming",
+"kind": "drop"
+},
+{
+"typo": "lentl",
+"want": "lentil",
+"kind": "drop"
+},
+{
+"typo": "whistlw",
+"want": "whistle",
+"kind": "near"
+},
+{
+"typo": "oais",
+"want": "oasis",
+"kind": "drop"
+},
+{
+"typo": "chiney",
+"want": "chimney",
+"kind": "drop"
+},
+{
+"typo": "laogon",
+"want": "lagoon",
+"kind": "swap"
+},
+{
+"typo": "saaddle",
+"want": "saddle",
+"kind": "double"
+},
+{
+"typo": "anitque",
+"want": "antique",
+"kind": "swap"
+},
+{
+"typo": "boilnig",
+"want": "boiling",
+"kind": "swap"
+},
+{
+"typo": "trobmone",
+"want": "trombone",
+"kind": "swap"
+},
+{
+"typo": "xucchini",
+"want": "zucchini",
+"kind": "near"
+},
+{
+"typo": "teelvision",
+"want": "television",
+"kind": "swap"
+},
+{
+"typo": "fiary",
+"want": "fairy",
+"kind": "swap"
+},
+{
+"typo": "incredilbe",
+"want": "incredible",
+"kind": "swap"
+},
+{
+"typo": "liist",
+"want": "list",
+"kind": "double"
+},
+{
+"typo": "slami",
+"want": "salami",
+"kind": "drop"
+},
+{
+"typo": "toillet",
+"want": "toilet",
+"kind": "double"
+},
+{
+"typo": "bathttub",
+"want": "bathtub",
+"kind": "double"
+},
+{
+"typo": "chargre",
+"want": "charger",
+"kind": "swap"
+},
+{
+"typo": "cooperatee",
+"want": "cooperate",
+"kind": "double"
+},
+{
+"typo": "closf",
+"want": "closet",
+"kind": "two"
+},
+{
+"typo": "bkeed",
+"want": "bleed",
+"kind": "near"
+},
+{
+"typo": "acke",
+"want": "cake",
+"kind": "swap"
+},
+{
+"typo": "bdan",
+"want": "bean",
+"kind": "near"
+},
+{
+"typo": "mirpscope",
+"want": "microscope",
+"kind": "two"
+},
+{
+"typo": "claause",
+"want": "clause",
+"kind": "double"
+},
+{
+"typo": "hosse",
+"want": "hose",
+"kind": "double"
+},
+{
+"typo": "respoonse",
+"want": "response",
+"kind": "double"
+},
+{
+"typo": "touan",
+"want": "toucan",
+"kind": "drop"
+},
+{
+"typo": "ornmaent",
+"want": "ornament",
+"kind": "swap"
+},
+{
+"typo": "pirqnha",
+"want": "piranha",
+"kind": "near"
+},
+{
+"typo": "hackpot",
+"want": "jackpot",
+"kind": "near"
+},
+{
+"typo": "inexpeienced",
+"want": "inexperienced",
+"kind": "drop"
+},
+{
+"typo": "rseafching",
+"want": "researching",
+"kind": "two"
+},
+{
+"typo": "plattypus",
+"want": "platypus",
+"kind": "double"
+},
+{
+"typo": "actfish",
+"want": "catfish",
+"kind": "swap"
+},
+{
+"typo": "muule",
+"want": "mule",
+"kind": "double"
+},
+{
+"typo": "joyystick",
+"want": "joystick",
+"kind": "double"
+},
+{
+"typo": "prfessors",
+"want": "professors",
+"kind": "drop"
+},
+{
+"typo": "postcrad",
+"want": "postcard",
+"kind": "swap"
+},
+{
+"typo": "airprf",
+"want": "airport",
+"kind": "two"
+},
+{
+"typo": "microavr",
+"want": "microwave",
+"kind": "two"
+},
+{
+"typo": "latitued",
+"want": "latitude",
+"kind": "swap"
+},
+{
+"typo": "lightbul",
+"want": "lightbulb",
+"kind": "drop"
+},
+{
+"typo": "orgnizatiom",
+"want": "organization",
+"kind": "two"
+},
+{
+"typo": "paragrraphs",
+"want": "paragraphs",
+"kind": "double"
+},
+{
+"typo": "hesl",
+"want": "heel",
+"kind": "near"
+},
+{
+"typo": "gredy",
+"want": "greedy",
+"kind": "drop"
+},
+{
+"typo": "ovle",
+"want": "vole",
+"kind": "swap"
+},
+{
+"typo": "meabalk",
+"want": "meatball",
+"kind": "two"
+},
+{
+"typo": "untreatdd",
+"want": "untreated",
+"kind": "near"
+},
+{
+"typo": "sunshiw",
+"want": "sunshine",
+"kind": "two"
+},
+{
+"typo": "spceshkp",
+"want": "spaceship",
+"kind": "two"
+},
+{
+"typo": "savnanah",
+"want": "savannah",
+"kind": "swap"
+},
+{
+"typo": "pritects",
+"want": "protects",
+"kind": "near"
+},
+{
+"typo": "trew",
+"want": "threw",
+"kind": "drop"
+},
+{
+"typo": "vesf",
+"want": "vest",
+"kind": "near"
+},
+{
+"typo": "valditg",
+"want": "validity",
+"kind": "two"
+},
+{
+"typo": "grapfriit",
+"want": "grapefruit",
+"kind": "two"
+},
+{
+"typo": "parzley",
+"want": "parsley",
+"kind": "near"
+},
+{
+"typo": "aueen",
+"want": "queen",
+"kind": "near"
+},
+{
+"typo": "rmours",
+"want": "rumours",
+"kind": "drop"
+},
+{
+"typo": "ajckpot",
+"want": "jackpot",
+"kind": "swap"
+},
+{
+"typo": "tdpole",
+"want": "tadpole",
+"kind": "drop"
+},
+{
+"typo": "ghmmy",
+"want": "gummy",
+"kind": "near"
+},
+{
+"typo": "sitijg",
+"want": "sitting",
+"kind": "two"
+},
+{
+"typo": "studet",
+"want": "student",
+"kind": "drop"
+},
+{
+"typo": "cayse",
+"want": "clause",
+"kind": "two"
+},
+{
+"typo": "turpe",
+"want": "turtle",
+"kind": "two"
+},
+{
+"typo": "donloacs",
+"want": "downloads",
+"kind": "two"
+},
+{
+"typo": "trainn",
+"want": "train",
+"kind": "double"
+},
+{
+"typo": "remodwl",
+"want": "remodel",
+"kind": "near"
+},
+{
+"typo": "cornflakrs",
+"want": "cornflakes",
+"kind": "near"
+},
+{
+"typo": "wgaon",
+"want": "wagon",
+"kind": "swap"
+},
+{
+"typo": "frridge",
+"want": "fridge",
+"kind": "double"
+},
+{
+"typo": "shmooo",
+"want": "shampoo",
+"kind": "two"
+},
+{
+"typo": "eubway",
+"want": "subway",
+"kind": "near"
+},
+{
+"typo": "bannana",
+"want": "banana",
+"kind": "common"
+},
+{
+"typo": "palaya",
+"want": "papaya",
+"kind": "near"
+},
+{
+"typo": "abgel",
+"want": "bagel",
+"kind": "swap"
+},
+{
+"typo": "bowlib",
+"want": "bowling",
+"kind": "two"
+},
+{
+"typo": "prepaared",
+"want": "prepared",
+"kind": "double"
+},
+{
+"typo": "groge",
+"want": "gorge",
+"kind": "swap"
+},
+{
+"typo": "pirte",
+"want": "pirate",
+"kind": "drop"
+},
+{
+"typo": "graity",
+"want": "gravity",
+"kind": "drop"
+},
+{
+"typo": "tsnnis",
+"want": "tennis",
+"kind": "near"
+},
+{
+"typo": "jmuper",
+"want": "jumper",
+"kind": "swap"
+},
+{
+"typo": "dsert",
+"want": "desert",
+"kind": "drop"
+},
+{
+"typo": "graite",
+"want": "granite",
+"kind": "drop"
+},
+{
+"typo": "irsotto",
+"want": "risotto",
+"kind": "swap"
+},
+{
+"typo": "kwi",
+"want": "kiwi",
+"kind": "drop"
+},
+{
+"typo": "teemps",
+"want": "temps",
+"kind": "double"
+},
+{
+"typo": "le",
+"want": "leg",
+"kind": "drop"
+},
+{
+"typo": "pandaa",
+"want": "panda",
+"kind": "double"
+},
+{
+"typo": "ducklihg",
+"want": "duckling",
+"kind": "near"
+},
+{
+"typo": "roats",
+"want": "roast",
+"kind": "swap"
+},
+{
+"typo": "polarr",
+"want": "polar",
+"kind": "double"
+},
+{
+"typo": "meaddow",
+"want": "meadow",
+"kind": "double"
+},
+{
+"typo": "interkors",
+"want": "interiors",
+"kind": "near"
+},
+{
+"typo": "loama",
+"want": "llama",
+"kind": "near"
+},
+{
+"typo": "krate",
+"want": "karate",
+"kind": "drop"
+},
+{
+"typo": "susstained",
+"want": "sustained",
+"kind": "double"
+},
+{
+"typo": "fretile",
+"want": "fertile",
+"kind": "swap"
+},
+{
+"typo": "gay",
+"want": "bay",
+"kind": "near"
+},
+{
+"typo": "spatua",
+"want": "spatula",
+"kind": "drop"
+},
+{
+"typo": "attrqcting",
+"want": "attracting",
+"kind": "near"
+},
+{
+"typo": "conscojs",
+"want": "conscious",
+"kind": "two"
+},
+{
+"typo": "lueking",
+"want": "lurking",
+"kind": "near"
+},
+{
+"typo": "ccalendar",
+"want": "calendar",
+"kind": "double"
+},
+{
+"typo": "squd",
+"want": "squid",
+"kind": "drop"
+},
+{
+"typo": "ofchid",
+"want": "orchid",
+"kind": "near"
+},
+{
+"typo": "eyelsah",
+"want": "eyelash",
+"kind": "swap"
+},
+{
+"typo": "yomato",
+"want": "tomato",
+"kind": "near"
+},
+{
+"typo": "curted",
+"want": "curated",
+"kind": "drop"
+},
+{
+"typo": "tuga",
+"want": "tuba",
+"kind": "near"
+},
+{
+"typo": "grdem",
+"want": "garden",
+"kind": "two"
+},
+{
+"typo": "smoothid",
+"want": "smoothie",
+"kind": "near"
+},
+{
+"typo": "magnifjer",
+"want": "magnifier",
+"kind": "near"
+},
+{
+"typo": "pasotr",
+"want": "pastor",
+"kind": "swap"
+},
+{
+"typo": "gainnig",
+"want": "gaining",
+"kind": "swap"
+},
+{
+"typo": "prigilege",
+"want": "privilege",
+"kind": "near"
+},
+{
+"typo": "salmn",
+"want": "salmon",
+"kind": "drop"
+},
+{
+"typo": "llight",
+"want": "light",
+"kind": "double"
+},
+{
+"typo": "jaail",
+"want": "jail",
+"kind": "double"
+},
+{
+"typo": "bnk",
+"want": "bunk",
+"kind": "drop"
+},
+{
+"typo": "shaadow",
+"want": "shadow",
+"kind": "double"
+},
+{
+"typo": "hodie",
+"want": "hoodie",
+"kind": "drop"
+},
+{
+"typo": "grashoppet",
+"want": "grasshopper",
+"kind": "two"
+},
+{
+"typo": "mustachee",
+"want": "mustache",
+"kind": "double"
+},
+{
+"typo": "seatiing",
+"want": "seating",
+"kind": "double"
+},
+{
+"typo": "aneemone",
+"want": "anemone",
+"kind": "double"
+},
+{
+"typo": "ochestta",
+"want": "orchestra",
+"kind": "two"
+},
+{
+"typo": "meett",
+"want": "meet",
+"kind": "double"
+},
+{
+"typo": "reisterinb",
+"want": "registering",
+"kind": "two"
+},
+{
+"typo": "bu",
+"want": "bus",
+"kind": "drop"
+},
+{
+"typo": "glidee",
+"want": "glider",
+"kind": "near"
+},
+{
+"typo": "villin",
+"want": "violin",
+"kind": "near"
+},
+{
+"typo": "acxompany",
+"want": "accompany",
+"kind": "near"
+},
+{
+"typo": "quesadilpa",
+"want": "quesadilla",
+"kind": "near"
+},
+{
+"typo": "baks",
+"want": "backs",
+"kind": "drop"
+},
+{
+"typo": "paitn",
+"want": "paint",
+"kind": "swap"
+},
+{
+"typo": "synoykous",
+"want": "synonymous",
+"kind": "two"
+},
+{
+"typo": "sceew",
+"want": "screw",
+"kind": "near"
+},
+{
+"typo": "diirt",
+"want": "dirt",
+"kind": "double"
+},
+{
+"typo": "maintwining",
+"want": "maintaining",
+"kind": "near"
+},
+{
+"typo": "meadwo",
+"want": "meadow",
+"kind": "swap"
+},
+{
+"typo": "boook",
+"want": "book",
+"kind": "double"
+},
+{
+"typo": "touucan",
+"want": "toucan",
+"kind": "double"
+},
+{
+"typo": "apaca",
+"want": "alpaca",
+"kind": "drop"
+},
+{
+"typo": "ppie",
+"want": "pipe",
+"kind": "swap"
+},
+{
+"typo": "hoxing",
+"want": "boxing",
+"kind": "near"
+},
+{
+"typo": "centipedd",
+"want": "centipede",
+"kind": "near"
+},
+{
+"typo": "whatont",
+"want": "whatnot",
+"kind": "swap"
+},
+{
+"typo": "safdle",
+"want": "saddle",
+"kind": "near"
+},
+{
+"typo": "tjara",
+"want": "tiara",
+"kind": "near"
+},
+{
+"typo": "tsep",
+"want": "step",
+"kind": "swap"
+},
+{
+"typo": "confirme",
+"want": "confirmed",
+"kind": "drop"
+},
+{
+"typo": "zzoo",
+"want": "zoo",
+"kind": "double"
+},
+{
+"typo": "almb",
+"want": "lamb",
+"kind": "swap"
+},
+{
+"typo": "bagg",
+"want": "bag",
+"kind": "double"
+},
+{
+"typo": "moe",
+"want": "mole",
+"kind": "drop"
+},
+{
+"typo": "paline",
+"want": "praline",
+"kind": "drop"
+},
+{
+"typo": "trtoide",
+"want": "tortoise",
+"kind": "two"
+},
+{
+"typo": "tnogue",
+"want": "tongue",
+"kind": "swap"
+},
+{
+"typo": "ccolander",
+"want": "colander",
+"kind": "double"
+},
+{
+"typo": "zsteroid",
+"want": "asteroid",
+"kind": "near"
+},
+{
+"typo": "alphaabet",
+"want": "alphabet",
+"kind": "double"
+},
+{
+"typo": "resisgance",
+"want": "resistance",
+"kind": "near"
+},
+{
+"typo": "gazele",
+"want": "gazelle",
+"kind": "drop"
+},
+{
+"typo": "hhippo",
+"want": "hippo",
+"kind": "double"
+},
+{
+"typo": "strwberty",
+"want": "strawberry",
+"kind": "two"
+},
+{
+"typo": "ssky",
+"want": "sky",
+"kind": "double"
+},
+{
+"typo": "csge",
+"want": "cage",
+"kind": "near"
+},
+{
+"typo": "lpstick",
+"want": "lipstick",
+"kind": "drop"
+},
+{
+"typo": "chimppanzee",
+"want": "chimpanzee",
+"kind": "double"
+},
+{
+"typo": "meinghe",
+"want": "meringue",
+"kind": "two"
+},
+{
+"typo": "ssock",
+"want": "sock",
+"kind": "double"
+},
+{
+"typo": "didge",
+"want": "ridge",
+"kind": "near"
+},
+{
+"typo": "rke",
+"want": "rake",
+"kind": "drop"
+},
+{
+"typo": "idalog",
+"want": "dialog",
+"kind": "swap"
+},
+{
+"typo": "sacwich",
+"want": "sandwich",
+"kind": "two"
+},
+{
+"typo": "maantee",
+"want": "manatee",
+"kind": "swap"
+},
+{
+"typo": "slatula",
+"want": "spatula",
+"kind": "near"
+},
+{
+"typo": "tablceloth",
+"want": "tablecloth",
+"kind": "swap"
+},
+{
+"typo": "abbsorb",
+"want": "absorb",
+"kind": "double"
+},
+{
+"typo": "hamhrger",
+"want": "hamburger",
+"kind": "two"
+},
+{
+"typo": "riar",
+"want": "roar",
+"kind": "near"
+},
+{
+"typo": "cariagd",
+"want": "carriage",
+"kind": "two"
+},
+{
+"typo": "blnder",
+"want": "blender",
+"kind": "drop"
+},
+{
+"typo": "papercli",
+"want": "paperclip",
+"kind": "drop"
+},
+{
+"typo": "craacker",
+"want": "cracker",
+"kind": "double"
+},
+{
+"typo": "lasagan",
+"want": "lasagna",
+"kind": "swap"
+},
+{
+"typo": "chour",
+"want": "choir",
+"kind": "near"
+},
+{
+"typo": "wmbat",
+"want": "wombat",
+"kind": "drop"
+},
+{
+"typo": "laddder",
+"want": "ladder",
+"kind": "double"
+},
+{
+"typo": "asparaguus",
+"want": "asparagus",
+"kind": "double"
+},
+{
+"typo": "chilk",
+"want": "chili",
+"kind": "near"
+},
+{
+"typo": "chaairman",
+"want": "chairman",
+"kind": "double"
+},
+{
+"typo": "enck",
+"want": "neck",
+"kind": "swap"
+},
+{
+"typo": "mangamese",
+"want": "manganese",
+"kind": "near"
+},
+{
+"typo": "aerospacs",
+"want": "aerospace",
+"kind": "near"
+},
+{
+"typo": "xuitcase",
+"want": "suitcase",
+"kind": "near"
+},
+{
+"typo": "pheasqnt",
+"want": "pheasant",
+"kind": "near"
+},
+{
+"typo": "oazis",
+"want": "oasis",
+"kind": "near"
+},
+{
+"typo": "voyote",
+"want": "coyote",
+"kind": "near"
+},
+{
+"typo": "woudn",
+"want": "wound",
+"kind": "swap"
+},
+{
+"typo": "nestt",
+"want": "nest",
+"kind": "double"
+},
+{
+"typo": "penuin",
+"want": "penguin",
+"kind": "drop"
+},
+{
+"typo": "quesadipa",
+"want": "quesadilla",
+"kind": "two"
+},
+{
+"typo": "cb",
+"want": "cub",
+"kind": "drop"
+},
+{
+"typo": "qubergine",
+"want": "aubergine",
+"kind": "near"
+},
+{
+"typo": "mermjd",
+"want": "mermaid",
+"kind": "two"
+},
+{
+"typo": "pbeble",
+"want": "pebble",
+"kind": "swap"
+},
+{
+"typo": "leakkage",
+"want": "leakage",
+"kind": "double"
+},
+{
+"typo": "totohpaste",
+"want": "toothpaste",
+"kind": "swap"
+},
+{
+"typo": "wwrench",
+"want": "wrench",
+"kind": "double"
+},
+{
+"typo": "audjtor",
+"want": "auditor",
+"kind": "near"
+},
+{
+"typo": "holqnd",
+"want": "holland",
+"kind": "two"
+},
+{
+"typo": "skki",
+"want": "ski",
+"kind": "double"
+},
+{
+"typo": "impllicit",
+"want": "implicit",
+"kind": "double"
+},
+{
+"typo": "tunip",
+"want": "turnip",
+"kind": "drop"
+},
+{
+"typo": "tiad",
+"want": "toad",
+"kind": "near"
+},
+{
+"typo": "rubberban",
+"want": "rubberband",
+"kind": "drop"
+},
+{
+"typo": "norfic",
+"want": "nordic",
+"kind": "near"
+},
+{
+"typo": "maarsh",
+"want": "marsh",
+"kind": "double"
+},
+{
+"typo": "incredibl",
+"want": "incredible",
+"kind": "drop"
+},
+{
+"typo": "fishiing",
+"want": "fishing",
+"kind": "double"
+},
+{
+"typo": "insiddr",
+"want": "insider",
+"kind": "near"
+},
+{
+"typo": "qfrica",
+"want": "africa",
+"kind": "near"
+},
+{
+"typo": "foountain",
+"want": "fountain",
+"kind": "double"
+},
+{
+"typo": "urrge",
+"want": "urge",
+"kind": "double"
+},
+{
+"typo": "entriess",
+"want": "entries",
+"kind": "double"
+},
+{
+"typo": "meldy",
+"want": "melody",
+"kind": "drop"
+},
+{
+"typo": "microwavr",
+"want": "microwave",
+"kind": "near"
+},
+{
+"typo": "encklace",
+"want": "necklace",
+"kind": "swap"
+},
+{
+"typo": "monkye",
+"want": "monkey",
+"kind": "swap"
+},
+{
+"typo": "neyarine",
+"want": "nectarine",
+"kind": "two"
+},
+{
+"typo": "mafnet",
+"want": "magnet",
+"kind": "near"
+},
+{
+"typo": "princee",
+"want": "prince",
+"kind": "double"
+},
+{
+"typo": "supeerhero",
+"want": "superhero",
+"kind": "double"
+},
+{
+"typo": "susi",
+"want": "sushi",
+"kind": "drop"
+},
+{
+"typo": "ssnake",
+"want": "snake",
+"kind": "double"
+},
+{
+"typo": "alpcs",
+"want": "alpaca",
+"kind": "two"
+},
+{
+"typo": "arcrry",
+"want": "archery",
+"kind": "two"
+},
+{
+"typo": "bdger",
+"want": "badger",
+"kind": "drop"
+},
+{
+"typo": "settlemennts",
+"want": "settlements",
+"kind": "double"
+},
+{
+"typo": "drctwood",
+"want": "driftwood",
+"kind": "two"
+},
+{
+"typo": "lunchhbox",
+"want": "lunchbox",
+"kind": "double"
+},
+{
+"typo": "cylcing",
+"want": "cycling",
+"kind": "swap"
+},
+{
+"typo": "raanked",
+"want": "ranked",
+"kind": "double"
+},
+{
+"typo": "hhoe",
+"want": "hoe",
+"kind": "double"
+},
+{
+"typo": "baamboo",
+"want": "bamboo",
+"kind": "double"
+},
+{
+"typo": "antdater",
+"want": "anteater",
+"kind": "near"
+},
+{
+"typo": "coonfirmed",
+"want": "confirmed",
+"kind": "double"
+},
+{
+"typo": "pasce",
+"want": "palace",
+"kind": "two"
+},
+{
+"typo": "csooter",
+"want": "scooter",
+"kind": "swap"
+},
+{
+"typo": "watr",
+"want": "water",
+"kind": "drop"
+},
+{
+"typo": "firrfly",
+"want": "firefly",
+"kind": "near"
+},
+{
+"typo": "liccorice",
+"want": "licorice",
+"kind": "double"
+},
+{
+"typo": "walrs",
+"want": "walrus",
+"kind": "drop"
+},
+{
+"typo": "seaaeed",
+"want": "seaweed",
+"kind": "near"
+},
+{
+"typo": "hedgehg",
+"want": "hedgehog",
+"kind": "drop"
+},
+{
+"typo": "sethoscopw",
+"want": "stethoscope",
+"kind": "two"
+},
+{
+"typo": "implictions",
+"want": "implications",
+"kind": "drop"
+},
+{
+"typo": "suppresany",
+"want": "suppressant",
+"kind": "two"
+},
+{
+"typo": "turnjp",
+"want": "turnip",
+"kind": "near"
+},
+{
+"typo": "wheelchaair",
+"want": "wheelchair",
+"kind": "double"
+},
+{
+"typo": "mudd",
+"want": "mud",
+"kind": "double"
+},
+{
+"typo": "sutdent",
+"want": "student",
+"kind": "swap"
+},
+{
+"typo": "spaeker",
+"want": "speaker",
+"kind": "swap"
+},
+{
+"typo": "warninge",
+"want": "warnings",
+"kind": "near"
+},
+{
+"typo": "ccontroller",
+"want": "controller",
+"kind": "double"
+},
+{
+"typo": "syinfe",
+"want": "syringe",
+"kind": "two"
+},
+{
+"typo": "tigeer",
+"want": "tiger",
+"kind": "double"
+},
+{
+"typo": "vzmpire",
+"want": "vampire",
+"kind": "near"
+},
+{
+"typo": "trouf",
+"want": "trout",
+"kind": "near"
+},
+{
+"typo": "suikdal",
+"want": "suicidal",
+"kind": "two"
+},
+{
+"typo": "moelette",
+"want": "omelette",
+"kind": "swap"
+},
+{
+"typo": "fther",
+"want": "father",
+"kind": "drop"
+},
+{
+"typo": "officerr",
+"want": "officer",
+"kind": "double"
+},
+{
+"typo": "cate",
+"want": "crate",
+"kind": "drop"
+},
+{
+"typo": "cyief",
+"want": "chief",
+"kind": "near"
+},
+{
+"typo": "chaur",
+"want": "chair",
+"kind": "near"
+},
+{
+"typo": "ecclipse",
+"want": "eclipse",
+"kind": "double"
+},
+{
+"typo": "wombta",
+"want": "wombat",
+"kind": "swap"
+},
+{
+"typo": "farrmer",
+"want": "farmer",
+"kind": "double"
+},
+{
+"typo": "tuocan",
+"want": "toucan",
+"kind": "swap"
+},
+{
+"typo": "coine",
+"want": "coins",
+"kind": "near"
+},
+{
+"typo": "chameelon",
+"want": "chameleon",
+"kind": "swap"
+},
+{
+"typo": "thudner",
+"want": "thunder",
+"kind": "swap"
+},
+{
+"typo": "savannh",
+"want": "savannah",
+"kind": "drop"
+},
+{
+"typo": "sealon",
+"want": "sealion",
+"kind": "drop"
+},
+{
+"typo": "vipef",
+"want": "viper",
+"kind": "near"
+},
+{
+"typo": "swor",
+"want": "sword",
+"kind": "drop"
+},
+{
+"typo": "bllood",
+"want": "blood",
+"kind": "double"
+},
+{
+"typo": "budgi",
+"want": "budgie",
+"kind": "drop"
+},
+{
+"typo": "wartog",
+"want": "warthog",
+"kind": "drop"
+},
+{
+"typo": "statuee",
+"want": "statue",
+"kind": "double"
+},
+{
+"typo": "perormed",
+"want": "performed",
+"kind": "two"
+},
+{
+"typo": "moonligut",
+"want": "moonlight",
+"kind": "near"
+},
+{
+"typo": "hzllway",
+"want": "hallway",
+"kind": "near"
+},
+{
+"typo": "beanbbag",
+"want": "beanbag",
+"kind": "double"
+},
+{
+"typo": "rfuit",
+"want": "fruit",
+"kind": "swap"
+},
+{
+"typo": "jother",
+"want": "mother",
+"kind": "near"
+},
+{
+"typo": "rumourrs",
+"want": "rumours",
+"kind": "double"
+},
+{
+"typo": "cycclone",
+"want": "cyclone",
+"kind": "double"
+},
+{
+"typo": "septemberr",
+"want": "september",
+"kind": "double"
+},
+{
+"typo": "gecok",
+"want": "gecko",
+"kind": "swap"
+},
+{
+"typo": "ddrought",
+"want": "drought",
+"kind": "double"
+},
+{
+"typo": "dweater",
+"want": "sweater",
+"kind": "near"
+},
+{
+"typo": "sreet",
+"want": "street",
+"kind": "drop"
+},
+{
+"typo": "pupept",
+"want": "puppet",
+"kind": "swap"
+},
+{
+"typo": "internett",
+"want": "internet",
+"kind": "double"
+},
+{
+"typo": "thermometdr",
+"want": "thermometer",
+"kind": "near"
+},
+{
+"typo": "pasrty",
+"want": "pastry",
+"kind": "swap"
+},
+{
+"typo": "rstauramt",
+"want": "restaurant",
+"kind": "two"
+},
+{
+"typo": "fawnn",
+"want": "fawn",
+"kind": "double"
+},
+{
+"typo": "reaged",
+"want": "reacted",
+"kind": "two"
+},
+{
+"typo": "seaths",
+"want": "deaths",
+"kind": "near"
+},
+{
+"typo": "glier",
+"want": "glider",
+"kind": "drop"
+},
+{
+"typo": "picekd",
+"want": "picked",
+"kind": "swap"
+},
+{
+"typo": "slaamander",
+"want": "salamander",
+"kind": "swap"
+},
+{
+"typo": "glacire",
+"want": "glacier",
+"kind": "swap"
+},
+{
+"typo": "pufrin",
+"want": "puffin",
+"kind": "near"
+},
+{
+"typo": "cicpe",
+"want": "circle",
+"kind": "two"
+},
+{
+"typo": "disaploint",
+"want": "disappoint",
+"kind": "near"
+},
+{
+"typo": "duplimg",
+"want": "dumpling",
+"kind": "two"
+},
+{
+"typo": "lastedd",
+"want": "lasted",
+"kind": "double"
+},
+{
+"typo": "llantern",
+"want": "lantern",
+"kind": "double"
+},
+{
+"typo": "opol",
+"want": "pool",
+"kind": "swap"
+},
+{
+"typo": "tmple",
+"want": "temple",
+"kind": "drop"
+},
+{
+"typo": "abnd",
+"want": "band",
+"kind": "swap"
+},
+{
+"typo": "ccarson",
+"want": "carson",
+"kind": "double"
+},
+{
+"typo": "kngfishsr",
+"want": "kingfisher",
+"kind": "two"
+},
+{
+"typo": "contirmed",
+"want": "confirmed",
+"kind": "near"
+},
+{
+"typo": "moonligth",
+"want": "moonlight",
+"kind": "swap"
+},
+{
+"typo": "wrnch",
+"want": "wrench",
+"kind": "drop"
+},
+{
+"typo": "ceral",
+"want": "cereal",
+"kind": "drop"
+},
+{
+"typo": "ssleeve",
+"want": "sleeve",
+"kind": "double"
+},
+{
+"typo": "celar",
+"want": "cellar",
+"kind": "drop"
+},
+{
+"typo": "ttrash",
+"want": "trash",
+"kind": "double"
+},
+{
+"typo": "meerkt",
+"want": "meerkat",
+"kind": "drop"
+},
+{
+"typo": "docfor",
+"want": "doctor",
+"kind": "near"
+},
+{
+"typo": "farrm",
+"want": "farm",
+"kind": "double"
+},
+{
+"typo": "bennchmarks",
+"want": "benchmarks",
+"kind": "double"
+},
+{
+"typo": "criib",
+"want": "crib",
+"kind": "double"
+},
+{
+"typo": "airhsip",
+"want": "airship",
+"kind": "swap"
+},
+{
+"typo": "firewwork",
+"want": "firework",
+"kind": "double"
+},
+{
+"typo": "mtivatipn",
+"want": "motivation",
+"kind": "two"
+},
+{
+"typo": "birdhousee",
+"want": "birdhouse",
+"kind": "double"
+},
+{
+"typo": "cughg",
+"want": "caught",
+"kind": "two"
+},
+{
+"typo": "beeet",
+"want": "beet",
+"kind": "double"
+},
+{
+"typo": "statu",
+"want": "statue",
+"kind": "drop"
+},
+{
+"typo": "rkse",
+"want": "rose",
+"kind": "near"
+},
+{
+"typo": "cocnout",
+"want": "coconut",
+"kind": "swap"
+},
+{
+"typo": "grapefruti",
+"want": "grapefruit",
+"kind": "swap"
+},
+{
+"typo": "parline",
+"want": "praline",
+"kind": "swap"
+},
+{
+"typo": "starwberry",
+"want": "strawberry",
+"kind": "swap"
+},
+{
+"typo": "lobstter",
+"want": "lobster",
+"kind": "double"
+},
+{
+"typo": "clvef",
+"want": "clover",
+"kind": "two"
+},
+{
+"typo": "goruse",
+"want": "grouse",
+"kind": "swap"
+},
+{
+"typo": "jtty",
+"want": "jetty",
+"kind": "drop"
+},
+{
+"typo": "raicng",
+"want": "racing",
+"kind": "swap"
+},
+{
+"typo": "tippe",
+"want": "tipped",
+"kind": "drop"
+},
+{
+"typo": "chesnut",
+"want": "chestnut",
+"kind": "drop"
+},
+{
+"typo": "racingg",
+"want": "racing",
+"kind": "double"
+},
+{
+"typo": "sunnflower",
+"want": "sunflower",
+"kind": "double"
+},
+{
+"typo": "wanlut",
+"want": "walnut",
+"kind": "swap"
+},
+{
+"typo": "vabilla",
+"want": "vanilla",
+"kind": "near"
+},
+{
+"typo": "ewasel",
+"want": "weasel",
+"kind": "swap"
+},
+{
+"typo": "sientist",
+"want": "scientist",
+"kind": "drop"
+},
+{
+"typo": "staadium",
+"want": "stadium",
+"kind": "double"
+},
+{
+"typo": "brsin",
+"want": "brain",
+"kind": "near"
+},
+{
+"typo": "mo",
+"want": "mom",
+"kind": "drop"
+},
+{
+"typo": "pilos",
+"want": "pillow",
+"kind": "two"
+},
+{
+"typo": "rtatlesnake",
+"want": "rattlesnake",
+"kind": "swap"
+},
+{
+"typo": "cabn",
+"want": "cabin",
+"kind": "drop"
+},
+{
+"typo": "wresstling",
+"want": "wrestling",
+"kind": "double"
+},
+{
+"typo": "teldvision",
+"want": "television",
+"kind": "near"
+},
+{
+"typo": "hummigbjrd",
+"want": "hummingbird",
+"kind": "two"
+},
+{
+"typo": "vulturee",
+"want": "vulture",
+"kind": "double"
+},
+{
+"typo": "ratipnal",
+"want": "rational",
+"kind": "near"
+},
+{
+"typo": "teaapot",
+"want": "teapot",
+"kind": "double"
+},
+{
+"typo": "colwnfish",
+"want": "clownfish",
+"kind": "swap"
+},
+{
+"typo": "crafyish",
+"want": "crayfish",
+"kind": "swap"
+},
+{
+"typo": "glassse",
+"want": "glasses",
+"kind": "swap"
+},
+{
+"typo": "laundfy",
+"want": "laundry",
+"kind": "near"
+},
+{
+"typo": "spoesman",
+"want": "spokesman",
+"kind": "drop"
+},
+{
+"typo": "lampsahde",
+"want": "lampshade",
+"kind": "swap"
+},
+{
+"typo": "fashpned",
+"want": "fashioned",
+"kind": "two"
+},
+{
+"typo": "batterry",
+"want": "battery",
+"kind": "double"
+},
+{
+"typo": "abkery",
+"want": "bakery",
+"kind": "swap"
+},
+{
+"typo": "kebel",
+"want": "kernel",
+"kind": "two"
+},
+{
+"typo": "ststhoscope",
+"want": "stethoscope",
+"kind": "near"
+},
+{
+"typo": "muose",
+"want": "mouse",
+"kind": "swap"
+},
+{
+"typo": "gravitu",
+"want": "gravity",
+"kind": "near"
+},
+{
+"typo": "mgnets",
+"want": "magnets",
+"kind": "drop"
+},
+{
+"typo": "durabe",
+"want": "durable",
+"kind": "drop"
+},
+{
+"typo": "yogur",
+"want": "yogurt",
+"kind": "drop"
+},
+{
+"typo": "pollls",
+"want": "polls",
+"kind": "double"
+},
+{
+"typo": "bluldog",
+"want": "bulldog",
+"kind": "swap"
+},
+{
+"typo": "celert",
+"want": "celery",
+"kind": "near"
+},
+{
+"typo": "outstandung",
+"want": "outstanding",
+"kind": "near"
+},
+{
+"typo": "toooth",
+"want": "tooth",
+"kind": "double"
+},
+{
+"typo": "chif",
+"want": "chief",
+"kind": "drop"
+},
+{
+"typo": "skinn",
+"want": "skin",
+"kind": "double"
+},
+{
+"typo": "stroner",
+"want": "strainer",
+"kind": "two"
+},
+{
+"typo": "paclage",
+"want": "package",
+"kind": "near"
+},
+{
+"typo": "urcon",
+"want": "urchin",
+"kind": "two"
+},
+{
+"typo": "ocok",
+"want": "cook",
+"kind": "swap"
+},
+{
+"typo": "magent",
+"want": "magnet",
+"kind": "swap"
+},
+{
+"typo": "rreferee",
+"want": "referee",
+"kind": "double"
+},
+{
+"typo": "oion",
+"want": "onion",
+"kind": "drop"
+},
+{
+"typo": "gagel",
+"want": "gravel",
+"kind": "two"
+},
+{
+"typo": "swmap",
+"want": "swamp",
+"kind": "swap"
+},
+{
+"typo": "zo",
+"want": "zoo",
+"kind": "drop"
+},
+{
+"typo": "snowmann",
+"want": "snowman",
+"kind": "double"
+},
+{
+"typo": "exxchange",
+"want": "exchange",
+"kind": "double"
+},
+{
+"typo": "cannnon",
+"want": "cannon",
+"kind": "double"
+},
+{
+"typo": "elaboraate",
+"want": "elaborate",
+"kind": "double"
+},
+{
+"typo": "guidleines",
+"want": "guidelines",
+"kind": "swap"
+},
+{
+"typo": "miclwave",
+"want": "microwave",
+"kind": "two"
+},
+{
+"typo": "theromstat",
+"want": "thermostat",
+"kind": "swap"
+},
+{
+"typo": "ttrombone",
+"want": "trombone",
+"kind": "double"
+},
+{
+"typo": "elbbow",
+"want": "elbow",
+"kind": "double"
+},
+{
+"typo": "factorry",
+"want": "factory",
+"kind": "double"
+},
+{
+"typo": "cassroom",
+"want": "classroom",
+"kind": "drop"
+},
+{
+"typo": "popoen",
+"want": "popcorn",
+"kind": "two"
+},
+{
+"typo": "jumpe",
+"want": "jumped",
+"kind": "drop"
+},
+{
+"typo": "feyher",
+"want": "feather",
+"kind": "two"
+},
+{
+"typo": "trousesr",
+"want": "trousers",
+"kind": "swap"
+},
+{
+"typo": "pillowcasw",
+"want": "pillowcase",
+"kind": "near"
+},
+{
+"typo": "gwedy",
+"want": "greedy",
+"kind": "two"
+},
+{
+"typo": "rref",
+"want": "reef",
+"kind": "near"
+},
+{
+"typo": "pemierr",
+"want": "premiere",
+"kind": "two"
+},
+{
+"typo": "coutette",
+"want": "courgette",
+"kind": "two"
+},
+{
+"typo": "dnace",
+"want": "dance",
+"kind": "swap"
+},
+{
+"typo": "normna",
+"want": "norman",
+"kind": "swap"
+},
+{
+"typo": "fireplce",
+"want": "fireplace",
+"kind": "drop"
+},
+{
+"typo": "sarlight",
+"want": "starlight",
+"kind": "drop"
+},
+{
+"typo": "twiilight",
+"want": "twilight",
+"kind": "double"
+},
+{
+"typo": "drmu",
+"want": "drum",
+"kind": "swap"
+},
+{
+"typo": "len",
+"want": "pen",
+"kind": "near"
+},
+{
+"typo": "acorh",
+"want": "acorn",
+"kind": "near"
+},
+{
+"typo": "lnvhbox",
+"want": "lunchbox",
+"kind": "two"
+},
+{
+"typo": "radiaor",
+"want": "radiator",
+"kind": "drop"
+},
+{
+"typo": "po",
+"want": "pot",
+"kind": "drop"
+},
+{
+"typo": "rountain",
+"want": "fountain",
+"kind": "near"
+},
+{
+"typo": "modiify",
+"want": "modify",
+"kind": "double"
+},
+{
+"typo": "colck",
+"want": "clock",
+"kind": "swap"
+},
+{
+"typo": "eecluded",
+"want": "secluded",
+"kind": "near"
+},
+{
+"typo": "pickl",
+"want": "pickle",
+"kind": "drop"
+},
+{
+"typo": "cllock",
+"want": "clock",
+"kind": "double"
+},
+{
+"typo": "vlcanp",
+"want": "volcano",
+"kind": "two"
+},
+{
+"typo": "coollar",
+"want": "collar",
+"kind": "double"
+},
+{
+"typo": "rae",
+"want": "race",
+"kind": "drop"
+},
+{
+"typo": "bu",
+"want": "bun",
+"kind": "drop"
+},
+{
+"typo": "truserx",
+"want": "trousers",
+"kind": "two"
+},
+{
+"typo": "hamger",
+"want": "hamster",
+"kind": "two"
+},
+{
+"typo": "cystal",
+"want": "crystal",
+"kind": "drop"
+},
+{
+"typo": "chairmb",
+"want": "chairman",
+"kind": "two"
+},
+{
+"typo": "sahdpit",
+"want": "sandpit",
+"kind": "near"
+},
+{
+"typo": "hoko",
+"want": "hook",
+"kind": "swap"
+},
+{
+"typo": "laloy",
+"want": "alloy",
+"kind": "swap"
+},
+{
+"typo": "ugacamole",
+"want": "guacamole",
+"kind": "swap"
+},
+{
+"typo": "theermostat",
+"want": "thermostat",
+"kind": "double"
+},
+{
+"typo": "aquariium",
+"want": "aquarium",
+"kind": "double"
+},
+{
+"typo": "gaot",
+"want": "goat",
+"kind": "swap"
+},
+{
+"typo": "circld",
+"want": "circle",
+"kind": "near"
+},
+{
+"typo": "recipiejts",
+"want": "recipients",
+"kind": "near"
+},
+{
+"typo": "chipmhnk",
+"want": "chipmunk",
+"kind": "near"
+},
+{
+"typo": "histrian",
+"want": "historian",
+"kind": "drop"
+},
+{
+"typo": "disapoint",
+"want": "disappoint",
+"kind": "drop"
+},
+{
+"typo": "pippe",
+"want": "pipe",
+"kind": "double"
+},
+{
+"typo": "swimsuuit",
+"want": "swimsuit",
+"kind": "double"
+},
+{
+"typo": "slegh",
+"want": "sleigh",
+"kind": "drop"
+},
+{
+"typo": "sis",
+"want": "sits",
+"kind": "drop"
+},
+{
+"typo": "innoovate",
+"want": "innovate",
+"kind": "double"
+},
+{
+"typo": "nsake",
+"want": "snake",
+"kind": "swap"
+},
+{
+"typo": "pcnif",
+"want": "picnic",
+"kind": "two"
+},
+{
+"typo": "cnoscious",
+"want": "conscious",
+"kind": "swap"
+},
+{
+"typo": "tromone",
+"want": "trombone",
+"kind": "drop"
+},
+{
+"typo": "leson",
+"want": "lesson",
+"kind": "drop"
+},
+{
+"typo": "slpoer",
+"want": "slipper",
+"kind": "two"
+},
+{
+"typo": "ubiassd",
+"want": "unbiased",
+"kind": "two"
+},
+{
+"typo": "avmpire",
+"want": "vampire",
+"kind": "swap"
+},
+{
+"typo": "cocodile",
+"want": "crocodile",
+"kind": "drop"
+},
+{
+"typo": "schizohprenia",
+"want": "schizophrenia",
+"kind": "swap"
+},
+{
+"typo": "mappe",
+"want": "maple",
+"kind": "near"
+},
+{
+"typo": "frok",
+"want": "fork",
+"kind": "swap"
+},
+{
+"typo": "reactde",
+"want": "reacted",
+"kind": "swap"
+},
+{
+"typo": "diray",
+"want": "diary",
+"kind": "swap"
+},
+{
+"typo": "wrenhc",
+"want": "wrench",
+"kind": "swap"
+},
+{
+"typo": "spekaer",
+"want": "speaker",
+"kind": "swap"
+},
+{
+"typo": "sppice",
+"want": "spice",
+"kind": "double"
+},
+{
+"typo": "ridgee",
+"want": "ridge",
+"kind": "double"
+},
+{
+"typo": "rhbit",
+"want": "rabbit",
+"kind": "two"
+},
+{
+"typo": "coove",
+"want": "cove",
+"kind": "double"
+},
+{
+"typo": "circuss",
+"want": "circus",
+"kind": "double"
+},
+{
+"typo": "lgider",
+"want": "glider",
+"kind": "swap"
+},
+{
+"typo": "graevl",
+"want": "gravel",
+"kind": "swap"
+},
+{
+"typo": "giraf",
+"want": "giraffe",
+"kind": "common"
+},
+{
+"typo": "custojs",
+"want": "customs",
+"kind": "near"
+},
+{
+"typo": "ca",
+"want": "car",
+"kind": "drop"
+},
+{
+"typo": "tiver",
+"want": "tiger",
+"kind": "near"
+},
+{
+"typo": "geyesr",
+"want": "geyser",
+"kind": "swap"
+},
+{
+"typo": "quueen",
+"want": "queen",
+"kind": "double"
+},
+{
+"typo": "rmoxel",
+"want": "remodel",
+"kind": "two"
+},
+{
+"typo": "tfou",
+"want": "tofu",
+"kind": "swap"
+},
+{
+"typo": "sdahorse",
+"want": "seahorse",
+"kind": "near"
+},
+{
+"typo": "jigsaww",
+"want": "jigsaw",
+"kind": "double"
+},
+{
+"typo": "sparkleer",
+"want": "sparkler",
+"kind": "double"
+},
+{
+"typo": "houseplat",
+"want": "houseplant",
+"kind": "drop"
+},
+{
+"typo": "setak",
+"want": "steak",
+"kind": "swap"
+},
+{
+"typo": "buulldog",
+"want": "bulldog",
+"kind": "double"
+},
+{
+"typo": "lightnning",
+"want": "lightning",
+"kind": "double"
+},
+{
+"typo": "eligibiliry",
+"want": "eligibility",
+"kind": "near"
+},
+{
+"typo": "ceelbrating",
+"want": "celebrating",
+"kind": "swap"
+},
+{
+"typo": "cmoaring",
+"want": "comparing",
+"kind": "two"
+},
+{
+"typo": "bulll",
+"want": "bull",
+"kind": "double"
+},
+{
+"typo": "sunse",
+"want": "sundae",
+"kind": "two"
+},
+{
+"typo": "withdrwn",
+"want": "withdrawn",
+"kind": "drop"
+},
+{
+"typo": "valpey",
+"want": "valley",
+"kind": "near"
+},
+{
+"typo": "gaoic",
+"want": "garlic",
+"kind": "two"
+},
+{
+"typo": "hamstdr",
+"want": "hamster",
+"kind": "near"
+},
+{
+"typo": "trwm",
+"want": "tram",
+"kind": "near"
+},
+{
+"typo": "igunaa",
+"want": "iguana",
+"kind": "swap"
+},
+{
+"typo": "ratist",
+"want": "artist",
+"kind": "swap"
+},
+{
+"typo": "lockk",
+"want": "lock",
+"kind": "double"
+},
+{
+"typo": "groowth",
+"want": "growth",
+"kind": "double"
+},
+{
+"typo": "poppu",
+"want": "poppy",
+"kind": "near"
+},
+{
+"typo": "normman",
+"want": "norman",
+"kind": "double"
+},
+{
+"typo": "diwlog",
+"want": "dialog",
+"kind": "near"
+},
+{
+"typo": "inexperiwnced",
+"want": "inexperienced",
+"kind": "near"
+},
+{
+"typo": "lithuaania",
+"want": "lithuania",
+"kind": "double"
+},
+{
+"typo": "sisster",
+"want": "sister",
+"kind": "double"
+},
+{
+"typo": "bum",
+"want": "bun",
+"kind": "near"
+},
+{
+"typo": "peacokc",
+"want": "peacock",
+"kind": "swap"
+},
+{
+"typo": "barrk",
+"want": "bark",
+"kind": "double"
+},
+{
+"typo": "saliboat",
+"want": "sailboat",
+"kind": "swap"
+},
+{
+"typo": "allgator",
+"want": "alligator",
+"kind": "drop"
+},
+{
+"typo": "iguan",
+"want": "iguana",
+"kind": "drop"
+},
+{
+"typo": "untreeated",
+"want": "untreated",
+"kind": "double"
+},
+{
+"typo": "pofch",
+"want": "porch",
+"kind": "near"
+},
+{
+"typo": "bananaa",
+"want": "banana",
+"kind": "double"
+},
+{
+"typo": "anchhor",
+"want": "anchor",
+"kind": "double"
+},
+{
+"typo": "truit",
+"want": "fruit",
+"kind": "near"
+},
+{
+"typo": "bwcon",
+"want": "bacon",
+"kind": "near"
+},
+{
+"typo": "leakag",
+"want": "leakage",
+"kind": "drop"
+},
+{
+"typo": "dolk",
+"want": "doll",
+"kind": "near"
+},
+{
+"typo": "lighthyse",
+"want": "lighthouse",
+"kind": "two"
+},
+{
+"typo": "kadybird",
+"want": "ladybird",
+"kind": "near"
+},
+{
+"typo": "womzn",
+"want": "woman",
+"kind": "near"
+},
+{
+"typo": "performeed",
+"want": "performed",
+"kind": "double"
+},
+{
+"typo": "shutyer",
+"want": "shutter",
+"kind": "near"
+},
+{
+"typo": "pheasatn",
+"want": "pheasant",
+"kind": "swap"
+},
+{
+"typo": "licrics",
+"want": "licorice",
+"kind": "two"
+},
+{
+"typo": "madneess",
+"want": "madness",
+"kind": "double"
+},
+{
+"typo": "tsmps",
+"want": "temps",
+"kind": "near"
+},
+{
+"typo": "humasn",
+"want": "humans",
+"kind": "swap"
+},
+{
+"typo": "housee",
+"want": "house",
+"kind": "double"
+},
+{
+"typo": "beadr",
+"want": "beard",
+"kind": "swap"
+},
+{
+"typo": "whism",
+"want": "whisk",
+"kind": "near"
+},
+{
+"typo": "paracuhte",
+"want": "parachute",
+"kind": "swap"
+},
+{
+"typo": "hurrczne",
+"want": "hurricane",
+"kind": "two"
+},
+{
+"typo": "hamme",
+"want": "hammer",
+"kind": "drop"
+},
+{
+"typo": "oicorice",
+"want": "licorice",
+"kind": "near"
+},
+{
+"typo": "nsowman",
+"want": "snowman",
+"kind": "swap"
+},
+{
+"typo": "ggift",
+"want": "gift",
+"kind": "double"
+},
+{
+"typo": "reecipes",
+"want": "recipes",
+"kind": "double"
+},
+{
+"typo": "antater",
+"want": "anteater",
+"kind": "drop"
+},
+{
+"typo": "webate",
+"want": "webpage",
+"kind": "two"
+},
+{
+"typo": "rign",
+"want": "ring",
+"kind": "swap"
+},
+{
+"typo": "skilet",
+"want": "skillet",
+"kind": "drop"
+},
+{
+"typo": "falks",
+"want": "talks",
+"kind": "near"
+},
+{
+"typo": "grbil",
+"want": "gerbil",
+"kind": "drop"
+},
+{
+"typo": "arrivig",
+"want": "arriving",
+"kind": "drop"
+},
+{
+"typo": "vistiors",
+"want": "visitors",
+"kind": "swap"
+},
+{
+"typo": "rhg",
+"want": "rug",
+"kind": "near"
+},
+{
+"typo": "cylijg",
+"want": "cycling",
+"kind": "two"
+},
+{
+"typo": "tzble",
+"want": "table",
+"kind": "near"
+},
+{
+"typo": "cronflakes",
+"want": "cornflakes",
+"kind": "swap"
+},
+{
+"typo": "psrrot",
+"want": "parrot",
+"kind": "near"
+},
+{
+"typo": "bbaboon",
+"want": "baboon",
+"kind": "double"
+},
+{
+"typo": "timoty",
+"want": "timothy",
+"kind": "drop"
+},
+{
+"typo": "strealmined",
+"want": "streamlined",
+"kind": "swap"
+},
+{
+"typo": "skatpsrk",
+"want": "skatepark",
+"kind": "two"
+},
+{
+"typo": "grifle",
+"want": "trifle",
+"kind": "near"
+},
+{
+"typo": "dcitionary",
+"want": "dictionary",
+"kind": "swap"
+},
+{
+"typo": "whitnsy",
+"want": "whitney",
+"kind": "near"
+},
+{
+"typo": "serevd",
+"want": "served",
+"kind": "swap"
+},
+{
+"typo": "sation",
+"want": "station",
+"kind": "drop"
+},
+{
+"typo": "rradio",
+"want": "radio",
+"kind": "double"
+},
+{
+"typo": "proliferationn",
+"want": "proliferation",
+"kind": "double"
+},
+{
+"typo": "ttown",
+"want": "town",
+"kind": "double"
+},
+{
+"typo": "ebdroom",
+"want": "bedroom",
+"kind": "swap"
+},
+{
+"typo": "firy",
+"want": "fairy",
+"kind": "drop"
+},
+{
+"typo": "phonne",
+"want": "phone",
+"kind": "double"
+},
+{
+"typo": "ebach",
+"want": "beach",
+"kind": "swap"
+},
+{
+"typo": "microwav",
+"want": "microwave",
+"kind": "drop"
+},
+{
+"typo": "ferrret",
+"want": "ferret",
+"kind": "double"
+},
+{
+"typo": "dd",
+"want": "dad",
+"kind": "drop"
+},
+{
+"typo": "parcle",
+"want": "parcel",
+"kind": "swap"
+},
+{
+"typo": "picniic",
+"want": "picnic",
+"kind": "double"
+},
+{
+"typo": "ccrayfish",
+"want": "crayfish",
+"kind": "double"
+},
+{
+"typo": "saalmi",
+"want": "salami",
+"kind": "swap"
+},
+{
+"typo": "wafflle",
+"want": "waffle",
+"kind": "double"
+},
+{
+"typo": "fltue",
+"want": "flute",
+"kind": "swap"
+},
+{
+"typo": "prrinter",
+"want": "printer",
+"kind": "double"
+},
+{
+"typo": "uniformm",
+"want": "uniform",
+"kind": "double"
+},
+{
+"typo": "friea",
+"want": "fries",
+"kind": "near"
+},
+{
+"typo": "juife",
+"want": "juice",
+"kind": "near"
+},
+{
+"typo": "watermlon",
+"want": "watermelon",
+"kind": "drop"
+},
+{
+"typo": "hsre",
+"want": "hare",
+"kind": "near"
+},
+{
+"typo": "meloody",
+"want": "melody",
+"kind": "double"
+},
+{
+"typo": "ppuzzle",
+"want": "puzzle",
+"kind": "double"
+},
+{
+"typo": "iimagining",
+"want": "imagining",
+"kind": "double"
+},
+{
+"typo": "llion",
+"want": "lion",
+"kind": "double"
+},
+{
+"typo": "mrable",
+"want": "marble",
+"kind": "swap"
+},
+{
+"typo": "whalee",
+"want": "whale",
+"kind": "double"
+},
+{
+"typo": "iceebrg",
+"want": "iceberg",
+"kind": "swap"
+},
+{
+"typo": "earthquakw",
+"want": "earthquake",
+"kind": "near"
+},
+{
+"typo": "screqms",
+"want": "screams",
+"kind": "near"
+},
+{
+"typo": "beagel",
+"want": "beagle",
+"kind": "swap"
+},
+{
+"typo": "theatdr",
+"want": "theater",
+"kind": "near"
+},
+{
+"typo": "presencce",
+"want": "presence",
+"kind": "double"
+},
+{
+"typo": "thunderclou",
+"want": "thundercloud",
+"kind": "drop"
+},
+{
+"typo": "mrbpe",
+"want": "marble",
+"kind": "two"
+},
+{
+"typo": "hammef",
+"want": "hammer",
+"kind": "near"
+},
+{
+"typo": "edsert",
+"want": "desert",
+"kind": "swap"
+},
+{
+"typo": "pajamass",
+"want": "pajamas",
+"kind": "double"
+},
+{
+"typo": "siivon",
+"want": "silicon",
+"kind": "two"
+},
+{
+"typo": "antleope",
+"want": "antelope",
+"kind": "swap"
+},
+{
+"typo": "cautiou",
+"want": "cautious",
+"kind": "drop"
+},
+{
+"typo": "cnnecging",
+"want": "connecting",
+"kind": "two"
+},
+{
+"typo": "mouht",
+"want": "mouth",
+"kind": "swap"
+},
+{
+"typo": "figner",
+"want": "finger",
+"kind": "swap"
+},
+{
+"typo": "sornet",
+"want": "sorbet",
+"kind": "near"
+},
+{
+"typo": "bnuk",
+"want": "bunk",
+"kind": "swap"
+},
+{
+"typo": "geysser",
+"want": "geyser",
+"kind": "double"
+},
+{
+"typo": "chrru",
+"want": "cherry",
+"kind": "two"
+},
+{
+"typo": "iloustrate",
+"want": "illustrate",
+"kind": "near"
+},
+{
+"typo": "vannilla",
+"want": "vanilla",
+"kind": "double"
+},
+{
+"typo": "stpler",
+"want": "stapler",
+"kind": "drop"
+},
+{
+"typo": "saeweed",
+"want": "seaweed",
+"kind": "swap"
+},
+{
+"typo": "vlood",
+"want": "blood",
+"kind": "near"
+},
+{
+"typo": "initiiatives",
+"want": "initiatives",
+"kind": "double"
+},
+{
+"typo": "ppilot",
+"want": "pilot",
+"kind": "double"
+},
+{
+"typo": "toolbed",
+"want": "toolshed",
+"kind": "two"
+},
+{
+"typo": "moorcycle",
+"want": "motorcycle",
+"kind": "drop"
+},
+{
+"typo": "ppurse",
+"want": "purse",
+"kind": "double"
+},
+{
+"typo": "efrry",
+"want": "ferry",
+"kind": "swap"
+},
+{
+"typo": "sitsr",
+"want": "sister",
+"kind": "two"
+},
+{
+"typo": "berryy",
+"want": "berry",
+"kind": "double"
+},
+{
+"typo": "sowflake",
+"want": "snowflake",
+"kind": "drop"
+},
+{
+"typo": "loocker",
+"want": "locker",
+"kind": "double"
+},
+{
+"typo": "fower",
+"want": "flower",
+"kind": "drop"
+},
+{
+"typo": "outstandin",
+"want": "outstanding",
+"kind": "drop"
+},
+{
+"typo": "barrrel",
+"want": "barrel",
+"kind": "double"
+},
+{
+"typo": "alen",
+"want": "alien",
+"kind": "drop"
+},
+{
+"typo": "tresaure",
+"want": "treasure",
+"kind": "swap"
+},
+{
+"typo": "cleeared",
+"want": "cleared",
+"kind": "double"
+},
+{
+"typo": "horros",
+"want": "horrors",
+"kind": "drop"
+},
+{
+"typo": "brovcoli",
+"want": "broccoli",
+"kind": "near"
+},
+{
+"typo": "pagoon",
+"want": "lagoon",
+"kind": "near"
+},
+{
+"typo": "clya",
+"want": "clay",
+"kind": "swap"
+},
+{
+"typo": "chppsticks",
+"want": "chopsticks",
+"kind": "near"
+},
+{
+"typo": "poddred",
+"want": "powdered",
+"kind": "two"
+},
+{
+"typo": "permiere",
+"want": "premiere",
+"kind": "swap"
+},
+{
+"typo": "zooom",
+"want": "zoom",
+"kind": "double"
+},
+{
+"typo": "sisetr",
+"want": "sister",
+"kind": "swap"
+},
+{
+"typo": "leeo",
+"want": "leek",
+"kind": "near"
+},
+{
+"typo": "opodle",
+"want": "poodle",
+"kind": "swap"
+},
+{
+"typo": "mple",
+"want": "maple",
+"kind": "drop"
+},
+{
+"typo": "sparorw",
+"want": "sparrow",
+"kind": "swap"
+},
+{
+"typo": "macarnoi",
+"want": "macaroni",
+"kind": "swap"
+},
+{
+"typo": "birdhoues",
+"want": "birdhouse",
+"kind": "swap"
+},
+{
+"typo": "llasagna",
+"want": "lasagna",
+"kind": "double"
+},
+{
+"typo": "skswer",
+"want": "skewer",
+"kind": "near"
+},
+{
+"typo": "earhtquake",
+"want": "earthquake",
+"kind": "swap"
+},
+{
+"typo": "iice",
+"want": "ice",
+"kind": "double"
+},
+{
+"typo": "knigt",
+"want": "knight",
+"kind": "drop"
+},
+{
+"typo": "armchari",
+"want": "armchair",
+"kind": "swap"
+},
+{
+"typo": "sscarf",
+"want": "scarf",
+"kind": "double"
+},
+{
+"typo": "hhospital",
+"want": "hospital",
+"kind": "double"
+},
+{
+"typo": "volnteerinh",
+"want": "volunteering",
+"kind": "two"
+},
+{
+"typo": "mutaed",
+"want": "mustard",
+"kind": "two"
+},
+{
+"typo": "petso",
+"want": "pesto",
+"kind": "swap"
+},
+{
+"typo": "intehet",
+"want": "internet",
+"kind": "two"
+},
+{
+"typo": "rangiing",
+"want": "ranging",
+"kind": "double"
+},
+{
+"typo": "phpto",
+"want": "photo",
+"kind": "near"
+},
+{
+"typo": "elmon",
+"want": "lemon",
+"kind": "swap"
+},
+{
+"typo": "stethocope",
+"want": "stethoscope",
+"kind": "drop"
+},
+{
+"typo": "deetector",
+"want": "detector",
+"kind": "double"
+},
+{
+"typo": "tofffee",
+"want": "toffee",
+"kind": "double"
+},
+{
+"typo": "suwhi",
+"want": "sushi",
+"kind": "near"
+},
+{
+"typo": "samlon",
+"want": "salmon",
+"kind": "swap"
+},
+{
+"typo": "parrto",
+"want": "parrot",
+"kind": "swap"
+},
+{
+"typo": "poar",
+"want": "polar",
+"kind": "drop"
+},
+{
+"typo": "barbeccue",
+"want": "barbecue",
+"kind": "double"
+},
+{
+"typo": "untretsd",
+"want": "untreated",
+"kind": "two"
+},
+{
+"typo": "jedium",
+"want": "medium",
+"kind": "near"
+},
+{
+"typo": "caera",
+"want": "camera",
+"kind": "drop"
+},
+{
+"typo": "prizze",
+"want": "prize",
+"kind": "double"
+},
+{
+"typo": "bely",
+"want": "belly",
+"kind": "drop"
+},
+{
+"typo": "rriver",
+"want": "river",
+"kind": "double"
+},
+{
+"typo": "trehouse",
+"want": "treehouse",
+"kind": "drop"
+},
+{
+"typo": "msusel",
+"want": "mussel",
+"kind": "swap"
+},
+{
+"typo": "ecadot",
+"want": "ecuador",
+"kind": "two"
+},
+{
+"typo": "umbrelw",
+"want": "umbrella",
+"kind": "two"
+},
+{
+"typo": "granoal",
+"want": "granola",
+"kind": "swap"
+},
+{
+"typo": "spoce",
+"want": "spice",
+"kind": "near"
+},
+{
+"typo": "burriito",
+"want": "burrito",
+"kind": "double"
+},
+{
+"typo": "sprinkper",
+"want": "sprinkler",
+"kind": "near"
+},
+{
+"typo": "keybooard",
+"want": "keyboard",
+"kind": "double"
+},
+{
+"typo": "oean",
+"want": "ocean",
+"kind": "drop"
+},
+{
+"typo": "heaphonds",
+"want": "headphones",
+"kind": "two"
+},
+{
+"typo": "forensiv",
+"want": "forensic",
+"kind": "near"
+},
+{
+"typo": "afrcia",
+"want": "africa",
+"kind": "swap"
+},
+{
+"typo": "oysterr",
+"want": "oyster",
+"kind": "double"
+},
+{
+"typo": "lokcer",
+"want": "locker",
+"kind": "swap"
+},
+{
+"typo": "harpp",
+"want": "harp",
+"kind": "double"
+},
+{
+"typo": "pockwt",
+"want": "pocket",
+"kind": "near"
+},
+{
+"typo": "curtai",
+"want": "curtain",
+"kind": "drop"
+},
+{
+"typo": "airoprt",
+"want": "airport",
+"kind": "swap"
+},
+{
+"typo": "flshh",
+"want": "flashy",
+"kind": "two"
+},
+{
+"typo": "mmovies",
+"want": "movies",
+"kind": "double"
+},
+{
+"typo": "cowbkys",
+"want": "cowboys",
+"kind": "near"
+},
+{
+"typo": "barbeceu",
+"want": "barbecue",
+"kind": "swap"
+},
+{
+"typo": "triphies",
+"want": "trophies",
+"kind": "near"
+},
+{
+"typo": "chpsticks",
+"want": "chopsticks",
+"kind": "drop"
+},
+{
+"typo": "imlk",
+"want": "milk",
+"kind": "swap"
+},
+{
+"typo": "nst",
+"want": "nest",
+"kind": "drop"
+},
+{
+"typo": "darriage",
+"want": "carriage",
+"kind": "near"
+},
+{
+"typo": "cttagw",
+"want": "cottage",
+"kind": "two"
+},
+{
+"typo": "uniorn",
+"want": "unicorn",
+"kind": "drop"
+},
+{
+"typo": "arrtist",
+"want": "artist",
+"kind": "double"
+},
+{
+"typo": "sbannah",
+"want": "savannah",
+"kind": "two"
+},
+{
+"typo": "reciipients",
+"want": "recipients",
+"kind": "double"
+},
+{
+"typo": "pirnce",
+"want": "prince",
+"kind": "swap"
+},
+{
+"typo": "dusbin",
+"want": "dustbin",
+"kind": "drop"
+},
+{
+"typo": "glsss",
+"want": "glass",
+"kind": "near"
+},
+{
+"typo": "soill",
+"want": "soil",
+"kind": "double"
+},
+{
+"typo": "xkophone",
+"want": "xylophone",
+"kind": "two"
+},
+{
+"typo": "snowborad",
+"want": "snowboard",
+"kind": "swap"
+},
+{
+"typo": "purae",
+"want": "purse",
+"kind": "near"
+},
+{
+"typo": "lafer",
+"want": "ladder",
+"kind": "two"
+},
+{
+"typo": "equuipments",
+"want": "equipments",
+"kind": "double"
+},
+{
+"typo": "fruiit",
+"want": "fruit",
+"kind": "double"
+},
+{
+"typo": "latio",
+"want": "patio",
+"kind": "near"
+},
+{
+"typo": "aszragus",
+"want": "asparagus",
+"kind": "two"
+},
+{
+"typo": "toolsjed",
+"want": "toolshed",
+"kind": "near"
+},
+{
+"typo": "colphin",
+"want": "dolphin",
+"kind": "near"
+},
+{
+"typo": "calculafor",
+"want": "calculator",
+"kind": "near"
+},
+{
+"typo": "dinasaur",
+"want": "dinosaur",
+"kind": "common"
+},
+{
+"typo": "salmin",
+"want": "salmon",
+"kind": "near"
+},
+{
+"typo": "homeworo",
+"want": "homework",
+"kind": "near"
+},
+{
+"typo": "clorime",
+"want": "chlorine",
+"kind": "two"
+},
+{
+"typo": "heatr",
+"want": "heart",
+"kind": "swap"
+},
+{
+"typo": "yavht",
+"want": "yacht",
+"kind": "near"
+},
+{
+"typo": "artit",
+"want": "artist",
+"kind": "drop"
+},
+{
+"typo": "profeswors",
+"want": "professors",
+"kind": "near"
+},
+{
+"typo": "fievly",
+"want": "firefly",
+"kind": "two"
+},
+{
+"typo": "scarecow",
+"want": "scarecrow",
+"kind": "drop"
+},
+{
+"typo": "rubgy",
+"want": "rugby",
+"kind": "swap"
+},
+{
+"typo": "fashew",
+"want": "cashew",
+"kind": "near"
+},
+{
+"typo": "cnfessrd",
+"want": "confessed",
+"kind": "two"
+},
+{
+"typo": "duckilng",
+"want": "duckling",
+"kind": "swap"
+},
+{
+"typo": "rokcpool",
+"want": "rockpool",
+"kind": "swap"
+},
+{
+"typo": "jckey",
+"want": "jacket",
+"kind": "two"
+},
+{
+"typo": "brnacld",
+"want": "barnacle",
+"kind": "two"
+},
+{
+"typo": "mkuse",
+"want": "mouse",
+"kind": "near"
+},
+{
+"typo": "ea",
+"want": "ear",
+"kind": "drop"
+},
+{
+"typo": "froehead",
+"want": "forehead",
+"kind": "swap"
+},
+{
+"typo": "saucerr",
+"want": "saucer",
+"kind": "double"
+},
+{
+"typo": "bwyie",
+"want": "bowtie",
+"kind": "two"
+},
+{
+"typo": "mmug",
+"want": "mug",
+"kind": "double"
+},
+{
+"typo": "wizarr",
+"want": "wizard",
+"kind": "near"
+},
+{
+"typo": "buldog",
+"want": "bulldog",
+"kind": "drop"
+},
+{
+"typo": "pivky",
+"want": "picky",
+"kind": "near"
+},
+{
+"typo": "rubish",
+"want": "rubbish",
+"kind": "drop"
+},
+{
+"typo": "snadpit",
+"want": "sandpit",
+"kind": "swap"
+},
+{
+"typo": "sk",
+"want": "ski",
+"kind": "drop"
+},
+{
+"typo": "squuirrel",
+"want": "squirrel",
+"kind": "double"
+},
+{
+"typo": "colllision",
+"want": "collision",
+"kind": "double"
+},
+{
+"typo": "autorixed",
+"want": "authorized",
+"kind": "two"
+},
+{
+"typo": "tractorr",
+"want": "tractor",
+"kind": "double"
+},
+{
+"typo": "rubherband",
+"want": "rubberband",
+"kind": "near"
+},
+{
+"typo": "praairie",
+"want": "prairie",
+"kind": "double"
+},
+{
+"typo": "neding",
+"want": "ending",
+"kind": "swap"
+},
+{
+"typo": "nsow",
+"want": "snow",
+"kind": "swap"
+},
+{
+"typo": "efrret",
+"want": "ferret",
+"kind": "swap"
+},
+{
+"typo": "mmosquito",
+"want": "mosquito",
+"kind": "double"
+},
+{
+"typo": "diaamond",
+"want": "diamond",
+"kind": "double"
+},
+{
+"typo": "caarnival",
+"want": "carnival",
+"kind": "double"
+},
+{
+"typo": "purificatioon",
+"want": "purification",
+"kind": "double"
+},
+{
+"typo": "metee",
+"want": "meteor",
+"kind": "two"
+},
+{
+"typo": "subay",
+"want": "subway",
+"kind": "drop"
+},
+{
+"typo": "mshroom",
+"want": "mushroom",
+"kind": "drop"
+},
+{
+"typo": "strawerry",
+"want": "strawberry",
+"kind": "drop"
+},
+{
+"typo": "snged",
+"want": "singer",
+"kind": "two"
+},
+{
+"typo": "mirrlr",
+"want": "mirror",
+"kind": "near"
+},
+{
+"typo": "implcatiohs",
+"want": "implications",
+"kind": "two"
+},
+{
+"typo": "panetaroum",
+"want": "planetarium",
+"kind": "two"
+},
+{
+"typo": "babok",
+"want": "bamboo",
+"kind": "two"
+},
+{
+"typo": "ojystick",
+"want": "joystick",
+"kind": "swap"
+},
+{
+"typo": "posseseions",
+"want": "possessions",
+"kind": "near"
+},
+{
+"typo": "cyclon",
+"want": "cyclone",
+"kind": "drop"
+},
+{
+"typo": "sshore",
+"want": "shore",
+"kind": "double"
+},
+{
+"typo": "wigg",
+"want": "wig",
+"kind": "double"
+},
+{
+"typo": "vallye",
+"want": "valley",
+"kind": "swap"
+},
+{
+"typo": "cirle",
+"want": "circle",
+"kind": "drop"
+},
+{
+"typo": "deductibl",
+"want": "deductible",
+"kind": "drop"
+},
+{
+"typo": "tjna",
+"want": "tuna",
+"kind": "near"
+},
+{
+"typo": "asteris",
+"want": "asteroid",
+"kind": "two"
+},
+{
+"typo": "srarfish",
+"want": "starfish",
+"kind": "near"
+},
+{
+"typo": "speakdr",
+"want": "speaker",
+"kind": "near"
+},
+{
+"typo": "bsil",
+"want": "basil",
+"kind": "drop"
+},
+{
+"typo": "fahsioned",
+"want": "fashioned",
+"kind": "swap"
+},
+{
+"typo": "galvamized",
+"want": "galvanized",
+"kind": "near"
+},
+{
+"typo": "edtions",
+"want": "editions",
+"kind": "drop"
+},
+{
+"typo": "magniffier",
+"want": "magnifier",
+"kind": "double"
+},
+{
+"typo": "claofy",
+"want": "clarify",
+"kind": "two"
+},
+{
+"typo": "lzdder",
+"want": "ladder",
+"kind": "near"
+},
+{
+"typo": "sitying",
+"want": "sitting",
+"kind": "near"
+},
+{
+"typo": "lstter",
+"want": "letter",
+"kind": "near"
+},
+{
+"typo": "trmapoline",
+"want": "trampoline",
+"kind": "swap"
+},
+{
+"typo": "baoloon",
+"want": "balloon",
+"kind": "near"
+},
+{
+"typo": "gentleeb",
+"want": "gentlemen",
+"kind": "two"
+},
+{
+"typo": "duusk",
+"want": "dusk",
+"kind": "double"
+},
+{
+"typo": "vinbar",
+"want": "vinegar",
+"kind": "two"
+},
+{
+"typo": "shild",
+"want": "shield",
+"kind": "drop"
+},
+{
+"typo": "poliyicians",
+"want": "politicians",
+"kind": "near"
+},
+{
+"typo": "stopwathc",
+"want": "stopwatch",
+"kind": "swap"
+},
+{
+"typo": "mernigue",
+"want": "meringue",
+"kind": "swap"
+},
+{
+"typo": "meeerkat",
+"want": "meerkat",
+"kind": "double"
+},
+{
+"typo": "pearr",
+"want": "pear",
+"kind": "double"
+},
+{
+"typo": "conflwkes",
+"want": "cornflakes",
+"kind": "two"
+},
+{
+"typo": "spsrrow",
+"want": "sparrow",
+"kind": "near"
+},
+{
+"typo": "sppear",
+"want": "spear",
+"kind": "double"
+},
+{
+"typo": "spokesamn",
+"want": "spokesman",
+"kind": "swap"
+},
+{
+"typo": "danecr",
+"want": "dancer",
+"kind": "swap"
+},
+{
+"typo": "cornfaje",
+"want": "cornflake",
+"kind": "two"
+},
+{
+"typo": "costumme",
+"want": "costume",
+"kind": "double"
+},
+{
+"typo": "guacamolee",
+"want": "guacamole",
+"kind": "double"
+},
+{
+"typo": "carroon",
+"want": "cartoon",
+"kind": "near"
+},
+{
+"typo": "whitny",
+"want": "whitney",
+"kind": "drop"
+},
+{
+"typo": "hemef",
+"want": "helmet",
+"kind": "two"
+},
+{
+"typo": "rzcing",
+"want": "racing",
+"kind": "near"
+},
+{
+"typo": "roostet",
+"want": "rooster",
+"kind": "near"
+},
+{
+"typo": "mutavhe",
+"want": "mustache",
+"kind": "two"
+},
+{
+"typo": "crpwn",
+"want": "crown",
+"kind": "near"
+},
+{
+"typo": "customizdd",
+"want": "customized",
+"kind": "near"
+},
+{
+"typo": "plaecmat",
+"want": "placemat",
+"kind": "swap"
+},
+{
+"typo": "bgauette",
+"want": "baguette",
+"kind": "swap"
+},
+{
+"typo": "wavee",
+"want": "wave",
+"kind": "double"
+},
+{
+"typo": "riny",
+"want": "ring",
+"kind": "near"
+},
+{
+"typo": "crry",
+"want": "curry",
+"kind": "drop"
+},
+{
+"typo": "webpagw",
+"want": "webpage",
+"kind": "near"
+},
+{
+"typo": "volcaon",
+"want": "volcano",
+"kind": "swap"
+},
+{
+"typo": "birthdya",
+"want": "birthday",
+"kind": "swap"
+},
+{
+"typo": "warfh",
+"want": "warmth",
+"kind": "two"
+},
+{
+"typo": "suiciddal",
+"want": "suicidal",
+"kind": "double"
+},
+{
+"typo": "pizz",
+"want": "pizza",
+"kind": "drop"
+},
+{
+"typo": "snowbooard",
+"want": "snowboard",
+"kind": "double"
+},
+{
+"typo": "newsspaper",
+"want": "newspaper",
+"kind": "double"
+},
+{
+"typo": "ocins",
+"want": "coins",
+"kind": "swap"
+},
+{
+"typo": "nctar",
+"want": "nectar",
+"kind": "drop"
+},
+{
+"typo": "jellbean",
+"want": "jellybean",
+"kind": "drop"
+},
+{
+"typo": "fqther",
+"want": "father",
+"kind": "near"
+},
+{
+"typo": "liess",
+"want": "lies",
+"kind": "double"
+},
+{
+"typo": "oficer",
+"want": "officer",
+"kind": "drop"
+},
+{
+"typo": "hige",
+"want": "hinge",
+"kind": "drop"
+},
+{
+"typo": "seailn",
+"want": "sealion",
+"kind": "two"
+},
+{
+"typo": "wlnur",
+"want": "walnut",
+"kind": "two"
+},
+{
+"typo": "breas",
+"want": "bread",
+"kind": "near"
+},
+{
+"typo": "chese",
+"want": "cheese",
+"kind": "drop"
+},
+{
+"typo": "vegetabr",
+"want": "vegetable",
+"kind": "two"
+},
+{
+"typo": "andreqs",
+"want": "andrews",
+"kind": "near"
+},
+{
+"typo": "moongoose",
+"want": "mongoose",
+"kind": "double"
+},
+{
+"typo": "sgreamlined",
+"want": "streamlined",
+"kind": "near"
+},
+{
+"typo": "waaterpark",
+"want": "waterpark",
+"kind": "double"
+},
+{
+"typo": "mustach",
+"want": "mustache",
+"kind": "drop"
+},
+{
+"typo": "playgronf",
+"want": "playground",
+"kind": "two"
+},
+{
+"typo": "easrr",
+"want": "eraser",
+"kind": "two"
+},
+{
+"typo": "ttablecloth",
+"want": "tablecloth",
+"kind": "double"
+},
+{
+"typo": "scker",
+"want": "socket",
+"kind": "two"
+},
+{
+"typo": "signag",
+"want": "signage",
+"kind": "drop"
+},
+{
+"typo": "rgavy",
+"want": "gravy",
+"kind": "swap"
+},
+{
+"typo": "wocland",
+"want": "woodland",
+"kind": "two"
+},
+{
+"typo": "spoo",
+"want": "spoon",
+"kind": "drop"
+},
+{
+"typo": "rccoon",
+"want": "raccoon",
+"kind": "drop"
+},
+{
+"typo": "ggrass",
+"want": "grass",
+"kind": "double"
+},
+{
+"typo": "tuab",
+"want": "tuba",
+"kind": "swap"
+},
+{
+"typo": "sinver",
+"want": "singer",
+"kind": "near"
+},
+{
+"typo": "sklboat",
+"want": "sailboat",
+"kind": "two"
+},
+{
+"typo": "scraems",
+"want": "screams",
+"kind": "swap"
+},
+{
+"typo": "oevn",
+"want": "oven",
+"kind": "swap"
+},
+{
+"typo": "beee",
+"want": "bee",
+"kind": "double"
+},
+{
+"typo": "horrfs",
+"want": "horrors",
+"kind": "two"
+},
+{
+"typo": "wallpapr",
+"want": "wallpaper",
+"kind": "drop"
+},
+{
+"typo": "baadger",
+"want": "badger",
+"kind": "double"
+},
+{
+"typo": "rainfrest",
+"want": "rainforest",
+"kind": "drop"
+},
+{
+"typo": "cannln",
+"want": "cannon",
+"kind": "near"
+},
+{
+"typo": "honeyy",
+"want": "honey",
+"kind": "double"
+},
+{
+"typo": "pakage",
+"want": "package",
+"kind": "drop"
+},
+{
+"typo": "fflame",
+"want": "flame",
+"kind": "double"
+},
+{
+"typo": "aqzrium",
+"want": "aquarium",
+"kind": "two"
+},
+{
+"typo": "amntis",
+"want": "mantis",
+"kind": "swap"
+},
+{
+"typo": "cifken",
+"want": "chicken",
+"kind": "two"
+},
+{
+"typo": "qlloy",
+"want": "alloy",
+"kind": "near"
+},
+{
+"typo": "cranberryy",
+"want": "cranberry",
+"kind": "double"
+},
+{
+"typo": "chnuk",
+"want": "chunk",
+"kind": "swap"
+},
+{
+"typo": "beeetle",
+"want": "beetle",
+"kind": "double"
+},
+{
+"typo": "boiiling",
+"want": "boiling",
+"kind": "double"
+},
+{
+"typo": "volungeering",
+"want": "volunteering",
+"kind": "near"
+},
+{
+"typo": "musix",
+"want": "music",
+"kind": "near"
+},
+{
+"typo": "papya",
+"want": "papaya",
+"kind": "drop"
+},
+{
+"typo": "sweaater",
+"want": "sweater",
+"kind": "double"
+},
+{
+"typo": "tilped",
+"want": "tipped",
+"kind": "near"
+},
+{
+"typo": "mascyline",
+"want": "masculine",
+"kind": "near"
+},
+{
+"typo": "eeaster",
+"want": "easter",
+"kind": "double"
+},
+{
+"typo": "rattlesake",
+"want": "rattlesnake",
+"kind": "drop"
+},
+{
+"typo": "ppine",
+"want": "pine",
+"kind": "double"
+},
+{
+"typo": "nchks",
+"want": "nachos",
+"kind": "two"
+},
+{
+"typo": "chubk",
+"want": "chunk",
+"kind": "near"
+},
+{
+"typo": "raidh",
+"want": "radish",
+"kind": "two"
+},
+{
+"typo": "dolfin",
+"want": "dolphin",
+"kind": "common"
+},
+{
+"typo": "manaatee",
+"want": "manatee",
+"kind": "double"
+},
+{
+"typo": "cpay",
+"want": "clay",
+"kind": "near"
+},
+{
+"typo": "seaker",
+"want": "speaker",
+"kind": "drop"
+},
+{
+"typo": "trsts",
+"want": "trusts",
+"kind": "drop"
+},
+{
+"typo": "hoomework",
+"want": "homework",
+"kind": "double"
+},
+{
+"typo": "imagiinh",
+"want": "imagining",
+"kind": "two"
+},
+{
+"typo": "beage",
+"want": "beagle",
+"kind": "drop"
+},
+{
+"typo": "spectarl",
+"want": "spectral",
+"kind": "swap"
+},
+{
+"typo": "foy",
+"want": "toy",
+"kind": "near"
+},
+{
+"typo": "fotest",
+"want": "forest",
+"kind": "near"
+},
+{
+"typo": "trmpoline",
+"want": "trampoline",
+"kind": "drop"
+},
+{
+"typo": "iktchen",
+"want": "kitchen",
+"kind": "swap"
+},
+{
+"typo": "uospital",
+"want": "hospital",
+"kind": "near"
+},
+{
+"typo": "inforjing",
+"want": "informing",
+"kind": "near"
+},
+{
+"typo": "seaitng",
+"want": "seating",
+"kind": "swap"
+},
+{
+"typo": "birthdzy",
+"want": "birthday",
+"kind": "near"
+},
+{
+"typo": "yown",
+"want": "town",
+"kind": "near"
+},
+{
+"typo": "piolt",
+"want": "pilot",
+"kind": "swap"
+},
+{
+"typo": "satelits",
+"want": "satellite",
+"kind": "two"
+},
+{
+"typo": "baement",
+"want": "basement",
+"kind": "drop"
+},
+{
+"typo": "crmupet",
+"want": "crumpet",
+"kind": "swap"
+},
+{
+"typo": "pokemn",
+"want": "pokemon",
+"kind": "common"
+},
+{
+"typo": "jumepd",
+"want": "jumped",
+"kind": "swap"
+},
+{
+"typo": "boatt",
+"want": "boat",
+"kind": "double"
+},
+{
+"typo": "umbrela",
+"want": "umbrella",
+"kind": "common"
+},
+{
+"typo": "rwestling",
+"want": "wrestling",
+"kind": "swap"
+},
+{
+"typo": "raaindrop",
+"want": "raindrop",
+"kind": "double"
+},
+{
+"typo": "bttety",
+"want": "battery",
+"kind": "two"
+},
+{
+"typo": "scaloo",
+"want": "scallop",
+"kind": "two"
+},
+{
+"typo": "rindeer",
+"want": "reindeer",
+"kind": "drop"
+},
+{
+"typo": "slme",
+"want": "slime",
+"kind": "drop"
+},
+{
+"typo": "ccornflakes",
+"want": "cornflakes",
+"kind": "double"
+},
+{
+"typo": "thundrcloud",
+"want": "thundercloud",
+"kind": "two"
+},
+{
+"typo": "panfs",
+"want": "pants",
+"kind": "near"
+},
+{
+"typo": "hammerr",
+"want": "hammer",
+"kind": "double"
+},
+{
+"typo": "nooon",
+"want": "noon",
+"kind": "double"
+},
+{
+"typo": "rugy",
+"want": "rugby",
+"kind": "drop"
+},
+{
+"typo": "csnoe",
+"want": "canoe",
+"kind": "near"
+},
+{
+"typo": "mikn",
+"want": "mink",
+"kind": "swap"
+},
+{
+"typo": "ajil",
+"want": "jail",
+"kind": "swap"
+},
+{
+"typo": "scrsen",
+"want": "screen",
+"kind": "near"
+},
+{
+"typo": "breastick",
+"want": "breadstick",
+"kind": "drop"
+},
+{
+"typo": "islver",
+"want": "silver",
+"kind": "swap"
+},
+{
+"typo": "illetrate",
+"want": "illustrate",
+"kind": "two"
+},
+{
+"typo": "contrroversy",
+"want": "controversy",
+"kind": "double"
+},
+{
+"typo": "mmanga",
+"want": "manga",
+"kind": "double"
+},
+{
+"typo": "roblt",
+"want": "robot",
+"kind": "near"
+},
+{
+"typo": "kennnel",
+"want": "kennel",
+"kind": "double"
+},
+{
+"typo": "dyrer",
+"want": "dryer",
+"kind": "swap"
+},
+{
+"typo": "thirf",
+"want": "thief",
+"kind": "near"
+},
+{
+"typo": "restaurannt",
+"want": "restaurant",
+"kind": "double"
+},
+{
+"typo": "necklae",
+"want": "necklace",
+"kind": "drop"
+},
+{
+"typo": "polic",
+"want": "police",
+"kind": "drop"
+},
+{
+"typo": "otbit",
+"want": "orbit",
+"kind": "near"
+},
+{
+"typo": "gglasses",
+"want": "glasses",
+"kind": "double"
+},
+{
+"typo": "brinfs",
+"want": "brings",
+"kind": "near"
+},
+{
+"typo": "bkery",
+"want": "bakery",
+"kind": "drop"
+},
+{
+"typo": "locmer",
+"want": "locker",
+"kind": "near"
+},
+{
+"typo": "fude",
+"want": "fudge",
+"kind": "drop"
+},
+{
+"typo": "strwa",
+"want": "straw",
+"kind": "swap"
+},
+{
+"typo": "scarv",
+"want": "scarf",
+"kind": "near"
+},
+{
+"typo": "ddesks",
+"want": "desks",
+"kind": "double"
+},
+{
+"typo": "buttonns",
+"want": "buttons",
+"kind": "double"
+},
+{
+"typo": "butons",
+"want": "buttons",
+"kind": "drop"
+},
+{
+"typo": "ketcup",
+"want": "ketchup",
+"kind": "drop"
+},
+{
+"typo": "funfwir",
+"want": "funfair",
+"kind": "near"
+},
+{
+"typo": "reating",
+"want": "relating",
+"kind": "drop"
+},
+{
+"typo": "zteak",
+"want": "steak",
+"kind": "near"
+},
+{
+"typo": "extractino",
+"want": "extraction",
+"kind": "swap"
+},
+{
+"typo": "mmasculine",
+"want": "masculine",
+"kind": "double"
+},
+{
+"typo": "asparqgus",
+"want": "asparagus",
+"kind": "near"
+},
+{
+"typo": "ostfich",
+"want": "ostrich",
+"kind": "near"
+},
+{
+"typo": "paintbfush",
+"want": "paintbrush",
+"kind": "near"
+},
+{
+"typo": "pefil",
+"want": "pencil",
+"kind": "two"
+},
+{
+"typo": "thundee",
+"want": "thunder",
+"kind": "near"
+},
+{
+"typo": "tortois",
+"want": "tortoise",
+"kind": "drop"
+},
+{
+"typo": "wrestlkng",
+"want": "wrestling",
+"kind": "near"
+},
+{
+"typo": "tovu",
+"want": "tofu",
+"kind": "near"
+},
+{
+"typo": "mermzid",
+"want": "mermaid",
+"kind": "near"
+},
+{
+"typo": "sttone",
+"want": "stone",
+"kind": "double"
+},
+{
+"typo": "bloihg",
+"want": "blowing",
+"kind": "two"
+},
+{
+"typo": "scraecrow",
+"want": "scarecrow",
+"kind": "swap"
+},
+{
+"typo": "hosd",
+"want": "hose",
+"kind": "near"
+},
+{
+"typo": "trnzdo",
+"want": "tornado",
+"kind": "two"
+},
+{
+"typo": "jaip",
+"want": "jail",
+"kind": "near"
+},
+{
+"typo": "bpg",
+"want": "bog",
+"kind": "near"
+},
+{
+"typo": "kebabb",
+"want": "kebab",
+"kind": "double"
+},
+{
+"typo": "cuch",
+"want": "couch",
+"kind": "drop"
+},
+{
+"typo": "thumbttack",
+"want": "thumbtack",
+"kind": "double"
+},
+{
+"typo": "stapller",
+"want": "stapler",
+"kind": "double"
+},
+{
+"typo": "ktechup",
+"want": "ketchup",
+"kind": "swap"
+},
+{
+"typo": "trhmpet",
+"want": "trumpet",
+"kind": "near"
+},
+{
+"typo": "grebil",
+"want": "gerbil",
+"kind": "swap"
+},
+{
+"typo": "empoymeht",
+"want": "employment",
+"kind": "two"
+},
+{
+"typo": "guacmole",
+"want": "guacamole",
+"kind": "drop"
+},
+{
+"typo": "grapefuit",
+"want": "grapefruit",
+"kind": "drop"
+},
+{
+"typo": "ru",
+"want": "rug",
+"kind": "drop"
+},
+{
+"typo": "sccreen",
+"want": "screen",
+"kind": "double"
+},
+{
+"typo": "ocncert",
+"want": "concert",
+"kind": "swap"
+},
+{
+"typo": "beluz",
+"want": "beluga",
+"kind": "two"
+},
+{
+"typo": "inexpeerienced",
+"want": "inexperienced",
+"kind": "double"
+},
+{
+"typo": "duarble",
+"want": "durable",
+"kind": "swap"
+},
+{
+"typo": "spghetti",
+"want": "spaghetti",
+"kind": "drop"
+},
+{
+"typo": "wizrad",
+"want": "wizard",
+"kind": "swap"
+},
+{
+"typo": "heroees",
+"want": "heroes",
+"kind": "double"
+},
+{
+"typo": "thign",
+"want": "thing",
+"kind": "swap"
+},
+{
+"typo": "pakcage",
+"want": "package",
+"kind": "swap"
+},
+{
+"typo": "organisaion",
+"want": "organisation",
+"kind": "drop"
+},
+{
+"typo": "grranite",
+"want": "granite",
+"kind": "double"
+},
+{
+"typo": "halllway",
+"want": "hallway",
+"kind": "double"
+},
+{
+"typo": "draagon",
+"want": "dragon",
+"kind": "double"
+},
+{
+"typo": "rgape",
+"want": "grape",
+"kind": "swap"
+},
+{
+"typo": "buxket",
+"want": "bucket",
+"kind": "near"
+},
+{
+"typo": "porcupne",
+"want": "porcupine",
+"kind": "drop"
+},
+{
+"typo": "wheelchir",
+"want": "wheelchair",
+"kind": "drop"
+},
+{
+"typo": "cloover",
+"want": "clover",
+"kind": "double"
+},
+{
+"typo": "apmond",
+"want": "almond",
+"kind": "near"
+},
+{
+"typo": "boomreang",
+"want": "boomerang",
+"kind": "swap"
+},
+{
+"typo": "footballl",
+"want": "football",
+"kind": "double"
+},
+{
+"typo": "sohp",
+"want": "shop",
+"kind": "swap"
+},
+{
+"typo": "chloeine",
+"want": "chlorine",
+"kind": "near"
+},
+{
+"typo": "vampie",
+"want": "vampire",
+"kind": "drop"
+},
+{
+"typo": "patoi",
+"want": "patio",
+"kind": "swap"
+},
+{
+"typo": "vlowerpot",
+"want": "flowerpot",
+"kind": "near"
+},
+{
+"typo": "kittne",
+"want": "kitten",
+"kind": "swap"
+},
+{
+"typo": "septmbrr",
+"want": "september",
+"kind": "two"
+},
+{
+"typo": "ssneaker",
+"want": "sneaker",
+"kind": "double"
+},
+{
+"typo": "customzed",
+"want": "customized",
+"kind": "drop"
+},
+{
+"typo": "spekling",
+"want": "spelling",
+"kind": "near"
+},
+{
+"typo": "garliic",
+"want": "garlic",
+"kind": "double"
+},
+{
+"typo": "arcae",
+"want": "arcade",
+"kind": "drop"
+},
+{
+"typo": "ottre",
+"want": "otter",
+"kind": "swap"
+},
+{
+"typo": "politiciaans",
+"want": "politicians",
+"kind": "double"
+},
+{
+"typo": "mkcroscope",
+"want": "microscope",
+"kind": "near"
+},
+{
+"typo": "tdie",
+"want": "tide",
+"kind": "swap"
+},
+{
+"typo": "paintbrub",
+"want": "paintbrush",
+"kind": "two"
+},
+{
+"typo": "backadk",
+"want": "backpack",
+"kind": "two"
+},
+{
+"typo": "registernig",
+"want": "registering",
+"kind": "swap"
+},
+{
+"typo": "scarecroow",
+"want": "scarecrow",
+"kind": "double"
+},
+{
+"typo": "pteschool",
+"want": "preschool",
+"kind": "near"
+},
+{
+"typo": "looselt",
+"want": "loosely",
+"kind": "near"
+},
+{
+"typo": "acceesory",
+"want": "accessory",
+"kind": "near"
+},
+{
+"typo": "dandwlion",
+"want": "dandelion",
+"kind": "near"
+},
+{
+"typo": "cusion",
+"want": "cushion",
+"kind": "drop"
+},
+{
+"typo": "pipstick",
+"want": "lipstick",
+"kind": "near"
+},
+{
+"typo": "lavener",
+"want": "lavender",
+"kind": "drop"
+},
+{
+"typo": "olaster",
+"want": "plaster",
+"kind": "near"
+},
+{
+"typo": "hebr",
+"want": "herb",
+"kind": "swap"
+},
+{
+"typo": "ldash",
+"want": "leash",
+"kind": "near"
+},
+{
+"typo": "oa",
+"want": "oak",
+"kind": "drop"
+},
+{
+"typo": "choclate",
+"want": "chocolate",
+"kind": "common"
+},
+{
+"typo": "papervlip",
+"want": "paperclip",
+"kind": "near"
+},
+{
+"typo": "abrnacle",
+"want": "barnacle",
+"kind": "swap"
+},
+{
+"typo": "tb",
+"want": "tv",
+"kind": "near"
+},
+{
+"typo": "oorganization",
+"want": "organization",
+"kind": "double"
+},
+{
+"typo": "arrriving",
+"want": "arriving",
+"kind": "double"
+},
+{
+"typo": "jouranl",
+"want": "journal",
+"kind": "swap"
+},
+{
+"typo": "consstant",
+"want": "constant",
+"kind": "double"
+},
+{
+"typo": "warthoy",
+"want": "warthog",
+"kind": "near"
+},
+{
+"typo": "dfkling",
+"want": "duckling",
+"kind": "two"
+},
+{
+"typo": "oolive",
+"want": "olive",
+"kind": "double"
+},
+{
+"typo": "ccucumber",
+"want": "cucumber",
+"kind": "double"
+},
+{
+"typo": "hoook",
+"want": "hook",
+"kind": "double"
+},
+{
+"typo": "lesf",
+"want": "leaf",
+"kind": "near"
+},
+{
+"typo": "lifegarx",
+"want": "lifeguard",
+"kind": "two"
+},
+{
+"typo": "openned",
+"want": "opened",
+"kind": "double"
+},
+{
+"typo": "ciicle",
+"want": "icicle",
+"kind": "swap"
+},
+{
+"typo": "disabljty",
+"want": "disability",
+"kind": "two"
+},
+{
+"typo": "seashll",
+"want": "seashell",
+"kind": "drop"
+},
+{
+"typo": "pinapppe",
+"want": "pineapple",
+"kind": "two"
+},
+{
+"typo": "swovel",
+"want": "swivel",
+"kind": "near"
+},
+{
+"typo": "perufme",
+"want": "perfume",
+"kind": "swap"
+},
+{
+"typo": "thejos",
+"want": "thermos",
+"kind": "two"
+},
+{
+"typo": "grandmma",
+"want": "grandma",
+"kind": "double"
+},
+{
+"typo": "kngiht",
+"want": "knight",
+"kind": "swap"
+},
+{
+"typo": "tarf",
+"want": "tart",
+"kind": "near"
+},
+{
+"typo": "theaef",
+"want": "theater",
+"kind": "two"
+},
+{
+"typo": "pidle",
+"want": "poodle",
+"kind": "two"
+},
+{
+"typo": "nsowdrift",
+"want": "snowdrift",
+"kind": "swap"
+},
+{
+"typo": "floerpot",
+"want": "flowerpot",
+"kind": "drop"
+},
+{
+"typo": "leonade",
+"want": "lemonade",
+"kind": "drop"
+},
+{
+"typo": "monoaril",
+"want": "monorail",
+"kind": "swap"
+},
+{
+"typo": "sauxe",
+"want": "sauce",
+"kind": "near"
+},
+{
+"typo": "otmsal",
+"want": "oatmeal",
+"kind": "two"
+},
+{
+"typo": "toater",
+"want": "toaster",
+"kind": "drop"
+},
+{
+"typo": "tootthpaste",
+"want": "toothpaste",
+"kind": "double"
+},
+{
+"typo": "donwloads",
+"want": "downloads",
+"kind": "swap"
+},
+{
+"typo": "mmovie",
+"want": "movie",
+"kind": "double"
+},
+{
+"typo": "paragrapsh",
+"want": "paragraphs",
+"kind": "swap"
+},
+{
+"typo": "iterikrs",
+"want": "interiors",
+"kind": "two"
+},
+{
+"typo": "pppcorn",
+"want": "popcorn",
+"kind": "near"
+},
+{
+"typo": "sstaircase",
+"want": "staircase",
+"kind": "double"
+},
+{
+"typo": "hsampoo",
+"want": "shampoo",
+"kind": "swap"
+},
+{
+"typo": "penuib",
+"want": "penguin",
+"kind": "two"
+},
+{
+"typo": "lciff",
+"want": "cliff",
+"kind": "swap"
+},
+{
+"typo": "ssloth",
+"want": "sloth",
+"kind": "double"
+},
+{
+"typo": "pdison",
+"want": "prison",
+"kind": "near"
+},
+{
+"typo": "marin",
+"want": "marina",
+"kind": "drop"
+},
+{
+"typo": "ropd",
+"want": "rope",
+"kind": "near"
+},
+{
+"typo": "eppperoni",
+"want": "pepperoni",
+"kind": "swap"
+},
+{
+"typo": "eclipes",
+"want": "eclipse",
+"kind": "swap"
+},
+{
+"typo": "girfafe",
+"want": "giraffe",
+"kind": "swap"
+},
+{
+"typo": "speking",
+"want": "spelling",
+"kind": "two"
+},
+{
+"typo": "ylnx",
+"want": "lynx",
+"kind": "swap"
+},
+{
+"typo": "ixerts",
+"want": "inserts",
+"kind": "two"
+},
+{
+"typo": "ridg",
+"want": "ridge",
+"kind": "drop"
+},
+{
+"typo": "onon",
+"want": "noon",
+"kind": "swap"
+},
+{
+"typo": "sordrish",
+"want": "swordfish",
+"kind": "two"
+},
+{
+"typo": "neaver",
+"want": "beaver",
+"kind": "near"
+},
+{
+"typo": "initiatoves",
+"want": "initiatives",
+"kind": "near"
+},
+{
+"typo": "compasss",
+"want": "compass",
+"kind": "double"
+},
+{
+"typo": "phmpkin",
+"want": "pumpkin",
+"kind": "near"
+},
+{
+"typo": "katate",
+"want": "karate",
+"kind": "near"
+},
+{
+"typo": "heaterr",
+"want": "heater",
+"kind": "double"
+},
+{
+"typo": "teaacher",
+"want": "teacher",
+"kind": "double"
+},
+{
+"typo": "imaginativ",
+"want": "imaginative",
+"kind": "drop"
+},
+{
+"typo": "eder",
+"want": "deer",
+"kind": "swap"
+},
+{
+"typo": "septrmber",
+"want": "september",
+"kind": "near"
+},
+{
+"typo": "luncbox",
+"want": "lunchbox",
+"kind": "drop"
+},
+{
+"typo": "etlevision",
+"want": "television",
+"kind": "swap"
+},
+{
+"typo": "beluag",
+"want": "beluga",
+"kind": "swap"
+},
+{
+"typo": "servedd",
+"want": "served",
+"kind": "double"
+},
+{
+"typo": "madnses",
+"want": "madness",
+"kind": "swap"
+},
+{
+"typo": "gellato",
+"want": "gelato",
+"kind": "double"
+},
+{
+"typo": "trhck",
+"want": "truck",
+"kind": "near"
+},
+{
+"typo": "baip",
+"want": "bail",
+"kind": "near"
+},
+{
+"typo": "grrater",
+"want": "grater",
+"kind": "double"
+},
+{
+"typo": "sstove",
+"want": "stove",
+"kind": "double"
+},
+{
+"typo": "humminbgird",
+"want": "hummingbird",
+"kind": "swap"
+},
+{
+"typo": "orchesta",
+"want": "orchestra",
+"kind": "drop"
+},
+{
+"typo": "glovee",
+"want": "glove",
+"kind": "double"
+},
+{
+"typo": "slaad",
+"want": "salad",
+"kind": "swap"
+},
+{
+"typo": "toothbrsu",
+"want": "toothbrush",
+"kind": "two"
+},
+{
+"typo": "ketttle",
+"want": "kettle",
+"kind": "double"
+},
+{
+"typo": "circlle",
+"want": "circle",
+"kind": "double"
+},
+{
+"typo": "prettyy",
+"want": "pretty",
+"kind": "double"
+},
+{
+"typo": "toist",
+"want": "toilet",
+"kind": "two"
+},
+{
+"typo": "milshale",
+"want": "milkshake",
+"kind": "two"
+},
+{
+"typo": "asteoid",
+"want": "asteroid",
+"kind": "drop"
+},
+{
+"typo": "vinyarf",
+"want": "vineyard",
+"kind": "two"
+},
+{
+"typo": "racetrakc",
+"want": "racetrack",
+"kind": "swap"
+},
+{
+"typo": "ironny",
+"want": "ironing",
+"kind": "two"
+},
+{
+"typo": "hamburged",
+"want": "hamburger",
+"kind": "near"
+},
+{
+"typo": "hhoodie",
+"want": "hoodie",
+"kind": "double"
+},
+{
+"typo": "buscuit",
+"want": "biscuit",
+"kind": "near"
+},
+{
+"typo": "trsah",
+"want": "trash",
+"kind": "swap"
+},
+{
+"typo": "ratf",
+"want": "raft",
+"kind": "swap"
+},
+{
+"typo": "paartridge",
+"want": "partridge",
+"kind": "double"
+},
+{
+"typo": "mmother",
+"want": "mother",
+"kind": "double"
+},
+{
+"typo": "fokding",
+"want": "folding",
+"kind": "near"
+},
+{
+"typo": "suitase",
+"want": "suitcase",
+"kind": "drop"
+},
+{
+"typo": "horzion",
+"want": "horizon",
+"kind": "swap"
+},
+{
+"typo": "culturre",
+"want": "culture",
+"kind": "double"
+},
+{
+"typo": "uostream",
+"want": "upstream",
+"kind": "near"
+},
+{
+"typo": "innherent",
+"want": "inherent",
+"kind": "double"
+},
+{
+"typo": "idgger",
+"want": "digger",
+"kind": "swap"
+},
+{
+"typo": "haistons",
+"want": "hailstone",
+"kind": "two"
+},
+{
+"typo": "fagpooe",
+"want": "flagpole",
+"kind": "two"
+},
+{
+"typo": "hqwk",
+"want": "hawk",
+"kind": "near"
+},
+{
+"typo": "eear",
+"want": "ear",
+"kind": "double"
+},
+{
+"typo": "souup",
+"want": "soup",
+"kind": "double"
+},
+{
+"typo": "aubergnie",
+"want": "aubergine",
+"kind": "swap"
+},
+{
+"typo": "skinwre",
+"want": "skincare",
+"kind": "two"
+},
+{
+"typo": "kinng",
+"want": "king",
+"kind": "double"
+},
+{
+"typo": "vwnt",
+"want": "vent",
+"kind": "near"
+},
+{
+"typo": "cneek",
+"want": "cheek",
+"kind": "near"
+},
+{
+"typo": "be",
+"want": "bed",
+"kind": "drop"
+},
+{
+"typo": "wwasp",
+"want": "wasp",
+"kind": "double"
+},
+{
+"typo": "karatee",
+"want": "karate",
+"kind": "double"
+},
+{
+"typo": "napoin",
+"want": "napkin",
+"kind": "near"
+},
+{
+"typo": "otwer",
+"want": "tower",
+"kind": "swap"
+},
+{
+"typo": "tciket",
+"want": "ticket",
+"kind": "swap"
+},
+{
+"typo": "fosssil",
+"want": "fossil",
+"kind": "double"
+},
+{
+"typo": "trctor",
+"want": "tractor",
+"kind": "drop"
+},
+{
+"typo": "scchool",
+"want": "school",
+"kind": "double"
+},
+{
+"typo": "tropirs",
+"want": "trophies",
+"kind": "two"
+},
+{
+"typo": "witneg",
+"want": "whitney",
+"kind": "two"
+},
+{
+"typo": "cogoy",
+"want": "cowboy",
+"kind": "two"
+},
+{
+"typo": "upakd",
+"want": "uptake",
+"kind": "two"
+},
+{
+"typo": "oyste",
+"want": "oyster",
+"kind": "drop"
+},
+{
+"typo": "wndow",
+"want": "window",
+"kind": "drop"
+},
+{
+"typo": "hummue",
+"want": "hummus",
+"kind": "near"
+},
+{
+"typo": "melidy",
+"want": "melody",
+"kind": "near"
+},
+{
+"typo": "snaip",
+"want": "snail",
+"kind": "near"
+},
+{
+"typo": "secudex",
+"want": "secluded",
+"kind": "two"
+},
+{
+"typo": "hmmsr",
+"want": "hammer",
+"kind": "two"
+},
+{
+"typo": "hsater",
+"want": "heater",
+"kind": "near"
+},
+{
+"typo": "quaio",
+"want": "quail",
+"kind": "near"
+},
+{
+"typo": "laamp",
+"want": "lamp",
+"kind": "double"
+},
+{
+"typo": "cashw",
+"want": "cashew",
+"kind": "drop"
+},
+{
+"typo": "sustined",
+"want": "sustained",
+"kind": "drop"
+},
+{
+"typo": "elaorste",
+"want": "elaborate",
+"kind": "two"
+},
+{
+"typo": "hmamock",
+"want": "hammock",
+"kind": "swap"
+},
+{
+"typo": "timbone",
+"want": "trombone",
+"kind": "two"
+},
+{
+"typo": "mairna",
+"want": "marina",
+"kind": "swap"
+},
+{
+"typo": "privileege",
+"want": "privilege",
+"kind": "double"
+},
+{
+"typo": "lwg",
+"want": "leg",
+"kind": "near"
+},
+{
+"typo": "sirfing",
+"want": "surfing",
+"kind": "near"
+},
+{
+"typo": "pinapple",
+"want": "pineapple",
+"kind": "common"
+},
+{
+"typo": "gy",
+"want": "gym",
+"kind": "drop"
+},
+{
+"typo": "bndage",
+"want": "bandage",
+"kind": "drop"
+},
+{
+"typo": "gazellle",
+"want": "gazelle",
+"kind": "double"
+},
+{
+"typo": "skidt",
+"want": "skirt",
+"kind": "near"
+},
+{
+"typo": "iflyencers",
+"want": "influencers",
+"kind": "two"
+},
+{
+"typo": "pretezl",
+"want": "pretzel",
+"kind": "swap"
+},
+{
+"typo": "pencol",
+"want": "pencil",
+"kind": "near"
+},
+{
+"typo": "cwoboys",
+"want": "cowboys",
+"kind": "swap"
+},
+{
+"typo": "researcihng",
+"want": "researching",
+"kind": "swap"
+},
+{
+"typo": "contaminhts",
+"want": "contaminants",
+"kind": "two"
+},
+{
+"typo": "erasr",
+"want": "eraser",
+"kind": "drop"
+},
+{
+"typo": "tuuba",
+"want": "tuba",
+"kind": "double"
+},
+{
+"typo": "snuset",
+"want": "sunset",
+"kind": "swap"
+},
+{
+"typo": "vinw",
+"want": "vine",
+"kind": "near"
+},
+{
+"typo": "sunet",
+"want": "sunset",
+"kind": "drop"
+},
+{
+"typo": "mnganese",
+"want": "manganese",
+"kind": "drop"
+},
+{
+"typo": "opeed",
+"want": "opened",
+"kind": "drop"
+},
+{
+"typo": "grsp",
+"want": "grasp",
+"kind": "drop"
+},
+{
+"typo": "trapps",
+"want": "traps",
+"kind": "double"
+},
+{
+"typo": "rumouw",
+"want": "rumours",
+"kind": "two"
+},
+{
+"typo": "eonkmies",
+"want": "economies",
+"kind": "two"
+},
+{
+"typo": "rbook",
+"want": "brook",
+"kind": "swap"
+},
+{
+"typo": "kebb",
+"want": "kebab",
+"kind": "drop"
+},
+{
+"typo": "incredibble",
+"want": "incredible",
+"kind": "double"
+},
+{
+"typo": "alligatpr",
+"want": "alligator",
+"kind": "near"
+},
+{
+"typo": "rancoat",
+"want": "raincoat",
+"kind": "drop"
+},
+{
+"typo": "qquesadilla",
+"want": "quesadilla",
+"kind": "double"
+},
+{
+"typo": "coyot",
+"want": "coyote",
+"kind": "drop"
+},
+{
+"typo": "trutss",
+"want": "trusts",
+"kind": "swap"
+},
+{
+"typo": "aicado",
+"want": "avocado",
+"kind": "two"
+},
+{
+"typo": "scren",
+"want": "screen",
+"kind": "drop"
+},
+{
+"typo": "dandelon",
+"want": "dandelion",
+"kind": "drop"
+},
+{
+"typo": "onament",
+"want": "ornament",
+"kind": "drop"
+},
+{
+"typo": "vlown",
+"want": "clown",
+"kind": "near"
+},
+{
+"typo": "clvoer",
+"want": "clover",
+"kind": "swap"
+},
+{
+"typo": "woma",
+"want": "woman",
+"kind": "drop"
+},
+{
+"typo": "fanw",
+"want": "fawn",
+"kind": "swap"
+},
+{
+"typo": "rgistering",
+"want": "registering",
+"kind": "drop"
+},
+{
+"typo": "ppuppy",
+"want": "puppy",
+"kind": "double"
+},
+{
+"typo": "urchn",
+"want": "urchin",
+"kind": "drop"
+},
+{
+"typo": "supermakef",
+"want": "supermarket",
+"kind": "two"
+},
+{
+"typo": "ferey",
+"want": "ferry",
+"kind": "near"
+},
+{
+"typo": "trerier",
+"want": "terrier",
+"kind": "swap"
+},
+{
+"typo": "waterpar",
+"want": "waterpark",
+"kind": "drop"
+},
+{
+"typo": "krenel",
+"want": "kernel",
+"kind": "swap"
+},
+{
+"typo": "aarchery",
+"want": "archery",
+"kind": "double"
+},
+{
+"typo": "cshool",
+"want": "school",
+"kind": "swap"
+},
+{
+"typo": "radiish",
+"want": "radish",
+"kind": "double"
+},
+{
+"typo": "drayfish",
+"want": "crayfish",
+"kind": "near"
+},
+{
+"typo": "pelicn",
+"want": "pelican",
+"kind": "drop"
+},
+{
+"typo": "forrensic",
+"want": "forensic",
+"kind": "double"
+},
+{
+"typo": "leeek",
+"want": "leek",
+"kind": "double"
+},
+{
+"typo": "bbail",
+"want": "bail",
+"kind": "double"
+},
+{
+"typo": "snowflaake",
+"want": "snowflake",
+"kind": "double"
+},
+{
+"typo": "norrdic",
+"want": "nordic",
+"kind": "double"
+},
+{
+"typo": "rrost",
+"want": "frost",
+"kind": "near"
+},
+{
+"typo": "villge",
+"want": "village",
+"kind": "drop"
+},
+{
+"typo": "witthdrawn",
+"want": "withdrawn",
+"kind": "double"
+},
+{
+"typo": "vcoalist",
+"want": "vocalist",
+"kind": "swap"
+},
+{
+"typo": "foad",
+"want": "road",
+"kind": "near"
+},
+{
+"typo": "cherr",
+"want": "cherry",
+"kind": "drop"
+},
+{
+"typo": "piwtachio",
+"want": "pistachio",
+"kind": "near"
+},
+{
+"typo": "priincess",
+"want": "princess",
+"kind": "double"
+},
+{
+"typo": "cnsole",
+"want": "console",
+"kind": "drop"
+},
+{
+"typo": "thhrew",
+"want": "threw",
+"kind": "double"
+},
+{
+"typo": "ravili",
+"want": "ravioli",
+"kind": "drop"
+},
+{
+"typo": "horiizon",
+"want": "horizon",
+"kind": "double"
+},
+{
+"typo": "airpane",
+"want": "airplane",
+"kind": "drop"
+},
+{
+"typo": "artkchoke",
+"want": "artichoke",
+"kind": "near"
+},
+{
+"typo": "postcad",
+"want": "postcard",
+"kind": "drop"
+},
+{
+"typo": "creeal",
+"want": "cereal",
+"kind": "swap"
+},
+{
+"typo": "founaim",
+"want": "fountain",
+"kind": "two"
+},
+{
+"typo": "usgar",
+"want": "sugar",
+"kind": "swap"
+},
+{
+"typo": "rovkpool",
+"want": "rockpool",
+"kind": "near"
+},
+{
+"typo": "fluctautions",
+"want": "fluctuations",
+"kind": "swap"
+},
+{
+"typo": "anklle",
+"want": "ankle",
+"kind": "double"
+},
+{
+"typo": "kenhel",
+"want": "kennel",
+"kind": "near"
+},
+{
+"typo": "paskey",
+"want": "parsley",
+"kind": "two"
+},
+{
+"typo": "hilk",
+"want": "hill",
+"kind": "near"
+},
+{
+"typo": "swivl",
+"want": "swivel",
+"kind": "drop"
+},
+{
+"typo": "mciroscope",
+"want": "microscope",
+"kind": "swap"
+},
+{
+"typo": "shelvees",
+"want": "shelves",
+"kind": "double"
+},
+{
+"typo": "tsatue",
+"want": "statue",
+"kind": "swap"
+},
+{
+"typo": "gerb",
+"want": "herb",
+"kind": "near"
+},
+{
+"typo": "officee",
+"want": "office",
+"kind": "double"
+},
+{
+"typo": "connectvify",
+"want": "connectivity",
+"kind": "two"
+},
+{
+"typo": "woodlaand",
+"want": "woodland",
+"kind": "double"
+},
+{
+"typo": "pevan",
+"want": "pecan",
+"kind": "near"
+},
+{
+"typo": "drim",
+"want": "drum",
+"kind": "near"
+},
+{
+"typo": "ebetle",
+"want": "beetle",
+"kind": "swap"
+},
+{
+"typo": "worgh",
+"want": "worth",
+"kind": "near"
+},
+{
+"typo": "bllender",
+"want": "blender",
+"kind": "double"
+},
+{
+"typo": "abchor",
+"want": "anchor",
+"kind": "near"
+},
+{
+"typo": "homewfk",
+"want": "homework",
+"kind": "two"
+},
+{
+"typo": "wistle",
+"want": "whistle",
+"kind": "drop"
+},
+{
+"typo": "leho",
+"want": "lego",
+"kind": "near"
+},
+{
+"typo": "humis",
+"want": "hummus",
+"kind": "two"
+},
+{
+"typo": "ilme",
+"want": "lime",
+"kind": "swap"
+},
+{
+"typo": "snowboarc",
+"want": "snowboard",
+"kind": "near"
+},
+{
+"typo": "slsa",
+"want": "salsa",
+"kind": "drop"
+},
+{
+"typo": "muffiin",
+"want": "muffin",
+"kind": "double"
+},
+{
+"typo": "annthem",
+"want": "anthem",
+"kind": "double"
+},
+{
+"typo": "kneee",
+"want": "knee",
+"kind": "double"
+},
+{
+"typo": "csuion",
+"want": "cushion",
+"kind": "two"
+},
+{
+"typo": "tropy",
+"want": "trophy",
+"kind": "drop"
+},
+{
+"typo": "conatminants",
+"want": "contaminants",
+"kind": "swap"
+},
+{
+"typo": "glasss",
+"want": "glasses",
+"kind": "drop"
+},
+{
+"typo": "sirport",
+"want": "airport",
+"kind": "near"
+},
+{
+"typo": "trouserrs",
+"want": "trousers",
+"kind": "double"
+},
+{
+"typo": "lilustrated",
+"want": "illustrated",
+"kind": "swap"
+},
+{
+"typo": "exuange",
+"want": "exchange",
+"kind": "two"
+},
+{
+"typo": "anntique",
+"want": "antique",
+"kind": "double"
+},
+{
+"typo": "craamel",
+"want": "caramel",
+"kind": "swap"
+},
+{
+"typo": "acessory",
+"want": "accessory",
+"kind": "drop"
+},
+{
+"typo": "gymnasticss",
+"want": "gymnastics",
+"kind": "double"
+},
+{
+"typo": "fugde",
+"want": "fudge",
+"kind": "swap"
+},
+{
+"typo": "rgandma",
+"want": "grandma",
+"kind": "swap"
+},
+{
+"typo": "islicon",
+"want": "silicon",
+"kind": "swap"
+},
+{
+"typo": "seakrse",
+"want": "seahorse",
+"kind": "two"
+},
+{
+"typo": "sardne",
+"want": "sardine",
+"kind": "drop"
+},
+{
+"typo": "nockey",
+"want": "hockey",
+"kind": "near"
+},
+{
+"typo": "octobed",
+"want": "october",
+"kind": "near"
+},
+{
+"typo": "ratlesmake",
+"want": "rattlesnake",
+"kind": "two"
+},
+{
+"typo": "poliicians",
+"want": "politicians",
+"kind": "drop"
+},
+{
+"typo": "co",
+"want": "cow",
+"kind": "drop"
+},
+{
+"typo": "comoanies",
+"want": "companies",
+"kind": "near"
+},
+{
+"typo": "foudn",
+"want": "found",
+"kind": "swap"
+},
+{
+"typo": "vocalistt",
+"want": "vocalist",
+"kind": "double"
+},
+{
+"typo": "wigeboard",
+"want": "whiteboard",
+"kind": "two"
+},
+{
+"typo": "emergecies",
+"want": "emergencies",
+"kind": "drop"
+},
+{
+"typo": "jetyt",
+"want": "jetty",
+"kind": "swap"
+},
+{
+"typo": "hugw",
+"want": "hugs",
+"kind": "near"
+},
+{
+"typo": "penguine",
+"want": "penguin",
+"kind": "common"
+},
+{
+"typo": "cinamon",
+"want": "cinnamon",
+"kind": "drop"
+},
+{
+"typo": "syriinge",
+"want": "syringe",
+"kind": "double"
+},
+{
+"typo": "strawbery",
+"want": "strawberry",
+"kind": "common"
+},
+{
+"typo": "banisteer",
+"want": "banister",
+"kind": "double"
+},
+{
+"typo": "matuurity",
+"want": "maturity",
+"kind": "double"
+},
+{
+"typo": "bisket",
+"want": "biscuit",
+"kind": "common"
+},
+{
+"typo": "mwll",
+"want": "mall",
+"kind": "near"
+},
+{
+"typo": "osfa",
+"want": "sofa",
+"kind": "swap"
+},
+{
+"typo": "dafelion",
+"want": "dandelion",
+"kind": "two"
+},
+{
+"typo": "vlarify",
+"want": "clarify",
+"kind": "near"
+},
+{
+"typo": "ilneup",
+"want": "lineup",
+"kind": "swap"
+},
+{
+"typo": "doorbelll",
+"want": "doorbell",
+"kind": "double"
+},
+{
+"typo": "lightouse",
+"want": "lighthouse",
+"kind": "drop"
+},
+{
+"typo": "accompanny",
+"want": "accompany",
+"kind": "double"
+},
+{
+"typo": "termiet",
+"want": "termite",
+"kind": "swap"
+},
+{
+"typo": "pustream",
+"want": "upstream",
+"kind": "swap"
+},
+{
+"typo": "pilkow",
+"want": "pillow",
+"kind": "near"
+},
+{
+"typo": "pison",
+"want": "prison",
+"kind": "drop"
+},
+{
+"typo": "trophis",
+"want": "trophies",
+"kind": "drop"
+},
+{
+"typo": "tiick",
+"want": "tick",
+"kind": "double"
+},
+{
+"typo": "thrilldr",
+"want": "thriller",
+"kind": "near"
+},
+{
+"typo": "magazinne",
+"want": "magazine",
+"kind": "double"
+},
+{
+"typo": "hpokup",
+"want": "hookup",
+"kind": "near"
+},
+{
+"typo": "pjlips",
+"want": "philips",
+"kind": "two"
+},
+{
+"typo": "entine",
+"want": "engine",
+"kind": "near"
+},
+{
+"typo": "diree",
+"want": "dire",
+"kind": "double"
+},
+{
+"typo": "doorkonb",
+"want": "doorknob",
+"kind": "swap"
+},
+{
+"typo": "frsot",
+"want": "frost",
+"kind": "swap"
+},
+{
+"typo": "breakfsat",
+"want": "breakfast",
+"kind": "swap"
+},
+{
+"typo": "signlost",
+"want": "signpost",
+"kind": "near"
+},
+{
+"typo": "yoffee",
+"want": "toffee",
+"kind": "near"
+},
+{
+"typo": "gebjl",
+"want": "gerbil",
+"kind": "two"
+},
+{
+"typo": "davfodil",
+"want": "daffodil",
+"kind": "near"
+},
+{
+"typo": "bathtjb",
+"want": "bathtub",
+"kind": "near"
+},
+{
+"typo": "secluuded",
+"want": "secluded",
+"kind": "double"
+},
+{
+"typo": "spouy",
+"want": "sprout",
+"kind": "two"
+},
+{
+"typo": "poby",
+"want": "pony",
+"kind": "near"
+},
+{
+"typo": "tostsr",
+"want": "toaster",
+"kind": "two"
+},
+{
+"typo": "bbandage",
+"want": "bandage",
+"kind": "double"
+},
+{
+"typo": "emergenncies",
+"want": "emergencies",
+"kind": "double"
+},
+{
+"typo": "refe",
+"want": "reef",
+"kind": "swap"
+},
+{
+"typo": "lnx",
+"want": "lynx",
+"kind": "drop"
+},
+{
+"typo": "hocey",
+"want": "hockey",
+"kind": "drop"
+},
+{
+"typo": "mnga",
+"want": "manga",
+"kind": "drop"
+},
+{
+"typo": "canyd",
+"want": "candy",
+"kind": "swap"
+},
+{
+"typo": "burer",
+"want": "burger",
+"kind": "drop"
+}
+]
