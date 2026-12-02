@@ -1,0 +1,152 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../.cache/fonts/fonts.css">
+<style>
+:root { --disp: "Rubik"; --body: "Nunito"; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; }
+body { background: var(--bg); font-family: var(--body); color: #fff; position: relative; }
+.t { font-family: var(--disp); font-weight: 900; letter-spacing: 0.5px; -webkit-text-stroke: var(--sw, 6px) var(--ink); paint-order: stroke fill; }
+h1 { position: absolute; left: 28px; top: 14px; margin: 0; font-size: 34px; }
+h1 small { display: block; font: 800 17px var(--body); -webkit-text-stroke: 4px var(--ink); margin-top: 2px; }
+.cell { position: absolute; }
+.lab { font: 800 13px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+.panel { width: 310px; height: 228px; border-radius: var(--r); background: var(--panel); border: 4px solid var(--edge); box-shadow: 0 8px 0 var(--shadow), inset 0 3px 0 var(--hi); padding: 16px 18px; }
+.panel .title { font-size: 26px; }
+.panel p { margin: 10px 0 14px; font: 700 16px var(--body); color: var(--text); }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 64px; padding: 0 34px; border-radius: var(--rb); background: linear-gradient(180deg, var(--btnhi), var(--btn)); border: 4px solid var(--ink); box-shadow: 0 7px 0 var(--btnsh), inset 0 3px 0 rgba(255,255,255,.45); font-size: 30px; }
+.btn.small { height: 46px; font-size: 20px; padding: 0 20px; box-shadow: 0 5px 0 var(--btnsh), inset 0 2px 0 rgba(255,255,255,.45); }
+.btn.off { background: #8b8fa3; box-shadow: none; color: #d8dae3; }
+.clue { width: 330px; border-radius: var(--rc); background: var(--card); border: 3px solid var(--edge); padding: 10px 14px; margin-bottom: 8px; position: relative; box-shadow: 0 5px 0 var(--shadow); }
+.clue .row { display: flex; justify-content: space-between; align-items: baseline; }
+.clue .w { font-size: 24px; }
+.clue .s { font-size: 26px; }
+.bar { height: 12px; border-radius: 6px; background: rgba(255,255,255,.14); margin-top: 6px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 6px; }
+.stamp { position: absolute; right: -10px; top: -12px; font: 900 13px var(--disp); padding: 3px 9px; border-radius: 8px; border: 3px solid var(--ink); transform: rotate(6deg); }
+.chip { position: absolute; left: 10px; top: -10px; font: 800 11px var(--body); background: var(--ink); color: var(--muted); padding: 1px 7px; border-radius: 6px; }
+.burst { width: 190px; height: 190px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.burst .rays { position: absolute; inset: 0; border-radius: 50%; }
+.burst .n { font-size: 52px; position: relative; --sw: 9px; }
+.burst .l { font-size: 18px; position: relative; margin-top: -4px; }
+.env { width: 300px; height: 230px; position: relative; }
+.env .back { position: absolute; inset: 50px 0 0 0; border-radius: 18px; background: var(--envc); border: 4px solid var(--ink); }
+.env .flap { position: absolute; left: 30px; right: 30px; top: 0; height: 54px; clip-path: polygon(0 100%, 50% 0, 100% 100%); background: var(--envf); }
+.env .words { position: absolute; left: 22px; right: 22px; top: 72px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.env .wd { background: #fff; color: var(--ink); border-radius: 10px; border: 3px solid var(--ink); font: 900 19px var(--disp); text-align: center; padding: 6px 0; }
+.env .wd.used { background: #c9ccd8; color: #8a8ea3; text-decoration: line-through; }
+.env .wd.pick { background: var(--gold); }
+.plate { width: 230px; height: 84px; border-radius: 22px; background: var(--pcol); padding: 6px; box-shadow: 0 6px 0 var(--shadow); }
+.plate div { height: 100%; border-radius: 16px; background: rgba(10,10,30,.82); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.plate .nm { font-size: 30px; line-height: 1; }
+.plate .pt { font: 900 15px var(--disp); color: var(--pcol); }
+.token { width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8d6, var(--gold) 45%, #d68a12 100%); border: 5px solid var(--ink); box-shadow: 0 7px 0 var(--shadow), inset 0 -6px 0 rgba(0,0,0,.18); display: flex; align-items: center; justify-content: center; position: relative; }
+.token .in { width: 84px; height: 84px; border-radius: 50%; border: 4px dashed rgba(120,60,0,.45); display: flex; align-items: center; justify-content: center; font-size: 40px; color: #fff; }
+.box { width: 312px; height: 70px; border-radius: 20px; background: #fff; border: 5px solid var(--ink); box-shadow: 0 6px 0 var(--shadow); display: flex; align-items: center; padding: 0 20px; color: #9aa0b8; font: 900 26px var(--disp); justify-content: space-between; }
+.box .typed { color: var(--ink); }
+.box .caret { width: 4px; height: 34px; background: var(--ink); display: inline-block; vertical-align: middle; margin-left: 2px; }
+.dym { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.dym .q { font: 900 18px var(--disp); }
+.dym .c { background: var(--gold); color: var(--ink); border: 4px solid var(--ink); border-radius: 14px; font: 900 22px var(--disp); padding: 6px 16px; box-shadow: 0 4px 0 var(--shadow); }
+.dym .c.alt { background: #fff; font-size: 17px; padding: 5px 12px; }
+.goal { position: absolute; transform: translateX(-50%); top: 76px; left: 62%; background: var(--ink); border: 3px solid var(--edge); border-radius: 16px; padding: 7px 18px; font-size: 17px; white-space: nowrap; }
+.goal b { color: var(--gold); font-weight: 900; }
+</style>
+</head>
+<body>
+<h1 class="t" id="h"></h1>
+<div class="goal t" style="--sw:4px" id="goal"></div>
+
+<div class="cell" style="left:28px; top:130px">
+	<div class="lab">Panel + buttons</div>
+	<div class="panel">
+		<div class="t title">PLAY AGAIN?</div>
+		<p>Everyone who presses within 15 s stays at the table.</p>
+		<div style="display:flex; align-items:center; gap:10px; white-space:nowrap"><span class="btn t" style="padding:0 24px">PLAY</span><span class="btn small t off" style="padding:0 14px">IN GAME</span></div>
+	</div>
+</div>
+
+<div class="cell" style="left:360px; top:130px">
+	<div class="lab">Clue cards (the clue list)</div>
+	<div id="clues"></div>
+</div>
+
+<div class="cell" style="left:720px; top:126px">
+	<div class="lab">Score burst · 50% · 85% · 95%</div>
+	<div style="display:flex; gap:0; margin-left:-14px" id="bursts"></div>
+</div>
+
+<div class="cell" style="left:712px; top:345px">
+	<div class="lab">Envelope (only you see it)</div>
+	<div class="env"><div class="flap"></div><div class="back"></div>
+		<div class="words"><div class="wd pick">DOG</div><div class="wd">VOLCANO</div><div class="wd used">GUITAR</div><div class="wd">PIZZA</div><div class="wd" style="grid-column:span 2">LIGHTHOUSE</div></div>
+	</div>
+</div>
+
+<div class="cell" style="left:1025px; top:345px">
+	<div class="lab">Nameplate</div>
+	<div class="plate" style="--pcol:#ff4d6d"><div><span class="t nm">MIA</span><span class="pt">5 PTS · SETTER</span></div></div>
+	<div class="lab" style="margin-top:22px">Extra Guess token</div>
+	<div class="token"><div class="in t" style="--sw:6px">+1</div></div>
+</div>
+
+<div class="cell" style="left:28px; top:418px">
+	<div class="lab">Text box + spelling help</div>
+	<div class="t q" style="--sw:4px; font-size:18px; margin-bottom:6px">DID YOU MEAN:</div><div class="dym"><span class="c">ELEPHANT?</span><span class="c alt">ELEPHANTS</span></div>
+	<div class="box"><span><span class="typed">ELEFANT</span><span class="caret"></span></span><span style="font-size:14px">ENTER</span></div>
+	<div style="margin-top:14px; display:flex; gap:10px">
+		<span class="btn small t">LOCK IN</span>
+		<span class="btn small t" style="--btn:#3b8cff; --btnhi:#7fb6ff; --btnsh:#1d4fa8">EXTRA GUESS</span>
+	</div>
+</div>
+
+<script type="module">
+const T = {
+	A: { name: "A · MIDNIGHT", bg: "radial-gradient(circle at 50% 30%, #13286b, #050a22 70%)", ink: "#0a0f2a", panel: "linear-gradient(180deg,#16307c,#0b1a4c)", edge: "#ffc24a", hi: "rgba(255,226,150,.35)", shadow: "#03061a", text: "#dfe6ff", muted: "#9fb2ee", card: "#0f2160", btn: "#ffb020", btnhi: "#ffe08a", btnsh: "#a86a00", gold: "#ffd75e", r: "22px", rb: "18px", rc: "14px", envc: "#16307c", envf: "#ffc24a" },
+	B: { name: "B · NEON CORE", bg: "linear-gradient(160deg,#f4f8ff,#d9e6f6)", ink: "#101634", panel: "linear-gradient(180deg,#ffffff,#e6eef9)", edge: "#00d5f0", hi: "#ffffff", shadow: "#9fb3d4", text: "#25305a", muted: "#5a6a9a", card: "#121a48", btn: "#ff2bd6", btnhi: "#ff8ae9", btnsh: "#a1108a", gold: "#ffd23f", r: "26px", rb: "32px", rc: "16px", envc: "#ffffff", envf: "#00e5ff" },
+	C: { name: "C · SHOWTIME", bg: "radial-gradient(circle at 50% 20%, #8a5cff, #3a1890 75%)", ink: "#2a0f5c", panel: "linear-gradient(180deg,#ff7cc0,#ff4fa3)", edge: "#ffffff", hi: "rgba(255,255,255,.6)", shadow: "#1d0846", text: "#fff", muted: "#e8d9ff", card: "#4a1fb0", btn: "#ffc21a", btnhi: "#fff07a", btnsh: "#c27a00", gold: "#ffd23f", r: "34px", rb: "40px", rc: "24px", envc: "#2fe0c8", envf: "#ffd23f" },
+	D: { name: "D · THE VAULT", bg: "linear-gradient(170deg,#3e4860,#1c2232)", ink: "#0d111c", panel: "linear-gradient(180deg,#5b6884,#3d4760)", edge: "#eaf6ff", hi: "rgba(255,255,255,.35)", shadow: "#0a0d16", text: "#e6ecf8", muted: "#aab6d2", card: "#2a3248", btn: "#ffb648", btnhi: "#ffe0a0", btnsh: "#a86a10", gold: "#ffd75e", r: "16px", rb: "14px", rc: "10px", envc: "#3d4760", envf: "#ffb648" },
+};
+const bands = { cold: "#3a9bff", warm: "#ffc21a", hot: "#ff6a1f", gold: "#ffd23f" };
+const q = new URLSearchParams(location.search);
+const k = q.get("concept") ?? "A";
+const t = T[k];
+for (const [key, v] of Object.entries(t)) document.documentElement.style.setProperty("--" + key, v);
+if (q.get("fonts") === "2") {
+	document.documentElement.style.setProperty("--disp", "Bungee Inline");
+	document.documentElement.style.setProperty("--body", "Kanit");
+}
+document.getElementById("h").innerHTML = `${t.name} · UI STYLE<small>${q.get("fonts") === "2" ? "Fonts: Bungee Inline + Kanit" : "Fonts: Rubik + Nunito"}</small>`;
+document.getElementById("goal").innerHTML = "YOUR TURN: GET A CLUE TO <b>95%</b> WITHOUT GIVING YOUR WORD AWAY";
+const band = (s) => (s >= 95 ? bands.gold : s >= 85 ? bands.hot : s >= 50 ? bands.warm : bands.cold);
+const clues = [
+	{ w: "BARK", s: 44.6, st: 1 },
+	{ w: "LEASH", s: 83.4, st: 1 },
+	{ w: "KENNEL", s: 91.2, st: 1, tag: ["SO CLOSE", "#ff6a1f"] },
+	{ w: "PUPPY", s: 96.4, st: 1, tag: ["LOCKED", "#3dff7a"] },
+	{ w: "WOLF", s: 95.8, st: 2, tag: ["CORE'S PICK", "#7ad7ff"] },
+];
+document.getElementById("clues").innerHTML = clues
+	.map((c) => `<div class="clue" style="${c.s >= 95 ? `border-color:${bands.gold}; box-shadow:0 5px 0 ${t.shadow}, 0 0 18px ${bands.gold}88` : ""}"><span class="chip">STAGE ${c.st}</span><div class="row"><span class="t w" style="--sw:5px">${c.w}</span><span class="t s" style="--sw:5px; color:${band(c.s)}">${c.s.toFixed(1)}%</span></div><div class="bar"><i style="width:${c.s}%; background:${band(c.s)}"></i></div>${c.tag ? `<span class="stamp" style="background:${c.tag[1]}; color:${t.ink}">${c.tag[0]}</span>` : ""}</div>`)
+	.join("");
+const bursts = [
+	{ s: 50.0, l: "WARM", rays: 0.25 },
+	{ s: 85.0, l: "HOT!", rays: 0.5 },
+	{ s: 95.0, l: "LOCKED IN!", rays: 1 },
+];
+document.getElementById("bursts").innerHTML = bursts
+	.map((b) => {
+		const c = band(b.s);
+		const rays = `repeating-conic-gradient(${c}${Math.round(b.rays * 160).toString(16).padStart(2, "0")} 0 10deg, transparent 10deg 20deg)`;
+		const mask = "radial-gradient(circle, #000 30%, transparent 70%)";
+		return `<div class="burst"><div class="rays" style="background:${rays}; -webkit-mask:${mask}; transform:scale(${0.75 + b.rays * 0.35})"></div><span class="t n" style="color:${c}">${b.s.toFixed(1)}%</span><span class="t l" style="--sw:5px">${b.l}</span></div>`;
+	})
+	.join("");
+await document.fonts.ready;
+await Promise.all(["900 20px Rubik", "800 20px Nunito", "400 20px 'Bungee Inline'", "700 20px Kanit"].map((f) => document.fonts.load(f)));
+window.done = true;
+</script>
+</body>
+</html>

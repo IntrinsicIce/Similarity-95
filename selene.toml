@@ -1,0 +1,6 @@
+# roblox_lite.yml declares the Roblox globals without downloading the full
+# API dump (the cloud container can't fetch it).
+std = "roblox_lite"
+
+[lints]
+shadowing = "allow"

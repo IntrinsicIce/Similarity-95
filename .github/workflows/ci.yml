@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools (the versions in rokit.toml)
+        run: |
+          mkdir -p "$HOME/bin"
+          cd "$HOME/bin"
+          get() { curl -sSL -o tool.zip "$1" && unzip -o -q tool.zip && rm tool.zip; }
+          get https://github.com/rojo-rbx/rojo/releases/download/v7.7.1/rojo-7.7.1-linux-x86_64.zip
+          get https://github.com/lune-org/lune/releases/download/v0.11.1/lune-0.11.1-linux-x86_64.zip
+          get https://github.com/Kampfkarren/selene/releases/download/0.31.0/selene-0.31.0-linux.zip
+          get https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-linux-x86_64.zip
+          chmod +x rojo lune selene stylua
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Formatting
+        run: stylua --check src tests
+
+      - name: Compile every script
+        run: lune run tests/compile
+
+      - name: Unit suite
+        run: lune run tests/run
+
+      - name: Lint
+        run: selene src
+        continue-on-error: true
+
+      - name: Build the place file
+        run: rojo build default.project.json -o Hit95.rbxl
+
+      - name: Check the built place
+        run: lune run tests/place_check Hit95.rbxl
+
+      - name: Upload the place file
+        uses: actions/upload-artifact@v4
+        with:
+          name: hit95-place
+          path: Hit95.rbxl
