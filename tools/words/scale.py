@@ -142,4 +142,7 @@ class Model:
 
     @staticmethod
     def shown(score):
-        return round(score + 1e-9, 1)
+        # Same formula as the game (Engine.shown): one decimal, halves up.
+        import math
+
+        return math.floor(score * 10 + 0.5 + 1e-7) / 10

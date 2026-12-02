@@ -1,0 +1,108 @@
+--!strict
+-- Every tunable number in the game (build prompt section 0). These are
+-- starting values for simulations and playtests to tune, not promises.
+local Config = {}
+
+-- The Core's scale (build prompt 5.3, tuned in Phase 1; see CLAUDE.md).
+Config.Scale = {
+	-- (family rank, shown %) anchors. Similarity 0 is 0%.
+	Anchors = {
+		{ rank = 1, score = 99.0 },
+		{ rank = 15, score = 95.0 },
+		{ rank = 100, score = 85.0 },
+		{ rank = 1000, score = 60.0 },
+		{ rank = 5000, score = 30.0 },
+		{ rank = 10000, score = 15.0 },
+	},
+	K95 = 15, -- the number of legal everyday word families at 95% or more
+	Pass = 95.0, -- the shown score that locks a clue in
+	TopCap = 99.9,
+	Everyday = 50000, -- the most frequent displayable words
+}
+
+-- Score bands (build prompt 13): colour, number and bar together.
+Config.Bands = {
+	{ min = 95.0, key = "gold", label = "LOCKED IN!" },
+	{ min = 90.0, key = "hot", label = "SO CLOSE" },
+	{ min = 85.0, key = "hot", label = "HOT" },
+	{ min = 50.0, key = "warm", label = "WARM" },
+	{ min = 0.0, key = "cold", label = "COLD" },
+}
+
+-- Typing (build prompt 8.4 to 8.6).
+Config.Typing = {
+	MaxChars = 24,
+	MinEntryGap = 0.7, -- seconds between entries before SLOW DOWN
+	SpellMaxSlipsShort = 1, -- words of up to 4 letters
+	SpellMaxSlipsLong = 2,
+	SpellShortLength = 4,
+	SpellChoices = 3,
+}
+
+-- Rules and pacing (build prompt 7 and 9).
+Config.Rules = {
+	MinPlayers = 2,
+	MaxPlayers = 6,
+	RoundsFull = 2,
+	RoundsQuick = 1,
+	Stages = 3,
+	CluesPerStage = 8,
+	EnvelopeSize = 5,
+	GuessPoints = { 1, 2 }, -- per round
+	DefencePoints = { { 1, 2, 3 }, { 2, 4, 6 } }, -- [round][stage]
+	TokensPerRound = 1,
+	TokenCoins = 15,
+}
+
+Config.Timers = {
+	Clue = 75,
+	Guess = 30,
+	Pick = 15,
+	Practice = 45,
+	Intro = 8,
+	Lots = 6,
+	Envelopes = 6,
+	TurnIntro = 3,
+	RevealBase = 3,
+	RevealPerAnswer = 1,
+	RevealMax = 10,
+	TurnEnd = 6,
+	RoundSummary = 6,
+	PlayAgain = 15,
+	LobbyCountdown = 15,
+	RejoinGrace = 60,
+}
+
+Config.Chamber = {
+	FloorRadius = 40,
+	DaisRadius = 7,
+	DaisHeight = 0.8,
+	CoreHeight = 16,
+	FloorRings = { 9, 12, 15, 18 },
+	PodiumRadius = 25,
+	LiftRadius = 3.5,
+	LecternHeight = 3.5,
+	SetterRise = 5,
+	WallHeight = 18,
+	Panels = 24,
+	DoorWidth = 10,
+	DoorHeight = 16,
+	GalleryHeight = 18,
+	GalleryInner = 32,
+	BalustradeHeight = 3.5,
+	DisplayLow = 29,
+	DisplayHigh = 37,
+	DomeLow = 44,
+	DomeHigh = 56,
+	OculusRadius = 9,
+	SlotSpacing = 400, -- studs between chamber slots in the one place
+}
+
+Config.Server = {
+	Size = 24,
+}
+
+-- The Daily Word starts on this UTC day (day 0 of the schedule).
+Config.DailyEpoch = { year = 2027, month = 1, day = 1 }
+
+return Config

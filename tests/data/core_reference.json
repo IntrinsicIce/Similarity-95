@@ -1,0 +1,4802 @@
+[
+{
+"secret": "stomach",
+"clue": "belly",
+"sim": 0.7421156911734209,
+"shown": 99.0
+},
+{
+"secret": "stomach",
+"clue": "abdomen",
+"sim": 0.7389997038034627,
+"shown": 98.9
+},
+{
+"secret": "stomach",
+"clue": "intestines",
+"sim": 0.735040713346452,
+"shown": 98.7
+},
+{
+"secret": "stomach",
+"clue": "throat",
+"sim": 0.7249182471082191,
+"shown": 98.2
+},
+{
+"secret": "stomach",
+"clue": "digestive",
+"sim": 0.7182564029942532,
+"shown": 97.9
+},
+{
+"secret": "stomach",
+"clue": "recitals",
+"sim": -0.008914225681474324,
+"shown": 0.0
+},
+{
+"secret": "stomach",
+"clue": "plaintiff",
+"sim": 0.1438230759645457,
+"shown": 19.1
+},
+{
+"secret": "stomach",
+"clue": "minas",
+"sim": -0.10750911169627624,
+"shown": 0.0
+},
+{
+"secret": "stomach",
+"clue": "preferential",
+"sim": 0.019600263312636836,
+"shown": 2.5
+},
+{
+"secret": "stomach",
+"clue": "lidl",
+"sim": -0.011506705913110442,
+"shown": 0.0
+},
+{
+"secret": "stomach",
+"clue": "facs",
+"sim": -0.039931744180831744,
+"shown": 0.0
+},
+{
+"secret": "stomach",
+"clue": "sway",
+"sim": 0.14248265995335052,
+"shown": 18.9
+},
+{
+"secret": "stomach",
+"clue": "explored",
+"sim": 0.15736839514239812,
+"shown": 21.4
+},
+{
+"secret": "stomach",
+"clue": "changelog",
+"sim": -0.07977416594662601,
+"shown": 0.0
+},
+{
+"secret": "stomach",
+"clue": "fibreglass",
+"sim": 0.00733538401338013,
+"shown": 0.9
+},
+{
+"secret": "stomach",
+"clue": "mowat",
+"sim": -0.09091782430337465,
+"shown": 0.0
+},
+{
+"secret": "stomach",
+"clue": "prosthetists",
+"sim": -0.09725810447930448,
+"shown": 0.0
+},
+{
+"secret": "stomach",
+"clue": "tiebreak",
+"sim": -0.10378960886489133,
+"shown": 0.0
+},
+{
+"secret": "stomach",
+"clue": "needlepoints",
+"sim": -0.08426108951919438,
+"shown": 0.0
+},
+{
+"secret": "stomach",
+"clue": "tubbo",
+"sim": -0.0299359941128786,
+"shown": 0.0
+},
+{
+"secret": "cup",
+"clue": "bowl",
+"sim": 0.7008016257535813,
+"shown": 99.0
+},
+{
+"secret": "cup",
+"clue": "championship",
+"sim": 0.6523640117211265,
+"shown": 97.7
+},
+{
+"secret": "cup",
+"clue": "round",
+"sim": 0.6129205344923078,
+"shown": 96.6
+},
+{
+"secret": "cup",
+"clue": "finals",
+"sim": 0.5949721639709483,
+"shown": 96.1
+},
+{
+"secret": "cup",
+"clue": "tournament",
+"sim": 0.5949111247122366,
+"shown": 96.1
+},
+{
+"secret": "cup",
+"clue": "cbr",
+"sim": 0.051453577085587586,
+"shown": 6.4
+},
+{
+"secret": "cup",
+"clue": "alternatives",
+"sim": 0.2084984932947317,
+"shown": 32.2
+},
+{
+"secret": "cup",
+"clue": "euphrates",
+"sim": 0.011915311378293061,
+"shown": 1.5
+},
+{
+"secret": "cup",
+"clue": "gravy",
+"sim": 0.3633548708634783,
+"shown": 65.3
+},
+{
+"secret": "cup",
+"clue": "ventricle",
+"sim": 0.004145437923956807,
+"shown": 0.5
+},
+{
+"secret": "cup",
+"clue": "csd",
+"sim": 0.025974000957778028,
+"shown": 3.2
+},
+{
+"secret": "cup",
+"clue": "mandalay",
+"sim": 0.002038384351034707,
+"shown": 0.3
+},
+{
+"secret": "cup",
+"clue": "abnormality",
+"sim": -0.03336539902488218,
+"shown": 0.0
+},
+{
+"secret": "cup",
+"clue": "lightening",
+"sim": 0.07000139219526674,
+"shown": 8.7
+},
+{
+"secret": "cup",
+"clue": "enumerated",
+"sim": -0.08152876119817934,
+"shown": 0.0
+},
+{
+"secret": "cup",
+"clue": "traceably",
+"sim": -0.18059050773286914,
+"shown": 0.0
+},
+{
+"secret": "cup",
+"clue": "overtreated",
+"sim": -0.10767872900339143,
+"shown": 0.0
+},
+{
+"secret": "cup",
+"clue": "advocaat",
+"sim": 0.11260169617020446,
+"shown": 13.9
+},
+{
+"secret": "cup",
+"clue": "multiball",
+"sim": -0.010027057349126204,
+"shown": 0.0
+},
+{
+"secret": "cup",
+"clue": "mementoes",
+"sim": -0.08165240856278143,
+"shown": 0.0
+},
+{
+"secret": "rake",
+"clue": "shovel",
+"sim": 0.5466033594677153,
+"shown": 99.0
+},
+{
+"secret": "rake",
+"clue": "plow",
+"sim": 0.5061548058763174,
+"shown": 97.8
+},
+{
+"secret": "rake",
+"clue": "mow",
+"sim": 0.502655190449344,
+"shown": 97.6
+},
+{
+"secret": "rake",
+"clue": "mower",
+"sim": 0.45489703184098784,
+"shown": 96.2
+},
+{
+"secret": "rake",
+"clue": "mulch",
+"sim": 0.44171653096648705,
+"shown": 95.8
+},
+{
+"secret": "rake",
+"clue": "plunge",
+"sim": 0.2177772756807529,
+"shown": 60.3
+},
+{
+"secret": "rake",
+"clue": "gridiron",
+"sim": 0.09797128287772643,
+"shown": 24.0
+},
+{
+"secret": "rake",
+"clue": "whey",
+"sim": 0.01885702526398646,
+"shown": 4.1
+},
+{
+"secret": "rake",
+"clue": "decreased",
+"sim": 0.0875688534828433,
+"shown": 20.8
+},
+{
+"secret": "rake",
+"clue": "fundraise",
+"sim": 0.09605171337198683,
+"shown": 23.4
+},
+{
+"secret": "rake",
+"clue": "kickoff",
+"sim": 0.04890310476999528,
+"shown": 10.7
+},
+{
+"secret": "rake",
+"clue": "lyra",
+"sim": 0.007995268716604756,
+"shown": 1.7
+},
+{
+"secret": "rake",
+"clue": "shinobi",
+"sim": 0.010139530252299658,
+"shown": 2.2
+},
+{
+"secret": "rake",
+"clue": "obstructive",
+"sim": -0.0941271782371631,
+"shown": 0.0
+},
+{
+"secret": "rake",
+"clue": "hfa",
+"sim": -0.09113450434898013,
+"shown": 0.0
+},
+{
+"secret": "rake",
+"clue": "theodicies",
+"sim": -0.14961914804224072,
+"shown": 0.0
+},
+{
+"secret": "rake",
+"clue": "especiales",
+"sim": -0.053281102289085586,
+"shown": 0.0
+},
+{
+"secret": "rake",
+"clue": "demonstrativeness",
+"sim": -0.08443420967522393,
+"shown": 0.0
+},
+{
+"secret": "rake",
+"clue": "playgroups",
+"sim": -0.03525691140718024,
+"shown": 0.0
+},
+{
+"secret": "rake",
+"clue": "xuzhou",
+"sim": -0.05617845933616006,
+"shown": 0.0
+},
+{
+"secret": "overalls",
+"clue": "trousers",
+"sim": 0.6766751017505066,
+"shown": 99.0
+},
+{
+"secret": "overalls",
+"clue": "jumpsuit",
+"sim": 0.6737895638645166,
+"shown": 98.9
+},
+{
+"secret": "overalls",
+"clue": "jumpsuits",
+"sim": 0.6638848227018872,
+"shown": 98.6
+},
+{
+"secret": "overalls",
+"clue": "pants",
+"sim": 0.6310999547537287,
+"shown": 97.4
+},
+{
+"secret": "overalls",
+"clue": "jeans",
+"sim": 0.6007483341042759,
+"shown": 96.3
+},
+{
+"secret": "overalls",
+"clue": "crimean",
+"sim": 0.06898037333731331,
+"shown": 24.0
+},
+{
+"secret": "overalls",
+"clue": "invocation",
+"sim": -0.10374602461213235,
+"shown": 0.0
+},
+{
+"secret": "overalls",
+"clue": "simulations",
+"sim": -0.01338838673887271,
+"shown": 0.0
+},
+{
+"secret": "overalls",
+"clue": "prowling",
+"sim": -0.04194709769753216,
+"shown": 0.0
+},
+{
+"secret": "overalls",
+"clue": "reeling",
+"sim": -0.02385593396994342,
+"shown": 0.0
+},
+{
+"secret": "overalls",
+"clue": "watt",
+"sim": -0.06547413479232586,
+"shown": 0.0
+},
+{
+"secret": "overalls",
+"clue": "allis",
+"sim": 0.04031766647597353,
+"shown": 14.5
+},
+{
+"secret": "overalls",
+"clue": "deriving",
+"sim": -0.04793314652055673,
+"shown": 0.0
+},
+{
+"secret": "overalls",
+"clue": "resort",
+"sim": -0.04524216606262123,
+"shown": 0.0
+},
+{
+"secret": "overalls",
+"clue": "daffodil",
+"sim": 0.03281426773959388,
+"shown": 11.8
+},
+{
+"secret": "overalls",
+"clue": "returners",
+"sim": 0.04966184223226444,
+"shown": 17.6
+},
+{
+"secret": "overalls",
+"clue": "daguerreotypist",
+"sim": -0.043062964442939604,
+"shown": 0.0
+},
+{
+"secret": "overalls",
+"clue": "elflike",
+"sim": 0.05352967615731837,
+"shown": 18.9
+},
+{
+"secret": "overalls",
+"clue": "femtocell",
+"sim": -0.09051234975239345,
+"shown": 0.0
+},
+{
+"secret": "overalls",
+"clue": "orchitis",
+"sim": -0.07219070512462622,
+"shown": 0.0
+},
+{
+"secret": "hummingbird",
+"clue": "dragonfly",
+"sim": 0.5978633149395535,
+"shown": 99.0
+},
+{
+"secret": "hummingbird",
+"clue": "butterfly",
+"sim": 0.5539476585126543,
+"shown": 97.8
+},
+{
+"secret": "hummingbird",
+"clue": "magpie",
+"sim": 0.5196492726980064,
+"shown": 96.8
+},
+{
+"secret": "hummingbird",
+"clue": "owl",
+"sim": 0.5169141530141849,
+"shown": 96.8
+},
+{
+"secret": "hummingbird",
+"clue": "warbler",
+"sim": 0.5097357470691629,
+"shown": 96.6
+},
+{
+"secret": "hummingbird",
+"clue": "malays",
+"sim": -0.12972536643641827,
+"shown": 0.0
+},
+{
+"secret": "hummingbird",
+"clue": "legumes",
+"sim": -0.02044507257016285,
+"shown": 0.0
+},
+{
+"secret": "hummingbird",
+"clue": "penitentiary",
+"sim": 0.01083373564826525,
+"shown": 3.1
+},
+{
+"secret": "hummingbird",
+"clue": "heroics",
+"sim": -0.08243863719165123,
+"shown": 0.0
+},
+{
+"secret": "hummingbird",
+"clue": "poachers",
+"sim": 0.12614248850094095,
+"shown": 39.6
+},
+{
+"secret": "hummingbird",
+"clue": "aftertaste",
+"sim": 0.061007736999038234,
+"shown": 18.2
+},
+{
+"secret": "hummingbird",
+"clue": "dealt",
+"sim": -0.10592669034191678,
+"shown": 0.0
+},
+{
+"secret": "hummingbird",
+"clue": "gary",
+"sim": 0.030962321407928064,
+"shown": 9.0
+},
+{
+"secret": "hummingbird",
+"clue": "andhra",
+"sim": 0.013593271745522316,
+"shown": 3.9
+},
+{
+"secret": "hummingbird",
+"clue": "cip",
+"sim": -0.02265111687847516,
+"shown": 0.0
+},
+{
+"secret": "hummingbird",
+"clue": "mentha",
+"sim": 0.053954439074629504,
+"shown": 15.7
+},
+{
+"secret": "hummingbird",
+"clue": "olea",
+"sim": 0.1342289652561475,
+"shown": 42.2
+},
+{
+"secret": "hummingbird",
+"clue": "windsors",
+"sim": -0.030444158171015798,
+"shown": 0.0
+},
+{
+"secret": "hummingbird",
+"clue": "renegotiable",
+"sim": 0.029174998755717906,
+"shown": 8.4
+},
+{
+"secret": "hummingbird",
+"clue": "potassa",
+"sim": -0.03935484179233896,
+"shown": 0.0
+},
+{
+"secret": "broccoli",
+"clue": "cauliflower",
+"sim": 0.869469958668512,
+"shown": 99.0
+},
+{
+"secret": "broccoli",
+"clue": "spinach",
+"sim": 0.864082596998191,
+"shown": 98.8
+},
+{
+"secret": "broccoli",
+"clue": "kale",
+"sim": 0.8230196351061844,
+"shown": 97.6
+},
+{
+"secret": "broccoli",
+"clue": "carrots",
+"sim": 0.8195946572595293,
+"shown": 97.5
+},
+{
+"secret": "broccoli",
+"clue": "sprouts",
+"sim": 0.8056539633607606,
+"shown": 97.1
+},
+{
+"secret": "broccoli",
+"clue": "notary",
+"sim": -0.055540119149780534,
+"shown": 0.0
+},
+{
+"secret": "broccoli",
+"clue": "triplicate",
+"sim": -0.03690445093785406,
+"shown": 0.0
+},
+{
+"secret": "broccoli",
+"clue": "rebooted",
+"sim": -0.03204187096234406,
+"shown": 0.0
+},
+{
+"secret": "broccoli",
+"clue": "stormlight",
+"sim": 0.022927691576685054,
+"shown": 7.3
+},
+{
+"secret": "broccoli",
+"clue": "figurative",
+"sim": -0.03984114868415455,
+"shown": 0.0
+},
+{
+"secret": "broccoli",
+"clue": "perform",
+"sim": -0.02596526338670732,
+"shown": 0.0
+},
+{
+"secret": "broccoli",
+"clue": "femur",
+"sim": 0.013683390975850978,
+"shown": 4.3
+},
+{
+"secret": "broccoli",
+"clue": "ppv",
+"sim": 0.0059845067805614814,
+"shown": 1.9
+},
+{
+"secret": "broccoli",
+"clue": "discharged",
+"sim": -0.010766047084508526,
+"shown": 0.0
+},
+{
+"secret": "broccoli",
+"clue": "realign",
+"sim": -0.07869615894964617,
+"shown": 0.0
+},
+{
+"secret": "broccoli",
+"clue": "aafco",
+"sim": 0.05806999332921212,
+"shown": 18.2
+},
+{
+"secret": "broccoli",
+"clue": "overcount",
+"sim": 0.008766717755601276,
+"shown": 2.8
+},
+{
+"secret": "broccoli",
+"clue": "kanda",
+"sim": -0.015207109045202925,
+"shown": 0.0
+},
+{
+"secret": "broccoli",
+"clue": "pulsates",
+"sim": -0.07270103937862506,
+"shown": 0.0
+},
+{
+"secret": "broccoli",
+"clue": "noesis",
+"sim": -0.036938648792568925,
+"shown": 0.0
+},
+{
+"secret": "wallpaper",
+"clue": "decor",
+"sim": 0.629237669687128,
+"shown": 99.0
+},
+{
+"secret": "wallpaper",
+"clue": "decal",
+"sim": 0.6044242975698555,
+"shown": 97.9
+},
+{
+"secret": "wallpaper",
+"clue": "decoration",
+"sim": 0.5906866754098764,
+"shown": 97.4
+},
+{
+"secret": "wallpaper",
+"clue": "artwork",
+"sim": 0.5872490030283027,
+"shown": 97.2
+},
+{
+"secret": "wallpaper",
+"clue": "photo",
+"sim": 0.5801048922088091,
+"shown": 96.9
+},
+{
+"secret": "wallpaper",
+"clue": "grabbing",
+"sim": 0.14758733491237122,
+"shown": 28.2
+},
+{
+"secret": "wallpaper",
+"clue": "gerrit",
+"sim": 0.00711928901090914,
+"shown": 1.2
+},
+{
+"secret": "wallpaper",
+"clue": "residues",
+"sim": 0.03320072621607841,
+"shown": 5.4
+},
+{
+"secret": "wallpaper",
+"clue": "shuttles",
+"sim": -0.07489402566590855,
+"shown": 0.0
+},
+{
+"secret": "wallpaper",
+"clue": "undetected",
+"sim": 0.0036770523322464496,
+"shown": 0.6
+},
+{
+"secret": "wallpaper",
+"clue": "anemic",
+"sim": -0.08355221069064571,
+"shown": 0.0
+},
+{
+"secret": "wallpaper",
+"clue": "cave",
+"sim": 0.21913723758089765,
+"shown": 44.7
+},
+{
+"secret": "wallpaper",
+"clue": "millennials",
+"sim": 0.0843734893908806,
+"shown": 13.8
+},
+{
+"secret": "wallpaper",
+"clue": "vero",
+"sim": 0.05638755071265912,
+"shown": 9.3
+},
+{
+"secret": "wallpaper",
+"clue": "grizzlies",
+"sim": 0.021220472933406596,
+"shown": 3.5
+},
+{
+"secret": "wallpaper",
+"clue": "broadbands",
+"sim": -0.07562745769123766,
+"shown": 0.0
+},
+{
+"secret": "wallpaper",
+"clue": "myclub",
+"sim": 0.051347408607583016,
+"shown": 8.4
+},
+{
+"secret": "wallpaper",
+"clue": "palouse",
+"sim": -0.027006600555015615,
+"shown": 0.0
+},
+{
+"secret": "wallpaper",
+"clue": "narrowcasting",
+"sim": -0.04113146818403039,
+"shown": 0.0
+},
+{
+"secret": "wallpaper",
+"clue": "lacets",
+"sim": -0.08309255175960108,
+"shown": 0.0
+},
+{
+"secret": "pie",
+"clue": "cake",
+"sim": 0.7269169691621185,
+"shown": 99.0
+},
+{
+"secret": "pie",
+"clue": "baked",
+"sim": 0.7210131419725827,
+"shown": 98.7
+},
+{
+"secret": "pie",
+"clue": "pudding",
+"sim": 0.7075089613826605,
+"shown": 98.2
+},
+{
+"secret": "pie",
+"clue": "dessert",
+"sim": 0.7005931230661814,
+"shown": 97.9
+},
+{
+"secret": "pie",
+"clue": "recipe",
+"sim": 0.6910675245712109,
+"shown": 97.4
+},
+{
+"secret": "pie",
+"clue": "mister",
+"sim": 0.16117522191308023,
+"shown": 27.7
+},
+{
+"secret": "pie",
+"clue": "stevenage",
+"sim": -0.058686283606728916,
+"shown": 0.0
+},
+{
+"secret": "pie",
+"clue": "cautions",
+"sim": -0.06221087813180826,
+"shown": 0.0
+},
+{
+"secret": "pie",
+"clue": "ubc",
+"sim": -0.13804716666544514,
+"shown": 0.0
+},
+{
+"secret": "pie",
+"clue": "wilful",
+"sim": -0.03645479721410983,
+"shown": 0.0
+},
+{
+"secret": "pie",
+"clue": "hdtv",
+"sim": 0.04407971753802395,
+"shown": 6.4
+},
+{
+"secret": "pie",
+"clue": "manifested",
+"sim": 0.009819731977980445,
+"shown": 1.4
+},
+{
+"secret": "pie",
+"clue": "dependence",
+"sim": 0.06634911279867849,
+"shown": 9.7
+},
+{
+"secret": "pie",
+"clue": "hassle",
+"sim": 0.18214471529272167,
+"shown": 32.2
+},
+{
+"secret": "pie",
+"clue": "tutoring",
+"sim": 0.03426198242493487,
+"shown": 5.0
+},
+{
+"secret": "pie",
+"clue": "vaxed",
+"sim": -0.03964679102266212,
+"shown": 0.0
+},
+{
+"secret": "pie",
+"clue": "signoria",
+"sim": -0.06070206842848742,
+"shown": 0.0
+},
+{
+"secret": "pie",
+"clue": "rhin",
+"sim": -0.062886169394309,
+"shown": 0.0
+},
+{
+"secret": "pie",
+"clue": "haruhi",
+"sim": 0.02887543242065007,
+"shown": 4.2
+},
+{
+"secret": "pie",
+"clue": "dominatrices",
+"sim": -0.05509885164193069,
+"shown": 0.0
+},
+{
+"secret": "song",
+"clue": "lyrics",
+"sim": 0.900443870322307,
+"shown": 99.0
+},
+{
+"secret": "song",
+"clue": "album",
+"sim": 0.8423441210610383,
+"shown": 98.0
+},
+{
+"secret": "song",
+"clue": "music",
+"sim": 0.8038247377760441,
+"shown": 97.4
+},
+{
+"secret": "song",
+"clue": "sing",
+"sim": 0.7975314075133134,
+"shown": 97.3
+},
+{
+"secret": "song",
+"clue": "singer",
+"sim": 0.7374954905093707,
+"shown": 96.3
+},
+{
+"secret": "song",
+"clue": "ane",
+"sim": 0.13164098505143804,
+"shown": 14.8
+},
+{
+"secret": "song",
+"clue": "casualties",
+"sim": 0.09020222990163111,
+"shown": 10.1
+},
+{
+"secret": "song",
+"clue": "tomt",
+"sim": 0.3134494715216817,
+"shown": 48.3
+},
+{
+"secret": "song",
+"clue": "ingenuity",
+"sim": 0.09226306853426154,
+"shown": 10.4
+},
+{
+"secret": "song",
+"clue": "men",
+"sim": 0.27980068282770654,
+"shown": 41.7
+},
+{
+"secret": "song",
+"clue": "cheek",
+"sim": 0.26756311769424757,
+"shown": 39.3
+},
+{
+"secret": "song",
+"clue": "herding",
+"sim": 0.0182179441983367,
+"shown": 2.0
+},
+{
+"secret": "song",
+"clue": "insinuating",
+"sim": 0.06286545115214062,
+"shown": 7.1
+},
+{
+"secret": "song",
+"clue": "mcs",
+"sim": 0.14281053707891436,
+"shown": 16.6
+},
+{
+"secret": "song",
+"clue": "thiamine",
+"sim": -0.1040628813606725,
+"shown": 0.0
+},
+{
+"secret": "song",
+"clue": "jibbs",
+"sim": -0.007002177265831196,
+"shown": 0.0
+},
+{
+"secret": "song",
+"clue": "felurian",
+"sim": 0.012700572195407635,
+"shown": 1.4
+},
+{
+"secret": "song",
+"clue": "eif",
+"sim": -0.13616505637719034,
+"shown": 0.0
+},
+{
+"secret": "song",
+"clue": "astroturfer",
+"sim": -0.13304951228735643,
+"shown": 0.0
+},
+{
+"secret": "song",
+"clue": "freshened",
+"sim": -0.01915905616080231,
+"shown": 0.0
+},
+{
+"secret": "buoy",
+"clue": "mooring",
+"sim": 0.6276816866762548,
+"shown": 99.0
+},
+{
+"secret": "buoy",
+"clue": "moorings",
+"sim": 0.4898324294339958,
+"shown": 96.4
+},
+{
+"secret": "buoy",
+"clue": "dinghy",
+"sim": 0.4778497154954124,
+"shown": 96.1
+},
+{
+"secret": "buoy",
+"clue": "ashore",
+"sim": 0.4668735548600039,
+"shown": 95.9
+},
+{
+"secret": "buoy",
+"clue": "anchor",
+"sim": 0.46520678560545203,
+"shown": 95.9
+},
+{
+"secret": "buoy",
+"clue": "mated",
+"sim": -0.017199258957535372,
+"shown": 0.0
+},
+{
+"secret": "buoy",
+"clue": "cur",
+"sim": 0.0018693767714929289,
+"shown": 0.6
+},
+{
+"secret": "buoy",
+"clue": "oracles",
+"sim": -0.051017031780478096,
+"shown": 0.0
+},
+{
+"secret": "buoy",
+"clue": "kaspersky",
+"sim": 0.013170351789991937,
+"shown": 4.3
+},
+{
+"secret": "buoy",
+"clue": "pamphlets",
+"sim": -0.08467306483576974,
+"shown": 0.0
+},
+{
+"secret": "buoy",
+"clue": "fas",
+"sim": 0.001051645399491581,
+"shown": 0.3
+},
+{
+"secret": "buoy",
+"clue": "fanboy",
+"sim": -0.14778975815892126,
+"shown": 0.0
+},
+{
+"secret": "buoy",
+"clue": "tribute",
+"sim": -0.044949731616923706,
+"shown": 0.0
+},
+{
+"secret": "buoy",
+"clue": "headlined",
+"sim": -0.09756993999754608,
+"shown": 0.0
+},
+{
+"secret": "buoy",
+"clue": "diorama",
+"sim": 0.0331236530021631,
+"shown": 10.9
+},
+{
+"secret": "buoy",
+"clue": "reclaimable",
+"sim": 0.03796118646850109,
+"shown": 12.5
+},
+{
+"secret": "buoy",
+"clue": "orokin",
+"sim": -0.0031068149529044596,
+"shown": 0.0
+},
+{
+"secret": "buoy",
+"clue": "protectorates",
+"sim": 0.016922178885507788,
+"shown": 5.6
+},
+{
+"secret": "buoy",
+"clue": "baume",
+"sim": -0.023850441718573867,
+"shown": 0.0
+},
+{
+"secret": "buoy",
+"clue": "decimator",
+"sim": -0.0780648430396186,
+"shown": 0.0
+},
+{
+"secret": "eel",
+"clue": "crab",
+"sim": 0.644889514886018,
+"shown": 99.0
+},
+{
+"secret": "eel",
+"clue": "fish",
+"sim": 0.6172657182787885,
+"shown": 98.0
+},
+{
+"secret": "eel",
+"clue": "salmon",
+"sim": 0.6129137215506701,
+"shown": 97.9
+},
+{
+"secret": "eel",
+"clue": "squid",
+"sim": 0.6125323550915498,
+"shown": 97.9
+},
+{
+"secret": "eel",
+"clue": "octopus",
+"sim": 0.592318108227874,
+"shown": 97.2
+},
+{
+"secret": "eel",
+"clue": "clandestine",
+"sim": -0.0906301434504344,
+"shown": 0.0
+},
+{
+"secret": "eel",
+"clue": "crispy",
+"sim": 0.362288687731752,
+"shown": 82.0
+},
+{
+"secret": "eel",
+"clue": "burger",
+"sim": 0.33508342277563286,
+"shown": 78.0
+},
+{
+"secret": "eel",
+"clue": "mayan",
+"sim": 0.042317183153013554,
+"shown": 14.1
+},
+{
+"secret": "eel",
+"clue": "regalia",
+"sim": -0.003476263062975447,
+"shown": 0.0
+},
+{
+"secret": "eel",
+"clue": "assigned",
+"sim": -0.07912123890169127,
+"shown": 0.0
+},
+{
+"secret": "eel",
+"clue": "condo",
+"sim": 0.025993424898902818,
+"shown": 8.7
+},
+{
+"secret": "eel",
+"clue": "need",
+"sim": -0.0025076179057997167,
+"shown": 0.0
+},
+{
+"secret": "eel",
+"clue": "scribble",
+"sim": 0.026056625789010714,
+"shown": 8.7
+},
+{
+"secret": "eel",
+"clue": "intends",
+"sim": -0.04774933940933606,
+"shown": 0.0
+},
+{
+"secret": "eel",
+"clue": "biostable",
+"sim": -0.010277435992680266,
+"shown": 0.0
+},
+{
+"secret": "eel",
+"clue": "mcherry",
+"sim": 0.0074825305554205215,
+"shown": 2.5
+},
+{
+"secret": "eel",
+"clue": "humaneness",
+"sim": 0.004321610086828428,
+"shown": 1.4
+},
+{
+"secret": "eel",
+"clue": "tuneup",
+"sim": -0.039456313429581946,
+"shown": 0.0
+},
+{
+"secret": "eel",
+"clue": "thermocouples",
+"sim": 0.021963136632710392,
+"shown": 7.3
+},
+{
+"secret": "orchid",
+"clue": "flower",
+"sim": 0.6235393512312059,
+"shown": 99.0
+},
+{
+"secret": "orchid",
+"clue": "peony",
+"sim": 0.615306861987569,
+"shown": 98.7
+},
+{
+"secret": "orchid",
+"clue": "blossom",
+"sim": 0.6013374840935684,
+"shown": 98.1
+},
+{
+"secret": "orchid",
+"clue": "blooming",
+"sim": 0.5741681889827177,
+"shown": 97.0
+},
+{
+"secret": "orchid",
+"clue": "gardenia",
+"sim": 0.5668260540012151,
+"shown": 96.7
+},
+{
+"secret": "orchid",
+"clue": "conducts",
+"sim": 0.025480300610621374,
+"shown": 5.3
+},
+{
+"secret": "orchid",
+"clue": "dumbo",
+"sim": 0.11112795507529735,
+"shown": 26.3
+},
+{
+"secret": "orchid",
+"clue": "alienating",
+"sim": -0.151207324627386,
+"shown": 0.0
+},
+{
+"secret": "orchid",
+"clue": "paramount",
+"sim": 0.02905568200302355,
+"shown": 6.1
+},
+{
+"secret": "orchid",
+"clue": "synergize",
+"sim": 0.04976528075843739,
+"shown": 10.4
+},
+{
+"secret": "orchid",
+"clue": "predecessors",
+"sim": -0.0865685800681567,
+"shown": 0.0
+},
+{
+"secret": "orchid",
+"clue": "stockholders",
+"sim": -0.022099111950062724,
+"shown": 0.0
+},
+{
+"secret": "orchid",
+"clue": "unabated",
+"sim": -0.00592554148548557,
+"shown": 0.0
+},
+{
+"secret": "orchid",
+"clue": "clams",
+"sim": 0.12157845278415762,
+"shown": 29.3
+},
+{
+"secret": "orchid",
+"clue": "walla",
+"sim": 0.030374969887783418,
+"shown": 6.4
+},
+{
+"secret": "orchid",
+"clue": "peninsulas",
+"sim": -0.06274506555837983,
+"shown": 0.0
+},
+{
+"secret": "orchid",
+"clue": "boutonniere",
+"sim": 0.23208383263368643,
+"shown": 59.2
+},
+{
+"secret": "orchid",
+"clue": "gidday",
+"sim": -0.001448007028349674,
+"shown": 0.0
+},
+{
+"secret": "orchid",
+"clue": "showd",
+"sim": -0.00857509611767079,
+"shown": 0.0
+},
+{
+"secret": "orchid",
+"clue": "flatfeet",
+"sim": -0.12291076543986384,
+"shown": 0.0
+},
+{
+"secret": "collar",
+"clue": "cuffs",
+"sim": 0.6814852993663034,
+"shown": 99.0
+},
+{
+"secret": "collar",
+"clue": "sleeves",
+"sim": 0.6500134175010529,
+"shown": 98.0
+},
+{
+"secret": "collar",
+"clue": "neck",
+"sim": 0.6050500103964076,
+"shown": 96.5
+},
+{
+"secret": "collar",
+"clue": "pockets",
+"sim": 0.6040111721094132,
+"shown": 96.5
+},
+{
+"secret": "collar",
+"clue": "strap",
+"sim": 0.5979072826919859,
+"shown": 96.3
+},
+{
+"secret": "collar",
+"clue": "dodger",
+"sim": 0.1454265484228588,
+"shown": 22.6
+},
+{
+"secret": "collar",
+"clue": "normative",
+"sim": 0.0023421202037351573,
+"shown": 0.3
+},
+{
+"secret": "collar",
+"clue": "nails",
+"sim": 0.35575926060636415,
+"shown": 68.0
+},
+{
+"secret": "collar",
+"clue": "tattoos",
+"sim": 0.3007678359506899,
+"shown": 58.5
+},
+{
+"secret": "collar",
+"clue": "onions",
+"sim": 0.10014197506046102,
+"shown": 13.7
+},
+{
+"secret": "collar",
+"clue": "wawa",
+"sim": -0.02707781131553745,
+"shown": 0.0
+},
+{
+"secret": "collar",
+"clue": "slant",
+"sim": 0.20149587237707065,
+"shown": 35.1
+},
+{
+"secret": "collar",
+"clue": "deviled",
+"sim": -0.04185245065813644,
+"shown": 0.0
+},
+{
+"secret": "collar",
+"clue": "chant",
+"sim": 0.07183119083941052,
+"shown": 9.8
+},
+{
+"secret": "collar",
+"clue": "rescuers",
+"sim": 0.09852338589922353,
+"shown": 13.4
+},
+{
+"secret": "collar",
+"clue": "coachmen",
+"sim": -0.014364684648907824,
+"shown": 0.0
+},
+{
+"secret": "collar",
+"clue": "grandsires",
+"sim": -0.05924871630243882,
+"shown": 0.0
+},
+{
+"secret": "collar",
+"clue": "pringles",
+"sim": -0.05339791835745654,
+"shown": 0.0
+},
+{
+"secret": "collar",
+"clue": "kassian",
+"sim": -0.057696786024321337,
+"shown": 0.0
+},
+{
+"secret": "collar",
+"clue": "dodonaea",
+"sim": -0.03257895360083826,
+"shown": 0.0
+},
+{
+"secret": "wasp",
+"clue": "ant",
+"sim": 0.6311987806006194,
+"shown": 99.0
+},
+{
+"secret": "wasp",
+"clue": "insect",
+"sim": 0.5822118215703,
+"shown": 97.7
+},
+{
+"secret": "wasp",
+"clue": "hornet",
+"sim": 0.5535839484724842,
+"shown": 97.0
+},
+{
+"secret": "wasp",
+"clue": "cockroach",
+"sim": 0.52904102836136,
+"shown": 96.4
+},
+{
+"secret": "wasp",
+"clue": "moth",
+"sim": 0.5269529719108768,
+"shown": 96.3
+},
+{
+"secret": "wasp",
+"clue": "sobre",
+"sim": -0.018101502934420997,
+"shown": 0.0
+},
+{
+"secret": "wasp",
+"clue": "leash",
+"sim": -0.004501593529687723,
+"shown": 0.0
+},
+{
+"secret": "wasp",
+"clue": "mch",
+"sim": -0.06356266466678398,
+"shown": 0.0
+},
+{
+"secret": "wasp",
+"clue": "neoclassical",
+"sim": -0.007237098694528551,
+"shown": 0.0
+},
+{
+"secret": "wasp",
+"clue": "menu",
+"sim": 0.026859495317290524,
+"shown": 6.4
+},
+{
+"secret": "wasp",
+"clue": "referrer",
+"sim": -0.04177606619443654,
+"shown": 0.0
+},
+{
+"secret": "wasp",
+"clue": "homie",
+"sim": -0.02037845709026174,
+"shown": 0.0
+},
+{
+"secret": "wasp",
+"clue": "uncontrolled",
+"sim": 0.03869093850165397,
+"shown": 9.3
+},
+{
+"secret": "wasp",
+"clue": "strappy",
+"sim": -0.026858578679690624,
+"shown": 0.0
+},
+{
+"secret": "wasp",
+"clue": "cancelled",
+"sim": 0.05008865918310969,
+"shown": 12.0
+},
+{
+"secret": "wasp",
+"clue": "biomonitoring",
+"sim": 0.028992891093099944,
+"shown": 6.9
+},
+{
+"secret": "wasp",
+"clue": "ionosonde",
+"sim": 0.009471768306608572,
+"shown": 2.3
+},
+{
+"secret": "wasp",
+"clue": "knowledged",
+"sim": -0.03085500160853438,
+"shown": 0.0
+},
+{
+"secret": "wasp",
+"clue": "volos",
+"sim": -0.09691677970560789,
+"shown": 0.0
+},
+{
+"secret": "wasp",
+"clue": "pagod",
+"sim": 0.0035635856888173037,
+"shown": 0.9
+},
+{
+"secret": "egg",
+"clue": "chicken",
+"sim": 0.6951048024033035,
+"shown": 99.0
+},
+{
+"secret": "egg",
+"clue": "yolk",
+"sim": 0.6857846762165457,
+"shown": 98.7
+},
+{
+"secret": "egg",
+"clue": "cheese",
+"sim": 0.6513280275743367,
+"shown": 97.4
+},
+{
+"secret": "egg",
+"clue": "milk",
+"sim": 0.6441545444012629,
+"shown": 97.1
+},
+{
+"secret": "egg",
+"clue": "meat",
+"sim": 0.6360646521541993,
+"shown": 96.8
+},
+{
+"secret": "egg",
+"clue": "exposition",
+"sim": 0.06613009908888529,
+"shown": 8.6
+},
+{
+"secret": "egg",
+"clue": "eukaryotic",
+"sim": 0.10779132519486197,
+"shown": 14.0
+},
+{
+"secret": "egg",
+"clue": "loaning",
+"sim": -0.032905885490623316,
+"shown": 0.0
+},
+{
+"secret": "egg",
+"clue": "stirs",
+"sim": 0.1527502127702554,
+"shown": 22.0
+},
+{
+"secret": "egg",
+"clue": "morph",
+"sim": 0.21720766625270382,
+"shown": 34.5
+},
+{
+"secret": "egg",
+"clue": "swampy",
+"sim": 0.005427370172519886,
+"shown": 0.7
+},
+{
+"secret": "egg",
+"clue": "flashy",
+"sim": 0.10239025536917441,
+"shown": 13.3
+},
+{
+"secret": "egg",
+"clue": "overwork",
+"sim": 0.04770791536845279,
+"shown": 6.2
+},
+{
+"secret": "egg",
+"clue": "constricting",
+"sim": -0.05061705925095551,
+"shown": 0.0
+},
+{
+"secret": "egg",
+"clue": "panthers",
+"sim": 0.02628118846733168,
+"shown": 3.4
+},
+{
+"secret": "egg",
+"clue": "abdelkader",
+"sim": -0.1169770003740223,
+"shown": 0.0
+},
+{
+"secret": "egg",
+"clue": "noninterference",
+"sim": -0.1552745183359206,
+"shown": 0.0
+},
+{
+"secret": "egg",
+"clue": "waterfronts",
+"sim": -0.1478212363084452,
+"shown": 0.0
+},
+{
+"secret": "egg",
+"clue": "kananaskis",
+"sim": -0.09841935453606111,
+"shown": 0.0
+},
+{
+"secret": "egg",
+"clue": "kittling",
+"sim": -0.11731045312631924,
+"shown": 0.0
+},
+{
+"secret": "rooster",
+"clue": "hen",
+"sim": 0.6125296142692646,
+"shown": 99.0
+},
+{
+"secret": "rooster",
+"clue": "chickens",
+"sim": 0.5848634183144739,
+"shown": 98.3
+},
+{
+"secret": "rooster",
+"clue": "duck",
+"sim": 0.5443225735483783,
+"shown": 97.2
+},
+{
+"secret": "rooster",
+"clue": "pheasant",
+"sim": 0.5246798327937594,
+"shown": 96.7
+},
+{
+"secret": "rooster",
+"clue": "bird",
+"sim": 0.517944377796145,
+"shown": 96.5
+},
+{
+"secret": "rooster",
+"clue": "glo",
+"sim": 0.12001981046806919,
+"shown": 29.3
+},
+{
+"secret": "rooster",
+"clue": "impair",
+"sim": -0.06291704797286139,
+"shown": 0.0
+},
+{
+"secret": "rooster",
+"clue": "bruyne",
+"sim": -0.005022403085936327,
+"shown": 0.0
+},
+{
+"secret": "rooster",
+"clue": "discovered",
+"sim": 0.14167827306391176,
+"shown": 36.2
+},
+{
+"secret": "rooster",
+"clue": "tells",
+"sim": 0.19027137776873534,
+"shown": 51.9
+},
+{
+"secret": "rooster",
+"clue": "evaluates",
+"sim": -0.05856339269273744,
+"shown": 0.0
+},
+{
+"secret": "rooster",
+"clue": "grocer",
+"sim": 0.20894620108367465,
+"shown": 57.9
+},
+{
+"secret": "rooster",
+"clue": "disguised",
+"sim": 0.040420147750169354,
+"shown": 8.4
+},
+{
+"secret": "rooster",
+"clue": "collaborations",
+"sim": -0.034072995670885814,
+"shown": 0.0
+},
+{
+"secret": "rooster",
+"clue": "sexless",
+"sim": -0.002939768773063895,
+"shown": 0.0
+},
+{
+"secret": "rooster",
+"clue": "scroungy",
+"sim": -0.06341457931650908,
+"shown": 0.0
+},
+{
+"secret": "rooster",
+"clue": "terrae",
+"sim": -0.012167247892502342,
+"shown": 0.0
+},
+{
+"secret": "rooster",
+"clue": "kerfs",
+"sim": -0.04383795967676023,
+"shown": 0.0
+},
+{
+"secret": "rooster",
+"clue": "halterneck",
+"sim": -0.027483053429640237,
+"shown": 0.0
+},
+{
+"secret": "rooster",
+"clue": "cellobiose",
+"sim": -0.02916584495104364,
+"shown": 0.0
+},
+{
+"secret": "windmill",
+"clue": "turbines",
+"sim": 0.4501788101393441,
+"shown": 99.0
+},
+{
+"secret": "windmill",
+"clue": "manor",
+"sim": 0.4074576069168449,
+"shown": 97.1
+},
+{
+"secret": "windmill",
+"clue": "tower",
+"sim": 0.40592612341596956,
+"shown": 97.0
+},
+{
+"secret": "windmill",
+"clue": "lighthouse",
+"sim": 0.4052674294414541,
+"shown": 97.0
+},
+{
+"secret": "windmill",
+"clue": "farm",
+"sim": 0.40225396666078056,
+"shown": 96.8
+},
+{
+"secret": "windmill",
+"clue": "fps",
+"sim": 0.05279745919218172,
+"shown": 13.0
+},
+{
+"secret": "windmill",
+"clue": "incorporation",
+"sim": 2.902968373454281e-05,
+"shown": 0.0
+},
+{
+"secret": "windmill",
+"clue": "sewing",
+"sim": 0.15655267758538496,
+"shown": 45.3
+},
+{
+"secret": "windmill",
+"clue": "fore",
+"sim": 0.09736616998213148,
+"shown": 25.9
+},
+{
+"secret": "windmill",
+"clue": "sexton",
+"sim": 0.04543190906712955,
+"shown": 11.2
+},
+{
+"secret": "windmill",
+"clue": "aita",
+"sim": -0.062464088118691766,
+"shown": 0.0
+},
+{
+"secret": "windmill",
+"clue": "meaningfully",
+"sim": -0.08581434280899534,
+"shown": 0.0
+},
+{
+"secret": "windmill",
+"clue": "masculinity",
+"sim": -0.08989689011750142,
+"shown": 0.0
+},
+{
+"secret": "windmill",
+"clue": "nullify",
+"sim": 0.026330582420240334,
+"shown": 6.5
+},
+{
+"secret": "windmill",
+"clue": "albanians",
+"sim": -0.10021618159285861,
+"shown": 0.0
+},
+{
+"secret": "windmill",
+"clue": "caducity",
+"sim": -0.031067350747521837,
+"shown": 0.0
+},
+{
+"secret": "windmill",
+"clue": "retinoid",
+"sim": -0.18042311444636736,
+"shown": 0.0
+},
+{
+"secret": "windmill",
+"clue": "windblast",
+"sim": 0.006728500813760604,
+"shown": 1.7
+},
+{
+"secret": "windmill",
+"clue": "headbang",
+"sim": 0.06198439417586208,
+"shown": 15.3
+},
+{
+"secret": "windmill",
+"clue": "maybes",
+"sim": -0.049707175723107115,
+"shown": 0.0
+},
+{
+"secret": "garlic",
+"clue": "onions",
+"sim": 0.8789482203280056,
+"shown": 99.0
+},
+{
+"secret": "garlic",
+"clue": "pepper",
+"sim": 0.8040628736494614,
+"shown": 96.8
+},
+{
+"secret": "garlic",
+"clue": "parsley",
+"sim": 0.8018553614726912,
+"shown": 96.7
+},
+{
+"secret": "garlic",
+"clue": "tomato",
+"sim": 0.7992537732124962,
+"shown": 96.6
+},
+{
+"secret": "garlic",
+"clue": "sauce",
+"sim": 0.7842690329823052,
+"shown": 96.2
+},
+{
+"secret": "garlic",
+"clue": "seminoles",
+"sim": -0.04890814389207425,
+"shown": 0.0
+},
+{
+"secret": "garlic",
+"clue": "terrifying",
+"sim": 0.10204723286211201,
+"shown": 22.9
+},
+{
+"secret": "garlic",
+"clue": "silverware",
+"sim": 0.14120526873636585,
+"shown": 31.2
+},
+{
+"secret": "garlic",
+"clue": "fragmentary",
+"sim": -0.12607295883613784,
+"shown": 0.0
+},
+{
+"secret": "garlic",
+"clue": "krieg",
+"sim": -0.022296345004992845,
+"shown": 0.0
+},
+{
+"secret": "garlic",
+"clue": "cellphone",
+"sim": -0.026762526101621036,
+"shown": 0.0
+},
+{
+"secret": "garlic",
+"clue": "pulsating",
+"sim": 0.06900839994670634,
+"shown": 15.6
+},
+{
+"secret": "garlic",
+"clue": "cabbage",
+"sim": 0.7303698247357091,
+"shown": 93.9
+},
+{
+"secret": "garlic",
+"clue": "presuming",
+"sim": -0.06701689839994623,
+"shown": 0.0
+},
+{
+"secret": "garlic",
+"clue": "mid-january",
+"sim": -0.028713952668031516,
+"shown": 0.0
+},
+{
+"secret": "garlic",
+"clue": "culturel",
+"sim": -0.12653028664730667,
+"shown": 0.0
+},
+{
+"secret": "garlic",
+"clue": "valspar",
+"sim": -0.07769477911932599,
+"shown": 0.0
+},
+{
+"secret": "garlic",
+"clue": "weatherize",
+"sim": 0.038706256776160464,
+"shown": 8.8
+},
+{
+"secret": "garlic",
+"clue": "dumortierite",
+"sim": -0.06899920883712325,
+"shown": 0.0
+},
+{
+"secret": "garlic",
+"clue": "beneficiating",
+"sim": 0.0004852682246587617,
+"shown": 0.1
+},
+{
+"secret": "puddle",
+"clue": "splattered",
+"sim": 0.5534785459339576,
+"shown": 99.0
+},
+{
+"secret": "puddle",
+"clue": "dripping",
+"sim": 0.5528392309365798,
+"shown": 99.0
+},
+{
+"secret": "puddle",
+"clue": "mud",
+"sim": 0.5463787447251481,
+"shown": 98.7
+},
+{
+"secret": "puddle",
+"clue": "splashing",
+"sim": 0.5319407089126093,
+"shown": 98.1
+},
+{
+"secret": "puddle",
+"clue": "muddy",
+"sim": 0.523853411619238,
+"shown": 97.7
+},
+{
+"secret": "puddle",
+"clue": "perused",
+"sim": -0.05100652706228225,
+"shown": 0.0
+},
+{
+"secret": "puddle",
+"clue": "chains",
+"sim": 0.07433865770465585,
+"shown": 17.2
+},
+{
+"secret": "puddle",
+"clue": "harbin",
+"sim": -0.03700203582082863,
+"shown": 0.0
+},
+{
+"secret": "puddle",
+"clue": "odor",
+"sim": 0.21900371089515605,
+"shown": 54.5
+},
+{
+"secret": "puddle",
+"clue": "digestion",
+"sim": 0.02782073329554249,
+"shown": 6.4
+},
+{
+"secret": "puddle",
+"clue": "lifelong",
+"sim": -0.028273644414226574,
+"shown": 0.0
+},
+{
+"secret": "puddle",
+"clue": "michael",
+"sim": 0.0027837764707617,
+"shown": 0.6
+},
+{
+"secret": "puddle",
+"clue": "miniature",
+"sim": 0.1833941827028738,
+"shown": 45.1
+},
+{
+"secret": "puddle",
+"clue": "splat",
+"sim": 0.27626099933459763,
+"shown": 67.1
+},
+{
+"secret": "puddle",
+"clue": "communicators",
+"sim": -0.08637018399332726,
+"shown": 0.0
+},
+{
+"secret": "puddle",
+"clue": "benevento",
+"sim": -0.07685385758994888,
+"shown": 0.0
+},
+{
+"secret": "puddle",
+"clue": "shreik",
+"sim": 0.06766143173078555,
+"shown": 15.5
+},
+{
+"secret": "puddle",
+"clue": "optimums",
+"sim": -0.024664830851202645,
+"shown": 0.0
+},
+{
+"secret": "puddle",
+"clue": "multiparameter",
+"sim": 0.020324752405761506,
+"shown": 4.7
+},
+{
+"secret": "puddle",
+"clue": "elocution",
+"sim": -0.0022530761609940615,
+"shown": 0.0
+},
+{
+"secret": "waffle",
+"clue": "pancakes",
+"sim": 0.6502594336882577,
+"shown": 99.0
+},
+{
+"secret": "waffle",
+"clue": "donut",
+"sim": 0.6103522902579446,
+"shown": 97.8
+},
+{
+"secret": "waffle",
+"clue": "crepes",
+"sim": 0.5623498947081709,
+"shown": 96.4
+},
+{
+"secret": "waffle",
+"clue": "sandwich",
+"sim": 0.5605708127801511,
+"shown": 96.4
+},
+{
+"secret": "waffle",
+"clue": "doughnuts",
+"sim": 0.5589376031136167,
+"shown": 96.3
+},
+{
+"secret": "waffle",
+"clue": "x-axis",
+"sim": -0.050477936139582145,
+"shown": 0.0
+},
+{
+"secret": "waffle",
+"clue": "cordon",
+"sim": 0.1038964899901574,
+"shown": 27.4
+},
+{
+"secret": "waffle",
+"clue": "stains",
+"sim": 0.165671952509609,
+"shown": 41.4
+},
+{
+"secret": "waffle",
+"clue": "football",
+"sim": 0.11595473784365078,
+"shown": 30.5
+},
+{
+"secret": "waffle",
+"clue": "notice",
+"sim": 0.099792624145106,
+"shown": 26.2
+},
+{
+"secret": "waffle",
+"clue": "preconditions",
+"sim": -0.06337434223356066,
+"shown": 0.0
+},
+{
+"secret": "waffle",
+"clue": "reappears",
+"sim": -0.007628500022160874,
+"shown": 0.0
+},
+{
+"secret": "waffle",
+"clue": "extending",
+"sim": -0.048500629081413026,
+"shown": 0.0
+},
+{
+"secret": "waffle",
+"clue": "cementing",
+"sim": -0.09787630373403598,
+"shown": 0.0
+},
+{
+"secret": "waffle",
+"clue": "overcook",
+"sim": 0.19928393577496836,
+"shown": 48.8
+},
+{
+"secret": "waffle",
+"clue": "kunduz",
+"sim": -0.04187303022432611,
+"shown": 0.0
+},
+{
+"secret": "waffle",
+"clue": "arame",
+"sim": 0.08820520185370023,
+"shown": 23.1
+},
+{
+"secret": "waffle",
+"clue": "oswal",
+"sim": -0.08397860610948486,
+"shown": 0.0
+},
+{
+"secret": "waffle",
+"clue": "adivasis",
+"sim": -0.06083039982501648,
+"shown": 0.0
+},
+{
+"secret": "waffle",
+"clue": "baptizing",
+"sim": -0.03350056603711957,
+"shown": 0.0
+},
+{
+"secret": "seashell",
+"clue": "starfish",
+"sim": 0.612358844404989,
+"shown": 99.0
+},
+{
+"secret": "seashell",
+"clue": "seahorse",
+"sim": 0.5233803853641815,
+"shown": 97.1
+},
+{
+"secret": "seashell",
+"clue": "mermaid",
+"sim": 0.4768569791311073,
+"shown": 96.1
+},
+{
+"secret": "seashell",
+"clue": "turquoise",
+"sim": 0.4762314059917974,
+"shown": 96.1
+},
+{
+"secret": "seashell",
+"clue": "conch",
+"sim": 0.46399493990322216,
+"shown": 95.9
+},
+{
+"secret": "seashell",
+"clue": "sos",
+"sim": 0.04913501991270278,
+"shown": 19.5
+},
+{
+"secret": "seashell",
+"clue": "hurricanes",
+"sim": -0.0140927435782425,
+"shown": 0.0
+},
+{
+"secret": "seashell",
+"clue": "insistence",
+"sim": -0.13447476484706491,
+"shown": 0.0
+},
+{
+"secret": "seashell",
+"clue": "banco",
+"sim": -0.017121911068348254,
+"shown": 0.0
+},
+{
+"secret": "seashell",
+"clue": "tibet",
+"sim": -0.06487018307426701,
+"shown": 0.0
+},
+{
+"secret": "seashell",
+"clue": "laments",
+"sim": 0.030467271408496564,
+"shown": 13.6
+},
+{
+"secret": "seashell",
+"clue": "slavic",
+"sim": -0.08347610495431385,
+"shown": 0.0
+},
+{
+"secret": "seashell",
+"clue": "sow",
+"sim": -0.08958908718717262,
+"shown": 0.0
+},
+{
+"secret": "seashell",
+"clue": "sanctified",
+"sim": -0.0452192964857023,
+"shown": 0.0
+},
+{
+"secret": "seashell",
+"clue": "regatta",
+"sim": 0.07544480550241298,
+"shown": 27.1
+},
+{
+"secret": "seashell",
+"clue": "infrasound",
+"sim": 0.029681146093940233,
+"shown": 13.3
+},
+{
+"secret": "seashell",
+"clue": "goma",
+"sim": 0.00012262421630262685,
+"shown": 0.1
+},
+{
+"secret": "seashell",
+"clue": "imprudently",
+"sim": -0.04801062125114531,
+"shown": 0.0
+},
+{
+"secret": "seashell",
+"clue": "leftest",
+"sim": 0.12536443006172404,
+"shown": 40.8
+},
+{
+"secret": "seashell",
+"clue": "agonic",
+"sim": 0.013240558051578005,
+"shown": 5.9
+},
+{
+"secret": "lantern",
+"clue": "lamp",
+"sim": 0.6339988553932866,
+"shown": 99.0
+},
+{
+"secret": "lantern",
+"clue": "torch",
+"sim": 0.5805687662220392,
+"shown": 97.8
+},
+{
+"secret": "lantern",
+"clue": "lights",
+"sim": 0.5643059246232692,
+"shown": 97.4
+},
+{
+"secret": "lantern",
+"clue": "candle",
+"sim": 0.5417424453885461,
+"shown": 96.9
+},
+{
+"secret": "lantern",
+"clue": "flashlight",
+"sim": 0.5163230929860256,
+"shown": 96.3
+},
+{
+"secret": "lantern",
+"clue": "edict",
+"sim": -0.046276229083393926,
+"shown": 0.0
+},
+{
+"secret": "lantern",
+"clue": "brazen",
+"sim": 0.08306012955955931,
+"shown": 13.4
+},
+{
+"secret": "lantern",
+"clue": "vegf",
+"sim": -0.05223828221902425,
+"shown": 0.0
+},
+{
+"secret": "lantern",
+"clue": "orthodox",
+"sim": 0.035749263944090115,
+"shown": 5.8
+},
+{
+"secret": "lantern",
+"clue": "heaping",
+"sim": -0.058974447711452015,
+"shown": 0.0
+},
+{
+"secret": "lantern",
+"clue": "migrants",
+"sim": 0.01864045214717386,
+"shown": 3.0
+},
+{
+"secret": "lantern",
+"clue": "prohibitively",
+"sim": -0.0893795503991637,
+"shown": 0.0
+},
+{
+"secret": "lantern",
+"clue": "noncommercial",
+"sim": -0.02157762915356389,
+"shown": 0.0
+},
+{
+"secret": "lantern",
+"clue": "anymore",
+"sim": 0.15700136727268707,
+"shown": 31.1
+},
+{
+"secret": "lantern",
+"clue": "perma",
+"sim": 0.08009707492156527,
+"shown": 12.9
+},
+{
+"secret": "lantern",
+"clue": "humanlike",
+"sim": -0.06815522035479482,
+"shown": 0.0
+},
+{
+"secret": "lantern",
+"clue": "filopodium",
+"sim": -0.04754018505254513,
+"shown": 0.0
+},
+{
+"secret": "lantern",
+"clue": "reinvesting",
+"sim": -0.13768693941867574,
+"shown": 0.0
+},
+{
+"secret": "lantern",
+"clue": "effecient",
+"sim": -0.06564605293215044,
+"shown": 0.0
+},
+{
+"secret": "lantern",
+"clue": "deprogramming",
+"sim": -0.10730967751759204,
+"shown": 0.0
+},
+{
+"secret": "grape",
+"clue": "fruit",
+"sim": 0.7507860835445473,
+"shown": 99.0
+},
+{
+"secret": "grape",
+"clue": "varietal",
+"sim": 0.697336977483238,
+"shown": 97.2
+},
+{
+"secret": "grape",
+"clue": "varieties",
+"sim": 0.6718248692287737,
+"shown": 96.4
+},
+{
+"secret": "grape",
+"clue": "varietals",
+"sim": 0.6694301299958562,
+"shown": 96.3
+},
+{
+"secret": "grape",
+"clue": "chardonnay",
+"sim": 0.6664367319107282,
+"shown": 96.2
+},
+{
+"secret": "grape",
+"clue": "maths",
+"sim": -0.02795212516701522,
+"shown": 0.0
+},
+{
+"secret": "grape",
+"clue": "treasuries",
+"sim": -0.015227121071773587,
+"shown": 0.0
+},
+{
+"secret": "grape",
+"clue": "swooped",
+"sim": -0.03167865600918957,
+"shown": 0.0
+},
+{
+"secret": "grape",
+"clue": "psychol",
+"sim": -0.05755177115129629,
+"shown": 0.0
+},
+{
+"secret": "grape",
+"clue": "unified",
+"sim": 0.06868078693269647,
+"shown": 14.2
+},
+{
+"secret": "grape",
+"clue": "womans",
+"sim": 0.029541913260839096,
+"shown": 6.1
+},
+{
+"secret": "grape",
+"clue": "tourism",
+"sim": 0.08204661168389485,
+"shown": 17.4
+},
+{
+"secret": "grape",
+"clue": "crucified",
+"sim": 0.024715859880158154,
+"shown": 5.1
+},
+{
+"secret": "grape",
+"clue": "belay",
+"sim": -0.04922078019242184,
+"shown": 0.0
+},
+{
+"secret": "grape",
+"clue": "analogues",
+"sim": 0.04831494608248088,
+"shown": 10.0
+},
+{
+"secret": "grape",
+"clue": "granulomata",
+"sim": -0.09541390989802448,
+"shown": 0.0
+},
+{
+"secret": "grape",
+"clue": "maneh",
+"sim": -0.057850150205082614,
+"shown": 0.0
+},
+{
+"secret": "grape",
+"clue": "chappatis",
+"sim": -0.029590967755088557,
+"shown": 0.0
+},
+{
+"secret": "grape",
+"clue": "zyvox",
+"sim": 0.017241143310045344,
+"shown": 3.6
+},
+{
+"secret": "grape",
+"clue": "nuclearized",
+"sim": -0.11200918379210875,
+"shown": 0.0
+},
+{
+"secret": "runway",
+"clue": "catwalk",
+"sim": 0.6189175124273052,
+"shown": 99.0
+},
+{
+"secret": "runway",
+"clue": "takeoff",
+"sim": 0.5777897282328991,
+"shown": 98.1
+},
+{
+"secret": "runway",
+"clue": "aircraft",
+"sim": 0.4878187430422584,
+"shown": 96.3
+},
+{
+"secret": "runway",
+"clue": "airplane",
+"sim": 0.4813164100596012,
+"shown": 96.2
+},
+{
+"secret": "runway",
+"clue": "landing",
+"sim": 0.47584705195188803,
+"shown": 96.0
+},
+{
+"secret": "runway",
+"clue": "indicated",
+"sim": 0.15578373188417483,
+"shown": 34.9
+},
+{
+"secret": "runway",
+"clue": "ornamental",
+"sim": 0.05626252335484409,
+"shown": 9.9
+},
+{
+"secret": "runway",
+"clue": "fisheries",
+"sim": 0.027699804995609707,
+"shown": 4.9
+},
+{
+"secret": "runway",
+"clue": "blinking",
+"sim": 0.08350865310488177,
+"shown": 14.6
+},
+{
+"secret": "runway",
+"clue": "pace",
+"sim": 0.19975971469527562,
+"shown": 48.7
+},
+{
+"secret": "runway",
+"clue": "wool",
+"sim": 0.11267144746662212,
+"shown": 22.5
+},
+{
+"secret": "runway",
+"clue": "rpms",
+"sim": 0.15528322780241866,
+"shown": 34.8
+},
+{
+"secret": "runway",
+"clue": "xuan",
+"sim": 0.011683906760937267,
+"shown": 2.0
+},
+{
+"secret": "runway",
+"clue": "iframe",
+"sim": -0.055860733519945104,
+"shown": 0.0
+},
+{
+"secret": "runway",
+"clue": "pills",
+"sim": 0.05932381167366681,
+"shown": 10.4
+},
+{
+"secret": "runway",
+"clue": "nari",
+"sim": -0.08837845436175623,
+"shown": 0.0
+},
+{
+"secret": "runway",
+"clue": "ioniser",
+"sim": -0.012095327353212464,
+"shown": 0.0
+},
+{
+"secret": "runway",
+"clue": "deino",
+"sim": -0.08034450617364187,
+"shown": 0.0
+},
+{
+"secret": "runway",
+"clue": "interchromosomal",
+"sim": -0.053901362976779506,
+"shown": 0.0
+},
+{
+"secret": "runway",
+"clue": "eddoes",
+"sim": -0.08558927457565912,
+"shown": 0.0
+},
+{
+"secret": "window",
+"clue": "door",
+"sim": 0.7793348620722095,
+"shown": 99.0
+},
+{
+"secret": "window",
+"clue": "front",
+"sim": 0.708554239937878,
+"shown": 96.8
+},
+{
+"secret": "window",
+"clue": "wall",
+"sim": 0.7049812558912868,
+"shown": 96.7
+},
+{
+"secret": "window",
+"clue": "room",
+"sim": 0.7028114997281016,
+"shown": 96.6
+},
+{
+"secret": "window",
+"clue": "corner",
+"sim": 0.7008061691575523,
+"shown": 96.5
+},
+{
+"secret": "window",
+"clue": "tbilisi",
+"sim": -0.042690676523386276,
+"shown": 0.0
+},
+{
+"secret": "window",
+"clue": "endings",
+"sim": 0.0634417506063888,
+"shown": 6.6
+},
+{
+"secret": "window",
+"clue": "organelles",
+"sim": -0.03940382898383347,
+"shown": 0.0
+},
+{
+"secret": "window",
+"clue": "combating",
+"sim": 0.00809364354360212,
+"shown": 0.8
+},
+{
+"secret": "window",
+"clue": "jrpg",
+"sim": -0.03891360301236729,
+"shown": 0.0
+},
+{
+"secret": "window",
+"clue": "polity",
+"sim": -0.11519385783422835,
+"shown": 0.0
+},
+{
+"secret": "window",
+"clue": "spe",
+"sim": -0.07510222289617693,
+"shown": 0.0
+},
+{
+"secret": "window",
+"clue": "pulsating",
+"sim": 0.13393278485578056,
+"shown": 13.8
+},
+{
+"secret": "window",
+"clue": "oomph",
+"sim": -0.004309116849375862,
+"shown": 0.0
+},
+{
+"secret": "window",
+"clue": "tacoma",
+"sim": 0.20673396579158587,
+"shown": 24.6
+},
+{
+"secret": "window",
+"clue": "reluctances",
+"sim": -0.13395840389730637,
+"shown": 0.0
+},
+{
+"secret": "window",
+"clue": "somberly",
+"sim": -0.07434545291185246,
+"shown": 0.0
+},
+{
+"secret": "window",
+"clue": "poisers",
+"sim": -0.14806531924269936,
+"shown": 0.0
+},
+{
+"secret": "window",
+"clue": "gastropods",
+"sim": -0.19700201386081093,
+"shown": 0.0
+},
+{
+"secret": "window",
+"clue": "misworded",
+"sim": -0.08998538656246667,
+"shown": 0.0
+},
+{
+"secret": "cave",
+"clue": "cavern",
+"sim": 0.7157658526514372,
+"shown": 99.0
+},
+{
+"secret": "cave",
+"clue": "ruins",
+"sim": 0.6223639100117327,
+"shown": 96.8
+},
+{
+"secret": "cave",
+"clue": "mountain",
+"sim": 0.6071697475352673,
+"shown": 96.5
+},
+{
+"secret": "cave",
+"clue": "cliff",
+"sim": 0.6071256499697544,
+"shown": 96.5
+},
+{
+"secret": "cave",
+"clue": "tomb",
+"sim": 0.5870424099689778,
+"shown": 96.0
+},
+{
+"secret": "cave",
+"clue": "singular",
+"sim": 0.16458500113030586,
+"shown": 26.0
+},
+{
+"secret": "cave",
+"clue": "domingo",
+"sim": 0.05459034173950388,
+"shown": 7.3
+},
+{
+"secret": "cave",
+"clue": "magnitude",
+"sim": 0.1295394359762897,
+"shown": 18.5
+},
+{
+"secret": "cave",
+"clue": "republics",
+"sim": -0.02749914407923654,
+"shown": 0.0
+},
+{
+"secret": "cave",
+"clue": "expendable",
+"sim": -0.04389836019350466,
+"shown": 0.0
+},
+{
+"secret": "cave",
+"clue": "chavez",
+"sim": 0.028821939919382974,
+"shown": 3.8
+},
+{
+"secret": "cave",
+"clue": "authorized",
+"sim": 0.032990219238439915,
+"shown": 4.4
+},
+{
+"secret": "cave",
+"clue": "warlike",
+"sim": 0.046437046603322256,
+"shown": 6.2
+},
+{
+"secret": "cave",
+"clue": "fic",
+"sim": 0.07106795238309134,
+"shown": 9.4
+},
+{
+"secret": "cave",
+"clue": "trafficked",
+"sim": 0.14472016289040757,
+"shown": 21.8
+},
+{
+"secret": "cave",
+"clue": "illusionary",
+"sim": 0.08009910409675668,
+"shown": 10.6
+},
+{
+"secret": "cave",
+"clue": "gugu",
+"sim": -0.1082948185961815,
+"shown": 0.0
+},
+{
+"secret": "cave",
+"clue": "semipermeable",
+"sim": -0.0491788908805682,
+"shown": 0.0
+},
+{
+"secret": "cave",
+"clue": "durgapur",
+"sim": -0.10259323414918492,
+"shown": 0.0
+},
+{
+"secret": "cave",
+"clue": "zumwalt",
+"sim": -0.12614733221737726,
+"shown": 0.0
+},
+{
+"secret": "metronome",
+"clue": "rhythm",
+"sim": 0.5361365729955362,
+"shown": 99.0
+},
+{
+"secret": "metronome",
+"clue": "bpm",
+"sim": 0.5242995340462551,
+"shown": 98.6
+},
+{
+"secret": "metronome",
+"clue": "tempo",
+"sim": 0.48463315838033605,
+"shown": 97.3
+},
+{
+"secret": "metronome",
+"clue": "arpeggios",
+"sim": 0.47321856957902436,
+"shown": 96.9
+},
+{
+"secret": "metronome",
+"clue": "rhythmic",
+"sim": 0.4582473825849344,
+"shown": 96.4
+},
+{
+"secret": "metronome",
+"clue": "emulsions",
+"sim": -0.09840220484959504,
+"shown": 0.0
+},
+{
+"secret": "metronome",
+"clue": "mishandled",
+"sim": -0.14163351719769388,
+"shown": 0.0
+},
+{
+"secret": "metronome",
+"clue": "effigy",
+"sim": -0.0472958340397386,
+"shown": 0.0
+},
+{
+"secret": "metronome",
+"clue": "ragged",
+"sim": -0.007779705553702509,
+"shown": 0.0
+},
+{
+"secret": "metronome",
+"clue": "x-ray",
+"sim": -0.025960901896166438,
+"shown": 0.0
+},
+{
+"secret": "metronome",
+"clue": "hangout",
+"sim": -0.041314703657036204,
+"shown": 0.0
+},
+{
+"secret": "metronome",
+"clue": "frontier",
+"sim": -0.142621816124842,
+"shown": 0.0
+},
+{
+"secret": "metronome",
+"clue": "oozing",
+"sim": -0.013526960102003651,
+"shown": 0.0
+},
+{
+"secret": "metronome",
+"clue": "gastrointestinal",
+"sim": -0.008779124610756101,
+"shown": 0.0
+},
+{
+"secret": "metronome",
+"clue": "antagonizing",
+"sim": -0.022684425094567195,
+"shown": 0.0
+},
+{
+"secret": "metronome",
+"clue": "voz",
+"sim": 0.08359258303374809,
+"shown": 30.2
+},
+{
+"secret": "metronome",
+"clue": "cheapos",
+"sim": 0.033898535545940946,
+"shown": 12.6
+},
+{
+"secret": "metronome",
+"clue": "winterer",
+"sim": -0.020572570017656742,
+"shown": 0.0
+},
+{
+"secret": "metronome",
+"clue": "sloops",
+"sim": 0.05165819121541995,
+"shown": 18.9
+},
+{
+"secret": "metronome",
+"clue": "sextape",
+"sim": -0.097342660949904,
+"shown": 0.0
+},
+{
+"secret": "paella",
+"clue": "tapas",
+"sim": 0.663420233430076,
+"shown": 99.0
+},
+{
+"secret": "paella",
+"clue": "chorizo",
+"sim": 0.6488471088266756,
+"shown": 98.6
+},
+{
+"secret": "paella",
+"clue": "risotto",
+"sim": 0.6018176673901637,
+"shown": 97.2
+},
+{
+"secret": "paella",
+"clue": "ceviche",
+"sim": 0.5590075393542795,
+"shown": 96.0
+},
+{
+"secret": "paella",
+"clue": "dishes",
+"sim": 0.556569945580668,
+"shown": 95.9
+},
+{
+"secret": "paella",
+"clue": "atleast",
+"sim": -0.05597330358125843,
+"shown": 0.0
+},
+{
+"secret": "paella",
+"clue": "neurodevelopmental",
+"sim": -0.0975087372987381,
+"shown": 0.0
+},
+{
+"secret": "paella",
+"clue": "convertkit",
+"sim": -0.08343535184383742,
+"shown": 0.0
+},
+{
+"secret": "paella",
+"clue": "instrumentals",
+"sim": 0.057184375220640286,
+"shown": 25.4
+},
+{
+"secret": "paella",
+"clue": "celeb",
+"sim": 0.032769954995274075,
+"shown": 16.9
+},
+{
+"secret": "paella",
+"clue": "chromatography",
+"sim": 0.0005119898926065511,
+"shown": 0.3
+},
+{
+"secret": "paella",
+"clue": "astonishment",
+"sim": -0.004204881626762017,
+"shown": 0.0
+},
+{
+"secret": "paella",
+"clue": "intensely",
+"sim": -0.03256088332348131,
+"shown": 0.0
+},
+{
+"secret": "paella",
+"clue": "samson",
+"sim": 0.005621105967620993,
+"shown": 3.1
+},
+{
+"secret": "paella",
+"clue": "doggy",
+"sim": -0.01820062786482528,
+"shown": 0.0
+},
+{
+"secret": "paella",
+"clue": "spengler",
+"sim": -0.013374737355196207,
+"shown": 0.0
+},
+{
+"secret": "paella",
+"clue": "pulper",
+"sim": 0.01582355417003061,
+"shown": 8.6
+},
+{
+"secret": "paella",
+"clue": "ioniq",
+"sim": -0.020670828566933263,
+"shown": 0.0
+},
+{
+"secret": "paella",
+"clue": "plusher",
+"sim": 0.007735761508383156,
+"shown": 4.2
+},
+{
+"secret": "paella",
+"clue": "noncompetitively",
+"sim": -0.05289375619308758,
+"shown": 0.0
+},
+{
+"secret": "strawberry",
+"clue": "blueberry",
+"sim": 0.857313869613005,
+"shown": 99.0
+},
+{
+"secret": "strawberry",
+"clue": "peach",
+"sim": 0.7843604285623472,
+"shown": 97.4
+},
+{
+"secret": "strawberry",
+"clue": "pineapple",
+"sim": 0.7601891393508712,
+"shown": 96.8
+},
+{
+"secret": "strawberry",
+"clue": "lemon",
+"sim": 0.7463747563474271,
+"shown": 96.5
+},
+{
+"secret": "strawberry",
+"clue": "mango",
+"sim": 0.7394305301933357,
+"shown": 96.3
+},
+{
+"secret": "strawberry",
+"clue": "mocks",
+"sim": -0.07808847143858998,
+"shown": 0.0
+},
+{
+"secret": "strawberry",
+"clue": "foolishly",
+"sim": -0.025930813299213103,
+"shown": 0.0
+},
+{
+"secret": "strawberry",
+"clue": "minnow",
+"sim": 0.10368322684850007,
+"shown": 19.5
+},
+{
+"secret": "strawberry",
+"clue": "typically",
+"sim": 0.18003678817332128,
+"shown": 35.1
+},
+{
+"secret": "strawberry",
+"clue": "hanks",
+"sim": 0.044956859061601295,
+"shown": 8.1
+},
+{
+"secret": "strawberry",
+"clue": "prelude",
+"sim": 0.053392986967936554,
+"shown": 9.7
+},
+{
+"secret": "strawberry",
+"clue": "smashes",
+"sim": 0.08229696237117141,
+"shown": 14.9
+},
+{
+"secret": "strawberry",
+"clue": "decapitated",
+"sim": -0.0253430974983121,
+"shown": 0.0
+},
+{
+"secret": "strawberry",
+"clue": "bengals",
+"sim": 0.01245688367239478,
+"shown": 2.3
+},
+{
+"secret": "strawberry",
+"clue": "clg",
+"sim": -0.02331053018701021,
+"shown": 0.0
+},
+{
+"secret": "strawberry",
+"clue": "folios",
+"sim": 0.003135778015883261,
+"shown": 0.6
+},
+{
+"secret": "strawberry",
+"clue": "paak",
+"sim": 0.024437556394478203,
+"shown": 4.4
+},
+{
+"secret": "strawberry",
+"clue": "malmsteen",
+"sim": -0.019915864906408367,
+"shown": 0.0
+},
+{
+"secret": "strawberry",
+"clue": "maurya",
+"sim": -0.056747690342290914,
+"shown": 0.0
+},
+{
+"secret": "strawberry",
+"clue": "abeyance",
+"sim": -0.18542626764338946,
+"shown": 0.0
+},
+{
+"secret": "igloo",
+"clue": "coolers",
+"sim": 0.47347619033229954,
+"shown": 99.0
+},
+{
+"secret": "igloo",
+"clue": "yeti",
+"sim": 0.44456553409578553,
+"shown": 97.8
+},
+{
+"secret": "igloo",
+"clue": "insulated",
+"sim": 0.42210302306823594,
+"shown": 96.9
+},
+{
+"secret": "igloo",
+"clue": "snowman",
+"sim": 0.4213379493582123,
+"shown": 96.9
+},
+{
+"secret": "igloo",
+"clue": "thermos",
+"sim": 0.41929211092307783,
+"shown": 96.8
+},
+{
+"secret": "igloo",
+"clue": "bumble",
+"sim": 0.04697710301633976,
+"shown": 16.9
+},
+{
+"secret": "igloo",
+"clue": "solace",
+"sim": 0.04617947528935136,
+"shown": 16.7
+},
+{
+"secret": "igloo",
+"clue": "communicate",
+"sim": -0.08834235567437972,
+"shown": 0.0
+},
+{
+"secret": "igloo",
+"clue": "smoker",
+"sim": 0.11973834597244115,
+"shown": 40.7
+},
+{
+"secret": "igloo",
+"clue": "weakening",
+"sim": -0.13386215743258797,
+"shown": 0.0
+},
+{
+"secret": "igloo",
+"clue": "pursuers",
+"sim": -0.054143750790077695,
+"shown": 0.0
+},
+{
+"secret": "igloo",
+"clue": "skiing",
+"sim": 0.21642904319909048,
+"shown": 68.6
+},
+{
+"secret": "igloo",
+"clue": "nailing",
+"sim": -0.027387741904862123,
+"shown": 0.0
+},
+{
+"secret": "igloo",
+"clue": "receptionists",
+"sim": -0.025382858709105307,
+"shown": 0.0
+},
+{
+"secret": "igloo",
+"clue": "emerson",
+"sim": 0.016328543637270532,
+"shown": 6.0
+},
+{
+"secret": "igloo",
+"clue": "spatchcocked",
+"sim": 0.03325101449696675,
+"shown": 12.1
+},
+{
+"secret": "igloo",
+"clue": "soci",
+"sim": -0.03101109026751473,
+"shown": 0.0
+},
+{
+"secret": "igloo",
+"clue": "stylie",
+"sim": 0.05186514751771733,
+"shown": 18.5
+},
+{
+"secret": "igloo",
+"clue": "jettied",
+"sim": -0.004415190479281236,
+"shown": 0.0
+},
+{
+"secret": "igloo",
+"clue": "nerts",
+"sim": 0.0025531759552604293,
+"shown": 0.9
+},
+{
+"secret": "armor",
+"clue": "armors",
+"sim": 0.8211540427980124,
+"shown": 99.0
+},
+{
+"secret": "armor",
+"clue": "weapon",
+"sim": 0.8046741611370588,
+"shown": 98.7
+},
+{
+"secret": "armor",
+"clue": "shield",
+"sim": 0.7324382927511203,
+"shown": 97.3
+},
+{
+"secret": "armor",
+"clue": "melee",
+"sim": 0.7025688676165518,
+"shown": 96.7
+},
+{
+"secret": "armor",
+"clue": "buff",
+"sim": 0.6928052698615764,
+"shown": 96.5
+},
+{
+"secret": "armor",
+"clue": "annihilated",
+"sim": 0.21870208607992173,
+"shown": 34.6
+},
+{
+"secret": "armor",
+"clue": "wolfpack",
+"sim": 0.04111085377532639,
+"shown": 5.5
+},
+{
+"secret": "armor",
+"clue": "ticked",
+"sim": 0.04551993996359988,
+"shown": 6.1
+},
+{
+"secret": "armor",
+"clue": "holders",
+"sim": 0.12629407324215966,
+"shown": 17.5
+},
+{
+"secret": "armor",
+"clue": "asymptomatic",
+"sim": 0.007726010622993555,
+"shown": 1.0
+},
+{
+"secret": "armor",
+"clue": "wifi",
+"sim": 0.09823736490662888,
+"shown": 13.1
+},
+{
+"secret": "armor",
+"clue": "hra",
+"sim": -0.04036714461293069,
+"shown": 0.0
+},
+{
+"secret": "armor",
+"clue": "billed",
+"sim": 0.05022286760634458,
+"shown": 6.7
+},
+{
+"secret": "armor",
+"clue": "etymology",
+"sim": -0.04816740791837533,
+"shown": 0.0
+},
+{
+"secret": "armor",
+"clue": "thermal",
+"sim": 0.2984620320544126,
+"shown": 50.0
+},
+{
+"secret": "armor",
+"clue": "spirometer",
+"sim": -0.12341119527699809,
+"shown": 0.0
+},
+{
+"secret": "armor",
+"clue": "astonish",
+"sim": -0.07665276481136744,
+"shown": 0.0
+},
+{
+"secret": "armor",
+"clue": "rotund",
+"sim": -0.01764414460413598,
+"shown": 0.0
+},
+{
+"secret": "armor",
+"clue": "hazuki",
+"sim": -0.059537054475800946,
+"shown": 0.0
+},
+{
+"secret": "armor",
+"clue": "sedalia",
+"sim": -0.12398508950968717,
+"shown": 0.0
+},
+{
+"secret": "needle",
+"clue": "syringe",
+"sim": 0.605424063659475,
+"shown": 99.0
+},
+{
+"secret": "needle",
+"clue": "stitches",
+"sim": 0.5676430716432858,
+"shown": 97.7
+},
+{
+"secret": "needle",
+"clue": "tip",
+"sim": 0.544344609237403,
+"shown": 96.9
+},
+{
+"secret": "needle",
+"clue": "tapered",
+"sim": 0.53484140429282,
+"shown": 96.5
+},
+{
+"secret": "needle",
+"clue": "hole",
+"sim": 0.5316713759769742,
+"shown": 96.4
+},
+{
+"secret": "needle",
+"clue": "prowl",
+"sim": -0.08058442437323893,
+"shown": 0.0
+},
+{
+"secret": "needle",
+"clue": "acknowledgement",
+"sim": 0.011073904899179646,
+"shown": 1.8
+},
+{
+"secret": "needle",
+"clue": "gathered",
+"sim": 0.183062100380066,
+"shown": 35.5
+},
+{
+"secret": "needle",
+"clue": "unisex",
+"sim": 0.17253791512394268,
+"shown": 32.9
+},
+{
+"secret": "needle",
+"clue": "grains",
+"sim": 0.18760502365998608,
+"shown": 36.6
+},
+{
+"secret": "needle",
+"clue": "miata",
+"sim": 0.046869932535579154,
+"shown": 7.5
+},
+{
+"secret": "needle",
+"clue": "trade",
+"sim": 0.1817843099353677,
+"shown": 35.2
+},
+{
+"secret": "needle",
+"clue": "desi",
+"sim": -0.018329500966686382,
+"shown": 0.0
+},
+{
+"secret": "needle",
+"clue": "terraform",
+"sim": -0.03170747446656501,
+"shown": 0.0
+},
+{
+"secret": "needle",
+"clue": "scolded",
+"sim": 0.013322245104712917,
+"shown": 2.1
+},
+{
+"secret": "needle",
+"clue": "lenawee",
+"sim": -0.035191259277552706,
+"shown": 0.0
+},
+{
+"secret": "needle",
+"clue": "monongahela",
+"sim": -0.05487603998909572,
+"shown": 0.0
+},
+{
+"secret": "needle",
+"clue": "perrier",
+"sim": -0.1272619179993115,
+"shown": 0.0
+},
+{
+"secret": "needle",
+"clue": "consignations",
+"sim": -0.0021390339144491616,
+"shown": 0.0
+},
+{
+"secret": "needle",
+"clue": "melmetal",
+"sim": 0.012571121183498058,
+"shown": 2.0
+},
+{
+"secret": "kitten",
+"clue": "puppy",
+"sim": 0.7863332163312695,
+"shown": 99.0
+},
+{
+"secret": "kitten",
+"clue": "cat",
+"sim": 0.7858915494981145,
+"shown": 99.0
+},
+{
+"secret": "kitten",
+"clue": "kitty",
+"sim": 0.7756819157630263,
+"shown": 98.8
+},
+{
+"secret": "kitten",
+"clue": "pup",
+"sim": 0.7450517803787173,
+"shown": 98.2
+},
+{
+"secret": "kitten",
+"clue": "dog",
+"sim": 0.7071667939934493,
+"shown": 97.5
+},
+{
+"secret": "kitten",
+"clue": "curse",
+"sim": 0.1852940113503518,
+"shown": 38.8
+},
+{
+"secret": "kitten",
+"clue": "rebuilding",
+"sim": 0.028558575463639407,
+"shown": 4.9
+},
+{
+"secret": "kitten",
+"clue": "workaround",
+"sim": 0.04569342016704439,
+"shown": 7.8
+},
+{
+"secret": "kitten",
+"clue": "banking",
+"sim": 0.007420044334374252,
+"shown": 1.3
+},
+{
+"secret": "kitten",
+"clue": "archaeological",
+"sim": -0.07524934288173668,
+"shown": 0.0
+},
+{
+"secret": "kitten",
+"clue": "casts",
+"sim": 0.020522085436220187,
+"shown": 3.5
+},
+{
+"secret": "kitten",
+"clue": "charting",
+"sim": -0.02949780726401019,
+"shown": 0.0
+},
+{
+"secret": "kitten",
+"clue": "splattered",
+"sim": 0.11593631627400167,
+"shown": 21.8
+},
+{
+"secret": "kitten",
+"clue": "adjectives",
+"sim": 0.018663298865490716,
+"shown": 3.2
+},
+{
+"secret": "kitten",
+"clue": "expressvpn",
+"sim": -0.11093344508777497,
+"shown": 0.0
+},
+{
+"secret": "kitten",
+"clue": "amac",
+"sim": -0.10174972210807741,
+"shown": 0.0
+},
+{
+"secret": "kitten",
+"clue": "sculley",
+"sim": -0.07604278922095738,
+"shown": 0.0
+},
+{
+"secret": "kitten",
+"clue": "dittany",
+"sim": -0.020171211870427298,
+"shown": 0.0
+},
+{
+"secret": "kitten",
+"clue": "fascines",
+"sim": -1.662684551612841e-05,
+"shown": 0.0
+},
+{
+"secret": "kitten",
+"clue": "serrata",
+"sim": -0.016609670878412912,
+"shown": 0.0
+},
+{
+"secret": "desert",
+"clue": "mountains",
+"sim": 0.7050044755492667,
+"shown": 99.0
+},
+{
+"secret": "desert",
+"clue": "arid",
+"sim": 0.7011801221652806,
+"shown": 98.9
+},
+{
+"secret": "desert",
+"clue": "wilderness",
+"sim": 0.6606421176653164,
+"shown": 97.6
+},
+{
+"secret": "desert",
+"clue": "plains",
+"sim": 0.657249439714584,
+"shown": 97.5
+},
+{
+"secret": "desert",
+"clue": "dunes",
+"sim": 0.6308807628750961,
+"shown": 96.7
+},
+{
+"secret": "desert",
+"clue": "ducts",
+"sim": -0.023655362422730766,
+"shown": 0.0
+},
+{
+"secret": "desert",
+"clue": "figurative",
+"sim": 0.16202760609249642,
+"shown": 22.4
+},
+{
+"secret": "desert",
+"clue": "diet",
+"sim": 0.2463865656681204,
+"shown": 40.7
+},
+{
+"secret": "desert",
+"clue": "distrust",
+"sim": -0.00211284570348598,
+"shown": 0.0
+},
+{
+"secret": "desert",
+"clue": "rid",
+"sim": 0.2216831760515674,
+"shown": 35.1
+},
+{
+"secret": "desert",
+"clue": "condition",
+"sim": 0.2764411890520031,
+"shown": 47.4
+},
+{
+"secret": "desert",
+"clue": "starts",
+"sim": 0.2896346902095165,
+"shown": 50.4
+},
+{
+"secret": "desert",
+"clue": "skiff",
+"sim": 0.08224324636453272,
+"shown": 9.8
+},
+{
+"secret": "desert",
+"clue": "telescoping",
+"sim": -0.019747043228550285,
+"shown": 0.0
+},
+{
+"secret": "desert",
+"clue": "rectification",
+"sim": -0.11653304364847736,
+"shown": 0.0
+},
+{
+"secret": "desert",
+"clue": "karlskrona",
+"sim": -0.017270458748563408,
+"shown": 0.0
+},
+{
+"secret": "desert",
+"clue": "megaspores",
+"sim": -0.011802474510611054,
+"shown": 0.0
+},
+{
+"secret": "desert",
+"clue": "diatonically",
+"sim": -0.11610985953506675,
+"shown": 0.0
+},
+{
+"secret": "desert",
+"clue": "catterick",
+"sim": -0.07732518784769969,
+"shown": 0.0
+},
+{
+"secret": "desert",
+"clue": "photoperiodism",
+"sim": -0.11733279822088913,
+"shown": 0.0
+},
+{
+"secret": "ostrich",
+"clue": "crocodile",
+"sim": 0.5712488714934237,
+"shown": 99.0
+},
+{
+"secret": "ostrich",
+"clue": "feathers",
+"sim": 0.5711034107200352,
+"shown": 99.0
+},
+{
+"secret": "ostrich",
+"clue": "giraffe",
+"sim": 0.5384083564550685,
+"shown": 98.0
+},
+{
+"secret": "ostrich",
+"clue": "zebra",
+"sim": 0.5132298814001736,
+"shown": 97.2
+},
+{
+"secret": "ostrich",
+"clue": "camel",
+"sim": 0.48713130619238537,
+"shown": 96.4
+},
+{
+"secret": "ostrich",
+"clue": "rows",
+"sim": 0.04455891284936081,
+"shown": 15.7
+},
+{
+"secret": "ostrich",
+"clue": "baubles",
+"sim": 0.12837296125412465,
+"shown": 41.2
+},
+{
+"secret": "ostrich",
+"clue": "naidu",
+"sim": -0.07169784645610755,
+"shown": 0.0
+},
+{
+"secret": "ostrich",
+"clue": "fainting",
+"sim": 0.10376883886764444,
+"shown": 34.2
+},
+{
+"secret": "ostrich",
+"clue": "rupaul",
+"sim": 0.01680648135984121,
+"shown": 5.9
+},
+{
+"secret": "ostrich",
+"clue": "trapper",
+"sim": 0.1302263586983381,
+"shown": 41.8
+},
+{
+"secret": "ostrich",
+"clue": "gating",
+"sim": -0.12187106787613447,
+"shown": 0.0
+},
+{
+"secret": "ostrich",
+"clue": "fifties",
+"sim": 0.014575944412784913,
+"shown": 5.1
+},
+{
+"secret": "ostrich",
+"clue": "aix",
+"sim": 0.0027405183991086194,
+"shown": 1.0
+},
+{
+"secret": "ostrich",
+"clue": "ramble",
+"sim": 0.037693737309627696,
+"shown": 13.3
+},
+{
+"secret": "ostrich",
+"clue": "tulu",
+"sim": 0.019906116846452326,
+"shown": 7.0
+},
+{
+"secret": "ostrich",
+"clue": "bonavista",
+"sim": 0.02963863401131113,
+"shown": 10.5
+},
+{
+"secret": "ostrich",
+"clue": "dioscorea",
+"sim": 0.09078832930137784,
+"shown": 30.4
+},
+{
+"secret": "ostrich",
+"clue": "emraan",
+"sim": -0.09012221548938391,
+"shown": 0.0
+},
+{
+"secret": "ostrich",
+"clue": "stolid",
+"sim": 0.05712105986054748,
+"shown": 19.7
+},
+{
+"secret": "sharpener",
+"clue": "sharpening",
+"sim": 0.7146324415652106,
+"shown": 99.0
+},
+{
+"secret": "sharpener",
+"clue": "grinder",
+"sim": 0.5585739698548117,
+"shown": 96.2
+},
+{
+"secret": "sharpener",
+"clue": "knife",
+"sim": 0.5562729442383457,
+"shown": 96.2
+},
+{
+"secret": "sharpener",
+"clue": "chisel",
+"sim": 0.5495759103255726,
+"shown": 96.1
+},
+{
+"secret": "sharpener",
+"clue": "dremel",
+"sim": 0.5334858667561367,
+"shown": 95.8
+},
+{
+"secret": "sharpener",
+"clue": "exxon",
+"sim": -0.006294546020221572,
+"shown": 0.0
+},
+{
+"secret": "sharpener",
+"clue": "shuffling",
+"sim": -0.03154196840716655,
+"shown": 0.0
+},
+{
+"secret": "sharpener",
+"clue": "discussions",
+"sim": -0.1169022076456429,
+"shown": 0.0
+},
+{
+"secret": "sharpener",
+"clue": "hooks",
+"sim": 0.2148017552406126,
+"shown": 63.0
+},
+{
+"secret": "sharpener",
+"clue": "king",
+"sim": 0.042100362324360444,
+"shown": 15.1
+},
+{
+"secret": "sharpener",
+"clue": "harsh",
+"sim": 0.002986141072268713,
+"shown": 1.1
+},
+{
+"secret": "sharpener",
+"clue": "burrowing",
+"sim": -0.05766690171608559,
+"shown": 0.0
+},
+{
+"secret": "sharpener",
+"clue": "skatepark",
+"sim": 0.15486016886550039,
+"shown": 48.5
+},
+{
+"secret": "sharpener",
+"clue": "cavities",
+"sim": 0.03651764702226952,
+"shown": 13.1
+},
+{
+"secret": "sharpener",
+"clue": "halter",
+"sim": 0.007607689848467288,
+"shown": 2.7
+},
+{
+"secret": "sharpener",
+"clue": "plagiarised",
+"sim": -0.007235139361863607,
+"shown": 0.0
+},
+{
+"secret": "sharpener",
+"clue": "funhouse",
+"sim": 0.057648472225833663,
+"shown": 20.1
+},
+{
+"secret": "sharpener",
+"clue": "shanann",
+"sim": -0.06360868535677726,
+"shown": 0.0
+},
+{
+"secret": "sharpener",
+"clue": "unspool",
+"sim": -0.03665681105055864,
+"shown": 0.0
+},
+{
+"secret": "sharpener",
+"clue": "steming",
+"sim": -0.08869824388027742,
+"shown": 0.0
+},
+{
+"secret": "couch",
+"clue": "sofa",
+"sim": 0.8372828782371755,
+"shown": 99.0
+},
+{
+"secret": "couch",
+"clue": "bed",
+"sim": 0.7514089273884428,
+"shown": 97.7
+},
+{
+"secret": "couch",
+"clue": "sitting",
+"sim": 0.6641670054116553,
+"shown": 96.4
+},
+{
+"secret": "couch",
+"clue": "recliner",
+"sim": 0.6491622222035076,
+"shown": 96.2
+},
+{
+"secret": "couch",
+"clue": "sleeping",
+"sim": 0.6451575366502826,
+"shown": 96.1
+},
+{
+"secret": "couch",
+"clue": "befriends",
+"sim": 0.05725182923390446,
+"shown": 7.6
+},
+{
+"secret": "couch",
+"clue": "ingenuity",
+"sim": 0.05729729118228321,
+"shown": 7.6
+},
+{
+"secret": "couch",
+"clue": "maar",
+"sim": -0.07346062009001422,
+"shown": 0.0
+},
+{
+"secret": "couch",
+"clue": "uprising",
+"sim": -0.08715714794275911,
+"shown": 0.0
+},
+{
+"secret": "couch",
+"clue": "isoform",
+"sim": -0.1180064473442929,
+"shown": 0.0
+},
+{
+"secret": "couch",
+"clue": "rupees",
+"sim": 0.06782826880234212,
+"shown": 9.0
+},
+{
+"secret": "couch",
+"clue": "frequency",
+"sim": 0.07247949433911118,
+"shown": 9.6
+},
+{
+"secret": "couch",
+"clue": "preoperative",
+"sim": -0.04067897579872733,
+"shown": 0.0
+},
+{
+"secret": "couch",
+"clue": "growers",
+"sim": 0.04570252560100462,
+"shown": 6.0
+},
+{
+"secret": "couch",
+"clue": "hatch",
+"sim": 0.22340605069030145,
+"shown": 37.3
+},
+{
+"secret": "couch",
+"clue": "numerate",
+"sim": -0.18388372988968552,
+"shown": 0.0
+},
+{
+"secret": "couch",
+"clue": "mitigative",
+"sim": -0.08198688696748724,
+"shown": 0.0
+},
+{
+"secret": "couch",
+"clue": "archangels",
+"sim": -0.11541328460632139,
+"shown": 0.0
+},
+{
+"secret": "couch",
+"clue": "euroclear",
+"sim": -0.0535056812025445,
+"shown": 0.0
+},
+{
+"secret": "couch",
+"clue": "decongestion",
+"sim": -0.022689901606263965,
+"shown": 0.0
+},
+{
+"secret": "jet",
+"clue": "aircraft",
+"sim": 0.7136774434318243,
+"shown": 99.0
+},
+{
+"secret": "jet",
+"clue": "air",
+"sim": 0.6980744288728806,
+"shown": 98.7
+},
+{
+"secret": "jet",
+"clue": "plane",
+"sim": 0.6858334259871873,
+"shown": 98.4
+},
+{
+"secret": "jet",
+"clue": "flying",
+"sim": 0.6551389262761319,
+"shown": 97.7
+},
+{
+"secret": "jet",
+"clue": "airplane",
+"sim": 0.6529519866371996,
+"shown": 97.7
+},
+{
+"secret": "jet",
+"clue": "asynchronous",
+"sim": 0.0314821728097939,
+"shown": 4.0
+},
+{
+"secret": "jet",
+"clue": "mmhg",
+"sim": 0.02638929791116132,
+"shown": 3.3
+},
+{
+"secret": "jet",
+"clue": "boogie",
+"sim": 0.171344828506959,
+"shown": 25.9
+},
+{
+"secret": "jet",
+"clue": "checker",
+"sim": 0.04865070637940282,
+"shown": 6.1
+},
+{
+"secret": "jet",
+"clue": "leather",
+"sim": 0.2516694306542902,
+"shown": 45.2
+},
+{
+"secret": "jet",
+"clue": "notepad",
+"sim": 0.04303894052059669,
+"shown": 5.4
+},
+{
+"secret": "jet",
+"clue": "nectar",
+"sim": 0.09050464046723719,
+"shown": 11.4
+},
+{
+"secret": "jet",
+"clue": "rashes",
+"sim": 0.020321988419757995,
+"shown": 2.6
+},
+{
+"secret": "jet",
+"clue": "gdpr",
+"sim": -0.06007057490074759,
+"shown": 0.0
+},
+{
+"secret": "jet",
+"clue": "family",
+"sim": 0.19764428962419564,
+"shown": 31.6
+},
+{
+"secret": "jet",
+"clue": "nguni",
+"sim": -0.09193598765319569,
+"shown": 0.0
+},
+{
+"secret": "jet",
+"clue": "corocoro",
+"sim": 0.027679275442056814,
+"shown": 3.5
+},
+{
+"secret": "jet",
+"clue": "vanny",
+"sim": -0.04300666440842116,
+"shown": 0.0
+},
+{
+"secret": "jet",
+"clue": "delate",
+"sim": -0.11182645398457115,
+"shown": 0.0
+},
+{
+"secret": "jet",
+"clue": "colocalized",
+"sim": -0.14026152768229097,
+"shown": 0.0
+},
+{
+"secret": "birdhouse",
+"clue": "diy",
+"sim": 0.44546969107538303,
+"shown": 99.0
+},
+{
+"secret": "birdhouse",
+"clue": "hummingbird",
+"sim": 0.4447399551574963,
+"shown": 99.0
+},
+{
+"secret": "birdhouse",
+"clue": "wooden",
+"sim": 0.4289405934480395,
+"shown": 97.9
+},
+{
+"secret": "birdhouse",
+"clue": "planter",
+"sim": 0.42579551124528964,
+"shown": 97.7
+},
+{
+"secret": "birdhouse",
+"clue": "gourds",
+"sim": 0.42568391916396986,
+"shown": 97.7
+},
+{
+"secret": "birdhouse",
+"clue": "indeterminate",
+"sim": 0.012751353111993333,
+"shown": 6.2
+},
+{
+"secret": "birdhouse",
+"clue": "campfires",
+"sim": 0.1561445049968736,
+"shown": 54.1
+},
+{
+"secret": "birdhouse",
+"clue": "orchard",
+"sim": 0.214220136956745,
+"shown": 67.7
+},
+{
+"secret": "birdhouse",
+"clue": "proton",
+"sim": -0.04205720233017279,
+"shown": 0.0
+},
+{
+"secret": "birdhouse",
+"clue": "strode",
+"sim": -0.07316453312793607,
+"shown": 0.0
+},
+{
+"secret": "birdhouse",
+"clue": "turn",
+"sim": -0.024811146816128934,
+"shown": 0.0
+},
+{
+"secret": "birdhouse",
+"clue": "talents",
+"sim": -0.05032240499361404,
+"shown": 0.0
+},
+{
+"secret": "birdhouse",
+"clue": "dalton",
+"sim": -0.09854805142900439,
+"shown": 0.0
+},
+{
+"secret": "birdhouse",
+"clue": "adobe",
+"sim": 0.045372782886338704,
+"shown": 19.8
+},
+{
+"secret": "birdhouse",
+"clue": "packers",
+"sim": -0.10374293086416425,
+"shown": 0.0
+},
+{
+"secret": "birdhouse",
+"clue": "bombora",
+"sim": -0.01931862982834069,
+"shown": 0.0
+},
+{
+"secret": "birdhouse",
+"clue": "sheels",
+"sim": 0.0033043851502655847,
+"shown": 1.6
+},
+{
+"secret": "birdhouse",
+"clue": "repairers",
+"sim": -0.0020815560683876792,
+"shown": 0.0
+},
+{
+"secret": "birdhouse",
+"clue": "teosinte",
+"sim": -0.024455369321168662,
+"shown": 0.0
+},
+{
+"secret": "birdhouse",
+"clue": "katakuri",
+"sim": -0.05668098171515635,
+"shown": 0.0
+},
+{
+"secret": "sink",
+"clue": "toilet",
+"sim": 0.7201848266129706,
+"shown": 99.0
+},
+{
+"secret": "sink",
+"clue": "bathroom",
+"sim": 0.7172395684293247,
+"shown": 98.9
+},
+{
+"secret": "sink",
+"clue": "bathtub",
+"sim": 0.7043365490460505,
+"shown": 98.5
+},
+{
+"secret": "sink",
+"clue": "shower",
+"sim": 0.7017928602274569,
+"shown": 98.4
+},
+{
+"secret": "sink",
+"clue": "tub",
+"sim": 0.6981875129693423,
+"shown": 98.3
+},
+{
+"secret": "sink",
+"clue": "swat",
+"sim": 0.02549110309918837,
+"shown": 3.3
+},
+{
+"secret": "sink",
+"clue": "anew",
+"sim": 0.14580665105583743,
+"shown": 20.3
+},
+{
+"secret": "sink",
+"clue": "carotenoids",
+"sim": -0.1440250460313151,
+"shown": 0.0
+},
+{
+"secret": "sink",
+"clue": "vigilant",
+"sim": 0.07838232120428801,
+"shown": 10.0
+},
+{
+"secret": "sink",
+"clue": "pasta",
+"sim": 0.28299420249513096,
+"shown": 47.4
+},
+{
+"secret": "sink",
+"clue": "nene",
+"sim": -0.017895354619879667,
+"shown": 0.0
+},
+{
+"secret": "sink",
+"clue": "dumbed",
+"sim": 0.021270706505995156,
+"shown": 2.7
+},
+{
+"secret": "sink",
+"clue": "birdes",
+"sim": -0.0015816364421866803,
+"shown": 0.0
+},
+{
+"secret": "sink",
+"clue": "ivy",
+"sim": 0.10511632553146193,
+"shown": 13.5
+},
+{
+"secret": "sink",
+"clue": "covey",
+"sim": -0.04710149267068301,
+"shown": 0.0
+},
+{
+"secret": "sink",
+"clue": "fadge",
+"sim": -0.116965706295235,
+"shown": 0.0
+},
+{
+"secret": "sink",
+"clue": "cloxacillin",
+"sim": -0.07728520658157761,
+"shown": 0.0
+},
+{
+"secret": "sink",
+"clue": "grohk",
+"sim": -0.06804709324164501,
+"shown": 0.0
+},
+{
+"secret": "sink",
+"clue": "namechecks",
+"sim": -0.20550371366773892,
+"shown": 0.0
+},
+{
+"secret": "sink",
+"clue": "perfil",
+"sim": -0.14223701966742225,
+"shown": 0.0
+}
+]
