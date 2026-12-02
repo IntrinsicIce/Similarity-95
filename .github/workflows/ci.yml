@@ -31,6 +31,15 @@ jobs:
       - name: Unit suite
         run: lune run tests/run
 
+      - name: The Core (word data, scoring, checks)
+        run: lune run tests/core
+
+      - name: Spelling help
+        run: lune run tests/spelling
+
+      - name: Full games and the secrets audit
+        run: lune run tests/match
+
       - name: Lint
         run: selene src
         continue-on-error: true

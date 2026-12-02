@@ -97,7 +97,13 @@ end
 -- Tiny assertion helpers ------------------------------------------------------
 local passed, failed = 0, 0
 
+-- TEST_ONLY=<text> runs only the tests whose name contains it (to iterate
+-- on one section of a long suite; the full run is still what counts).
+local only = require("@lune/process").env.TEST_ONLY
 function Harness.test(name: string, fn: () -> ())
+	if only and only ~= "" and not string.find(name, only, 1, true) then
+		return
+	end
 	local ok, err = pcall(fn)
 	if ok then
 		passed += 1
@@ -115,6 +121,21 @@ function Harness.eq(actual: any, expected: any, msg: string?)
 				"%sexpected %s, got %s",
 				if msg then msg .. ": " else "",
 				tostring(expected),
+				tostring(actual)
+			),
+			2
+		)
+	end
+end
+
+function Harness.near(actual: number, expected: number, slack: number, msg: string?)
+	if type(actual) ~= "number" or math.abs(actual - expected) > slack then
+		error(
+			string.format(
+				"%sexpected %s (+-%s), got %s",
+				if msg then msg .. ": " else "",
+				tostring(expected),
+				tostring(slack),
 				tostring(actual)
 			),
 			2

@@ -1,4 +1,4 @@
--- Client-side fake Roblox for UI smoke tests. Instances are real Lune
+-- Client-side fake Roblox for UI smoke tests (from Word Hinge). Instances are real Lune
 -- instances (so every property name and value type is checked against the
 -- Roblox API) wrapped in a proxy that adds events, tweens and a few methods
 -- Lune doesn't implement.
@@ -83,6 +83,9 @@ MockClient.Signal = Signal
 ---------------------------------------------------------------- proxies
 local EVENTS = {
 	Activated = true,
+	InputBegan = true,
+	InputChanged = true,
+	InputEnded = true,
 	MouseEnter = true,
 	MouseLeave = true,
 	MouseButton1Down = true,
@@ -568,17 +571,30 @@ function MockClient.environment(sharedNode, server: (string, any) -> any)
 			return server(action, payload)
 		end,
 	}
-	local aim = {
-		OnClientEvent = Signal.new(),
-		FireServer = function() end,
+	-- Actions (reliable) and stream (unreliable) sent by the client are
+	-- recorded for tests; the server's snapshots are fired with
+	-- MockClient.snapshot.
+	MockClient.acts = {}
+	MockClient.streamed = {}
+	local act = {
+		FireServer = function(_, action, payload)
+			table.insert(MockClient.acts, { action = action, payload = payload })
+		end,
 	}
-	MockClient.aim = aim
+	local stream = {
+		OnClientEvent = Signal.new(),
+		FireServer = function(_, data)
+			table.insert(MockClient.streamed, data)
+		end,
+	}
 	local remotes = {
 		WaitForChild = function(_, name)
 			if name == "Invoke" then
 				return invoke
-			elseif name == "Aim" then
-				return aim
+			elseif name == "Act" then
+				return act
+			elseif name == "Stream" then
+				return stream
 			end
 			return push
 		end,
@@ -586,9 +602,11 @@ function MockClient.environment(sharedNode, server: (string, any) -> any)
 	MockClient.push = function(event, data)
 		push.OnClientEvent:Fire(event, data)
 	end
-	-- Store models the tests put here (ReplicatedStorage.ML_Assets).
+	MockClient.snapshot = function(data)
+		stream.OnClientEvent:Fire(data)
+	end
 	local assets = newInstance("Folder")
-	assets.Name = "ML_Assets"
+	assets.Name = "DC_Assets"
 	MockClient.assets = assets
 	services.ReplicatedStorage = {
 		WaitForChild = function(_, name)
@@ -600,7 +618,7 @@ function MockClient.environment(sharedNode, server: (string, any) -> any)
 			error("unexpected ReplicatedStorage child " .. name)
 		end,
 		FindFirstChild = function(_, name)
-			if name == "ML_Assets" then
+			if name == "DC_Assets" then
 				return assets
 			end
 			return nil
@@ -671,16 +689,25 @@ function MockClient.environment(sharedNode, server: (string, any) -> any)
 	}
 	local inputBegan = Signal.new()
 	MockClient.focused = nil
+	local inputEnded, inputChanged = Signal.new(), Signal.new()
+	MockClient.inputEnded = inputEnded
+	MockClient.inputChanged = inputChanged
 	services.UserInputService = {
 		TouchEnabled = false,
 		KeyboardEnabled = true,
+		GamepadEnabled = false,
+		MouseBehavior = roblox.Enum.MouseBehavior.Default,
 		InputBegan = inputBegan,
-		InputEnded = Signal.new(),
+		InputEnded = inputEnded,
+		InputChanged = inputChanged,
 		GetFocusedTextBox = function()
 			return MockClient.focused
 		end,
 		IsKeyDown = function()
 			return false
+		end,
+		GetMouseLocation = function()
+			return roblox.Vector2.new(640, 360) -- (the middle of the design screen)
 		end,
 	}
 	-- A physical key press, delivered the way Roblox does it:
@@ -726,8 +753,13 @@ function MockClient.environment(sharedNode, server: (string, any) -> any)
 	}
 	local lighting = newInstance("Lighting")
 	services.Lighting = lighting
+	-- (src/first is ReplicatedFirst: the loading screen)
+	services.ReplicatedFirst = sharedNode.Parent:WaitForChild("first")
+	MockClient.teleportGui = nil
 	services.TeleportService = {
-		SetTeleportGui = function() end,
+		SetTeleportGui = function(_, gui)
+			MockClient.teleportGui = gui
+		end,
 		GetLocalPlayerTeleportData = function()
 			return nil
 		end,
@@ -778,6 +810,11 @@ function MockClient.environment(sharedNode, server: (string, any) -> any)
 			return Signal.new()
 		end,
 	}
+	-- (a ray from the camera through a screen point; the mock aims every
+	-- point straight down the camera's look direction)
+	function camera.ViewportPointToRay(self, _x: number, _y: number)
+		return roblox.Ray.new(self.CFrame.Position, self.CFrame.LookVector)
+	end
 	MockClient.camera = camera
 	-- The Workspace: a real Folder underneath (so parts can be parented to
 	-- it and found again), with the Workspace's own methods on top.
