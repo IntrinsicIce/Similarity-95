@@ -1,0 +1,16 @@
+# Words that must never appear as a half of a pair, or as a whole compound,
+# on top of the naughty-words list (fetched into .cache). One per line.
+# Alcohol
+ale beer booze bourbon brandy brew brewer brewery champagne cider cocktail
+drunk drunken gin hangover hooch keg lager liquor martini pub rum saloon
+sherry tavern tequila vodka whiskey whisky wine wino barman barmaid bartender
+# Drugs and smoking
+cannabis cigar cigarette cocaine dope drug drugs hashish heroin marijuana meth
+nicotine opium spliff stoner tobacco vape
+# Dating and romance
+dating girlfriend boyfriend lover romance romantic flirt kiss kisser
+naked nude stripper striptease
+# Gambling
+bet casino gamble gambler poker roulette
+# Insults, slurs and swearing not in the list
+arse bum crap damn gay hell piss poop retard slave nazi suicide fart

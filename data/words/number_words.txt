@@ -1,0 +1,10 @@
+# Number words, ordinals and counting words (so nobody can spell out a number).
+zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen
+eighteen nineteen twenty thirty forty fourty fifty sixty seventy eighty ninety hundred hundreds thousand thousands
+million millions billion billions trillion trillions
+first third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth
+sixteenth seventeenth eighteenth nineteenth twentieth thirtieth fortieth fiftieth sixtieth seventieth eightieth
+ninetieth hundredth thousandth millionth
+ii iii iv vi vii viii ix xi xii xiii xiv xv xvi xvii xviii xix xx xxx xl lx lxx lxxx xc mm mmm
+uno dos tres cuatro cinco seis siete ocho nueve diez un deux trois quatre cinq six sept huit neuf dix
+ein zwei drei vier funf fünf sechs sieben acht neun zehn

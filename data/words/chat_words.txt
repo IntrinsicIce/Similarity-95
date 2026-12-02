@@ -1,0 +1,43 @@
+# Words that carry conversation, never shown to other players (build prompt 8.3).
+# Pronouns
+i me my mine myself you your yours yourself yourselves he him his himself she her hers herself it its itself
+we us our ours ourselves they them their theirs themselves oneself someone somebody something anyone
+anybody anything everyone everybody everything noone nobody nothing whoever whatever whichever whomever
+u ur ya yall y'all im i'm ive i've id i'd ill i'll youre you're youve you've youd you'd youll you'll hes he's
+shes she's its it's were we're weve we've wed we'd we'll theyre they're theyve they've theyd they'd theyll
+they'll thats that's whats what's whos who's wheres where's whens when's whys why's hows how's theres there's
+heres here's lets let's
+# Articles, determiners, quantifiers
+a an the this that these those some any each every either neither both all few many much more most less least
+several such other another same own enough
+# Prepositions
+about above across after against along amid among around as at before behind below beneath beside besides between
+beyond by despite down during except for from in inside into like near of off on onto opposite out outside over
+per plus regarding since than through throughout till to toward towards under underneath unlike until
+up upon via with within without versus vs
+# Conjunctions and connectives
+and but or nor so yet because although though while whereas if unless whether also too either however therefore
+thus hence then else otherwise instead meanwhile anyway anyways besides furthermore moreover nevertheless
+nonetheless just only even really very quite rather maybe perhaps probably actually basically literally
+# Auxiliaries and short function verbs
+am is are was were be been being have has had having do does did doing done can could may might must shall should
+will would ought dont don't doesnt doesn't didnt didn't cant can't couldnt couldn't wont won't wouldnt wouldn't
+shouldnt shouldn't isnt isn't arent aren't wasnt wasn't werent weren't havent haven't hasnt hasn't hadnt hadn't
+aint ain't gonna wanna gotta lemme gimme dunno kinda sorta
+# Question words
+who whom whose what which when where why how
+# Yes, no, agreement
+yes yeah yea yep yup ya no nope nah not okay ok okey alright aight sure agree
+disagree please pls plz thanks thank thx ty sorry sry
+# Greetings and goodbyes
+hi hii hiii hello helo hey heya hiya howdy yo sup wassup whatsup greetings bye byee goodbye cya gn gm
+later laters ciao aloha hola bonjour salut namaste
+# Interjections and reactions
+oh ohh ooh oops wow whoa woah yay yikes ugh uh um umm hmm hm huh eh ah aha haha hahaha hehe lmao lmfao rofl lol
+lel xd xdd omg omfg wtf wth smh idk idc ikr imo imho tbh ngl fr frfr deadass bruh bro bruv dude sis fam bestie
+ouch meh pfft psst shh boo yikes welp whew phew damn dang darn gosh golly jeez geez
+# Chat slang and abbreviations
+brb afk gtg g2g ttyl bbl bbs np nvm jk asap fyi btw irl dm dms pm pms msg txt ur r u y k kk ty tyvm gg ggs ez
+noob nub hax rizz sus cringe lowkey highkey yeet simp
+oof poggers pog copium sheesh bussin ily ilysm luv bae babe hun hon
+gf bf gfs bfs

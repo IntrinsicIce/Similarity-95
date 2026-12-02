@@ -1,0 +1,11 @@
+# Messaging apps, social sites and contact words (build prompt 8.3).
+discord discords snapchat insta instagram ig tiktok tik tok musically whatsapp telegram kik
+skype facetime imessage wechat viber messenger reddit twitter tweet tweets tweeted tumblr
+pinterest youtube yt youtuber twitch twitchtv onlyfans patreon cashapp venmo paypal zelle xbl psn gamertag
+gamertags username usernames userid nickname password passwords passcode login
+logins email emails gmail hotmail yahoo outlook icloud aol phonenumber
+zipcode postcode postal
+www http https com net org dotcom website url invite invites
+subscribe dmme
+rbx robux bloxburg vc voicechat
+# Kept shown on purpose: phone, number, address, street, text, call, friend, follow, link, line, signal, steam, voice, roblox (common nouns or the platform's own name).

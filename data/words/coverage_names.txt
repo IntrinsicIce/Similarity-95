@@ -1,0 +1,53 @@
+# About 500 names kids know (build prompt 5.5 coverage test): at least 95%
+# must be accepted. Grouped for review; one token each (multi-word names use
+# their most typed word).
+# Games and game things
+minecraft fortnite roblox pokemon pikachu charizard eevee mario luigi peach bowser yoshi zelda link ganon kirby
+sonic tails knuckles pacman tetris halo masterchief overwatch valorant apex amongus fifa madden zelda splatoon
+animal crossing terraria skyrim fallout portal steve creeper enderman nether wither herobrine sims tekken
+streetfighter mortal smash metroid samus donkey diddy wario waluigi toad rosalina daisy inkling bendy undertale
+sans cuphead fnaf freddy chica foxy bonnie springtrap genshin paimon zelda tears hollow knight celeste stardew
+rocket league subway surfers candy crush angry birds clash royale brawl stars geometry dash slither agario
+# Brands and companies
+nike adidas puma reebok vans converse gucci prada chanel zara lego barbie hotwheels nerf playstation xbox nintendo
+switch sega atari apple iphone ipad macbook samsung galaxy google android microsoft windows amazon alexa netflix
+disney pixar dreamworks marvel spotify tesla ford toyota honda bmw audi ferrari lamborghini porsche mercedes
+jeep chevrolet nissan volkswagen mcdonalds burger kfc subway starbucks dominos pizza pepsi cola sprite fanta
+oreo nutella doritos cheetos skittles mms snickers kitkat haribo lays pringles heinz kelloggs nestle cadbury
+hershey walmart target ikea costco lidl tesco boeing airbus nasa spacex intel nvidia sony panasonic canon nikon
+gopro fitbit beats bose dyson crayola sharpie kleenex vaseline colgate gillette dove axe
+# Films, TV and characters
+batman superman spiderman ironman hulk thor loki thanos wolverine deadpool avengers xmen joker harley wonderwoman
+aquaman flash groot rocket yoda vader skywalker leia chewbacca jedi sith stormtrooper mandalorian grogu ewok
+harry potter hermione ron dumbledore voldemort hogwarts hagrid snape gandalf frodo hobbit sauron gollum shrek
+donkey fiona elsa anna olaf moana maui simba nala mufasa scar timon pumbaa nemo dory woody buzz lightyear
+mickey minnie goofy pluto donald daisy stitch aladdin jasmine genie ariel ursula rapunzel cinderella belle beast
+mulan pocahontas tarzan dumbo bambi pinocchio peter pan tinkerbell hook ratatouille wall-e minions gru
+spongebob patrick squidward plankton garfield snoopy scooby shaggy bluey bingo peppa paw patrol chase marshall
+pokemon ash misty naruto sasuke kakashi goku vegeta gohan luffy zoro pikachu totoro godzilla kong dracula
+frankenstein zombie barney elmo cookie grover oscar kermit piggy homer bart simpson lisa marge
+# Music, sport and internet stars
+beyonce rihanna adele drake eminem shakira madonna ariana billie eilish taylor swift bieber selena gomez
+olivia rodrigo dua lipa ed sheeran weeknd bts blackpink kpop jungkook lisa rose jennie coldplay queen beatles
+elvis michael jackson bruno mars harry styles lizzo cardi nicki minaj travis kanye snoop dogg pitbull
+messi ronaldo neymar mbappe haaland pele maradona beckham salah kane lebron curry jordan kobe shaq serena
+federer nadal djokovic bolt phelps biles tiger woods tyson ali brady mahomes ohtani mrbeast pewdiepie
+dream technoblade ninja markiplier jacksepticeye ksi logan dantdm
+# Places
+paris london tokyo rome berlin madrid moscow beijing shanghai sydney dubai cairo mumbai delhi seoul bangkok
+singapore toronto vancouver mexico brazil argentina canada america usa england scotland wales ireland france
+spain italy germany japan china india russia australia egypt greece turkey kenya nigeria africa europe asia
+antarctica arctic sahara amazon nile everest alps hawaii alaska texas california florida york angeles chicago
+vegas boston miami seattle denver dallas houston atlanta detroit francisco diego hollywood disneyland orlando
+venice amsterdam lisbon dublin edinburgh prague vienna istanbul jerusalem athens rio lima bogota havana
+jamaica bahamas iceland norway sweden finland denmark poland ukraine korea vietnam philippines indonesia
+thailand pakistan iran iraq israel saudi qatar morocco ethiopia ghana peru chile cuba haiti
+# Sports teams and leagues
+nfl nba mlb nhl fifa uefa olympics wimbledon superbowl lakers celtics bulls warriors knicks heat yankees
+dodgers cowboys patriots packers chelsea arsenal liverpool barcelona juventus bayern madrid manchester inter
+milan celtic rangers tottenham everton
+# History, science and myth
+einstein newton darwin edison tesla curie galileo shakespeare mozart beethoven bach picasso leonardo vinci
+michelangelo columbus cleopatra caesar napoleon lincoln washington churchill gandhi mandela luther king obama
+zeus hercules thor odin athena poseidon medusa pegasus achilles apollo merlin arthur excalibur robin hood
+santa rudolph frosty grinch dracula sherlock holmes bigfoot nessie yeti

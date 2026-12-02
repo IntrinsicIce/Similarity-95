@@ -1,0 +1,2 @@
+# Two-letter words that may be shown; every other two-letter token is rejected.
+ox ax tv pc dj ai vr uk eu la
