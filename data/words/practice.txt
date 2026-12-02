@@ -1,0 +1,17 @@
+# Practice words (build prompt 5.2): about 200, none of them envelope words.
+# Used for the table's practice round, the Core Lab and the tutorial.
+[practice]
+snorkel goggles flipper lifejacket paddle oar rowboat tugboat lifeboat rocketship spade parasol deckchair hamper campfire sleeping hiking trail
+canteen firewood log earmuff sledge toboggan skate igloo husky tumbleweed dune mirage sombrero poncho maraca pinata boulder rapids
+delta estuary atoll archipelago buoy captain doubloon cutlass plank moat drawbridge dungeon armor jousting banner wand potion cauldron
+broomstick spellbook amulet goblin troll ogre griffin phoenix gadget circuit laser spacesuit galaxy magnifying fingerprint clue mystery footprint
+disguise moustache trenchcoat juggler acrobat trapeze tightrope ringmaster candyfloss carousel ferris baker dough rolling gardener watering can seedling
+beehive honeycomb conductor clarinet oboe tambourine cymbal skeleton mummy pharaoh sphinx tomb hieroglyph sculpture easel velvet silk cotton
+leather denim satin lace fleece flannel granite copper bronze brass steel plastic rubber cardboard glitter sequin bead saffron
+paprika oregano thyme rosemary honeydew cantaloupe lychee guava plantain kale okra quinoa couscous falafel pita sourdough brioche shortbread
+gingerbread biscotti fondue paella ramen tempura sashimi tarantula chinchilla cockatoo macaw hornbill kookaburra aardvark bagpipes didgeridoo kazoo bongo
+maracas metronome skyscraper cathedral chapel monastery fortress citadel colosseum amphitheater observatory watermill aqueduct dam canal reservoir quarry brooch
+locket pendant monocle wristwatch typewriter gramophone jukebox cassette projector camcorder locomotive caboose steamboat rickshaw chariot stagecoach stroller pram
+fern bonsai mistletoe holly thistle marigold carnation peony magnolia hibiscus jasmine lotus kimono beret bonnet turban fedora toga
+tuxedo overalls leotard wetsuit flipflop clog moccasin bugle gong chime anvil chisel crowbar pliers mallet trowel pitchfork scythe
+sickle lasso harpoon slingshot catapult trebuchet abacus quill parchment scroll inkwell globe atlas encyclopedia almanac

@@ -128,9 +128,13 @@ def classify(word, row, src):
             return False, "punctuation"
     else:
         bare = word
-    for s in BAD_SUBSTRINGS:
-        if s in bare:
-            return False, "unsafe"
+    # Substrings catch made-up rude compounds; real dictionary words are
+    # exempt (therapist, torpedo, saltwater, wristwatch) and the truly bad
+    # ones are on the explicit lists instead.
+    if bare not in src["dict"] and bare not in src["wn_lower"]:
+        for s in BAD_SUBSTRINGS:
+            if s in bare:
+                return False, "unsafe"
     forms = lemma_of(bare)
     unsafe = src["naughty"] | src["blocked"] | src["hate"]
     if forms & unsafe:

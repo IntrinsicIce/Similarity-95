@@ -1,0 +1,149 @@
+# Envelope words (build prompt 5.2): common, concrete English nouns most
+# 9-year-olds know, grouped by Word Book category. Checked by
+# tools/words/check_lists.py (accepted, common, reachable at 95%).
+[animals]
+dog cat horse cow pig sheep goat chicken duck goose rabbit mouse rat hamster squirrel wolf bear lion
+tiger leopard cheetah elephant giraffe zebra hippo monkey gorilla chimpanzee kangaroo koala panda camel
+deer moose reindeer donkey mule bull ox bison llama alpaca raccoon beaver otter badger hedgehog
+porcupine bat mole frog toad snake lizard turtle tortoise crocodile alligator dinosaur dragon whale dolphin shark
+octopus squid jellyfish starfish crab lobster shrimp oyster clam snail worm spider ant bee wasp butterfly
+moth beetle grasshopper mosquito fly flea eagle hawk owl parrot penguin flamingo
+peacock swan pigeon crow sparrow ostrich pelican seagull woodpecker hummingbird vulture puppy kitten pony
+lamb calf piglet salmon goldfish walrus polar puffin hyena lynx coyote weasel ferret
+gerbil iguana chameleon seahorse eel
+[food]
+banana orange grape pear peach plum cherry strawberry raspberry blueberry lemon lime mango pineapple
+watermelon melon coconut kiwi apricot avocado tomato potato carrot onion garlic pepper cucumber lettuce cabbage
+broccoli cauliflower spinach celery pumpkin corn pea bean mushroom radish beet olive bread toast sandwich burger
+pizza pasta spaghetti noodle rice soup salad cheese butter milk yogurt cream egg bacon sausage ham
+chicken steak fish shrimp sushi taco burrito pancake waffle cereal oatmeal muffin cookie cake cupcake pie donut
+brownie candy chocolate marshmallow popcorn pretzel cracker fries ketchup mustard mayonnaise honey
+peanut almond walnut cinnamon vanilla sugar salt flour juice lemonade tea coffee cocoa water
+smoothie milkshake soda dessert breakfast lunch dinner picnic snack sundae pudding custard caramel toffee
+gum biscuit bagel croissant omelette meatball dumpling lasagna kebab
+[home]
+house home room kitchen bedroom bathroom garage attic basement cellar door window wall floor ceiling roof
+stairs chimney fireplace garden yard fence gate porch balcony bed pillow blanket mattress sofa couch chair
+table desk shelf cupboard drawer wardrobe closet mirror lamp candle clock carpet rug curtain towel soap shampoo
+toothbrush toothpaste comb brush sink bathtub shower toilet oven stove fridge freezer microwave toaster
+kettle dishwasher bowl cup mug glass spoon fork knife pan pot teapot jar bottle basket bucket broom mop
+vacuum iron hanger lock doorbell letter envelope stamp box bag suitcase backpack purse
+umbrella photo picture frame painting vase flowerpot doll teddy cushion radiator heater
+[school]
+school classroom teacher student desk chair book pencil pen eraser crayon paint brush
+paper scissors glue tape stapler calculator computer laptop tablet keyboard printer screen map chalk
+chalkboard whiteboard backpack locker homework lesson alphabet dictionary bus
+playground seesaw
+[toys]
+toy balloon kite puzzle robot doll teddy marble dice lego trampoline skateboard
+scooter bicycle bike frisbee boomerang whistle drum xylophone puppet rocket bubble
+slime crayon sticker
+[clothes]
+shirt sweater jumper hoodie jacket coat dress skirt trousers pants jeans shorts sock shoe sandal
+slipper sneaker helmet scarf glove mitten bowtie pajamas pyjamas uniform costume apron vest
+raincoat swimsuit necklace bracelet ring earring glasses sunglasses crown tiara backpack pocket
+zipper collar sleeve
+[nature]
+tree flower rose tulip sunflower grass leaf root seed acorn pinecone forest desert
+mountain hill valley volcano cave cliff rock stone pebble sand beach island ocean sea lake river pond
+waterfall wave shore coral iceberg glacier sky rain snow snowflake snowman hail storm thunder lightning
+rainbow wind tornado hurricane fog frost ice puddle mud dirt soil sun moon planet comet meteor earth fire
+flame smoke ash lava fossil crystal diamond gold silver gemstone pearl feather nest
+mushroom cactus palm oak pine maple bamboo vine moss seaweed sunset sunrise
+[places]
+school park zoo farm barn castle palace tower bridge tunnel road street city town village beach island
+airport station harbor lighthouse museum hospital church temple mosque shop supermarket bakery
+restaurant cafe hotel cinema theater stadium circus carnival playground garden forest desert
+mountain cave camp tent cabin cottage pyramid factory office prison jail bank
+gym pool aquarium planetarium mall arcade
+[transport]
+car bus train truck van taxi bicycle bike motorcycle scooter skateboard boat ship canoe kayak sailboat yacht
+submarine raft ferry airplane plane jet helicopter rocket spaceship balloon tractor ambulance
+bulldozer crane digger tram subway sled sleigh wagon carriage wheel tire engine steering seatbelt
+[sports]
+football soccer basketball baseball tennis golf hockey rugby volleyball badminton swimming
+skiing skating surfing boxing karate wrestling gymnastics bowling archery fishing cycling climbing bat
+net hoop trophy medal whistle referee stadium skateboard surfboard snowboard ski puck
+glove helmet race marathon champion
+[body]
+hair eye ear nose mouth lip tooth tongue neck shoulder arm elbow wrist finger thumb nail chest
+stomach belly leg knee ankle foot toe heel skin bone skull brain heart lung blood muscle beard mustache
+eyebrow eyelash cheek chin forehead
+[people]
+baby child kid boy girl man woman mother father mom dad grandma grandpa brother sister family friend king queen
+prince princess knight pirate wizard witch ghost vampire zombie monster giant elf fairy mermaid unicorn
+dragon superhero doctor nurse dentist teacher farmer chef cook police officer firefighter pilot astronaut
+sailor soldier artist singer dancer clown magician scientist plumber lifeguard
+detective judge cowboy ninja robot alien
+[music]
+music song piano guitar violin cello drum trumpet flute saxophone harp trombone tuba banjo ukulele harmonica
+accordion microphone speaker headphones radio concert band orchestra choir melody rhythm dance ballet
+[space]
+rocket spaceship astronaut alien planet moon sun comet meteor asteroid universe telescope
+satellite orbit gravity earth eclipse constellation
+[tech]
+computer laptop phone tablet camera television tv radio robot battery charger cable plug light bulb lamp
+flashlight torch controller joystick keyboard mouse screen speaker headphones microphone printer
+internet video magnet compass clock alarm calculator
+[tools]
+nail screw screwdriver wrench drill axe shovel rake hoe ladder rope bucket wheelbarrow
+tape glue scissors needle pin knot paintbrush brush broom mop sponge hose sprinkler
+[things]
+treasure money gift flag sword shield arrow bow spear cannon bomb trophy prize ticket map compass
+anchor chest crown throne jewel ring lock rope ladder bridge wheel barrel bag net basket
+box crate parcel newspaper magazine comic poster letter postcard calendar diary
+journal album photo camera film movie cartoon curtain spotlight trophy statue fountain bench
+lamppost traffic signpost fence wall tower flagpole windmill scarecrow birdhouse kennel cage aquarium leash
+collar bone saddle hay barn tractor fork spoon chopsticks straw napkin tray lunchbox thermos
+candle lantern torch firework sparkler balloon confetti birthday cake candle
+ribbon bow wrapping costume mask wig makeup lipstick perfume soap bubble sponge towel bandage plaster
+medicine thermometer stethoscope syringe wheelchair glasses
+[animals]
+hen rooster poodle beagle bulldog terrier kitten tadpole lamb foal cub bunny duckling gosling fawn
+beaver mongoose meerkat sloth armadillo anteater lemur baboon orangutan yak warthog
+antelope gazelle bear wolf jackal dingo hare mink sealion orca narwhal manatee swordfish tuna
+trout sardine piranha clownfish catfish goldfish frog newt salamander gecko viper rattlesnake scorpion
+centipede tick termite dragonfly firefly ladybird mantis cockroach crow raven magpie
+parakeet budgie toucan stork heron crane kingfisher condor falcon kiwi quail
+[food]
+fruit vegetable berry cranberry grapefruit nectarine tangerine papaya pomegranate lettuce
+leek zucchini courgette eggplant aubergine artichoke asparagus sprout parsnip turnip yam chickpea lentil tofu
+bun baguette crumpet scone pastry tart pancake syrup maple butter margarine gravy stew curry chili
+casserole risotto ravioli macaroni sauce pesto vinegar spice herb basil mint parsley ginger nutmeg
+pepperoni salami roast barbecue grill kebab skewer popsicle sorbet gelato jellybean licorice
+fudge praline cheesecake doughnut pie crumble trifle mousse meringue cornflakes granola porridge
+[home]
+sofa armchair bench hammock cot crib bunk quilt duvet pillowcase nightlight alarm radio television
+speaker vacuum duster trash rubbish recycling dustpan ironing laundry washer dryer clothespin
+peg hook nail picture shelf bookcase cabinet pantry larder sink faucet plug drain pipe boiler
+thermostat smoke detector staircase banister hallway window windowsill shutter
+chandelier lampshade ornament vase houseplant garden shed patio barbecue grill
+trampoline sandpit pond fountain birdbath
+[nature]
+blossom petal thorn pollen nectar clover dandelion daffodil orchid poppy lavender bluebell
+ivy meadow prairie savanna swamp marsh bog canyon gorge plateau ridge slope
+gravel clay pebble crater geyser spring brook creek lagoon bay cove reef tide
+mist dew breeze gust cyclone typhoon drought flood avalanche earthquake
+dawn dusk twilight midnight noon horizon shadow sunshine moonlight starlight rainbow
+[home]
+spatula whisk ladle colander strainer blender grater cutlery saucer tablecloth placemat dustbin sponge
+toolshed wallpaper paintbrush doorknob hinge lightbulb socket thermostat
+[food]
+lollies cheeseburger hamburger sandwich nachos tortilla quesadilla hummus guacamole salsa coleslaw pickle olive
+raisin peanutbutter cashew pistachio hazelnut chestnut pecan marzipan cornbread cornflake breadstick
+[animals]
+tadpole butterfly kangaroo platypus wombat hedgehog squirrel chipmunk possum mole vole
+otter walrus beluga jellyfish starfish urchin anemone barnacle mussel scallop prawn crayfish lobster
+pheasant partridge grouse ostrich puffin albatross pelican
+[nature]
+seashell driftwood sandcastle rockpool tidepool sandbar oasis rainforest woodland orchard vineyard
+hedgerow pinecone conker chestnut snowdrift icicle hailstone raindrop dewdrop thundercloud
+[things]
+paperclip thumbtack rubberband stapler highlighter sharpener pencilcase backpack binoculars magnifier microscope
+telescope stopwatch padlock keyring flashlight lantern teddybear jigsaw rubik
+hopscotch beanbag sleepingbag
+[transport]
+skateboard ferriswheel gondola cablecar monorail tricycle unicycle hovercraft glider
+parachute hotairballoon blimp airship
+[places]
+treehouse sandpit funfair waterpark skatepark racetrack runway pier jetty dock marina boardwalk

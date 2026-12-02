@@ -21,6 +21,27 @@ K95 = 15
 TOP_CAP = 99.9
 
 
+def family_ids(words):
+    """One id per word family: inflections and UK/US spellings share an id."""
+    import json
+
+    from lemminflect import getAllLemmas
+
+    with open(os.path.join(CACHE, "spelling", "package", "data", "british_spellings.json")) as fh:
+        uk_to_us = {k.lower(): v.lower() for k, v in json.load(fh).items()}
+    ids = {}
+    out = np.zeros(len(words), dtype=np.int32)
+    for i, w in enumerate(words):
+        w2 = uk_to_us.get(w, w)
+        lemmas = set()
+        for forms in getAllLemmas(w2).values():
+            lemmas.update(f.lower() for f in forms)
+        key = min(lemmas, key=lambda x: (len(x), x)) if lemmas else w2
+        key = uk_to_us.get(key, key)
+        out[i] = ids.setdefault(key, len(ids))
+    return out
+
+
 class Model:
     def __init__(self, name="wikigiga", remove_pcs=0):
         gdir = os.path.join(CACHE, "glove_" + name)
@@ -57,6 +78,7 @@ class Model:
         self.mat = mat
         self.index = {w: i for i, w in enumerate(self.display)}
         self.everyday = mat[:EVERYDAY]
+        self.group = family_ids(self.display[:EVERYDAY])
 
     def vec(self, w):
         i = self.index.get(w)
@@ -70,13 +92,34 @@ class Model:
             if i is not None and i < EVERYDAY:
                 sims[i] = -2.0
         order = np.argsort(-sims)
+        # Rank word families, not words: ERUPT, ERUPTED and ERUPTION count
+        # once (at their best member), so rank 15 means 15 distinct ideas.
+        want = {r for r, _ in ANCHORS}
+        last = max(want)
+        seen = set()
+        at = {}
+        top = []
+        rank = 0
+        for i in order:
+            if sims[i] <= -1.5:
+                break
+            g = self.group[i]
+            if g in seen:
+                continue
+            seen.add(g)
+            rank += 1
+            if rank <= K95:
+                top.append((self.display[i], float(sims[i])))
+            if rank in want:
+                at[rank] = float(sims[i])
+                if rank == last:
+                    break
         pts = []
         for r, s in ANCHORS:
-            sim = float(sims[order[r - 1]])
+            sim = at.get(r)
             # Keep the curve strictly decreasing and above similarity 0.
-            if sim > 0 and (not pts or sim < pts[-1][0]):
+            if sim is not None and sim > 0 and (not pts or sim < pts[-1][0]):
                 pts.append((sim, s))
-        top = [(self.display[i], float(sims[i])) for i in order[:K95]]
         return pts, top
 
     @staticmethod
