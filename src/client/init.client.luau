@@ -5,6 +5,7 @@ local StarterGui = game:GetService("StarterGui")
 
 local Hud = require(script:WaitForChild("Hud"))
 local WorldArt = require(script:WaitForChild("WorldArt"))
+local PadFx = require(script:WaitForChild("PadFx"))
 local CameraRig = require(script:WaitForChild("CameraRig"))
 local CoreFx = require(script:WaitForChild("CoreFx"))
 local Payoffs = require(script:WaitForChild("Payoffs"))
@@ -142,6 +143,7 @@ task.spawn(function()
 	local atrium = workspace:WaitForChild("Atrium", 30)
 	if atrium then
 		WorldArt.lobby(atrium)
+		PadFx.attach(atrium)
 		-- the aura stands (the versions for the owner's pick)
 		local stands = atrium:FindFirstChild("AuraStands")
 		if stands then
@@ -220,6 +222,7 @@ Hud.on(function(e, d)
 		DailyPanel.open()
 	elseif e == "lobbyTables" then
 		WorldArt.updateSigns(d)
+		PadFx.update(d)
 	elseif e == "chamber" then
 		chamberInfo = d.info
 		WorldArt.chamber(d.info)
@@ -393,6 +396,7 @@ RunService.RenderStepped:Connect(function(dt)
 	Music.update(dt)
 	if Hud.state().phase == "lobby" then
 		WorldArt.stepLobby(dt)
+		PadFx.step(dt)
 	end
 	timerTick += dt
 	if timerTick >= 0.25 then

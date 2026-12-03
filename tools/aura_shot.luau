@@ -173,6 +173,55 @@ local function writeScene(name, title, eye, look)
 	print("wrote " .. name)
 end
 
+-- The lobby pads (src/client/PadFx) in their states: 1 open, 2 waiting,
+-- 3 counting down, 4 in a game, 5 launching (`seconds` into its flare), 6 open.
+--   lune run tools/aura_shot build/padshots pads 0.9
+if only == "pads" then
+	local LobbyBuilder = H.load("src/server/World/LobbyBuilder")
+	local PadFx = H.load("src/client/PadFx")
+	local lobby = LobbyBuilder.build(M.unwrap(M.world))
+	PadFx.attach(lobby.model)
+	PadFx.update({
+		{ index = 2, count = 1 },
+		{ index = 3, count = 3, countdown = 6 },
+		{ index = 4, count = 4, live = true },
+		{ index = 5, count = 2, countdown = 1 },
+	})
+	for _ = 1, 30 do
+		PadFx.step(1 / 30)
+	end
+	PadFx.update({ { index = 5, count = 2, live = true } })
+	local t = 0
+	while t < at do
+		PadFx.step(1 / 30)
+		t += 1 / 30
+	end
+	assert(PadFx.lastError == nil, tostring(PadFx.lastError))
+	for _, d in lobby.model:GetDescendants() do
+		if d:IsA("BasePart") and (string.match(d.Name, "^Pad%d") or d.Name == "PadRim") then
+			dumpPart(d)
+		end
+	end
+	for _, d in lobby.model:FindFirstChild("PadEnergy"):GetDescendants() do
+		if d:IsA("BasePart") then
+			dumpPart(d)
+		end
+	end
+	local ground = roblox.Instance.new("Part")
+	ground.Size = V3.new(200, 0.2, 200)
+	ground.CFrame = CF.new(0, -0.1, 0)
+	ground.Color = roblox.Color3.fromRGB(235, 225, 245)
+	dumpPart(ground)
+	for i, pad in lobby.pads do
+		local at2 = pad.cframe.Position
+		local out2 = V3.new(at2.X, 0, at2.Z).Unit
+		writeScene("pad" .. i, "pad " .. i, at2 - out2 * 16 + V3.new(0, 8, 0), at2 + V3.new(0, 2, 0))
+	end
+	local mid = (lobby.pads[3].cframe.Position + lobby.pads[4].cframe.Position) / 2
+	writeScene("pads_all", "the pads from the fountain", V3.new(0, 10, 0) + mid * 0.1, mid + V3.new(0, 2, 0))
+	return
+end
+
 if only == "core" then
 	local ChamberBuilder = H.load("src/server/World/ChamberBuilder")
 	local CoreFx = H.load("src/client/CoreFx")

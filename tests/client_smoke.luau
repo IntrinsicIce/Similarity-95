@@ -55,6 +55,7 @@ H.alias("src/client/init.client/ScoreGuide", "src/client/ScoreGuide")
 H.alias("src/client/init.client/DailyPanel", "src/client/DailyPanel")
 H.alias("src/client/init.client/TutorialCard", "src/client/TutorialCard")
 H.alias("src/client/init.client/AdminPanel", "src/client/AdminPanel")
+H.alias("src/client/init.client/PadFx", "src/client/PadFx")
 
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
@@ -565,6 +566,78 @@ H.test("the Core: rings spin, a clue spins it up, then the score lands", functio
 	H.truthy(math.abs(c.coreLights[1][1].Transparency - 0.35) < 1e-4, "segments didn't empty on a new word")
 	CoreFx.detach()
 end)
+
+H.test(
+	"the pads: pool and ring, motes when someone stands there, a countdown column and pulse, a launch flare that clears",
+	function()
+		local PadFx = H.load("src/client/PadFx")
+		local LobbyBuilder = H.load("src/server/World/LobbyBuilder")
+		local holder = roblox.Instance.new("Folder")
+		local lobby = LobbyBuilder.build(holder)
+		PadFx.attach(lobby.model)
+		H.eq(PadFx.lastError, nil)
+		local n = 0
+		for i = 1, #lobby.pads do
+			if PadFx.pad(i) then
+				n += 1
+			end
+		end
+		H.eq(n, #lobby.pads, "a pad has no energy")
+		local pad = PadFx.pad(1) :: any
+		-- the layers sit on the pad, not past its edge, and turn opposite ways
+		H.truthy(pad.pool.Size.X <= lobby.pads[1].radius * 2 + 1e-3, "the pool hangs off the pad")
+		H.truthy(pad.ring.Size.X >= 10, "the ring is too small to read")
+		PadFx.step(0.01)
+		H.truthy(pad.ring.CFrame.UpVector.Y > 0.99, "the ring isn't lying flat on the pad")
+		local topY = (lobby.model:FindFirstChild("PadTop1", true) :: any).CFrame.Position.Y
+		H.truthy(
+			pad.ring.CFrame.Position.Y > topY and pad.ring.CFrame.Position.Y < topY + 0.3,
+			"the ring isn't on the pad"
+		)
+		local r0, p0 = pad.ring.CFrame, pad.pool.CFrame
+		PadFx.step(0.5)
+		H.truthy((pad.ring.CFrame.LookVector - r0.LookVector).Magnitude > 1e-3, "the ring doesn't turn")
+		local function turned(a, b)
+			local la, lb = a.LookVector, b.LookVector
+			return la.X * lb.Z - la.Z * lb.X -- signed: which way it turned
+		end
+		H.truthy(turned(r0, pad.ring.CFrame) * turned(p0, pad.pool.CFrame) < 0, "pool and ring don't counter-rotate")
+		H.eq(pad.motes.Rate, 0, "motes on an empty pad")
+		-- someone steps on, then the countdown, then the game starts
+		PadFx.update({ { index = 1, count = 1 } })
+		PadFx.step(0.1)
+		H.truthy(pad.motes.Rate > 0, "no motes with someone on the pad")
+		PadFx.update({ { index = 1, count = 2, countdown = 5 } })
+		PadFx.step(0.1)
+		H.truthy(pad.column.Transparency.Keypoints[1].Value < 0.9, "no column during the countdown")
+		H.truthy(pad.pulseImages[1].ImageTransparency < 0.5, "no pulse on a countdown second")
+		PadFx.update({ { index = 1, count = 2, live = true } })
+		H.truthy(pad.rig.model:FindFirstChild("PadFlare"), "no launch flare")
+		-- every texture is the pads' own
+		local TexIds = H.shared("TexIds")
+		local own = {}
+		for name, id in TexIds do
+			own["rbxassetid://" .. tostring(id)] = string.sub(name, 1, #PadFx.Prefix) == PadFx.Prefix
+		end
+		for _, d in holder:GetDescendants() do
+			local tex = if d:IsA("ParticleEmitter")
+					or d:IsA("Beam")
+					or d:IsA("Trail")
+				then d.Texture
+				elseif d:IsA("ImageLabel") then d.Image
+				else nil
+			if tex and tex ~= "" then
+				H.truthy(own[tex] == true, d:GetFullName() .. " uses a texture that isn't the pads' own")
+			end
+		end
+		for _ = 1, 160 do
+			PadFx.step(1 / 60)
+		end
+		H.eq(pad.rig.model:FindFirstChild("PadFlare"), nil, "the launch flare never cleared")
+		H.eq(PadFx.lastError, nil)
+		PadFx.detach()
+	end
+)
 
 H.test("payoffs: confetti, a flash, the flying word and the reveal cards all play and clear", function()
 	local Payoffs = H.load("src/client/Payoffs")
