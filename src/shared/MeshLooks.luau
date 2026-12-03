@@ -28,4 +28,36 @@ return {
 		["Soffit"] = { Color3.fromRGB(72, 36, 160), Enum.Material.SmoothPlastic, 0, nil },
 		["Fascia"] = { Color3.fromRGB(40, 18, 96), Enum.Material.SmoothPlastic, 0, nil },
 	},
+	DoorArch = {
+		["Arch"] = { Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, 0, nil },
+		["Leaf"] = { Color3.fromRGB(255, 95, 174), Enum.Material.SmoothPlastic, 0, nil },
+		["Panels"] = { Color3.fromRGB(255, 140, 200), Enum.Material.SmoothPlastic, 0, nil },
+		["Knobs"] = { Color3.fromRGB(255, 200, 70), Enum.Material.SmoothPlastic, 0, nil },
+		["Fanlight"] = { Color3.fromRGB(200, 236, 255), Enum.Material.Glass, 0.35, nil },
+	},
+	Kiosk = {
+		["Counter"] = { Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, 0, nil },
+		["Band"] = { Color3.fromRGB(25, 198, 192), Enum.Material.SmoothPlastic, 0, nil },
+		["Top"] = { Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, 0, nil },
+		["Pole"] = { Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, 0, nil },
+		["Canopy"] = { Color3.fromRGB(25, 198, 192), Enum.Material.SmoothPlastic, 0, nil },
+		["CanopyUnder"] = { Color3.fromRGB(20, 170, 165), Enum.Material.SmoothPlastic, 0, nil },
+		["Finial"] = { Color3.fromRGB(255, 200, 70), Enum.Material.SmoothPlastic, 0, nil },
+	},
+	Tree = {
+		["Pot"] = { Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, 0, nil },
+		["Soil"] = { Color3.fromRGB(120, 80, 52), Enum.Material.SmoothPlastic, 0, nil },
+		["Trunk"] = { Color3.fromRGB(150, 98, 62), Enum.Material.SmoothPlastic, 0, nil },
+		["Crown"] = { Color3.fromRGB(96, 206, 98), Enum.Material.SmoothPlastic, 0, nil },
+	},
+	Fountain = {
+		["Basin"] = { Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, 0, nil },
+		["Water"] = { Color3.fromRGB(70, 214, 255), Enum.Material.Glass, 0.2, nil },
+		["Plinth"] = { Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, 0, nil },
+		["Trim"] = { Color3.fromRGB(255, 194, 61), Enum.Material.SmoothPlastic, 0, nil },
+		["Column"] = { Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, 0, nil },
+	},
+	Hill = {
+		["Hill"] = { Color3.fromRGB(118, 200, 92), Enum.Material.Grass, 0, nil },
+	},
 }

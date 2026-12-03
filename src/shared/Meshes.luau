@@ -14,7 +14,17 @@ local Data = script.Parent:FindFirstChild("MeshData")
 
 Meshes.Looks = require(script.Parent:WaitForChild("MeshLooks") :: any)
 -- the model file each key was built from (for the preview hints)
-Meshes.Files = { Shapes = "shapes", Core = "core", Lectern = "lectern", Chamber = "chamber" }
+Meshes.Files = {
+	Shapes = "shapes",
+	Core = "core",
+	Lectern = "lectern",
+	Chamber = "chamber",
+	DoorArch = "door_arch",
+	Kiosk = "kiosk",
+	Tree = "tree",
+	Fountain = "fountain",
+	Hill = "hill",
+}
 Meshes.Default = { Color3.fromRGB(200, 200, 200) }
 
 function Meshes.look(key: string, name: string): { any }

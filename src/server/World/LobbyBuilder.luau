@@ -1,14 +1,21 @@
 --!strict
--- The Atrium (build prompt 11.1), Phase 2 blockout: a bright round plaza,
--- the chamber hall's curved front with six doors and a pad before each, a
--- giant Core sculpture in the middle and the kiosks round it. The sculpted
--- version comes in Phase 3.
+-- The Atrium (build prompt 11.1): a bright round plaza at golden hour, the
+-- chamber hall's curved cream front with six arched doors (a pad and a sign
+-- for each) under a navy dome, the Core sculpture on a white fountain in the
+-- middle, kiosks under parasols round it, topiary trees and green hills.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Palette = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Palette") :: any)
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Palette = require(Shared:WaitForChild("Palette") :: any)
+local Meshes = require(Shared:WaitForChild("Meshes") :: any)
+local TexIds = require(Shared:WaitForChild("TexIds") :: any)
 
 local LobbyBuilder = {}
 
 local P = Palette.Atrium
+LobbyBuilder.PlazaRadius = 70
+LobbyBuilder.HallRadius = 62
+LobbyBuilder.HedgeRadius = 84
+LobbyBuilder.SculptureHeight = 14.25
 
 export type Pad = {
 	index: number,
@@ -70,162 +77,252 @@ function LobbyBuilder.build(parent: Instance): Lobby
 	local model = Instance.new("Model")
 	model.Name = "Atrium"
 
-	-- Ground: grass to the horizon, a paved plaza in rings.
+	-- Ground: grass to the horizon; the plaza a cream disc with its paving
+	-- art on a see-through sheet above it (a decal draws on an invisible part).
 	part(model, {
 		Name = "Grass",
-		Size = Vector3.new(1200, 2, 1200),
+		Size = Vector3.new(1600, 2, 1600),
 		CFrame = CFrame.new(0, -1.05, 0),
 		Color = P.grass,
 		Material = Enum.Material.Grass,
 	})
-	for k = 0, 8 do
-		local r = 70 - k * 8
-		disc(model, "Paving" .. k, CFrame.new(0, -0.5 + k * 0.07, 0), r, 1, if k % 2 == 0 then P.stone else P.stoneDark)
-	end
-	disc(model, "TealRing", CFrame.new(0, 0.1, 0), 26.5, 0.12, P.teal)
-	disc(model, "TealRingInner", CFrame.new(0, 0.13, 0), 25.5, 0.12, P.stone)
+	disc(model, "Plaza", CFrame.new(0, -0.45, 0), LobbyBuilder.PlazaRadius, 1, P.stone)
+	local art = part(model, {
+		Name = "PlazaArt",
+		Size = Vector3.new(LobbyBuilder.PlazaRadius * 2, 0.05, LobbyBuilder.PlazaRadius * 2),
+		CFrame = CFrame.new(0, 0.08, 0),
+		Transparency = 1,
+		CanCollide = false,
+		CanQuery = false,
+	})
+	local decal = Instance.new("Decal")
+	decal.Face = Enum.NormalId.Top
+	decal.Texture = "rbxassetid://" .. TexIds.atrium_plaza
+	decal.Parent = art
+	local edge = Meshes.ring(LobbyBuilder.PlazaRadius, 0.5)
+	edge.Name = "PlazaEdge"
+	edge.Color = P.white
+	edge.CFrame = CFrame.new(0, 0.05, 0)
+	edge.Parent = model
 
-	-- The chamber hall: a curved front on the north side with six doors.
+	-- The chamber hall: a curved cream front on the north side with six
+	-- arched doors, a gold cornice, a drum and a navy dome behind.
 	local hall = Instance.new("Folder")
 	hall.Name = "Hall"
 	hall.Parent = model
-	local R = 62
+	local R = LobbyBuilder.HallRadius
+	local frontH = 26
 	local pads = {}
 	for i = 0, 17 do
 		local a = 45 + (i + 0.5) * 5
-		local pos = polar(a, R, 17)
+		local chord = 2 * R * math.sin(math.rad(2.5)) + 0.2
 		part(hall, {
 			Name = "Front" .. i,
-			Size = Vector3.new(2 * R * math.sin(math.rad(2.5)) + 0.2, 34, 3),
-			CFrame = facing(pos, Vector3.zero),
+			Size = Vector3.new(chord, frontH, 3),
+			CFrame = facing(polar(a, R, frontH / 2), Vector3.zero),
 			Color = P.hall,
+		})
+		part(hall, {
+			Name = "Cornice" .. i,
+			Size = Vector3.new(chord + 0.1, 1.6, 4.2),
+			CFrame = facing(polar(a, R - 0.4, frontH + 0.2), Vector3.zero),
+			Color = P.gold,
+			Reflectance = 0.1,
+		})
+		part(hall, {
+			Name = "Plinth" .. i,
+			Size = Vector3.new(chord + 0.1, 1.2, 3.8),
+			CFrame = facing(polar(a, R - 0.3, 0.6), Vector3.zero),
+			Color = P.white,
 		})
 	end
 	local drumCentre = polar(90, R + 52, 0)
 	disc(hall, "Drum", CFrame.new(drumCentre + Vector3.new(0, 20, 0)), 48, 40, P.hall)
-	local dome = part(hall, {
+	part(hall, {
 		Name = "Dome",
 		Shape = Enum.PartType.Ball,
 		Size = Vector3.new(96, 96, 96),
 		CFrame = CFrame.new(drumCentre + Vector3.new(0, 40, 0)),
 		Color = P.dome,
-		Material = Enum.Material.SmoothPlastic,
+		Reflectance = 0.12,
 	})
-	local _ = dome
+	local band = Meshes.ring(48.6, 2.4)
+	band.Name = "DomeBand"
+	band.Color = P.gold
+	band.Material = Enum.Material.SmoothPlastic
+	band.CFrame = CFrame.new(drumCentre + Vector3.new(0, 40.6, 0))
+	band.Parent = hall
+	part(hall, {
+		Name = "DomeTop",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(5, 5, 5),
+		CFrame = CFrame.new(drumCentre + Vector3.new(0, 88.5, 0)),
+		Color = P.gold,
+		Reflectance = 0.15,
+	})
 	for i = 1, 6 do
 		local a = 54 + (i - 1) * 14.4
-		local doorPos = polar(a, R - 1.6, 8)
-		local doorCF = facing(doorPos, Vector3.zero)
+		local doorCF = facing(polar(a, R - 1.9, 0), Vector3.zero)
 		local colour = P.pads[i]
-		local door =
-			part(hall, { Name = "Door" .. i, Size = Vector3.new(10, 16, 0.6), CFrame = doorCF, Color = colour })
-		for _, x in { -6, 6 } do
-			part(
-				hall,
-				{ Name = "Post", Size = Vector3.new(2, 18, 2), CFrame = doorCF * CFrame.new(x, 1, 0), Color = P.white }
-			)
-		end
-		part(
-			hall,
-			{ Name = "Arch", Size = Vector3.new(14, 2, 2), CFrame = doorCF * CFrame.new(0, 9, 0), Color = P.white }
-		)
+		local pieces = Meshes.place("DoorArch", hall, doorCF)
+		pieces.Leaf.Color = colour
+		pieces.Panels.Color = colour:Lerp(Color3.new(1, 1, 1), 0.25)
+		-- the door itself, for anything that looks for it (not solid: the
+		-- hall front behind it is)
+		local door = part(hall, {
+			Name = "Door" .. i,
+			Size = Vector3.new(10, 16, 0.6),
+			CFrame = doorCF * CFrame.new(0, 8, 0.6),
+			Transparency = 1,
+			CanCollide = false,
+		})
 		local sign = part(hall, {
 			Name = "Sign" .. i,
 			Size = Vector3.new(13, 4, 0.4),
-			CFrame = doorCF * CFrame.new(0, 13, -0.6),
+			CFrame = doorCF * CFrame.new(0, 21.2, 0.2),
 			Color = Color3.fromRGB(27, 31, 74),
 		})
 		sign:SetAttribute("Pad", i)
+		local frame = Meshes.round(Vector3.new(13.8, 4.8, 0.3), true)
+		frame.Name = "SignFrame"
+		frame.Color = colour
+		frame.CFrame = doorCF * CFrame.new(0, 21.2, 0.35)
+		frame.Parent = hall
 		local padCF = facing(polar(a, R - 11, 0.2), Vector3.zero)
 		local pad = disc(hall, "Pad" .. i, padCF, 6, 0.4, P.white)
 		pad:SetAttribute("Pad", i)
 		disc(hall, "PadTop" .. i, padCF * CFrame.new(0, 0.22, 0), 5.2, 0.06, colour, Enum.Material.Neon)
+		local rim = Meshes.ring(6.05, 0.3)
+		rim.Name = "PadRim"
+		rim.Color = colour
+		rim.CFrame = padCF * CFrame.new(0, 0.1, 0)
+		rim.Parent = hall
 		table.insert(pads, { index = i, cframe = padCF, radius = 6, sign = sign, door = door })
 	end
 
-	-- The Core sculpture in the middle (a landmark).
-	disc(model, "Pool", CFrame.new(0, 0.4, 0), 14, 0.8, Color3.fromRGB(63, 216, 255), Enum.Material.Glass)
-	disc(model, "Plinth", CFrame.new(0, 1.5, 0), 9, 3, P.white)
-	part(model, { Name = "Column", Size = Vector3.new(2, 8, 2), CFrame = CFrame.new(0, 7, 0), Color = P.white })
-	local sculpture = part(model, {
-		Name = "CoreSculpture",
-		Shape = Enum.PartType.Ball,
-		Size = Vector3.new(8, 8, 8),
-		CFrame = CFrame.new(0, 14, 0),
-		Color = P.gold,
-		Material = Enum.Material.SmoothPlastic,
-	})
-	local _2 = sculpture
+	-- The Core sculpture on its fountain in the middle (the landmark).
+	Meshes.place("Fountain", model, CFrame.new(0, 0, 0))
+	local solid = disc(model, "FountainSolid", CFrame.new(0, 0.75, 0), 14.4, 1.5, P.white)
+	solid.Transparency = 1
+	local sculpture = Instance.new("Folder")
+	sculpture.Name = "CoreSculpture"
+	sculpture.Parent = model
+	local cp = Meshes.place("Core", sculpture, CFrame.new(0, LobbyBuilder.SculptureHeight, 0), 1.35)
+	cp.Gem.Color = P.gold
+	cp.Gem.Material = Enum.Material.SmoothPlastic
+	cp.Gem.Transparency = 0
+	cp.Gem.Reflectance = 0.15
+	cp.Heart.Color = Color3.fromRGB(255, 240, 190)
+	for i, colour in { P.coral, P.teal, P.gold } do
+		local ring = cp["Ring" .. i]
+		ring.Color = colour
+		ring.Reflectance = 0.12
+		ring.CFrame = ring.CFrame
+			* ({
+				CFrame.Angles(math.rad(70), 0, 0),
+				CFrame.Angles(0, 0, math.rad(64)),
+				CFrame.Angles(math.rad(10), 0, 0),
+			})[i]
+		ring:SetAttribute("SculptureRing", i)
+	end
 
-	-- Kiosks round the sculpture.
+	-- Kiosks round the sculpture, each under its own parasol; none between
+	-- the spawn (south) and the hall, so the first view is the doors.
 	local kiosks = {}
 	for _, k in
 		{
-			{ name = "CoreLab", angle = 232, colour = P.teal, label = "CORE LAB" },
-			{ name = "DailyWord", angle = 200, colour = P.coral, label = "DAILY WORD" },
-			{ name = "WordBook", angle = 304, colour = Color3.fromRGB(62, 160, 255), label = "WORD BOOK" },
-			{ name = "Crates", angle = 268, colour = P.violet, label = "CRATES" },
-			{ name = "Store", angle = 336, colour = Color3.fromRGB(255, 176, 32), label = "STORE" },
-			{ name = "Rules", angle = 170, colour = Color3.fromRGB(62, 224, 122), label = "HOW TO PLAY" },
+			{ name = "CoreLab", angle = 228, colour = P.teal, label = "CORE LAB" },
+			{ name = "DailyWord", angle = 195, colour = P.coral, label = "DAILY WORD" },
+			{ name = "WordBook", angle = 345, colour = Color3.fromRGB(62, 160, 255), label = "WORD BOOK" },
+			{ name = "Crates", angle = 312, colour = P.violet, label = "CRATES" },
+			{ name = "Store", angle = 18, colour = Color3.fromRGB(255, 176, 32), label = "STORE" },
+			{ name = "Rules", angle = 160, colour = Color3.fromRGB(62, 224, 122), label = "HOW TO PLAY" },
 		}
 	do
-		local cf = facing(polar(k.angle, 38, 2), Vector3.zero)
-		local base = part(model, { Name = k.name, Size = Vector3.new(8, 4, 5), CFrame = cf, Color = P.white })
+		local cf = facing(polar(k.angle, 38, 0), Vector3.zero)
+		local kp = Meshes.place("Kiosk", model, cf)
+		kp.Band.Color = k.colour
+		kp.Canopy.Color = k.colour
+		kp.CanopyUnder.Color = k.colour:Lerp(Color3.new(0, 0, 0), 0.12)
+		local base = part(model, {
+			Name = k.name,
+			Size = Vector3.new(8, 4, 4.6),
+			CFrame = cf * CFrame.new(0, 2, 0),
+			Transparency = 1,
+		})
 		base:SetAttribute("Kiosk", k.name)
 		base:SetAttribute("Label", k.label)
-		part(model, {
-			Name = k.name .. "Stripe",
-			Size = Vector3.new(8.1, 0.8, 5.1),
-			CFrame = cf * CFrame.new(0, 1.2, 0),
-			Color = k.colour,
-		})
-		part(model, {
-			Name = k.name .. "Canopy",
-			Size = Vector3.new(9, 0.6, 6),
-			CFrame = cf * CFrame.new(0, 6.5, 0),
-			Color = k.colour,
-		})
-		for _, x in { -3.6, 3.6 } do
-			part(model, {
-				Name = "Pole",
-				Size = Vector3.new(0.5, 4.5, 0.5),
-				CFrame = cf * CFrame.new(x, 4.25, 2),
-				Color = P.white,
-			})
-		end
 		kiosks[k.name] = base
 	end
 
-	-- Trees round the edge, and a skyline beyond.
+	-- Topiary trees in white pots round the edge (not in front of the hall).
 	for i = 0, 27 do
 		local a = i * (360 / 28) + 6
 		if a < 40 or a > 140 then
-			local pos = polar(a, 66, 0)
+			local tcf = CFrame.new(polar(a, 66, 0)) * CFrame.Angles(0, math.rad(i * 47), 0)
+			local tp = Meshes.place("Tree", model, tcf)
+			if i % 3 == 0 then
+				tp.Crown.Color = Color3.fromRGB(122, 220, 110)
+			end
 			part(model, {
-				Name = "Trunk",
-				Size = Vector3.new(1.2, 5, 1.2),
-				CFrame = CFrame.new(pos + Vector3.new(0, 2.5, 0)),
-				Color = Color3.fromRGB(138, 90, 58),
-			})
-			part(model, {
-				Name = "Crown",
-				Shape = Enum.PartType.Ball,
-				Size = Vector3.new(8, 8, 8),
-				CFrame = CFrame.new(pos + Vector3.new(0, 7.5, 0)),
-				Color = if i % 3 == 0 then Color3.fromRGB(111, 211, 106) else Color3.fromRGB(79, 191, 90),
+				Name = "TreeSolid",
+				Shape = Enum.PartType.Cylinder,
+				Size = Vector3.new(2.5, 4.6, 4.6),
+				CFrame = tcf * CFrame.new(0, 1.25, 0) * CFrame.Angles(0, 0, math.rad(90)),
+				Transparency = 1,
 			})
 		end
 	end
-	for i = 0, 40 do
-		local a = 190 + i * 4
-		local h = 30 + (i * 37) % 70
-		local pos = polar(a, 250 + (i * 13) % 50, h / 2)
-		part(model, {
-			Name = "Tower",
-			Size = Vector3.new(16, h, 16),
-			CFrame = CFrame.new(pos),
-			Color = ({ Color3.fromRGB(246, 239, 230), Color3.fromRGB(223, 233, 247), Color3.fromRGB(255, 228, 204) })[i % 3 + 1],
+
+	-- The plaza's edge: a ring of clipped hedges (with an invisible wall over
+	-- them) so nobody wanders off across the grass to the edge of the world.
+	-- It opens only where the hall stands (the hall closes that side).
+	local hedges = Instance.new("Folder")
+	hedges.Name = "Hedges"
+	hedges.Parent = model
+	local HR = LobbyBuilder.HedgeRadius
+	local hn = 60
+	local hchord = 2 * HR * math.sin(math.pi / hn) + 0.4
+	for i = 0, hn - 1 do
+		local a = (i + 0.5) / hn * 360
+		if a < 43 or a > 137 then
+			local hedge = Meshes.round(Vector3.new(hchord, 3.2, 3), true)
+			hedge.Name = "Hedge"
+			hedge.Color = Color3.fromRGB(70, 172, 82)
+			hedge.Material = Enum.Material.Grass
+			hedge.CFrame = facing(polar(a, HR, 1.6), Vector3.zero)
+			hedge.CanCollide = true
+			hedge.Parent = hedges
+			part(hedges, {
+				Name = "HedgeWall",
+				Size = Vector3.new(hchord, 20, 1),
+				CFrame = facing(polar(a, HR, 11), Vector3.zero),
+				Transparency = 1,
+				CanQuery = false,
+			})
+		end
+	end
+	-- the hall's sides close the ring between the hedges and the front
+	for _, a in { 43.5, 136.5 } do
+		part(hedges, {
+			Name = "HallSide",
+			Size = Vector3.new(2, 26, HR - LobbyBuilder.HallRadius + 6),
+			CFrame = facing(polar(a, (HR + LobbyBuilder.HallRadius) / 2, 13), Vector3.zero),
+			Color = P.hall,
 		})
+	end
+
+	-- A world out there: soft green hills all round the horizon.
+	for i = 0, 13 do
+		local a = i * (360 / 14) + 11
+		local dist = 420 + (i * 53) % 160
+		local w = 260 + (i * 71) % 160
+		local h = 38 + (i * 29) % 46
+		local hill = Meshes.piece("Hill", "Hill", Vector3.new(w, h, w * 0.8))
+		hill.Name = "Hill"
+		hill.CFrame = CFrame.new(polar(a, dist, h / 2 - 2)) * CFrame.Angles(0, math.rad(a), 0)
+		hill.Color = if i % 2 == 0 then Color3.fromRGB(124, 204, 96) else Color3.fromRGB(104, 190, 86)
+		hill.Parent = model
 	end
 
 	local spawn = Instance.new("SpawnLocation")

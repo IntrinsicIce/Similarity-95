@@ -43,6 +43,8 @@ jobs:
         run: lune run tests/server_smoke
       - name: Client smoke
         run: lune run tests/client_smoke
+      - name: World check
+        run: lune run tests/world_check
 
       - name: Lint
         run: selene src

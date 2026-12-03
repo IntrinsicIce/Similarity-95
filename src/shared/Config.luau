@@ -81,6 +81,7 @@ Config.Chamber = {
 	FloorRings = { 9, 12, 15, 18 },
 	PodiumRadius = 25,
 	LiftRadius = 3.5,
+	LiftTop = 0.15, -- the lifts stand this far above the floor (clear of its art)
 	LecternHeight = 3.5,
 	SetterRise = 5,
 	WallHeight = 18,

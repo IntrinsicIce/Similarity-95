@@ -31,7 +31,38 @@ local function surface(part: BasePart, face: Enum.NormalId, ppsd: number): Surfa
 	return g
 end
 
+-- The Atrium's Core sculpture: its rings turn slowly, each its own way.
+local sculptureRings: { { part: BasePart, base: CFrame, centre: CFrame, speed: number } } = {}
+local sculptureT = 0
+
+function WorldArt.stepLobby(dt: number)
+	sculptureT += dt
+	for _, r in sculptureRings do
+		r.part.CFrame = r.centre
+			* CFrame.Angles(0, sculptureT * 0.15, 0)
+			* r.base
+			* CFrame.Angles(0, sculptureT * r.speed, 0)
+	end
+end
+
 function WorldArt.lobby(root: Instance)
+	sculptureRings = {}
+	local sculpture = root:FindFirstChild("CoreSculpture")
+	local gem = sculpture and sculpture:FindFirstChild("Gem") :: BasePart?
+	if sculpture and gem then
+		local centre = CFrame.new(gem.Position)
+		for _, d in sculpture:GetChildren() do
+			local i = d:GetAttribute("SculptureRing")
+			if d:IsA("BasePart") and i then
+				table.insert(sculptureRings, {
+					part = d,
+					base = centre:ToObjectSpace(d.CFrame),
+					centre = centre,
+					speed = ({ 0.4, -0.55, 0.3 })[i] or 0.3,
+				})
+			end
+		end
+	end
 	for _, d in root:GetDescendants() do
 		if d:IsA("BasePart") and d:GetAttribute("Pad") and string.find(d.Name, "^Sign") then
 			local g = surface(d, Enum.NormalId.Front, 30)
@@ -56,7 +87,7 @@ function WorldArt.lobby(root: Instance)
 		elseif d:IsA("BasePart") and d:GetAttribute("Kiosk") then
 			local bb = Instance.new("BillboardGui")
 			bb.Size = UDim2.new(0, 220, 0, 50)
-			bb.StudsOffset = Vector3.new(0, 8, 0)
+			bb.StudsOffset = Vector3.new(0, 11.5, 0)
 			bb.MaxDistance = 90
 			bb.Adornee = d
 			bb.Parent = d

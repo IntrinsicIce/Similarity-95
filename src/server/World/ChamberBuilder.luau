@@ -183,7 +183,7 @@ function ChamberBuilder.build(parent: Instance, origin: CFrame, players: number,
 
 	-- The dais, with a gold light edge.
 	disc(model, "Dais", origin * CFrame.new(0, C.DaisHeight / 2, 0), C.DaisRadius, C.DaisHeight, P.dais)
-	disc(model, "DaisTop", origin * CFrame.new(0, C.DaisHeight + 0.02, 0), C.DaisRadius - 0.9, 0.04, P.daisTop)
+	disc(model, "DaisTop", origin * CFrame.new(0, C.DaisHeight + 0.04, 0), C.DaisRadius - 0.9, 0.08, P.daisTop)
 	lightRing(model, "DaisEdge", origin, C.DaisRadius + 0.05, C.DaisHeight - 0.05, P.trim, 0.3)
 
 	-- Lower wall: 24 rounded candy panels with white seams and two light
@@ -273,8 +273,8 @@ function ChamberBuilder.build(parent: Instance, origin: CFrame, players: number,
 	})
 	part(tunnel, {
 		Name = "TunnelEnd",
-		Size = Vector3.new(C.DoorWidth + 0.8, C.DoorHeight + 0.8, 0.4),
-		CFrame = doorCF * CFrame.new(0, 0, depth + 0.8),
+		Size = Vector3.new(C.DoorWidth + 0.4, C.DoorHeight - 0.2, 0.4),
+		CFrame = doorCF * CFrame.new(0, -0.1, depth + 0.8),
 		Color = P.tunnelEnd,
 	})
 	for k = 1, 6 do
@@ -341,6 +341,15 @@ function ChamberBuilder.build(parent: Instance, origin: CFrame, players: number,
 			Material = Enum.Material.Glass,
 			Transparency = 0.75,
 			CastShadow = false,
+		})
+		-- an invisible barrier over the glass: a jump (about 7 studs) clears
+		-- the balustrade, and spectators must never drop into the game
+		part(gallery, {
+			Name = "Barrier" .. i,
+			Size = Vector3.new(2 * C.GalleryInner * math.sin(math.pi / gn) + 0.3, 12, 0.4),
+			CFrame = faceCentre(origin, polar(a, C.GalleryInner + 0.1, C.GalleryHeight + C.BalustradeHeight + 5.6)),
+			Transparency = 1,
+			CanQuery = false,
 		})
 		-- the balustrade's posts with gold collars
 		local postPos = polar(i / gn * 360, C.GalleryInner, C.GalleryHeight + C.BalustradeHeight / 2)
@@ -411,7 +420,7 @@ function ChamberBuilder.build(parent: Instance, origin: CFrame, players: number,
 
 	-- The oculus: a ring of light round the opening, the sky above it.
 	lightRing(model, "Oculus", origin, C.OculusRadius, C.DomeHigh, P.oculus, 0.9)
-	disc(model, "Sky", origin * CFrame.new(0, C.DomeHigh + 2, 0), C.OculusRadius + 1, 0.5, P.sky)
+	disc(model, "Sky", origin * CFrame.new(0, C.DomeHigh + 0.7, 0), C.OculusRadius + 1, 0.5, P.sky)
 
 	-- The Core: an invisible anchor at its centre (for the light and the
 	-- latest-clue billboard), the gem, its glowing heart and three gold
@@ -474,9 +483,10 @@ function ChamberBuilder.build(parent: Instance, origin: CFrame, players: number,
 		pf.Name = "Podium" .. i
 		pf.Parent = model
 		local centreCF = faceCentre(origin, polar(a, C.PodiumRadius, 0))
-		local lift = disc(pf, "Lift", centreCF * CFrame.new(0, -0.15, 0), C.LiftRadius, 0.3, P.lift)
+		-- (the lift's top stands 0.15 above the floor, clear of the floor art)
+		local lift = disc(pf, "Lift", centreCF * CFrame.new(0, C.LiftTop - 0.15, 0), C.LiftRadius, 0.3, P.lift)
 		lift:SetAttribute("Podium", i)
-		lightRing(pf, "LiftEdge", centreCF, C.LiftRadius, 0.04, colour, 0.1)
+		lightRing(pf, "LiftEdge", centreCF, C.LiftRadius, C.LiftTop + 0.04, colour, 0.1)
 		-- the shaft below the lift: hidden under the floor, it fills the gap
 		-- when the setter's lift rises
 		disc(
@@ -491,7 +501,7 @@ function ChamberBuilder.build(parent: Instance, origin: CFrame, players: number,
 			lightRing(pf, "ShaftBand", centreCF, C.LiftRadius - 0.05, y, colour, 0.35, false)
 		end
 		-- the lectern on the inner edge (towards the centre: -Z of centreCF)
-		local lcf = centreCF * CFrame.new(0, 0, -(C.LiftRadius - 1))
+		local lcf = centreCF * CFrame.new(0, C.LiftTop, -(C.LiftRadius - 1))
 		local lp = Meshes.place("Lectern", pf, lcf)
 		lp.Top.Color = colour
 		lp.Band.Color = colour
@@ -546,7 +556,7 @@ function ChamberBuilder.build(parent: Instance, origin: CFrame, players: number,
 		spot.Brightness = 3
 		spot.Color = Color3.fromRGB(255, 244, 230)
 		spot.Parent = spotHolder
-		local stand = centreCF * CFrame.new(0, 0, 0.9)
+		local stand = centreCF * CFrame.new(0, C.LiftTop, 0.9)
 		table.insert(podiums, {
 			index = i,
 			angle = a,

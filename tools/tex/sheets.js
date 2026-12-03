@@ -52,3 +52,32 @@ SHEETS.chamber_floor = () => {
   g.strokeStyle = "rgba(40,16,110,0.55)"; g.lineWidth = 0.5 * k; g.beginPath(); g.arc(C, C, 39.7 * k, 0, Math.PI * 2); g.stroke();
   return c;
 };
+
+// The Atrium's plaza, radius 70 studs = 1024 px: warm cream paving in rings
+// with radial joints, a teal ring round the fountain, gold pinstripes and a
+// soft sheen. Clean stone, no stains.
+SHEETS.atrium_plaza = () => {
+  const N = 2048, c = canvas(N, N), g = c.getContext("2d"), C = N / 2, k = N / 140;
+  const ring = (r0, r1, fill) => { g.beginPath(); g.arc(C, C, r1 * k, 0, Math.PI * 2); g.arc(C, C, r0 * k, 0, Math.PI * 2, true); g.fillStyle = fill; g.fill("evenodd"); };
+  const bands = [[0, 15, "#f6e7cc"], [15, 25, "#f2dfc0"], [25, 27.5, "#1fc6c0"], [27.5, 40, "#f6e7cc"], [40, 52, "#f1ddbd"], [52, 64, "#f5e5c9"], [64, 70, "#eed6b2"]];
+  for (const [a, b, col] of bands) ring(a, b, col);
+  // radial joints, more of them further out, never across the teal ring
+  g.strokeStyle = "rgba(196,160,112,0.55)"; g.lineWidth = 0.14 * k;
+  const joints = (r0, r1, n) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; g.beginPath(); g.moveTo(C + Math.cos(a) * r0 * k, C + Math.sin(a) * r0 * k); g.lineTo(C + Math.cos(a) * r1 * k, C + Math.sin(a) * r1 * k); g.stroke(); } };
+  joints(15, 25, 32); joints(27.5, 40, 48); joints(40, 52, 64); joints(52, 64, 80); joints(64, 70, 96);
+  for (const r of [15, 40, 52, 64]) { g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
+  // the teal ring's white edges and gold pinstripes either side
+  g.strokeStyle = "#ffffff"; g.lineWidth = 0.3 * k;
+  for (const r of [25, 27.5]) { g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
+  g.strokeStyle = "#ffc23d"; g.lineWidth = 0.22 * k;
+  for (const r of [24.2, 28.3, 52.6]) { g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
+  // a gentle bevel on each paving ring: lighter inner edge
+  for (const r of [15.3, 40.3, 52.3, 64.3]) { g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 0.12 * k; g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
+  // sheen from the upper left
+  const sh = g.createRadialGradient(C - 30 * k, C - 34 * k, 0, C - 30 * k, C - 34 * k, 90 * k);
+  sh.addColorStop(0, "rgba(255,255,255,0.18)"); sh.addColorStop(1, "rgba(255,255,255,0)");
+  g.globalCompositeOperation = "source-atop"; g.fillStyle = sh; g.fillRect(0, 0, N, N);
+  g.globalCompositeOperation = "source-over";
+  g.strokeStyle = "rgba(170,130,84,0.6)"; g.lineWidth = 0.4 * k; g.beginPath(); g.arc(C, C, 69.8 * k, 0, Math.PI * 2); g.stroke();
+  return c;
+};

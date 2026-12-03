@@ -60,6 +60,9 @@ end)
 local timerTick = 0
 RunService.RenderStepped:Connect(function(dt)
 	CoreFx.step(dt)
+	if Hud.state().phase == "lobby" then
+		WorldArt.stepLobby(dt)
+	end
 	timerTick += dt
 	if timerTick >= 0.25 then
 		timerTick = 0

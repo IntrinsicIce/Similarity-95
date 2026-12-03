@@ -110,5 +110,149 @@
    96,
    "SmoothPlastic"
   ]
+ },
+ "DoorArch": {
+  "Arch": [
+   255,
+   255,
+   255,
+   "SmoothPlastic"
+  ],
+  "Leaf": [
+   255,
+   95,
+   174,
+   "SmoothPlastic"
+  ],
+  "Panels": [
+   255,
+   140,
+   200,
+   "SmoothPlastic"
+  ],
+  "Knobs": [
+   255,
+   200,
+   70,
+   "SmoothPlastic"
+  ],
+  "Fanlight": [
+   200,
+   236,
+   255,
+   "Glass",
+   0.35
+  ]
+ },
+ "Kiosk": {
+  "Counter": [
+   255,
+   255,
+   255,
+   "SmoothPlastic"
+  ],
+  "Band": [
+   25,
+   198,
+   192,
+   "SmoothPlastic"
+  ],
+  "Top": [
+   255,
+   255,
+   255,
+   "SmoothPlastic"
+  ],
+  "Pole": [
+   255,
+   255,
+   255,
+   "SmoothPlastic"
+  ],
+  "Canopy": [
+   25,
+   198,
+   192,
+   "SmoothPlastic"
+  ],
+  "CanopyUnder": [
+   20,
+   170,
+   165,
+   "SmoothPlastic"
+  ],
+  "Finial": [
+   255,
+   200,
+   70,
+   "SmoothPlastic"
+  ]
+ },
+ "Tree": {
+  "Pot": [
+   255,
+   255,
+   255,
+   "SmoothPlastic"
+  ],
+  "Soil": [
+   120,
+   80,
+   52,
+   "SmoothPlastic"
+  ],
+  "Trunk": [
+   150,
+   98,
+   62,
+   "SmoothPlastic"
+  ],
+  "Crown": [
+   96,
+   206,
+   98,
+   "SmoothPlastic"
+  ]
+ },
+ "Fountain": {
+  "Basin": [
+   255,
+   255,
+   255,
+   "SmoothPlastic"
+  ],
+  "Water": [
+   70,
+   214,
+   255,
+   "Glass",
+   0.2
+  ],
+  "Plinth": [
+   255,
+   255,
+   255,
+   "SmoothPlastic"
+  ],
+  "Trim": [
+   255,
+   194,
+   61,
+   "SmoothPlastic"
+  ],
+  "Column": [
+   255,
+   255,
+   255,
+   "SmoothPlastic"
+  ]
+ },
+ "Hill": {
+  "Hill": [
+   118,
+   200,
+   92,
+   "Grass"
+  ]
  }
 }
