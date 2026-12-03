@@ -1029,6 +1029,7 @@ do
 		PINK = PINK,
 		BAND = BAND,
 	}
+	Auras.Toolkit = T -- (PodiumFx and ClueStyles build with it too)
 	local install = require(script.Parent:WaitForChild("AuraDesigns") :: any)
 	for id, prefix in install(Designs, T) do
 		Auras.TexturePrefix[id] = prefix

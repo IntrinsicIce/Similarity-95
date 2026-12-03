@@ -39,6 +39,8 @@ H.alias("src/client/init.client/Collection", "src/client/Collection")
 H.alias("src/client/init.client/QuestBoard", "src/client/QuestBoard")
 H.alias("src/client/init.client/BookBoard", "src/client/BookBoard")
 H.alias("src/client/init.client/Auras", "src/client/Auras")
+H.alias("src/client/init.client/PodiumFx", "src/client/PodiumFx")
+H.alias("src/client/init.client/ClueStyles", "src/client/ClueStyles")
 
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")

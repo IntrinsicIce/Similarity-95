@@ -95,6 +95,7 @@ async function tex(name) {
   return texCache.get(name);
 }
 const plane = new THREE.PlaneGeometry(1, 1);
+const circle = new THREE.CircleGeometry(0.5, 48); // a UICorner-clipped image
 for (const p of scene.parts) {
   for (const d of (Array.isArray(p.decals) ? p.decals : [])) {
     const f = FACES[d.face], t = await tex(d.texture);
@@ -117,8 +118,14 @@ for (const p of scene.parts) {
       map.repeat.set(W / d.studsU, Hh / d.studsV);
       map.offset.set(-(d.offU || 0) / d.studsU, (d.offV || 0) / d.studsV);
     }
+    if (d.tiles) {
+      // a tiled ImageLabel on a SurfaceGui
+      map = t.clone(); map.needsUpdate = true;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(d.tiles, d.tiles);
+    }
     const mat = new THREE.MeshStandardMaterial({ map, color: new THREE.Color(...d.color), transparent: true, alphaTest: 0.05, roughness: 0.6, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(plane, mat);
+    const mesh = new THREE.Mesh(d.round ? circle : plane, mat);
     mesh.matrixAutoUpdate = false;
     mesh.matrix.copy(part.multiply(local));
     world.add(mesh);

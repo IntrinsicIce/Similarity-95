@@ -125,6 +125,7 @@ export type Podium = {
 	plate: BasePart,
 	strip: BasePart,
 	lamp: BasePart,
+	folder: Folder,
 }
 
 export type Chamber = {
@@ -562,6 +563,7 @@ function ChamberBuilder.build(parent: Instance, origin: CFrame, players: number,
 			plate = plate,
 			strip = strip,
 			lamp = lamp,
+			folder = pf,
 		})
 	end
 

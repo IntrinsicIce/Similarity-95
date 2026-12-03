@@ -4,6 +4,8 @@
 -- can draw them with three.js. An estimate, not Roblox: rough materials, no
 -- SurfaceGui text, lights approximated.
 --   lune run tools/world_shot build/world [players]
+--   lune run tools/world_shot build/skins 11 skins   (every podium skin on a
+--     lectern, seen from beside the Core)
 --   node tools/scene/shoot.js build/world
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -76,6 +78,19 @@ local function dump(root)
 					decals = (function()
 						local list = {}
 						for _, d in p:GetChildren() do
+							local img = d:IsA("SurfaceGui") and d:FindFirstChildOfClass("ImageLabel")
+							if img and texName[img.Image] then
+								-- a round tiled image (podium skins' lift tops)
+								table.insert(list, {
+									texture = texName[img.Image],
+									face = d.Face.Name,
+									color = { 1, 1, 1 },
+									round = img:FindFirstChildOfClass("UICorner") ~= nil,
+									tiles = if img.ScaleType == roblox.Enum.ScaleType.Tile
+										then 1 / img.TileSize.X.Scale
+										else nil,
+								})
+							end
 							if (d:IsA("Decal") or d:IsA("Texture")) and texName[d.Texture] then
 								local col = safe(d, "Color3") or roblox.Color3.new(1, 1, 1)
 								table.insert(list, {
@@ -152,6 +167,38 @@ end
 -- The chamber, for N players, at the origin.
 local origin = CF.new(0, 0, 0)
 local chamber = ChamberBuilder.build(world, origin, players, "Chamber")
+if process.args[3] == "skins" then
+	local PodiumLooks = H.shared("PodiumLooks")
+	local ids = {}
+	for id in PodiumLooks.Looks do
+		table.insert(ids, id)
+	end
+	table.sort(ids)
+	for i, pod in chamber.podiums do
+		if ids[i] then
+			PodiumLooks.apply(pod.folder, ids[i])
+		end
+	end
+	local cp0, cl0 = dump(chamber.model)
+	local data0 = { parts = cp0, lights = cl0 }
+	local lit = {
+		indoor = true,
+		clock = 0,
+		brightness = 1.2,
+		ambient = { 0.45, 0.4, 0.6 },
+		haze = { 0.2, 0.1, 0.35 },
+		density = 0,
+	}
+	for i, pod in chamber.podiums do
+		if ids[i] then
+			local at = pod.stand.Position
+			local out2 = (at - chamber.core.CFrame.Position).Unit
+			local eye = at - out2 * 9 + V3.new(0, 4, 0) + pod.stand.RightVector * 3.5
+			scene("skin_" .. ids[i], "Podium skin: " .. ids[i], data0, eye, at + V3.new(0, 2.5, 0), lit, 55)
+		end
+	end
+	return
+end
 local cp, cl = dump(chamber.model)
 local cdata = { parts = cp, lights = cl }
 local indoor = {

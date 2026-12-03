@@ -15,6 +15,8 @@ local Collection = require(script:WaitForChild("Collection"))
 local QuestBoard = require(script:WaitForChild("QuestBoard"))
 local BookBoard = require(script:WaitForChild("BookBoard"))
 local Auras = require(script:WaitForChild("Auras"))
+local PodiumFx = require(script:WaitForChild("PodiumFx"))
+local ClueStyles = require(script:WaitForChild("ClueStyles"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config") :: any)
 
@@ -133,6 +135,7 @@ Hud.on(function(e, d)
 		if d.info.model then
 			CoreFx.attach(d.info.model)
 		end
+		PodiumFx.attach(d.info.podiums or {})
 	elseif e == "state" then
 		CameraRig.setState(d)
 		WorldArt.updateDisplay(d)
@@ -179,17 +182,33 @@ Hud.on(function(e, d)
 		if e == "clue" then
 			Sfx.play("whoosh")
 		end
+		local setterPod = nil
 		if e == "clue" and chamberInfo and chamberInfo.model then
 			local st = Hud.state()
 			local setter = st.turn and st.turn.setter
 			for _, p in chamberInfo.podiums do
 				if p.key == setter then
+					setterPod = p
 					local from = (p.stand :: CFrame).Position + Vector3.new(0, Config.Chamber.SetterRise + 4, 0)
 					Payoffs.flyWord(chamberInfo.model, d.word, from, chamberInfo.core)
+					-- the setter's clue style rides along
+					ClueStyles.fly(p.clueStyle, chamberInfo.model, from, chamberInfo.core)
 				end
 			end
 		end
+		local info = chamberInfo
 		task.delay(CoreFx.SpinUp, function()
+			if setterPod and info and info.model and info.model.Parent then
+				ClueStyles.burst(setterPod.clueStyle, info.model, info.core)
+				PodiumFx.scored(setterPod.key, d.score)
+				if d.score >= Config.Scale.Pass then
+					-- a 95% hit: the setter's aura flares
+					local who = Players:GetPlayerByUserId(setterPod.key)
+					if who and who.Character then
+						Auras.flare(who.Character)
+					end
+				end
+			end
 			WorldArt.clue(d.word, d.score)
 			CameraRig.punch()
 			-- the score's bell rings higher the higher the score
@@ -220,6 +239,27 @@ Hud.on(function(e, d)
 				Payoffs.flash(Color3.fromRGB(120, 255, 170), 0.35)
 			end)
 		end
+		-- big moments flare the player's aura: each correct answer as its
+		-- card flips, or the setter's when nobody cracked the word
+		local function flareFor(key, delay)
+			task.delay(delay, function()
+				local who = typeof(key) == "number" and key > 0 and Players:GetPlayerByUserId(key) or nil
+				if who and who.Character then
+					Auras.flare(who.Character)
+				end
+			end)
+		end
+		for i, r in d.results or {} do
+			if r.correct then
+				flareFor(r.key, 0.6 + (i - 1) * Payoffs.CardGap)
+			end
+		end
+		if not d.anyCorrect then
+			local st = Hud.state()
+			if st.turn and st.turn.setter then
+				flareFor(st.turn.setter, 0.8)
+			end
+		end
 	elseif e == "results" then
 		Payoffs.confetti(Config.Feel.ConfettiResults)
 		Sfx.play("fanfare")
@@ -231,6 +271,8 @@ Hud.on(function(e, d)
 		Music.want("lobby")
 		Music.setIntensity(1)
 		Payoffs.clear()
+		ClueStyles.clear()
+		PodiumFx.detach()
 		CoreFx.detach()
 		WorldArt.clearChamber()
 		CameraRig.lobby()
@@ -241,6 +283,8 @@ local timerTick = 0
 RunService.RenderStepped:Connect(function(dt)
 	CoreFx.step(dt)
 	Payoffs.step(dt)
+	ClueStyles.step(dt)
+	PodiumFx.step(dt)
 	Auras.update(dt)
 	-- the clue phase's bed swells as its timer runs low
 	local st = Hud.state()

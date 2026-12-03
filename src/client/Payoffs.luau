@@ -152,6 +152,13 @@ local function holderAt(parent: Instance, pos: Vector3): BasePart
 	return p
 end
 
+-- Where a flying clue word is at k (0..1) of its flight (an arc); clue
+-- styles ride the same path.
+function Payoffs.flightPos(from: Vector3, to: Vector3, k: number, lift: number?): Vector3
+	local e = k * k * (3 - 2 * k)
+	return from:Lerp(to, e) + Vector3.new(0, math.sin(k * math.pi) * (lift or 4), 0)
+end
+
 -- The clue word flies from the setter's lectern to the Core (an arc), over
 -- `time` seconds, shrinking into it.
 function Payoffs.flyWord(parent: Instance, word: string, from: Vector3, to: Vector3, time: number?)

@@ -22,6 +22,8 @@ local Match = require(script.Parent:WaitForChild("Match") :: any)
 local Bots = require(script.Parent:WaitForChild("Bots") :: any)
 local Rewards = require(script.Parent:WaitForChild("Rewards") :: any)
 local WordBook = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("WordBook") :: any)
+local Inventory = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("Inventory") :: any)
+local PodiumLooks = require(Shared:WaitForChild("PodiumLooks") :: any)
 local ChamberBuilder = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("ChamberBuilder") :: any)
 
 local TableService = {}
@@ -266,7 +268,14 @@ end
 function TableService.startMatch(t: Table)
 	local list = {}
 	for _, p in t.members do
-		table.insert(list, { key = p.UserId, player = p, name = p.DisplayName, title = WordBook.titleOf(p) })
+		table.insert(list, {
+			key = p.UserId,
+			player = p,
+			name = p.DisplayName,
+			title = WordBook.titleOf(p),
+			skin = Inventory.equipped(p, "Podium"),
+			clueStyle = Inventory.equipped(p, "ClueStyle"),
+		})
 	end
 	for b = 1, t.bots do
 		table.insert(list, { key = -(t.index * 100 + b), player = nil, name = "TEST BOT " .. b, isBot = true })
@@ -276,6 +285,8 @@ function TableService.startMatch(t: Table)
 	t.seatOf = {}
 	for i, entry in list do
 		t.seatOf[entry.key] = i
+		-- each player's podium skin, seen by everyone
+		PodiumLooks.apply(t.chamber.podiums[i].folder, entry.skin)
 	end
 	local recent = {}
 	t.match = Match.new({
@@ -330,6 +341,9 @@ function TableService.startMatch(t: Table)
 			name = list[i].name,
 			title = list[i].title,
 			color = i,
+			skin = list[i].skin,
+			clueStyle = list[i].clueStyle,
+			folder = pod.folder,
 		}
 	end
 	for i, seg in t.chamber.display do
@@ -557,6 +571,9 @@ function TableService.init(lobbyWorld: any)
 				name = s.name,
 				title = if s.player then WordBook.titleOf(s.player) else nil,
 				color = i,
+				skin = pod.folder:GetAttribute("Skin"),
+				clueStyle = if s.player then Inventory.equipped(s.player, "ClueStyle") else nil,
+				folder = pod.folder,
 			}
 		end
 		Net.push(player, "chamber", { info = info, you = 0, watching = true })

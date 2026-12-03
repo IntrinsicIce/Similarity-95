@@ -51,6 +51,8 @@ jobs:
         run: lune run tests/progress
       - name: Auras
         run: lune run tests/auras
+      - name: Podium skins and clue styles
+        run: lune run tests/styles
       - name: World check
         run: lune run tests/world_check
       - name: Economy simulation

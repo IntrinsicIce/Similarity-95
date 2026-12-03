@@ -316,6 +316,16 @@ local function drawItem(stage: Frame)
 			end,
 		})
 	end
+	if not owned(item.id) and game:GetService("RunService"):IsStudio() then
+		-- Studio only: wear anything to try it (podium skins and clue styles
+		-- show in your next game; the server refuses this in the live game)
+		table.insert(pills, {
+			"TRY ON",
+			function()
+				Net.invoke("test.give", { id = item.id })
+			end,
+		})
+	end
 	if Crates.canTarget(crateId, item.id) then
 		local on = data.auraTarget == item.id
 		table.insert(pills, {
