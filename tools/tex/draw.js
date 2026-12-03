@@ -7,11 +7,17 @@ const fs = require("fs"), path = require("path");
   const only = process.argv[2] || "";
   const out = path.resolve(__dirname, "..", "..", "build", "tex");
   fs.mkdirSync(out, { recursive: true });
-  const code = fs.readFileSync(path.join(__dirname, "sheets.js"), "utf8");
+  // sheets.js first (it defines SHEETS and the helpers), then auras.js
+  const code = ["sheets.js", "auras.js"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n");
   const b = await chromium.launch();
   const page = await b.newPage();
   page.on("pageerror", (e) => console.error("page error:", e.message));
-  await page.setContent("<html><body></body></html>");
+  // the game's fonts for lettering (bash tools/fetch_fonts.sh)
+  const fontDir = path.resolve(__dirname, "..", "..", ".cache", "fonts");
+  const faces = fs.existsSync(fontDir) ? fs.readdirSync(fontDir).filter((f) => /\.(woff2|ttf)$/.test(f)) : [];
+  const css = faces.map((f) => `@font-face{font-family:"${f.replace(/[-_.].*$/, "")}";font-weight:${(f.match(/-(\d+)/) || [0, 400])[1]};src:url(data:font/${f.endsWith("ttf") ? "ttf" : "woff2"};base64,${fs.readFileSync(path.join(fontDir, f)).toString("base64")})}`).join("");
+  await page.setContent(`<html><head><style>${css}</style></head><body><span style="font-family:Rubik">a</span><span style="font-family:Nunito">a</span></body></html>`);
+  await page.evaluate("document.fonts.ready");
   await page.addScriptTag({ content: code });
   const names = await page.evaluate("Object.keys(SHEETS)");
   for (const n of names) {

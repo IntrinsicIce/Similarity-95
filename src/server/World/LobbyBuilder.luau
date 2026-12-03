@@ -255,6 +255,10 @@ function LobbyBuilder.build(parent: Instance): Lobby
 		kiosks[k.name] = base
 	end
 
+	-- The aura versions for the owner's pick (handoff 1.1): five labelled
+	-- stands near the CRATES kiosk, each a mannequin wearing one version.
+	local stands = LobbyBuilder.auraStands(model, "the_95", { "A", "B", "C", "D", "E" })
+
 	-- Topiary trees in white pots round the edge (not in front of the hall).
 	for i = 0, 27 do
 		local a = i * (360 / 28) + 6
@@ -337,7 +341,105 @@ function LobbyBuilder.build(parent: Instance): Lobby
 	spawn.Parent = model
 
 	model.Parent = parent
-	return { model = model, spawn = spawn, pads = pads, kiosks = kiosks }
+	return { model = model, spawn = spawn, pads = pads, kiosks = kiosks, stands = stands }
+end
+
+LobbyBuilder.StandRadius = 54
+LobbyBuilder.StandAngles = { 284, 298, 312, 326, 340 } -- (13 studs apart: the auras' grounds are wide)
+LobbyBuilder.StandLetters = {
+	A = "CORE CROWN",
+	B = "HEAT RISING",
+	C = "LOCK-IN WHEEL",
+	D = "LIGHT PILLAR",
+	E = "WORD COMETS",
+}
+
+-- A mannequin: a real R15 rig where Roblox can build one (Studio and live),
+-- silver and anchored; blocks with the same part names elsewhere (tests).
+function LobbyBuilder.mannequin(parent: Instance, cf: CFrame): Model
+	local ok, rig = pcall(function()
+		local Players = game:GetService("Players")
+		local desc = Instance.new("HumanoidDescription")
+		return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+	end)
+	local m: Model
+	if ok and rig then
+		m = rig
+		local hum = m:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		end
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.Color = Color3.fromRGB(214, 218, 232)
+				d.Material = Enum.Material.SmoothPlastic
+			elseif d:IsA("Decal") or d:IsA("Shirt") or d:IsA("Pants") or d:IsA("Accessory") then
+				d:Destroy()
+			end
+		end
+		m:PivotTo(cf * CFrame.new(0, 3, 0))
+	else
+		m = Instance.new("Model")
+		local function body(name: string, size: Vector3, pos: Vector3)
+			local b = part(
+				m,
+				{ Name = name, Size = size, CFrame = cf * CFrame.new(pos), Color = Color3.fromRGB(214, 218, 232) }
+			)
+			return b
+		end
+		local root = body("HumanoidRootPart", Vector3.new(2, 2, 1), Vector3.new(0, 3, 0))
+		root.Transparency = 1
+		root.CanCollide = false
+		body("LowerTorso", Vector3.new(2, 0.6, 1), Vector3.new(0, 2.3, 0))
+		body("UpperTorso", Vector3.new(2, 1.6, 1), Vector3.new(0, 3.4, 0))
+		body("Head", Vector3.new(1.2, 1.2, 1.2), Vector3.new(0, 4.8, 0))
+		body("LeftUpperArm", Vector3.new(1, 2, 1), Vector3.new(-1.5, 3.3, 0))
+		body("RightUpperArm", Vector3.new(1, 2, 1), Vector3.new(1.5, 3.3, 0))
+		body("LeftUpperLeg", Vector3.new(1, 2, 1), Vector3.new(-0.5, 1, 0))
+		body("RightUpperLeg", Vector3.new(1, 2, 1), Vector3.new(0.5, 1, 0))
+		m.PrimaryPart = root
+	end
+	m.Name = "Mannequin"
+	m.Parent = parent
+	return m
+end
+
+-- Stands in an arc facing the sculpture, each a low plinth you can step onto,
+-- a mannequin wearing one version (attributes Aura / AuraVariant, which the
+-- client's Auras reads) and a sign above saying which letter it is.
+function LobbyBuilder.auraStands(parent: Instance, auraId: string, versions: { string }): { Model }
+	local folder = Instance.new("Folder")
+	folder.Name = "AuraStands"
+	folder.Parent = parent
+	local out = {}
+	for i, v in versions do
+		local angle = LobbyBuilder.StandAngles[i]
+		local cf = facing(polar(angle, LobbyBuilder.StandRadius, 0), Vector3.zero)
+		local plinth = Meshes.round(Vector3.new(6, 0.6, 6), true)
+		plinth.Name = "StandPlinth"
+		plinth.Color = P.violet
+		plinth.CFrame = cf * CFrame.new(0, 0.3, 0)
+		plinth.Parent = folder
+		local m = LobbyBuilder.mannequin(folder, cf * CFrame.new(0, 0.6, 0))
+		m:SetAttribute("Aura", auraId)
+		m:SetAttribute("AuraVariant", v)
+		m:SetAttribute("AuraStand", true)
+		-- the sign: drawn by the client (WorldArt) from its Label; not solid
+		local sign = part(folder, {
+			Name = "StandSign",
+			Size = Vector3.new(5, 1.4, 0.3),
+			CFrame = cf * CFrame.new(0, 0.9, -3.4),
+			Transparency = 1,
+			CanCollide = false,
+			CanQuery = false,
+		})
+		sign:SetAttribute("Kiosk", "AuraStand" .. v)
+		sign:SetAttribute("Label", v .. ": " .. (LobbyBuilder.StandLetters[v] or ""))
+		sign:SetAttribute("SignHeight", 0.4)
+		table.insert(out, m)
+	end
+	return out
 end
 
 return LobbyBuilder

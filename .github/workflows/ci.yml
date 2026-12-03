@@ -49,6 +49,8 @@ jobs:
         run: lune run tests/collect
       - name: Gifts and quests
         run: lune run tests/progress
+      - name: Auras
+        run: lune run tests/auras
       - name: World check
         run: lune run tests/world_check
       - name: Economy simulation

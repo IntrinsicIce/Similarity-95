@@ -6,5 +6,253 @@
  "chamber_floor": {
   "hash": "ac6feffcb1f358abc4b7cf8a64cf5822baa4b5b4cdcc297fbc79d4e718ba431a",
   "id": 106918053386737
+ },
+ "t95_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 139926713993881
+ },
+ "t95_mote": {
+  "hash": "d3b62ca5ae8fee72c0981efa52b1f5f872359d9b47a0e8939004ea214c9aace8",
+  "id": 133507249548931
+ },
+ "t95a_beam": {
+  "hash": "07497165c8e8a84c07e8777748af79bfaac8914d5455d40e419390309fb3f6bb",
+  "id": 121930316909726
+ },
+ "t95a_core": {
+  "hash": "a010ae9856663c8c124d6bfc84d48fb9ec0a30b310d3e599017c81c601ce9b4f",
+  "id": 130530083035654
+ },
+ "t95a_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 118963341015094
+ },
+ "t95a_ground": {
+  "hash": "df709d923c215af6d675b5739109dd1cc4011343c5543815de7e5d73fa985f2b",
+  "id": 128475912399339
+ },
+ "t95a_mote": {
+  "hash": "d3b62ca5ae8fee72c0981efa52b1f5f872359d9b47a0e8939004ea214c9aace8",
+  "id": 117002375391374
+ },
+ "t95a_orbit": {
+  "hash": "d76496f865b38390da7600db451cda450c6f743b941590fd8e957c3f7d74b6e2",
+  "id": 78900441090646
+ },
+ "t95a_plate": {
+  "hash": "822d6ac05857c948fd4fd7f54485774e65e57aea2ea0e5a39bd685e0017bca2b",
+  "id": 88832423171748
+ },
+ "t95a_segring": {
+  "hash": "248ca27e4022a59564bd69fdc732220c3cfea9f59adc8d70944f08689b32b5fd",
+  "id": 134274038738981
+ },
+ "t95a_spark": {
+  "hash": "dcc3f01789837344c57015e2257da1589a7f7acee143cec3a74491e28b9ffaaa",
+  "id": 117414126284236
+ },
+ "t95a_wave": {
+  "hash": "0692a0386d1d0acdec7a5b52d21c618da4f991593aa9a52c366bb2fa68b3200b",
+  "id": 117811151379979
+ },
+ "t95a_well": {
+  "hash": "b6aeb724efe9b837b3a8f1130a9722c3c4b655ad57f2fac39b4cc73b04d375ab",
+  "id": 132037112978598
+ },
+ "t95b_band": {
+  "hash": "3ccdbfee1830b41be03aeb7eb19b2b2cd78308a71d156ac6786ca00bad42d22f",
+  "id": 71026026036228
+ },
+ "t95b_chip_cold": {
+  "hash": "e9e120cd8e6d4567ae5f8295c0e0254b3c02de3983b6c70eac975d1a9ac0365f",
+  "id": 107975363115897
+ },
+ "t95b_chip_gold": {
+  "hash": "d4d9f6b6683c36be8c4c39a1d260f8fe894b4b4cd7f523b706b821cace6a76b2",
+  "id": 132568734643171
+ },
+ "t95b_chip_hot": {
+  "hash": "b1c802aa07901e777fe14502bf2da9f1640be01d35bce4a6431bb75d89c7cf79",
+  "id": 133275313126126
+ },
+ "t95b_chip_warm": {
+  "hash": "c2759d0f1b93928e307956865ad357302f7543c01647e985282f45ddeb2be1cb",
+  "id": 99225330483157
+ },
+ "t95b_ember": {
+  "hash": "25bd15fa0a4a7c11ff7b3ca6e6afcd886db4e24f2d815b643338000627efc569",
+  "id": 93896294327783
+ },
+ "t95b_glow": {
+  "hash": "214314b1c2116917b31cacc5997391f0338a80dc8f2a86594dbae0f8255ed211",
+  "id": 120536270125208
+ },
+ "t95b_ground": {
+  "hash": "73f4ffff45769dcb985bf268dca51469c95cdafefae4a6da52a707be66a5c787",
+  "id": 131501567008785
+ },
+ "t95b_mote": {
+  "hash": "3a1c5fb7d78e91449351725e166b99d7330b0b653a12112eda9ef69170ef40fa",
+  "id": 134163685839440
+ },
+ "t95b_streak": {
+  "hash": "58a0a00827f830438bebd60b1f9a9f97526519d2d4acb26dc1224da9fa33794e",
+  "id": 79123835528634
+ },
+ "t95b_twist": {
+  "hash": "476972a8f68e48c6235095cf015e1bf92b00b2fe3449b55232bd842bff9cf916",
+  "id": 127129253698670
+ },
+ "t95b_whirl": {
+  "hash": "138d5372d7704b67ba8b6687bf6ae75acf56ea2418b6e5ed604fb1ded4724a22",
+  "id": 90718796663934
+ },
+ "t95c_cell": {
+  "hash": "29c06b281b7cbe267929bcfc1a39c7bff27b99a89c0f376e893fd8d6ba0edaa8",
+  "id": 139982115470502
+ },
+ "t95c_flame": {
+  "hash": "320380dba8096e305e05c0e93d27fc5743827b220efcac3c577786ff2d9bafd9",
+  "id": 127526524096731
+ },
+ "t95c_flash": {
+  "hash": "2efcb6e128f36ec9510d245ca426e246bd86c17741e2eee3fa9d61287cb85488",
+  "id": 82773093506986
+ },
+ "t95c_gauge": {
+  "hash": "ced3974c0cac5813e88f379962cfa9cd131ade2ceb9b24c3688f57bf826d2848",
+  "id": 85168152517424
+ },
+ "t95c_glow": {
+  "hash": "efc350daeb9b4bd89fb1bf03831e702abf8f78a68dfff9f6c9d13dc8a62309dc",
+  "id": 103765016454479
+ },
+ "t95c_ground": {
+  "hash": "35bf684d87ab5661f7bcb494663d6fb721810a5ac0c3ad6c30a719595d2a67bf",
+  "id": 129598431416673
+ },
+ "t95c_mote": {
+  "hash": "0230cc12cd96ff2c3e167f6128fc14f4da603595386c34b69591b0b6298c323b",
+  "id": 133935206940053
+ },
+ "t95c_needle": {
+  "hash": "44e29849917db650303b1fe0c1ced325294a2854428e09c3fc135c3a9d538ae6",
+  "id": 136207275458209
+ },
+ "t95c_seal": {
+  "hash": "fdaea9cd1fb43413bafa22c898c107ae99fc8019e71f87829d4e966f1f4e8e85",
+  "id": 109557003497963
+ },
+ "t95c_spoke": {
+  "hash": "05f2a44c73600fede0f2da5eca1310cee5699813fabbff86717da36bd73e87e8",
+  "id": 88223966482755
+ },
+ "t95c_wheel": {
+  "hash": "60b669aae9c30142ed48b3d061bfc6b99e98b6c753dabf03efb9f7d09c57a1ce",
+  "id": 99892931682613
+ },
+ "t95d_cell": {
+  "hash": "45fe21339c0a6240d828ddadfad4c13f8bfe76cd1a6aa2e8c5743b409cb9290b",
+  "id": 74489265913844
+ },
+ "t95d_glow": {
+  "hash": "80a80cc0003c28497c60b9768addc7103df7675cd50d68dd6c97271d5606c6b4",
+  "id": 80601535692180
+ },
+ "t95d_ground": {
+  "hash": "7e70c2f7db3c65386a45e630cd487fcd445b89a637c18df332cd7642406fea87",
+  "id": 117563392796795
+ },
+ "t95d_halo": {
+  "hash": "03eec53061324c815a50863731ed85643aadc0a2d0cdcac1080dbee460b7361a",
+  "id": 97736567240443
+ },
+ "t95d_mandala": {
+  "hash": "93c07ed1f9edc34b556d1abe061464bd10a5d7b4232d5442b608c86e15062110",
+  "id": 85468987797508
+ },
+ "t95d_mote": {
+  "hash": "65af5db42b3241e243bac743ac322dc3b3422140e2a8c1307082fd034f79189d",
+  "id": 122583817494429
+ },
+ "t95d_pillar": {
+  "hash": "3c18b68f7ec8daffc235e02a36d7b94f956e12af6d909f7f748a9bdc1cc6b7f3",
+  "id": 112026766808193
+ },
+ "t95d_ring": {
+  "hash": "572de42929404d1d9116b1be5dd3932176e65b44bb5f9f5bc523bd67d5bee9ed",
+  "id": 106764393122619
+ },
+ "t95d_shaft": {
+  "hash": "c11e8f17b43aa22942b2ecb7f1d95e31f5c6b815bcd88f93aa8d3ada8ed0c1bc",
+  "id": 93609888858968
+ },
+ "t95d_sunburst": {
+  "hash": "e5b17679102adc83b246e13ae28762447b3c1ff26484fc1508395c05b9f98451",
+  "id": 96644397799750
+ },
+ "t95e_comet": {
+  "hash": "a111dc13f36c5e47de828ef57ede608af5b0e83257213868c751b5e229709c4c",
+  "id": 75170973417594
+ },
+ "t95e_glow": {
+  "hash": "3cc71a32ee41d56c8f3a4ec06ec4069fec570180b2ecb64c6dcc138f1a15ddc3",
+  "id": 85279591886461
+ },
+ "t95e_glyph_5": {
+  "hash": "ba45bc8b44a7b12341e10f8c5699e7ad0e5938302397a1a17e45952cf5051677",
+  "id": 76458962904460
+ },
+ "t95e_glyph_9": {
+  "hash": "726e01d9866f3adadc0bdec0eb6b3ddd01dd5f31d5c92e3dab860cca3cad3ec2",
+  "id": 123980152816553
+ },
+ "t95e_glyph_h": {
+  "hash": "befb01ef43365d2aa98829dc38b0ced59a0c31807635b7ce9668d0339fb0a29e",
+  "id": 103173702872447
+ },
+ "t95e_glyph_i": {
+  "hash": "10433da7496902e0df8a34c510f92ed65aeca1c6b23e5de36f65b5694c973e94",
+  "id": 96043094982361
+ },
+ "t95e_glyph_t": {
+  "hash": "d485acccb12a49d2cff6c957f735478c77dedf670899b38703acbc4927a2e5ba",
+  "id": 88135476630017
+ },
+ "t95e_heart": {
+  "hash": "2ceed8a157565d9a0217c6f43290166b3c7a37f0190823bceded28969db1626d",
+  "id": 98253537046137
+ },
+ "t95e_mote": {
+  "hash": "c9de90c0e1e80d45c7baea24c052488917c218b538d299fd6bbc0518ee3f03e8",
+  "id": 131897676046303
+ },
+ "t95e_seal": {
+  "hash": "fea9aa73f500302554e5dad48a83b76093fa31cb2d698dbda1243ac3d0f797fd",
+  "id": 98810239824956
+ },
+ "t95e_tile_5": {
+  "hash": "2f02a795e18b46f020f9626b459b4a19d0b3c3c46bb0b66fcf0cb608d1ea3839",
+  "id": 117924065093553
+ },
+ "t95e_tile_9": {
+  "hash": "b1ab78a01859b5990f9391b5fc110581e987c42071367f704f4a18b8ecf0f56f",
+  "id": 87936118842596
+ },
+ "t95e_tile_h": {
+  "hash": "cbba6492db9b4487b049a2a38dc2259c37690c1a3a5dc9b851b3ae89951811f3",
+  "id": 75117052839293
+ },
+ "t95e_tile_i": {
+  "hash": "8d7077cbea93b398940e973adce1a5cbb5bfdfbd9fbb4acea949b98916f42f19",
+  "id": 107196597397115
+ },
+ "t95e_tile_t": {
+  "hash": "d5e69f56b0f66cd70d704c0b06e93b8956881164393c48071165a833c6733176",
+  "id": 76589083258030
+ },
+ "t95e_trail": {
+  "hash": "c4ed02d35c18ca73d0eb4a6a5903cf028151205487a3581366c1cded2c3be5a3",
+  "id": 80525949493827
  }
 }

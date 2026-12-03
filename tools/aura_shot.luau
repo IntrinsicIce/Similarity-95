@@ -1,0 +1,213 @@
+-- Previews auras without Studio: builds each design on a mannequin with the
+-- real client code (src/client/Auras) at a moment of its cycle (or of its
+-- flare), then dumps the solid layers (parts, unlit faces, sprites, beams,
+-- lights) for tools/scene/shoot.js. Particles aren't drawn. An estimate, not
+-- Roblox.
+--   lune run tools/aura_shot build/aurashots [id] [seconds] [flare]
+--   cp build/tex/*.png build/aurashots/tex/ && node tools/scene/shoot.js build/aurashots
+local fs = require("@lune/fs")
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
+local H = require("../tests/harness")
+local M = require("../tests/mock_client")
+
+local out = process.args[1] or "build/aurashots"
+local only = process.args[2] or "the_95"
+local at = tonumber(process.args[3]) or 4.1
+local flare = process.args[4] == "flare"
+fs.writeDir(out)
+fs.writeDir(out .. "/tex")
+
+local env = M.environment(H.node("src/shared"), function()
+	return { ok = true }
+end)
+H.setGlobals(env)
+local Auras = H.load("src/client/Auras")
+local clock = 0
+Auras.clock = function()
+	return clock
+end
+local V3, CF = roblox.Vector3, roblox.CFrame
+
+local texName = {}
+for k, v in H.shared("TexIds") do
+	texName["rbxassetid://" .. v] = k
+end
+local function safe(inst, key)
+	local ok, v = pcall(function()
+		return inst[key]
+	end)
+	return if ok then v else nil
+end
+
+-- A blocky mannequin (R15 names) standing on a plinth at `x`.
+local function mannequin(x: number)
+	local m = roblox.Instance.new("Model")
+	m.Name = "Mannequin"
+	local function p(name, size, pos, col)
+		local part = roblox.Instance.new("Part")
+		part.Name = name
+		part.Size = size
+		part.CFrame = CF.new(x, 0, 0) * CF.new(pos)
+		part.Color = col or roblox.Color3.fromRGB(225, 225, 232)
+		part.Anchored = true
+		part.Parent = m
+		return part
+	end
+	local root = p("HumanoidRootPart", V3.new(2, 2, 1), V3.new(0, 3.1, 0))
+	root.Transparency = 1
+	p("LowerTorso", V3.new(2, 0.6, 1), V3.new(0, 2.4, 0))
+	p("UpperTorso", V3.new(2, 1.6, 1), V3.new(0, 3.5, 0))
+	p("Head", V3.new(1.2, 1.2, 1.2), V3.new(0, 4.9, 0))
+	p("LeftUpperArm", V3.new(1, 2, 1), V3.new(-1.5, 3.4, 0))
+	p("RightUpperArm", V3.new(1, 2, 1), V3.new(1.5, 3.4, 0))
+	p("LeftUpperLeg", V3.new(1, 2, 1), V3.new(-0.5, 1.1, 0))
+	p("RightUpperLeg", V3.new(1, 2, 1), V3.new(0.5, 1.1, 0))
+	p("Plinth", V3.new(6, 0.4, 6), V3.new(0, -0.2, 0), roblox.Color3.fromRGB(123, 77, 255))
+	local hum = roblox.Instance.new("Humanoid")
+	hum.HipHeight = 2.1
+	hum.Parent = m
+	m.PrimaryPart = root
+	m.Parent = M.unwrap(M.world)
+	return m
+end
+
+local parts, sprites, beams, lights = {}, {}, {}, {}
+local function dumpPart(p)
+	local tr = safe(p, "Transparency") or 0
+	local decals = {}
+	for _, g in p:GetChildren() do
+		if g:IsA("SurfaceGui") then
+			-- an unlit image face: drawn as a decal (only its first image)
+			local img = g:FindFirstChildOfClass("ImageLabel")
+			local full = img and img.Size.X.Scale >= 0.99 and img.Size.Y.Scale >= 0.99
+			if full and texName[img.Image] and (safe(img, "ImageTransparency") or 0) < 0.98 then
+				local c = img.ImageColor3
+				table.insert(decals, { texture = texName[img.Image], face = g.Face.Name, color = { c.R, c.G, c.B } })
+			end
+		elseif g:IsA("PointLight") and g.Enabled then
+			local c = g.Color
+			local pos = p.CFrame.Position
+			table.insert(
+				lights,
+				{ pos = { pos.X, pos.Y, pos.Z }, color = { c.R, c.G, c.B }, range = g.Range, brightness = g.Brightness }
+			)
+		elseif g:IsA("BillboardGui") and g.Enabled then
+			local img = g:FindFirstChildOfClass("ImageLabel")
+			if img and texName[img.Image] then
+				local c = img.ImageColor3
+				local pos = p.CFrame.Position
+				table.insert(sprites, {
+					texture = texName[img.Image],
+					pos = { pos.X, pos.Y, pos.Z },
+					size = math.max(g.Size.X.Scale, g.Size.Y.Scale),
+					color = { c.R, c.G, c.B },
+					transparency = img.ImageTransparency,
+					brightness = 1.4,
+					rotation = 0,
+				})
+			end
+		end
+	end
+	if tr < 1 or #decals > 0 then
+		local col = safe(p, "Color") or roblox.Color3.new(1, 1, 1)
+		table.insert(parts, {
+			size = { p.Size.X, p.Size.Y, p.Size.Z },
+			cf = { p.CFrame:GetComponents() },
+			color = { col.R, col.G, col.B },
+			material = "SmoothPlastic",
+			shape = "Block",
+			transparency = tr,
+			reflectance = 0,
+			decals = decals,
+		})
+	end
+	for _, b in p:GetDescendants() do
+		if b:IsA("Beam") and b.Enabled and texName[b.Texture] then
+			local a0 = b.Attachment0.Parent.CFrame.Position
+			local a1 = b.Attachment1.Parent.CFrame.Position
+			local c = b.Color.Keypoints[1].Value
+			local cEnd = b.Color.Keypoints[#b.Color.Keypoints].Value
+			table.insert(beams, {
+				texture = texName[b.Texture],
+				p0 = { a0.X, a0.Y, a0.Z },
+				p1 = { a1.X, a1.Y, a1.Z },
+				w0 = b.Width0,
+				w1 = b.Width1,
+				c0 = { c.R, c.G, c.B },
+				c1 = { cEnd.R, cEnd.G, cEnd.B },
+				t0 = b.Transparency.Keypoints[1].Value,
+				t1 = b.Transparency.Keypoints[#b.Transparency.Keypoints].Value,
+				brightness = b.Brightness,
+				glow = b.LightEmission > 0.5,
+			})
+		end
+	end
+end
+
+local function writeScene(name, title, eye, look)
+	fs.writeFile(
+		out .. "/" .. name .. ".json",
+		serde.encode("json", {
+			name = name,
+			title = title,
+			parts = parts,
+			lights = lights,
+			sprites = sprites,
+			beams = beams,
+			camera = { eye = { eye.X, eye.Y, eye.Z }, look = { look.X, look.Y, look.Z }, fov = 50 },
+			light = {
+				clock = 15,
+				brightness = 1.6,
+				ambient = { 0.6, 0.55, 0.6 },
+				haze = { 0.75, 0.8, 0.95 },
+				density = 0,
+			},
+		})
+	)
+	print("wrote " .. name)
+end
+
+local versions = Auras.Variants[only] or { "" }
+local rigs = {}
+for i, v in versions do
+	local m = mannequin((i - (#versions + 1) / 2) * 16)
+	local rig = Auras.build(m, only, if v ~= "" then v else nil)
+	assert(rig, "no design for " .. only .. "/" .. v .. ": " .. tostring(Auras.lastError))
+	table.insert(rigs, { m = m, rig = rig, v = v })
+end
+-- step to the moment (and play the flare a little before it, if asked)
+local dt = 1 / 30
+local flareAt = at - 0.7
+local flared = false
+while clock < at do
+	clock += dt
+	if flare and not flared and clock >= flareAt then
+		flared = true
+		for _, r in rigs do
+			Auras.flare(r.m)
+		end
+	end
+	Auras.update(dt)
+end
+assert(Auras.lastError == nil, tostring(Auras.lastError))
+
+for _, d in M.unwrap(M.world):GetDescendants() do
+	if d:IsA("BasePart") then
+		dumpPart(d)
+	end
+end
+local tag = if flare then "_flare" else ""
+local mid = V3.new(0, 4, 0)
+writeScene(only .. "_row" .. tag, "All versions", V3.new(0, 9, -52), mid)
+for i, r in rigs do
+	local x = (i - (#versions + 1) / 2) * 16
+	writeScene(
+		only .. "_" .. r.v .. tag,
+		(Auras.VariantNames[only .. "/" .. r.v] or r.v),
+		V3.new(x + 4, 5.5, -13),
+		V3.new(x, 3.6, 0)
+	)
+	writeScene(only .. "_" .. r.v .. "_back" .. tag, "from behind", V3.new(x - 4, 5.5, 13), V3.new(x, 3.6, 0))
+end

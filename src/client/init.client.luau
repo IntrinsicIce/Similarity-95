@@ -14,6 +14,7 @@ local Kit = require(script:WaitForChild("Kit"))
 local Collection = require(script:WaitForChild("Collection"))
 local QuestBoard = require(script:WaitForChild("QuestBoard"))
 local BookBoard = require(script:WaitForChild("BookBoard"))
+local Auras = require(script:WaitForChild("Auras"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config") :: any)
 
@@ -80,8 +81,31 @@ task.spawn(function()
 	local atrium = workspace:WaitForChild("Atrium", 30)
 	if atrium then
 		WorldArt.lobby(atrium)
+		-- the aura stands (the versions for the owner's pick)
+		local stands = atrium:FindFirstChild("AuraStands")
+		if stands then
+			for _, m in stands:GetChildren() do
+				if m:IsA("Model") and m:GetAttribute("Aura") then
+					Auras.watch(m)
+				end
+			end
+		end
 	end
 end)
+
+-- Everyone's aura (the server sets the character's Aura attribute).
+local function watchPlayer(p: Player)
+	if p.Character then
+		Auras.watch(p.Character)
+	end
+	p.CharacterAdded:Connect(function(c)
+		Auras.watch(c)
+	end)
+end
+for _, p in Players:GetPlayers() do
+	watchPlayer(p)
+end
+Players.PlayerAdded:Connect(watchPlayer)
 
 Hud.on(function(e, d)
 	if e == "openCollection" then
@@ -207,6 +231,7 @@ local timerTick = 0
 RunService.RenderStepped:Connect(function(dt)
 	CoreFx.step(dt)
 	Payoffs.step(dt)
+	Auras.update(dt)
 	-- the clue phase's bed swells as its timer runs low
 	local st = Hud.state()
 	if st.phase == "clue" and st.timer then

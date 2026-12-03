@@ -87,7 +87,7 @@ function WorldArt.lobby(root: Instance)
 		elseif d:IsA("BasePart") and d:GetAttribute("Kiosk") then
 			local bb = Instance.new("BillboardGui")
 			bb.Size = UDim2.new(0, 220, 0, 50)
-			bb.StudsOffset = Vector3.new(0, 11.5, 0)
+			bb.StudsOffset = Vector3.new(0, (d:GetAttribute("SignHeight") or 11.5) :: number, 0)
 			bb.MaxDistance = 90
 			bb.Adornee = d
 			bb.Parent = d

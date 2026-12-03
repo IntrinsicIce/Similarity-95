@@ -38,6 +38,7 @@ H.alias("src/client/init.client/Kit", "src/client/Kit")
 H.alias("src/client/init.client/Collection", "src/client/Collection")
 H.alias("src/client/init.client/QuestBoard", "src/client/QuestBoard")
 H.alias("src/client/init.client/BookBoard", "src/client/BookBoard")
+H.alias("src/client/init.client/Auras", "src/client/Auras")
 
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
