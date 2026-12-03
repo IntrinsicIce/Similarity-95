@@ -13,7 +13,7 @@ local H = require("../tests/harness")
 local M = require("../tests/mock_client")
 
 local out = process.args[1] or "build/aurashots"
-local only = process.args[2] or "the_95"
+local only = process.args[2] or "the_95,core_crown"
 local at = tonumber(process.args[3]) or 4.1
 local flare = process.args[4] == "flare"
 fs.writeDir(out)
@@ -169,13 +169,25 @@ local function writeScene(name, title, eye, look)
 	print("wrote " .. name)
 end
 
-local versions = Auras.Variants[only] or { "" }
+-- `only` is an aura id or a comma list ("the_95,core_crown"); an aura with
+-- versions (Auras.Variants) shows each version side by side.
+local list = {}
+for id in string.gmatch(only, "[^,]+") do
+	local versions = Auras.Variants[id]
+	if versions then
+		for _, v in versions do
+			table.insert(list, { id = id, v = v, name = Auras.VariantNames[id .. "/" .. v] or (id .. " " .. v) })
+		end
+	else
+		table.insert(list, { id = id, v = nil, name = id })
+	end
+end
 local rigs = {}
-for i, v in versions do
-	local m = mannequin((i - (#versions + 1) / 2) * 16)
-	local rig = Auras.build(m, only, if v ~= "" then v else nil)
-	assert(rig, "no design for " .. only .. "/" .. v .. ": " .. tostring(Auras.lastError))
-	table.insert(rigs, { m = m, rig = rig, v = v })
+for i, e in list do
+	local m = mannequin((i - (#list + 1) / 2) * 16)
+	local rig = Auras.build(m, e.id, e.v)
+	assert(rig, "no design for " .. e.id .. ": " .. tostring(Auras.lastError))
+	table.insert(rigs, { m = m, rig = rig, e = e })
 end
 -- step to the moment (and play the flare a little before it, if asked)
 local dt = 1 / 30
@@ -200,14 +212,10 @@ for _, d in M.unwrap(M.world):GetDescendants() do
 end
 local tag = if flare then "_flare" else ""
 local mid = V3.new(0, 4, 0)
-writeScene(only .. "_row" .. tag, "All versions", V3.new(0, 9, -52), mid)
+writeScene("row" .. tag, "All", V3.new(0, 9, -12 - 10 * #list), mid)
 for i, r in rigs do
-	local x = (i - (#versions + 1) / 2) * 16
-	writeScene(
-		only .. "_" .. r.v .. tag,
-		(Auras.VariantNames[only .. "/" .. r.v] or r.v),
-		V3.new(x + 4, 5.5, -13),
-		V3.new(x, 3.6, 0)
-	)
-	writeScene(only .. "_" .. r.v .. "_back" .. tag, "from behind", V3.new(x - 4, 5.5, 13), V3.new(x, 3.6, 0))
+	local x = (i - (#list + 1) / 2) * 16
+	local key = r.e.id .. (if r.e.v then "_" .. r.e.v else "")
+	writeScene(key .. tag, r.e.name, V3.new(x + 4, 5.5, -13), V3.new(x, 3.6, 0))
+	writeScene(key .. "_back" .. tag, "from behind", V3.new(x - 4, 5.5, 13), V3.new(x, 3.6, 0))
 end

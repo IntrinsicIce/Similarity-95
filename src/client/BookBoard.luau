@@ -54,9 +54,20 @@ local function build()
 		Position = UDim2.new(0.5, 0, 0.5, 0),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		ZIndex = 2,
+		Active = true, -- (clicks on the board stay on the board)
 		Parent = root,
 	})
-	Kit.new("UIScale", { Name = "Fit" }).Parent = panel
+	Kit.new("UIScale", { Name = "Fit" }).Parent = panel; -- a click on the dark backdrop closes the board
+	(root :: TextButton).Activated:Connect(function()
+		BookBoard.close()
+	end)
+	-- re-fit whenever the window changes size
+	local cam = workspace.CurrentCamera
+	if cam then
+		cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+			BookBoard.layout(cam.ViewportSize.X, cam.ViewportSize.Y)
+		end)
+	end
 end
 
 -- Stamps on one page, its size, and the stamped words (sorted).
@@ -444,8 +455,13 @@ function BookBoard.close()
 end
 
 function BookBoard.layout(w: number, h: number)
+	-- (during start-up Roblox can report a screen a few pixels wide: a board
+	-- sized from that shrank to nothing while its backdrop caught every click)
+	if w < 320 or h < 240 then
+		return
+	end
 	if panel then
-		local s = math.min(math.clamp(math.min(w / 1280, h / 720), 0.5, 1.25) * 1.1, (w - 20) / W, (h - 20) / H, 1.25)
+		local s = math.clamp(math.min(math.min(w / 1280, h / 720) * 1.1, (w - 20) / W, (h - 20) / H), 0.45, 1.25)
 		local fit = (panel :: Frame):FindFirstChild("Fit") :: UIScale
 		fit.Scale = s
 	end

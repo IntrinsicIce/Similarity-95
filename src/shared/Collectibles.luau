@@ -203,11 +203,11 @@ aura(
 	"time stops: the gears freeze and ring out"
 )
 aura(
-	"choir_of_light",
-	"Choir of Light",
+	"core_crown",
+	"Core Crown",
 	"Divine",
-	"wings of light ribbons and a shining halo",
-	"a pillar of light and a chorus swell"
+	"a golden Core floats over your head in spinning rings of light",
+	"the rings close in and the Core fires a beam into the sky"
 )
 aura(
 	"supernova",
@@ -220,8 +220,8 @@ aura(
 	"the_95",
 	"The 95",
 	"Sovereign",
-	"a giant golden Core turns above you, words orbiting its rings",
-	"the Core fires a 95% beam into the sky"
+	"a shaft of light falls on you; rings of colour climb it under a filling halo",
+	"the halo fills, the light floods wide and every ring blasts out"
 )
 
 -- Podium skins (12).

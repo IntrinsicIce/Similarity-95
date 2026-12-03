@@ -84,6 +84,23 @@ function WorldArt.lobby(root: Instance)
 				Parent = g,
 			})
 			signs[d:GetAttribute("Pad") :: number] = { top = top, sub = sub }
+		elseif d:IsA("BasePart") and d:GetAttribute("StandSign") then
+			-- an aura stand's name, printed on its sign board's face (unlit)
+			local g = Instance.new("SurfaceGui")
+			g.Face = Enum.NormalId.Front
+			g.LightInfluence = 0
+			g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			g.PixelsPerStud = 40
+			g.Parent = d
+			Kit.label({
+				Size = UDim2.new(1, -16, 1, -10),
+				Position = UDim2.new(0.5, 0, 0.5, 0),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Text = d:GetAttribute("StandSign") :: string,
+				TextColor3 = U.gold,
+				MaxText = 100,
+				Parent = g,
+			})
 		elseif d:IsA("BasePart") and d:GetAttribute("Kiosk") then
 			local bb = Instance.new("BillboardGui")
 			bb.Size = UDim2.new(0, 220, 0, 50)

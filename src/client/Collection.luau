@@ -99,9 +99,12 @@ function Collection.layout(w: number, h: number)
 	if not root then
 		return
 	end
+	if w < 320 or h < 240 then
+		return -- (a start-up size of a few pixels: keep the last fit)
+	end
 	local stage = (root :: Frame):FindFirstChild("Stage") :: Frame
 	local fit = stage:FindFirstChild("Fit") :: UIScale
-	fit.Scale = math.min(w / 1280, h / 720)
+	fit.Scale = math.clamp(math.min(w / 1280, h / 720), 0.45, 1.5)
 end
 
 local function stageOf(): Frame

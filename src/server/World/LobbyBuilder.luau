@@ -255,9 +255,9 @@ function LobbyBuilder.build(parent: Instance): Lobby
 		kiosks[k.name] = base
 	end
 
-	-- The aura versions for the owner's pick (handoff 1.1): five labelled
-	-- stands near the CRATES kiosk, each a mannequin wearing one version.
-	local stands = LobbyBuilder.auraStands(model, "the_95", { "A", "B", "C", "D", "E" })
+	-- The aura gallery: labelled stands near the CRATES kiosk, each a
+	-- mannequin wearing one aura (more join as each aura is built).
+	local stands = LobbyBuilder.auraStands(model, LobbyBuilder.Gallery)
 
 	-- Topiary trees in white pots round the edge (not in front of the hall).
 	for i = 0, 27 do
@@ -346,12 +346,10 @@ end
 
 LobbyBuilder.StandRadius = 54
 LobbyBuilder.StandAngles = { 284, 298, 312, 326, 340 } -- (13 studs apart: the auras' grounds are wide)
-LobbyBuilder.StandLetters = {
-	A = "CORE CROWN",
-	B = "HEAT RISING",
-	C = "LOCK-IN WHEEL",
-	D = "LIGHT PILLAR",
-	E = "WORD COMETS",
+-- The gallery: { aura id, sign } in stand order (the best in the middle).
+LobbyBuilder.Gallery = {
+	{ "core_crown", "CORE CROWN · DIVINE" },
+	{ "the_95", "THE 95 · SOVEREIGN" },
 }
 
 -- A mannequin: a real R15 rig where Roblox can build one (Studio and live),
@@ -408,13 +406,15 @@ end
 -- Stands in an arc facing the sculpture, each a low plinth you can step onto,
 -- a mannequin wearing one version (attributes Aura / AuraVariant, which the
 -- client's Auras reads) and a sign above saying which letter it is.
-function LobbyBuilder.auraStands(parent: Instance, auraId: string, versions: { string }): { Model }
+function LobbyBuilder.auraStands(parent: Instance, gallery: { { string } }): { Model }
 	local folder = Instance.new("Folder")
 	folder.Name = "AuraStands"
 	folder.Parent = parent
 	local out = {}
-	for i, v in versions do
-		local angle = LobbyBuilder.StandAngles[i]
+	-- spread them over the arc, keeping the CRATES kiosk's own line (312) clear
+	local slots = if #gallery == 2 then { 298, 326 } else LobbyBuilder.StandAngles
+	for i, entry in gallery do
+		local angle = slots[i] or (LobbyBuilder.StandAngles[1] - (i - #slots) * 14)
 		local cf = facing(polar(angle, LobbyBuilder.StandRadius, 0), Vector3.zero)
 		local plinth = Meshes.round(Vector3.new(6, 0.6, 6), true)
 		plinth.Name = "StandPlinth"
@@ -422,21 +422,18 @@ function LobbyBuilder.auraStands(parent: Instance, auraId: string, versions: { s
 		plinth.CFrame = cf * CFrame.new(0, 0.3, 0)
 		plinth.Parent = folder
 		local m = LobbyBuilder.mannequin(folder, cf * CFrame.new(0, 0.6, 0))
-		m:SetAttribute("Aura", auraId)
-		m:SetAttribute("AuraVariant", v)
+		m:SetAttribute("Aura", entry[1])
 		m:SetAttribute("AuraStand", true)
-		-- the sign: drawn by the client (WorldArt) from its Label; not solid
-		local sign = part(folder, {
-			Name = "StandSign",
-			Size = Vector3.new(5, 1.4, 0.3),
-			CFrame = cf * CFrame.new(0, 0.9, -3.4),
-			Transparency = 1,
-			CanCollide = false,
-			CanQuery = false,
-		})
-		sign:SetAttribute("Kiosk", "AuraStand" .. v)
-		sign:SetAttribute("Label", v .. ": " .. (LobbyBuilder.StandLetters[v] or ""))
-		sign:SetAttribute("SignHeight", 0.4)
+		-- the sign: a small board leaning at the plinth's front edge, its name
+		-- printed on its face by the client (WorldArt, from StandSign); not solid
+		local sign = Meshes.round(Vector3.new(5.6, 1.3, 0.25), true)
+		sign.Name = "StandSign"
+		sign.Color = Color3.fromRGB(42, 15, 92)
+		sign.CFrame = cf * CFrame.new(0, 0.95, -3.25) * CFrame.Angles(math.rad(-18), 0, 0)
+		sign.CanCollide = false
+		sign.CanQuery = false
+		sign.Parent = folder
+		sign:SetAttribute("StandSign", entry[2])
 		table.insert(out, m)
 	end
 	return out

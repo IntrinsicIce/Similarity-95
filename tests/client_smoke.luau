@@ -620,6 +620,15 @@ H.test("gifts and quests: the badge, the board opens itself once for a gift, cla
 	H.truthy(not find("QuestsBtn"):FindFirstChild("Badge").Visible, "the badge stayed with nothing to claim")
 	click(find("QuestsBtn"))
 	H.truthy(qg.Quests.Visible, "QUESTS didn't open the board")
+	-- the owner's bug: start-up reported a tiny screen, the board shrank to
+	-- nothing and its backdrop caught every click. A tiny size is ignored, the
+	-- board never shrinks below half, and the backdrop closes it.
+	QuestBoard.layout(1280, 720)
+	QuestBoard.layout(1, 1)
+	H.truthy(qg.Quests.Board.Fit.Scale >= 0.45, "a tiny start-up screen shrank the board to nothing")
+	click(qg.Quests)
+	H.truthy(not qg.Quests.Visible, "clicking the backdrop didn't close the board")
+	click(find("QuestsBtn"))
 	click(qg:FindFirstChild("CloseQuests", true))
 end)
 
@@ -668,6 +677,11 @@ H.test("the Word Book: pages with stamps out of their size, your words, titles t
 		local k = board.Fit.Scale
 		H.truthy(board.Size.X.Offset * k <= sz[1] and board.Size.Y.Offset * k <= sz[2], "the book leaves the screen")
 	end
+	BookBoard.layout(1, 1)
+	H.truthy(bg.Book.Board.Fit.Scale >= 0.45, "a tiny start-up screen shrank the book to nothing")
+	click(bg.Book)
+	H.truthy(not bg.Book.Visible, "clicking the backdrop didn't close the book")
+	click(find("BookBtn"))
 	click(bg:FindFirstChild("CloseBook", true))
 	H.truthy(not bg.Book.Visible, "the book didn't close")
 end)

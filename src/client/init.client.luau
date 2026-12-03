@@ -62,7 +62,17 @@ local function onData(view: any)
 	-- a gift waiting opens the board by itself, once, in the lobby
 	if not QuestBoard.autoOpened and QuestBoard.giftWaiting() and Hud.state().phase == "lobby" then
 		QuestBoard.autoOpened = true
-		QuestBoard.open()
+		task.spawn(function()
+			-- wait for the window to settle (start-up can report a tiny screen)
+			local cam = workspace.CurrentCamera
+			local waited = 0
+			while cam and cam.ViewportSize.X < 320 and waited < 10 do
+				waited += task.wait(0.2)
+			end
+			if Hud.state().phase == "lobby" then
+				QuestBoard.open()
+			end
+		end)
 	end
 end
 task.spawn(function()
