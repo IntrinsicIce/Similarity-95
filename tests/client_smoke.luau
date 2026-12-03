@@ -489,23 +489,74 @@ H.test("the Core: rings spin, a clue spins it up, then the score lands", functio
 		end
 	end
 	H.eq(lit, math.floor(91.2 / 100 * ChamberBuilder.CoreSegments + 0.5))
-	H.truthy(c.model:FindFirstChild("CoreBeam") == nil, "a beam fired under 95%")
+	H.truthy(c.model:FindFirstChild("CoreFlare", true) == nil, "a flare fired under 95%")
+	-- the energy layers (graphics standard): pool and well, shell, pull-in,
+	-- column, orbs, all from the Core's own sheets
+	local energy = c.model:FindFirstChild("CoreEnergy")
+	H.truthy(energy, "no energy layers on the Core")
+	for _, name in { "CorePool", "CoreWell", "Shell", "Column", "Orb1", "Orb2", "Orb3" } do
+		H.truthy(energy:FindFirstChild(name, true), "the Core has no " .. name)
+	end
+	local pool = energy:FindFirstChild("CorePool") :: any
+	local well = energy:FindFirstChild("CoreWell") :: any
+	H.truthy(pool.Size.X > well.Size.X and well.Size.X >= 11, "the grounds are too small")
+	H.truthy(pool.Size.X <= H.shared("Config").Chamber.DaisRadius * 2, "the pool hangs off the dais")
+	local TexIds = H.shared("TexIds")
+	local own = {}
+	for name, id in TexIds do
+		own["rbxassetid://" .. tostring(id)] = string.sub(name, 1, #CoreFx.Prefix) == CoreFx.Prefix
+	end
+	local function checkOwn(root: Instance)
+		for _, d in root:GetDescendants() do
+			local tex = if d:IsA("ParticleEmitter")
+					or d:IsA("Beam")
+					or d:IsA("Trail")
+				then d.Texture
+				elseif d:IsA("ImageLabel") then d.Image
+				else nil
+			if tex and tex ~= "" then
+				H.truthy(own[tex] == true, d:GetFullName() .. " uses a texture that isn't the Core's own")
+			end
+		end
+	end
+	checkOwn(energy)
+	-- a spin-up drags light in harder
+	local pull = energy:FindFirstChild("Pull", true) :: any
+	local idleRate = pull.Rate
 	-- the segments stay on their ring as it turns
 	local seg = c.coreLights[2][5]
 	local want = c.coreRings[2].CFrame * seg:GetAttribute("RingLocal")
 	H.truthy((seg.CFrame.Position - want.Position).Magnitude < 1e-3, "a light segment left its ring")
-	-- 95%: the gem goes gold, a beam and a shockwave, then they clear away
+	-- 95%: the gem goes gold, then the staged flare plays and clears away
 	CoreFx.clue(96.4)
-	CoreFx.step(CoreFx.SpinUp + 0.01)
-	H.truthy(c.model:FindFirstChild("CoreBeam") and c.model:FindFirstChild("CoreWave"), "no 95% burst")
+	CoreFx.step(CoreFx.SpinUp * 0.6)
+	H.truthy(pull.Rate > idleRate * 2, "a spin-up doesn't drag light in")
+	CoreFx.step(CoreFx.SpinUp * 0.4 + 0.01)
+	local flare = c.model:FindFirstChild("CoreFlare", true)
+	H.truthy(flare, "no 95% flare")
+	for _, name in { "Close", "Flash", "Shaft", "Shock", "SparkRain" } do
+		H.truthy(flare:FindFirstChild(name, true), "the flare has no " .. name)
+	end
+	checkOwn(flare)
+	-- the phases: the ring closes, then the shockwave spreads past the dais
+	local close = flare:FindFirstChild("Close") :: any
+	local closeStart = close.Size.X
+	local shock = flare:FindFirstChild("Shock") :: any
+	for _ = 1, 50 do
+		CoreFx.step(1 / 60)
+	end
+	H.truthy(close.Size.X < closeStart * 0.5, "the ring doesn't close in")
+	for _ = 1, 40 do
+		CoreFx.step(1 / 60)
+	end
+	H.truthy(shock.Size.X > 30, "the shockwave doesn't spread")
 	H.eq(c.gem.Color, CoreFx.Colors.gold)
 	H.eq(CoreFx.ringsReached(96.4), 4)
 	H.eq(CoreFx.ringsReached(30), 2)
-	for _ = 1, 150 do
+	for _ = 1, 120 do
 		CoreFx.step(1 / 60)
 	end
-	H.truthy(c.model:FindFirstChild("CoreBeam") == nil, "the beam never cleared")
-	H.truthy(c.model:FindFirstChild("CoreWave") == nil, "the shockwave never cleared")
+	H.truthy(c.model:FindFirstChild("CoreFlare", true) == nil, "the flare never cleared")
 	H.eq(CoreFx.lastError, nil)
 	CoreFx.reset()
 	for _ = 1, 60 do

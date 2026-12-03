@@ -5,6 +5,10 @@
 -- Roblox.
 --   lune run tools/aura_shot build/aurashots [id] [seconds] [flare]
 --   cp build/tex/*.png build/aurashots/tex/ && node tools/scene/shoot.js build/aurashots
+-- The Core's energy and its 95% flare (src/client/CoreFx) on a real chamber,
+-- `seconds` after a 95% score lands (no flare before 0, so try -1 for the
+-- steady layers during a spin-up and 0.4 / 1 / 1.6 for the flare's phases):
+--   lune run tools/aura_shot build/coreshots core 1
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
@@ -167,6 +171,49 @@ local function writeScene(name, title, eye, look)
 		})
 	)
 	print("wrote " .. name)
+end
+
+if only == "core" then
+	local ChamberBuilder = H.load("src/server/World/ChamberBuilder")
+	local CoreFx = H.load("src/client/CoreFx")
+	local C = H.shared("Config").Chamber
+	local chamber = ChamberBuilder.build(M.unwrap(M.world), CF.new(0, 0, 0), 6, "Chamber")
+	CoreFx.attach(chamber.model)
+	for _ = 1, 30 do
+		CoreFx.step(1 / 30)
+	end
+	CoreFx.clue(96.4)
+	local t = -CoreFx.SpinUp
+	while t < at do
+		CoreFx.step(1 / 30)
+		t += 1 / 30
+	end
+	assert(CoreFx.lastError == nil, tostring(CoreFx.lastError))
+	-- the floor and the dais as plain slabs, then every energy layer
+	local floor = roblox.Instance.new("Part")
+	floor.Size = V3.new(C.FloorRadius * 2, 0.2, C.FloorRadius * 2)
+	floor.CFrame = CF.new(0, -0.1, 0)
+	floor.Color = roblox.Color3.fromRGB(38, 24, 70)
+	dumpPart(floor)
+	local dais = roblox.Instance.new("Part")
+	dais.Size = V3.new(C.DaisRadius * 2, C.DaisHeight, C.DaisRadius * 2)
+	dais.CFrame = CF.new(0, C.DaisHeight / 2, 0)
+	dais.Color = roblox.Color3.fromRGB(70, 50, 120)
+	dumpPart(dais)
+	local gem = chamber.gem
+	if gem then
+		dumpPart(gem)
+	end
+	for _, d in chamber.model:FindFirstChild("CoreEnergy"):GetDescendants() do
+		if d:IsA("BasePart") then
+			dumpPart(d)
+		end
+	end
+	local tag = "core_" .. string.gsub(tostring(at), "%.", "_")
+	local mid = V3.new(0, C.CoreHeight * 0.6, 0)
+	writeScene(tag, "the Core at " .. tostring(at) .. " s", V3.new(26, 12, -30), mid)
+	writeScene(tag .. "_lectern", "from a lectern", V3.new(0, 6, -C.FloorRadius + 8), V3.new(0, C.CoreHeight, 0))
+	return
 end
 
 -- `only` is an aura id or a comma list ("the_95,core_crown"); an aura with

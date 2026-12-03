@@ -5,16 +5,24 @@
 --     ring's light segments fill to the score, the gem shifts from cold blue
 --     through amber to white-gold, and a ripple crosses the floor rings that
 --     reaches further the higher the score;
---   * at 95% or more: a gold burst, a beam up through the oculus, a shockwave
---     across the floor and a flash of light;
+--   * at 95% or more, a staged flare (about 2.4 s): a ring closes in on the
+--     Core and light is dragged in, a crushing flash and burst, a shaft of
+--     light up through the oculus, a shockwave across the floor and sparks
+--     falling down the shaft;
 --   * idle, the gem's heart pulses slowly.
+-- Energy layers to the graphics standard (CLAUDE.md), built with Auras'
+-- toolkit from the Core's own sheets (cfx_, CoreFx.Prefix): a dark pool and
+-- a bold segment well turning opposite ways on the dais, a shimmer shell and
+-- glow skin round the gem, light pulled in (much faster during a spin-up), a
+-- column of light feeding the Core from the well, three orbiting light orbs
+-- with trails; all tinted to the score's colour.
 -- Everything is driven by CoreFx.step(dt), so tests can play it frame by
 -- frame (CoreFx.clock is the time it has run).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Palette = require(Shared:WaitForChild("Palette") :: any)
 local Config = require(Shared:WaitForChild("Config") :: any)
-local Meshes = require(Shared:WaitForChild("Meshes") :: any)
+local Auras = require(script.Parent:WaitForChild("Auras") :: any)
 
 local CoreFx = {}
 
@@ -22,8 +30,9 @@ CoreFx.SpinUp = Config.Feel.SpinUp -- seconds of spin-up before a score lands
 CoreFx.FillTime = 0.45 -- seconds for the segments to count up
 CoreFx.RingSpeeds = { 0.55, -0.8, 0.38 } -- radians a second, idle
 CoreFx.SpinBoost = 9 -- times faster during a spin-up
-CoreFx.BeamTime = 1.6
-CoreFx.WaveTime = 0.9
+CoreFx.FlareTime = 2.4 -- the 95% flare
+CoreFx.Prefix = "cfx_" -- every texture the Core's effects use
+CoreFx.PullIdle, CoreFx.PullBoost = 16, 110 -- light pulled in a second
 
 local Colors = {
 	cold = Color3.fromRGB(70, 160, 255),
@@ -75,8 +84,9 @@ type State = {
 	target: number,
 	color: Color3,
 	ripple: { at: number, reach: number }?,
-	burst: { at: number, beam: BasePart?, wave: BasePart? }?,
+	flare: { at: number, folder: Instance, step: (number) -> () }?,
 	gold: boolean,
+	fx: any,
 }
 
 local S: State? = nil
@@ -143,20 +153,269 @@ function CoreFx.attach(model: Instance)
 		target = 0,
 		color = Colors.idle,
 		ripple = nil,
-		burst = nil,
+		flare = nil,
 		gold = false,
+		fx = nil,
 	}
 	CoreFx.clock = 0
+	local ok, rig = pcall(CoreFx.buildEnergy, S :: any)
+	if ok then
+		(S :: any).fx = rig
+	else
+		CoreFx.lastError = "energy: " .. tostring(rig)
+	end
+end
+
+local function newRig(parent: Instance)
+	local model = Instance.new("Folder")
+	model.Name = "CoreEnergy"
+	model.Parent = parent
+	return {
+		model = model,
+		feet = 0,
+		parts = {},
+		emitters = {},
+		sprites = {},
+		beams = {},
+		trails = {},
+		envelope = {},
+		grounds = {},
+		steps = {},
+		followers = {},
+	}
+end
+
+-- The steady layers (see the top).
+function CoreFx.buildEnergy(s: any): any
+	local T = Auras.Toolkit
+	if not T then
+		return nil
+	end
+	local rig = newRig(s.model)
+	local C = Config.Chamber
+	local floor = s.coreCF * CFrame.new(0, -C.CoreHeight, 0)
+	local pool, poolImgs = T.plate(rig, "CorePool", Vector3.new(13.6, 0.04, 13.6), "cfx_pool", { T.TOP })
+	local well, wellImgs = T.plate(rig, "CoreWell", Vector3.new(11.6, 0.04, 11.6), "cfx_well", { T.TOP })
+	for _, img in poolImgs do
+		img.ImageColor3 = Color3.fromRGB(40, 14, 90)
+		img.ImageTransparency = 0.2
+	end
+	local shell = T.shell(rig, "cfx_spark", "cfx_glow", s.color, 7)
+	shell.CFrame = s.coreCF
+	local pull = T.pullIn(rig, shell, "cfx_spark", Color3.new(1, 1, 1), s.color, CoreFx.PullIdle)
+	local foot = T.holder(rig, "ColumnFoot")
+	foot.CFrame = floor * CFrame.new(0, C.DaisHeight + 0.3, 0)
+	local head = T.holder(rig, "ColumnHead")
+	head.CFrame = s.coreCF * CFrame.new(0, -1.6, 0)
+	local column = T.beam(rig, "Column", foot, head, "cfx_column", {
+		width = 2.6,
+		width1 = 1.2,
+		length = 5,
+		speed = 1.6,
+		transparency = 0.35,
+		emission = 0.6,
+		color = s.color,
+	})
+	local orbs = {}
+	for i = 1, 3 do
+		local p, img = T.sprite(rig, "Orb" .. i, "cfx_orb", Vector2.new(3.2, 3.2))
+		p:SetAttribute("Glow", true)
+		local tr = T.trail(rig, p, "cfx_trail", s.color, 1.2)
+		table.insert(
+			orbs,
+			{ part = p, image = img, trail = tr, tilt = CFrame.Angles(math.rad(25 + i * 35), i * 2.1, 0) }
+		)
+	end
+	return {
+		rig = rig,
+		floor = floor,
+		pool = pool,
+		well = well,
+		wellImages = wellImgs,
+		shell = shell,
+		pull = pull,
+		column = column,
+		orbs = orbs,
+		spin = 0,
+		tint = nil,
+	}
+end
+
+-- Recolours every tinted layer to the score's colour.
+local function tint(fx: any, colour: Color3)
+	if fx.tint == colour then
+		return
+	end
+	fx.tint = colour
+	for _, img in fx.wellImages do
+		img.ImageColor3 = colour
+	end
+	for _, e in fx.shell:GetChildren() do
+		if e:IsA("ParticleEmitter") and e.Name ~= "Pull" then
+			e.Color = ColorSequence.new(colour:Lerp(Color3.new(1, 1, 1), 0.4), colour)
+		end
+	end
+	if fx.pull then
+		fx.pull.Color = ColorSequence.new(Color3.new(1, 1, 1), colour)
+	end
+	if fx.column then
+		fx.column.Color = ColorSequence.new(colour)
+	end
+	for _, o in fx.orbs do
+		if o.image then
+			o.image.ImageColor3 = colour:Lerp(Color3.new(1, 1, 1), 0.3)
+		end
+		if o.trail then
+			o.trail.Color = ColorSequence.new(colour)
+		end
+	end
+end
+
+local function stepEnergy(s: any, dt: number, mult: number, now: number)
+	local fx = s.fx
+	if not fx then
+		return
+	end
+	local C = Config.Chamber
+	tint(fx, s.color)
+	fx.spin += dt * mult
+	local top = C.DaisHeight + 0.12
+	fx.pool.CFrame = fx.floor * CFrame.new(0, top, 0) * CFrame.Angles(0, fx.spin * 0.3, 0)
+	fx.well.CFrame = fx.floor * CFrame.new(0, top + 0.06, 0) * CFrame.Angles(0, -fx.spin * 0.55, 0)
+	for _, img in fx.wellImages do
+		img.ImageTransparency = 0.12 + 0.1 * math.sin(now * 2.2)
+	end
+	if fx.pull then
+		fx.pull.Rate = CoreFx.PullIdle + CoreFx.PullBoost * s.boost * s.boost
+	end
+	if fx.column then
+		fx.column.Transparency = NumberSequence.new(0.3 + 0.15 * math.sin(now * 3))
+	end
+	for i, o in fx.orbs do
+		local a = now * (0.9 + i * 0.25) * (1 + 0.6 * s.boost) + i * 2.1
+		o.part.CFrame = s.coreCF * o.tilt * CFrame.new(math.cos(a) * 6.4, 0, math.sin(a) * 6.4)
+	end
+end
+
+-- The 95% flare: built on landing, stepped by k from 0 to 1, then cleared.
+local function span(k: number, a: number, b: number): number
+	return math.clamp((k - a) / (b - a), 0, 1)
+end
+
+local function startFlare(s: any)
+	local T = Auras.Toolkit
+	local fx = s.fx
+	if not T or not fx then
+		return
+	end
+	if s.flare then
+		s.flare.folder:Destroy()
+	end
+	local rig = fx.rig
+	local C = Config.Chamber
+	local folder = Instance.new("Folder")
+	folder.Name = "CoreFlare"
+	folder.Parent = rig.model
+	local GOLD = Colors.gold
+	local function own(p: Instance)
+		p.Parent = folder
+		return p
+	end
+	-- 1. a ring closes in on the Core
+	local close, closeImgs = T.disc(rig, "Close", 24, "cfx_close", GOLD, 0)
+	own(close)
+	-- 2. the crushing flash
+	local flash, flashImg = T.sprite(rig, "Flash", "cfx_flash", Vector2.new(4, 4))
+	own(flash)
+	flash.CFrame = s.coreCF
+	-- 3. the shaft up the oculus
+	local a = own(T.holder(rig, "ShaftFoot")) :: Part
+	a.CFrame = s.coreCF
+	local b = own(T.holder(rig, "ShaftTop")) :: Part
+	b.CFrame = s.coreCF * CFrame.new(0, C.DomeHigh + 6 - C.CoreHeight, 0)
+	local shaft = T.beam(rig, "Shaft", a, b, "cfx_shaft", {
+		width = 2,
+		length = 8,
+		speed = 6,
+		transparency = 1,
+		emission = 0.6,
+		brightness = 1.3,
+		color = GOLD,
+	})
+	-- 4. the shockwave across the floor
+	local shock, shockImgs = T.disc(rig, "Shock", C.DaisRadius * 2, "cfx_shock", GOLD, 1)
+	own(shock)
+	shock.CFrame = fx.floor * CFrame.new(0, C.DaisHeight + 0.3, 0)
+	-- 5. sparks falling down the shaft
+	local rain = own(T.holder(rig, "SparkRain", Vector3.new(7, 0.4, 7))) :: Part
+	rain.CFrame = s.coreCF * CFrame.new(0, 22, 0)
+	local fall = T.emitter(rig, rain, "Fall", {
+		texture = "cfx_fall",
+		color = T.hot(GOLD),
+		size = T.seq({ { 0, 0.5 }, { 1, 0.2 } }),
+		rate = 0,
+		life = { 1.0, 1.4 },
+		speed = { 6, 10 },
+		accel = Vector3.new(0, -24, 0),
+		direction = Enum.NormalId.Bottom,
+		emission = 0.8,
+		brightness = 2,
+		orient = T.PARALLEL,
+		shape = T.DISC,
+	})
+	local burstDone = false
+	local function step(k: number)
+		-- 1. (0 - 0.3) the ring closes, light is dragged in hard
+		local c = span(k, 0, 0.3)
+		local size = 24 - 21 * c ^ 1.6
+		close.Size = Vector3.new(size, 0.02, size)
+		close.CFrame = s.coreCF * CFrame.Angles(0, k * 8, 0)
+		for _, img in closeImgs do
+			img.ImageTransparency = if k < 0.3 then 0.1 else 1
+		end
+		if fx.pull then
+			fx.pull.Rate = if k < 0.3 then 220 else fx.pull.Rate
+		end
+		-- 2. (0.3) the crush: a burst of sparks and a flash
+		if k >= 0.3 and not burstDone then
+			burstDone = true
+			T.blast(rig, folder, s.coreCF, "cfx_spark", GOLD, 60, 26)
+		end
+		local f = span(k, 0.3, 0.55)
+		if flashImg then
+			local fs = 4 + 22 * f ^ 0.5
+			local g = flash:FindFirstChild("Sprite") :: BillboardGui?
+			if g then
+				g.Size = UDim2.new(fs, 0, fs, 0)
+			end
+			flashImg.ImageTransparency = if k < 0.3 then 1 else 0.05 + 0.95 * f
+		end
+		-- 3. (0.3 - 1) the shaft: widens fast, then fades
+		if shaft then
+			local w = 2 + 6 * span(k, 0.3, 0.42)
+			shaft.Width0, shaft.Width1 = w, w * 1.3
+			shaft.Transparency = NumberSequence.new(if k < 0.3 then 1 else 0.25 + 0.75 * span(k, 0.55, 1))
+		end
+		-- 4. (0.32 - 0.75) the shockwave
+		local w2 = span(k, 0.32, 0.75)
+		local r = C.DaisRadius * 2 + (C.FloorRadius * 2 - 8 - C.DaisRadius * 2) * (1 - (1 - w2) ^ 3)
+		shock.Size = Vector3.new(r, 0.02, r)
+		for _, img in shockImgs do
+			img.ImageTransparency = if k < 0.32 then 1 else 0.05 + 0.95 * w2
+		end
+		-- 5. (0.4 - 0.85) sparks rain down the shaft
+		if fall then
+			fall.Rate = if k > 0.4 and k < 0.85 then 45 else 0
+		end
+	end
+	s.flare = { at = CoreFx.clock, folder = folder, step = step }
+	step(0)
 end
 
 function CoreFx.detach()
 	local s = S
-	if s and s.burst then
-		for _, p in { s.burst.beam, s.burst.wave } do
-			if p then
-				p:Destroy()
-			end
-		end
+	if s and s.fx and s.fx.rig.model.Parent then
+		s.fx.rig.model:Destroy()
 	end
 	S = nil
 end
@@ -219,34 +478,8 @@ local function land(s: State, score: number)
 	s.ripple = { at = CoreFx.clock, reach = CoreFx.ringsReached(score) }
 	s.gold = score >= Config.Scale.Pass
 	if s.gold then
-		local beam = Instance.new("Part")
-		beam.Name = "CoreBeam"
-		beam.Anchored = true
-		beam.CanCollide = false
-		beam.CanQuery = false
-		beam.CastShadow = false
-		beam.Material = Enum.Material.Neon
-		beam.Color = Colors.gold
-		beam.Shape = Enum.PartType.Cylinder
-		local top = Config.Chamber.DomeHigh + 4 - Config.Chamber.CoreHeight
-		beam.Size = Vector3.new(top, 2.4, 2.4)
-		beam.CFrame = s.coreCF * CFrame.new(0, top / 2, 0) * CFrame.Angles(0, 0, math.rad(90))
-		beam.Transparency = 0.2
-		beam.Parent = s.model
-		local wave = Meshes.ring(Config.Chamber.DaisRadius, 0.25, true)
-		wave.Name = "CoreWave"
-		wave.CanQuery = false
-		wave.Material = Enum.Material.Neon
-		wave.Color = Colors.gold
-		wave.CFrame = s.coreCF - Vector3.new(0, Config.Chamber.CoreHeight - 0.15, 0)
-		wave.Parent = s.model
-		s.burst = { at = CoreFx.clock, beam = beam, wave = wave }
+		startFlare(s)
 	end
-end
-
-local function ease(t: number): number
-	t = math.clamp(t, 0, 1)
-	return 1 - (1 - t) ^ 3
 end
 
 function CoreFx.step(dt: number)
@@ -334,29 +567,15 @@ function CoreFx.step(dt: number)
 				s.ripple = nil
 			end
 		end
-		-- the 95% burst: the beam fades up the oculus, the shockwave spreads
-		if s.burst then
-			local t = now - s.burst.at
-			local beam, wave = s.burst.beam, s.burst.wave
-			if beam then
-				beam.Transparency = 0.2 + 0.8 * ease(t / CoreFx.BeamTime)
-				local w = 2.4 + 2 * ease(t / 0.4)
-				beam.Size = Vector3.new(beam.Size.X, w, w)
-			end
-			if wave then
-				local r = Config.Chamber.DaisRadius + (Config.Chamber.FloorRadius - 9) * ease(t / CoreFx.WaveTime)
-				local unit = (Meshes.data("Shapes") :: any).TorusFat.size.X -- across, at radius 1
-				wave.Size = Vector3.new(unit * r, 0.25, unit * r)
-				wave.Transparency = 0.1 + 0.9 * ease(t / CoreFx.WaveTime)
-			end
-			if t >= math.max(CoreFx.BeamTime, CoreFx.WaveTime) then
-				if beam then
-					beam:Destroy()
-				end
-				if wave then
-					wave:Destroy()
-				end
-				s.burst = nil
+		-- the energy layers and the 95% flare
+		stepEnergy(s, dt, mult, now)
+		if s.flare then
+			local k = (now - s.flare.at) / CoreFx.FlareTime
+			if k >= 1 then
+				s.flare.folder:Destroy()
+				s.flare = nil
+			else
+				s.flare.step(k)
 			end
 		end
 	end)

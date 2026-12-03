@@ -241,6 +241,7 @@ H.test("no skin, style or aura shares a sheet prefix with another", function()
 		claim(p, "clue style " .. id)
 	end
 	claim("pod_", "podium surfaces")
+	claim(H.load("src/client/CoreFx").Prefix, "the Core's effects")
 end)
 
 H.test("planted faults: a borrowed sheet and a lit emitter are caught", function()

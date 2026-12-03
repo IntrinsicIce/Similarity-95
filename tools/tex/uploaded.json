@@ -75,6 +75,54 @@
   "hash": "1263b5971628820a719bd10c581c75267584f9f1066d3a761a5fe322fbaf694d",
   "id": 127351270821901
  },
+ "cfx_close": {
+  "hash": "ce4322cc8daeab12f0fab9df45a46a9facd0f6c5533a416d1cd820cb9ecb6c98",
+  "id": 99293113114951
+ },
+ "cfx_column": {
+  "hash": "042cb1c8719c30ce9f216a8dbe25547823a9f005c6ad8f6e5701bb11c7c57e78",
+  "id": 73644528161609
+ },
+ "cfx_fall": {
+  "hash": "3d7c46d6daeb3d3b9533231a2a673e65754f5dff117ca5af4faba6c9cb7b18b7",
+  "id": 75847634250978
+ },
+ "cfx_flash": {
+  "hash": "f104961491039eb4c34716c9e503d739fe60460472f1ad370975e8e6bae096ec",
+  "id": 128753254498726
+ },
+ "cfx_glow": {
+  "hash": "95cdf9214fc43e40b843b6c19878c9ba42570d34922cb9cdcdd6ab26050e7302",
+  "id": 133512972683493
+ },
+ "cfx_orb": {
+  "hash": "2063c870327af3020018b35c20c772ead9245fe2cd61b65cf5f833049f75adc7",
+  "id": 99297813074601
+ },
+ "cfx_pool": {
+  "hash": "6df87f7d22b9c4e3d8c9c1e15b763a9e6c830fcba176cc8b20c3985833942335",
+  "id": 122418746149739
+ },
+ "cfx_shaft": {
+  "hash": "8f6b78fc23439d63f0af1b10dedc6654cd456dbfc315e2eb94b61f33b39ea184",
+  "id": 72941220435649
+ },
+ "cfx_shock": {
+  "hash": "c7af355844c2714971f23a8e75d10dcb57beba7cd3be8a51f0b4a19681dd8b44",
+  "id": 97412080360823
+ },
+ "cfx_spark": {
+  "hash": "e55581d6ac8833bb86d29fdb708e01d2adaf9926c279cc9c0b230f40f67f3d9a",
+  "id": 108499261719436
+ },
+ "cfx_trail": {
+  "hash": "23bc664f305423227c3a4944054ffe0745d57fa2c5108739659f1dd773d82963",
+  "id": 102942617059002
+ },
+ "cfx_well": {
+  "hash": "e2c713d946298eddda0cbec616a5fb8829e8d9613e773b44a8009cef29462966",
+  "id": 107278131445755
+ },
  "chamber_floor": {
   "hash": "ac6feffcb1f358abc4b7cf8a64cf5822baa4b5b4cdcc297fbc79d4e718ba431a",
   "id": 106918053386737
