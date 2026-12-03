@@ -64,6 +64,8 @@ local labPanel: Frame
 local practiceBoard: Frame
 local secretChip: TextLabel
 local settingsBtn: TextButton
+local guideBtn: TextButton
+Hud.onGuide = nil :: (() -> ())?
 local collectBtn: TextButton
 local questsBtn: TextButton
 local bookBtn: TextButton
@@ -685,6 +687,21 @@ local function build()
 		Parent = gui,
 	}, function()
 		Hud.openSettings()
+	end)
+	-- "?": HOW SCORES WORK (client/ScoreGuide), always one tap away
+	guideBtn = Kit.button({
+		Name = "GuideBtn",
+		Text = "?",
+		Color = Color3.fromRGB(61, 214, 255),
+		Shadow = Color3.fromRGB(20, 130, 190),
+		Size = UDim2.new(0, 44, 0, 40),
+		Position = UDim2.new(1, -258, 0, 8),
+		AnchorPoint = Vector2.new(1, 0),
+		Parent = gui,
+	}, function()
+		if Hud.onGuide then
+			Hud.onGuide()
+		end
 	end)
 	settingsPanel = Kit.panel({
 		Name = "Settings",
@@ -1982,7 +1999,9 @@ Hud.MaxScale = 1.25
 function Hud.layout(w: number, h: number)
 	local k = math.clamp(math.min(w / 1280, h / 720), Hud.MinScale, Hud.MaxScale)
 	local goalH = math.max(28, math.floor(44 * k))
-	goal.Size = UDim2.new(0.56, 0, 0, goalH)
+	-- the goal line stays clear of the ? and SETTINGS on the right
+	local guideLeft = w - (12 + 96 * k + 8 + 130 * k + 8) - 44 * k
+	goal.Size = UDim2.new(0, math.floor(math.min(w * 0.5, 2 * (guideLeft - w / 2 - 8))), 0, goalH)
 	timerLabel.Size = UDim2.new(0, math.floor(96 * k), 0, math.floor(44 * k))
 	local secretH = math.max(20, math.floor(30 * k))
 	secretChip.Position = UDim2.new(0.5, 0, 0, 8 + goalH + 6)
@@ -1990,6 +2009,8 @@ function Hud.layout(w: number, h: number)
 	local topBottom = 8 + goalH + 6 + secretH + 8
 	scaleOf(settingsBtn, k)
 	settingsBtn.Position = UDim2.new(1, -12 - 96 * k - 8, 0, 8)
+	scaleOf(guideBtn, k)
+	guideBtn.Position = UDim2.new(1, -12 - 96 * k - 8 - 130 * k - 8, 0, 8)
 	scaleOf(collectBtn, k)
 	scaleOf(questsBtn, k)
 	questsBtn.Position = UDim2.new(0, 12, 1, -16 - 58 * k)

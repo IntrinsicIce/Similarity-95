@@ -42,6 +42,7 @@ H.alias("src/client/init.client/Auras", "src/client/Auras")
 H.alias("src/client/init.client/PodiumFx", "src/client/PodiumFx")
 H.alias("src/client/init.client/ClueStyles", "src/client/ClueStyles")
 H.alias("src/client/init.client/Store", "src/client/Store")
+H.alias("src/client/init.client/ScoreGuide", "src/client/ScoreGuide")
 H.alias("src/client/init.client/DailyPanel", "src/client/DailyPanel")
 H.alias("src/client/init.client/TutorialCard", "src/client/TutorialCard")
 H.load("src/client/init.client")
@@ -311,6 +312,20 @@ do
 	fs.writeFile(outDir .. "/15b_store_restricted.html", Preview.html(M.unwrap(sg), 1280, 720, BACK))
 	table.insert(index, "15b_store_restricted 1280 720")
 	Store.close()
+end
+
+-- HOW SCORES WORK (the ? beside SETTINGS).
+do
+	local ScoreGuide = H.load("src/client/ScoreGuide")
+	ScoreGuide.open()
+	local sg = M.playerGui:FindFirstChild("Hit95ScoreGuide")
+	for _, sz in SIZES do
+		ScoreGuide.layout(sz[2], sz[3])
+		local file = "18_scoreguide" .. sz[1]
+		fs.writeFile(outDir .. "/" .. file .. ".html", Preview.html(M.unwrap(sg), sz[2], sz[3], BACK))
+		table.insert(index, string.format("%s %d %d", file, sz[2], sz[3]))
+	end
+	ScoreGuide.close()
 end
 
 -- Daily Word: mid-hunt (a TOP 15! guess, the best list) and found.

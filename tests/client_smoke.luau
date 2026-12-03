@@ -42,6 +42,7 @@ H.alias("src/client/init.client/Auras", "src/client/Auras")
 H.alias("src/client/init.client/PodiumFx", "src/client/PodiumFx")
 H.alias("src/client/init.client/ClueStyles", "src/client/ClueStyles")
 H.alias("src/client/init.client/Store", "src/client/Store")
+H.alias("src/client/init.client/ScoreGuide", "src/client/ScoreGuide")
 H.alias("src/client/init.client/DailyPanel", "src/client/DailyPanel")
 H.alias("src/client/init.client/TutorialCard", "src/client/TutorialCard")
 
@@ -998,7 +999,7 @@ H.test("HUD pieces never overlap or leave the screen, at every screen size", fun
 		end
 	end
 	-- a setter giving clues
-	check("clue phase", { "Goal", "Timer", "Scores", "Clues", "Dock", "Secret", "SettingsBtn" })
+	check("clue phase", { "Goal", "Timer", "Scores", "Clues", "Dock", "Secret", "SettingsBtn", "GuideBtn" })
 	-- a guesser in the guess phase
 	check("guess phase", { "Goal", "Timer", "Scores", "Clues", "Dock", "SettingsBtn" })
 	-- a reveal banner over the game: clear of the scoreboard and the clues
@@ -1015,6 +1016,7 @@ H.test("HUD pieces never overlap or leave the screen, at every screen size", fun
 		"Lab",
 		"StoreBtn",
 		"SettingsBtn",
+		"GuideBtn",
 		"Collect",
 		"QuestsBtn",
 		"BookBtn",
@@ -1043,6 +1045,34 @@ H.test("planted fault: a scoreboard as tall as the screen is caught", function()
 	hit = overlap(a, b)
 	scores.Size = was
 	H.truthy(hit, "the overlap check missed a planted overlap")
+end)
+
+H.test("HOW SCORES WORK: the ? opens three cards (meaning, together, linked) in plain words; X closes", function()
+	local btn = find("GuideBtn")
+	H.truthy(btn and visible(btn), "no ? button")
+	click(btn)
+	task.wait(0.05)
+	local g = M.playerGui:FindFirstChild("Hit95ScoreGuide")
+	H.truthy(g ~= nil, "the ? opened nothing")
+	local board = g:FindFirstChild("ScoreGuide")
+	H.truthy(board.Visible)
+	for _, key in { "Meaning", "Together", "Links" } do
+		local card = board:FindFirstChild(key, true)
+		H.truthy(card ~= nil, "no " .. key .. " card")
+		H.truthy(card:FindFirstChild("Emblem") ~= nil, key .. " has no emblem")
+		local body = card:FindFirstChild("Body")
+		-- simple for Roblox players: short lines
+		H.truthy(#body.Text <= 100, key .. " is too long: " .. body.Text)
+	end
+	click(board:FindFirstChild("Close", true))
+	task.wait(0.05)
+	H.eq(board.Visible, false, "X didn't close it")
+	click(btn)
+	task.wait(0.05)
+	H.truthy(board.Visible, "the ? doesn't open it again")
+	click(btn)
+	task.wait(0.05)
+	H.eq(board.Visible, false)
 end)
 
 H.test(

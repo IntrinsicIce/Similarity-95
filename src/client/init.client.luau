@@ -18,6 +18,7 @@ local Auras = require(script:WaitForChild("Auras"))
 local PodiumFx = require(script:WaitForChild("PodiumFx"))
 local ClueStyles = require(script:WaitForChild("ClueStyles"))
 local Store = require(script:WaitForChild("Store"))
+local ScoreGuide = require(script:WaitForChild("ScoreGuide"))
 local DailyPanel = require(script:WaitForChild("DailyPanel"))
 local TutorialCard = require(script:WaitForChild("TutorialCard"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -164,6 +165,8 @@ end
 Players.PlayerAdded:Connect(watchPlayer)
 
 TutorialCard.onRules = Hud.showRules
+-- the "?" beside SETTINGS: HOW SCORES WORK
+Hud.onGuide = ScoreGuide.toggle
 TutorialCard.onMessage = Hud.message
 Net.on("tutorial.done", function(d)
 	local coins = type(d) == "table" and d.coins or 0

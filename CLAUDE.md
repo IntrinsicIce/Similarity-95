@@ -23,6 +23,14 @@ the decisions win.
   - **No reused assets, ever (owner, 3 Dec: "Make sure not to reuse assets either").** Nothing from earlier games (Delivery Chaos, Hinge, Midnight Line, Word Frenzy: reuse their code and techniques only, never a texture, image, sound or mesh). Inside this game no two auras, aura versions, podium skins, clue styles, effects or icons share a texture, not even a glow or a spark: each draws its own (`t95a_glow`, `t95b_glow`, ...). Tests fail if two share one (tests/auras: every texture an aura uses belongs to it alone).
   - Previews (`tools/aura_shot`) and tests before the owner sees it; one sample first.
 
+- **3 Dec, owner: the word-similarity requirements (CRUCIAL, every score in the game, at all times).** "The AI evaluates similarity ... across three dimensions":
+  - **Semantic distance:** how close two words are in meaning. Antonyms often score relatively high (they share a conceptual space); completely unrelated words score low.
+  - **Contextual symbiosis:** how often the two words appear together in everyday language.
+  - **Relational structure:** structural links, such as a broad category and an item in it, or polysemy (a clue can score high through an unexpected second meaning).
+  - The owner wrote "based on Word2Vec"; the game uses GloVe word vectors (the same family of method: vectors learned from which words share contexts). Say "word vectors" in game, never claim Word2Vec.
+  - Shown in game on the HOW SCORES WORK card (`client/ScoreGuide`: the "?" beside SETTINGS, everywhere), in simple words for Roblox players (owner: "make it simple for roblox audiences"): SAME MEANING (HOT + COLD), GO TOGETHER (PEANUT + BUTTER), LINKED (FRUIT + APPLE).
+  - **Owner, 3 Dec: "you dont need to have the closest 15 words linked to them you can have as many words as you like as long as it meets the similarity requirements".** 95% is no longer "one of the 15 closest": any number of words can score 95%+ if they meet the requirements. The rank-based scale (build prompt 5.3's anchors, K95 = 15) is replaced by a similarity-based one (in progress; see the session log).
+
 ### Session log
 
 - Step 0 (first build session): repo `IntrinsicIce/Similarity-95`, branch `claude/sleepy-thompson-78m9e2`. Attached Word Hinge (`IntrinsicIce/hinge`, cloned to `/home/user/hinge`) for its test harness, word pipeline, PartyService, ArenaBuilder and checks. Attaching Delivery Chaos (`IntrinsicIce/cargo`) was refused by the session's permission check; the owner needs to allow it (or attach it) before Phase 2 reuse of its Net, DataService, crates, UI kit, auras and tools.
