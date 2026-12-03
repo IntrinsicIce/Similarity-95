@@ -37,7 +37,12 @@ H.test("every sculpted mesh is in the place, each piece at its size", function()
 			local text = fs.readFile("src/shared/MeshData/" .. f)
 			local model = pieces:FindFirstChild(key)
 			H.truthy(model, "mesh model missing: " .. key)
-			for name, x, y, z in string.gmatch(text, "\t\t(%w+) = { center = [^}]-, size = Vector3.new%(([%d%.%-]+), ([%d%.%-]+), ([%d%.%-]+)%) }") do
+			for name, x, y, z in
+				string.gmatch(
+					text,
+					"\t\t(%w+) = { center = [^}]-, size = Vector3.new%(([%d%.%-]+), ([%d%.%-]+), ([%d%.%-]+)%) }"
+				)
+			do
 				local mp = model:FindFirstChild(name, true)
 				H.truthy(mp and mp:IsA("MeshPart"), key .. "/" .. name .. " is not a MeshPart")
 				local want = roblox.Vector3.new(tonumber(x), tonumber(y), tonumber(z))

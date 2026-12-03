@@ -78,14 +78,11 @@ local function dump(root)
 						for _, d in p:GetChildren() do
 							if (d:IsA("Decal") or d:IsA("Texture")) and texName[d.Texture] then
 								local col = safe(d, "Color3") or roblox.Color3.new(1, 1, 1)
-								table.insert(
-									list,
-									{
-										texture = texName[d.Texture],
-										face = d.Face.Name,
-										color = { col.R, col.G, col.B },
-									}
-								)
+								table.insert(list, {
+									texture = texName[d.Texture],
+									face = d.Face.Name,
+									color = { col.R, col.G, col.B },
+								})
 							end
 						end
 						return list
