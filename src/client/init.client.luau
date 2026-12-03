@@ -11,6 +11,7 @@ local Payoffs = require(script:WaitForChild("Payoffs"))
 local Sfx = require(script:WaitForChild("Sfx"))
 local Music = require(script:WaitForChild("Music"))
 local Kit = require(script:WaitForChild("Kit"))
+local Collection = require(script:WaitForChild("Collection"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config") :: any)
 
@@ -46,12 +47,21 @@ Hud.onSettings(function(s)
 	Music.setEnabled(s.music)
 	CameraRig.ShakeScale = if s.shake then 1 else 0.25
 end)
+local function onData(view: any)
+	if type(view) ~= "table" then
+		return
+	end
+	Hud.setWallet(view.coins or 0, view.gems or 0)
+	Collection.setData(view)
+end
 task.spawn(function()
 	local r = Net.invoke("data.get")
 	if r and r.ok and r.data then
 		Hud.loadSettings(r.data.settings)
+		onData(r.data)
 	end
 end)
+Net.on("data", onData)
 Music.want("lobby")
 local lastRound = 0
 local drumroll: Sound? = nil
@@ -64,7 +74,9 @@ task.spawn(function()
 end)
 
 Hud.on(function(e, d)
-	if e == "lobbyTables" then
+	if e == "openCollection" then
+		Collection.open(d)
+	elseif e == "lobbyTables" then
 		WorldArt.updateSigns(d)
 	elseif e == "chamber" then
 		chamberInfo = d.info

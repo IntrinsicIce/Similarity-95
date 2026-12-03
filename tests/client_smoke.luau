@@ -35,6 +35,7 @@ H.alias("src/client/init.client/Payoffs", "src/client/Payoffs")
 H.alias("src/client/init.client/Sfx", "src/client/Sfx")
 H.alias("src/client/init.client/Music", "src/client/Music")
 H.alias("src/client/init.client/Kit", "src/client/Kit")
+H.alias("src/client/init.client/Collection", "src/client/Collection")
 
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
@@ -478,6 +479,71 @@ H.test("settings: toggles save to the server and apply at once", function()
 	H.truthy(not find("Settings").Visible, "settings didn't close")
 end)
 
+H.test("the collection: tabs, the list, the odds with pity, a roll and its reveal", function()
+	local Collection = H.load("src/client/Collection")
+	Collection.TimeScale = 0
+	Collection.setData({
+		coins = 3000,
+		gems = 0,
+		inventory = { classic_podium = true, classic_clue = true, marquee = true },
+		equipped = { Podium = "classic_podium", ClueStyle = "classic_clue" },
+		pity = { aura = { ["5"] = 3 } },
+		crateOpens = {},
+	})
+	click(find("Collect"))
+	local cg = M.playerGui:FindFirstChild("Hit95Collection")
+	H.truthy(cg and cg.Collection.Visible, "the collection didn't open")
+	H.truthy(M.countText(cg, "LEGENDARY") >= 1, "no tier headings or odds")
+	H.truthy(M.countText(cg, "PITY 3/") >= 1, "the pity count isn't shown")
+	H.truthy(M.countText(cg, "LOCKED") >= 1, "locked items aren't marked")
+	-- pick an aura and target it
+	local found = nil
+	for _, d in cg:GetDescendants() do
+		if d.Name == "Item_jackpot" then
+			found = d
+		end
+	end
+	click(found)
+	H.truthy(M.countText(cg, "JACKPOT") >= 1, "the selected aura isn't shown")
+	replies["crate.target"] = { ok = true }
+	local pill = nil
+	for _, d in cg:GetDescendants() do
+		if d.Name == "Pill_TARGET" then
+			pill = d
+		end
+	end
+	click(pill)
+	H.truthy(M.countText(cg, "TARGETING: JACKPOT") >= 1, "no before and after for the target")
+	-- a roll: the reveal climbs to the result's tier and no further
+	replies["crate.open"] = { ok = true, results = { { id = "marquee", tier = "Uncommon", new = false, refund = 30 } } }
+	local roll = nil
+	for _, d in cg:GetDescendants() do
+		if d.Name == "Roll1" then
+			roll = d
+		end
+	end
+	click(roll)
+	task.wait(0.1)
+	local reveal = nil
+	for _, d in cg:GetDescendants() do
+		if d.Name == "Reveal" then
+			reveal = d
+		end
+	end
+	H.truthy(reveal, "no reveal")
+	H.truthy(reveal:FindFirstChild("Gate_Uncommon"):GetAttribute("Lit"), "the result's gate didn't light")
+	H.truthy(not reveal:FindFirstChild("Gate_Rare"):GetAttribute("Lit"), "the reveal climbed past the result")
+	H.truthy(M.countText(reveal, "DUPLICATE +30 COINS") >= 1, "the card doesn't say what came out")
+	click(reveal:FindFirstChild("RevealOk", true))
+	for _, d in cg:GetDescendants() do
+		if d.Name == "CloseCollection" then
+			click(d)
+			break
+		end
+	end
+	H.truthy(not cg.Collection.Visible, "the collection didn't close")
+end)
+
 H.test("no button is covered by another piece of the HUD", function()
 	local covered = M.coveredButtons(gui)
 	H.eq(#covered, 0, "covered: " .. table.concat(covered, ", "))
@@ -554,7 +620,7 @@ H.test("HUD pieces never overlap or leave the screen, at every screen size", fun
 	-- practice
 	check("practice", { "Goal", "Timer", "Scores", "PracticeBoard", "Dock" })
 	-- the lobby
-	check("lobby", { "Goal", "Play", "Mode", "Bots", "Live", "Lab", "SettingsBtn" })
+	check("lobby", { "Goal", "Play", "Mode", "Bots", "Live", "Lab", "SettingsBtn", "Collect", "Wallet" })
 	check("settings", { "Settings" })
 	-- centred panels fit inside every screen
 	check("results", { "Results" })

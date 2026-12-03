@@ -24,9 +24,13 @@ local DataService = require(script:WaitForChild("Services"):WaitForChild("DataSe
 local LobbyBuilder = require(script:WaitForChild("World"):WaitForChild("LobbyBuilder"))
 local TableService = require(script:WaitForChild("Game"):WaitForChild("TableService"))
 local CoreLabService = require(script:WaitForChild("Game"):WaitForChild("CoreLabService"))
+local Inventory = require(script:WaitForChild("Services"):WaitForChild("Inventory"))
+local CrateService = require(script:WaitForChild("Game"):WaitForChild("CrateService"))
 
 local lobby = LobbyBuilder.build(workspace)
 DataService.init()
+Inventory.init()
+CrateService.init()
 TableService.init(lobby)
 CoreLabService.init()
 DataService.start()

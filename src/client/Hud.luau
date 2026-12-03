@@ -64,6 +64,8 @@ local labPanel: Frame
 local practiceBoard: Frame
 local secretChip: TextLabel
 local settingsBtn: TextButton
+local collectBtn: TextButton
+local wallet: TextLabel
 local settingsPanel: Frame
 local settings = { music = true, sfx = true, shake = true }
 local settingsListeners: { (any) -> () } = {}
@@ -503,6 +505,35 @@ local function build()
 		ZIndex = 25,
 		Parent = gui,
 	})
+	-- The collection (auras, podium skins, clue styles, the crates) and the
+	-- player's coins and gems, in the lobby.
+	collectBtn = Kit.button({
+		Name = "Collect",
+		Text = "COLLECTION",
+		Color = U.gold,
+		Shadow = Color3.fromRGB(190, 140, 20),
+		Size = UDim2.new(0, 190, 0, 50),
+		Position = UDim2.new(0, 12, 1, -16),
+		AnchorPoint = Vector2.new(0, 1),
+		Parent = gui,
+	}, function()
+		emit("openCollection", "Aura")
+	end)
+	wallet = Kit.label({
+		Name = "Wallet",
+		Text = "0 COINS · 0 GEMS",
+		Size = UDim2.new(0, 230, 0, 30),
+		Position = UDim2.new(1, -12, 0, 56),
+		AnchorPoint = Vector2.new(1, 0),
+		BackgroundTransparency = 0.1,
+		BackgroundColor3 = U.ink,
+		TextColor3 = U.gold,
+		Stroke = 0,
+		MaxText = 20,
+		Parent = gui,
+	})
+	Kit.corner(10).Parent = wallet
+
 	-- Settings (handoff 8.4): music, sound effects and camera shake, saved.
 	settingsBtn = Kit.button({
 		Name = "SettingsBtn",
@@ -612,6 +643,14 @@ local function updateLobbyButtons()
 		Kit.setText(playBtn, "PLAY")
 	end
 	lobbyBtn.Visible = watching
+	collectBtn.Visible = inLobby and not labOpen
+	wallet.Visible = inLobby
+end
+
+-- The player's coins and gems (from their save).
+function Hud.setWallet(coins: number, gems: number)
+	wallet.Text = string.format("%d COINS · %d GEMS", coins, gems)
+	wallet:SetAttribute("Coins", coins)
 end
 
 function Hud.lobby(data: any)
@@ -1651,6 +1690,9 @@ function Hud.layout(w: number, h: number)
 	local topBottom = 8 + goalH + 6 + secretH + 8
 	scaleOf(settingsBtn, k)
 	settingsBtn.Position = UDim2.new(1, -12 - 96 * k - 8, 0, 8)
+	scaleOf(collectBtn, k)
+	scaleOf(wallet, k)
+	wallet.Position = UDim2.new(1, -12, 0, 8 + 48 * k)
 
 	-- The dock, bottom middle.
 	scaleOf(dock, k)

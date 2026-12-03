@@ -43,6 +43,10 @@ jobs:
         run: lune run tests/server_smoke
       - name: Client smoke
         run: lune run tests/client_smoke
+      - name: Crates
+        run: lune run tests/crates
+      - name: Collectibles on the server
+        run: lune run tests/collect
       - name: World check
         run: lune run tests/world_check
       - name: Economy simulation

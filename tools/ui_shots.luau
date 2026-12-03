@@ -35,6 +35,7 @@ H.alias("src/client/init.client/Payoffs", "src/client/Payoffs")
 H.alias("src/client/init.client/Sfx", "src/client/Sfx")
 H.alias("src/client/init.client/Music", "src/client/Music")
 H.alias("src/client/init.client/Kit", "src/client/Kit")
+H.alias("src/client/init.client/Collection", "src/client/Collection")
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
 task.wait(0.05)
@@ -211,6 +212,44 @@ do
 	end
 	fs.writeFile(outDir .. "/09_ring_display.html", Preview.html(row, 1040, 200, "#1d0b46"))
 	table.insert(index, "09_ring_display 1040 200")
+end
+
+-- The collection screen (auras tab, an aura picked and targeted) and a reveal.
+do
+	local Collection = H.load("src/client/Collection")
+	Collection.TimeScale = 0
+	Collection.setData({
+		coins = 1240,
+		gems = 30,
+		inventory = { classic_podium = true, classic_clue = true, marquee = true, spotlight = true },
+		equipped = { Podium = "classic_podium", ClueStyle = "classic_clue", Aura = "marquee" },
+		pity = { aura = { ["5"] = 7, ["6"] = 31 } },
+		crateOpens = { aura = 31 },
+		auraTarget = "jackpot",
+	})
+	Collection.open("Aura")
+	local cg = M.playerGui:FindFirstChild("Hit95Collection")
+	for _, d in cg:GetDescendants() do
+		if d.Name == "Item_jackpot" then
+			M.click(d)
+		end
+	end
+	task.wait(0.05)
+	for _, sz in SIZES do
+		Collection.layout(sz[2], sz[3])
+		local file = "10_collection" .. sz[1]
+		fs.writeFile(outDir .. "/" .. file .. ".html", Preview.html(M.unwrap(cg), sz[2], sz[3], BACK))
+		table.insert(index, string.format("%s %d %d", file, sz[2], sz[3]))
+	end
+	Collection.layout(1280, 720)
+	Collection.reveal({
+		{ id = "jackpot", tier = "Legendary", new = true, refund = 0 },
+		{ id = "spotlight", tier = "Common", new = false, refund = 15 },
+		{ id = "marquee", tier = "Uncommon", new = false, refund = 30 },
+	}, 10)
+	task.wait(0.1)
+	fs.writeFile(outDir .. "/11_reveal.html", Preview.html(M.unwrap(cg), 1280, 720, BACK))
+	table.insert(index, "11_reveal 1280 720")
 end
 
 fs.writeFile(outDir .. "/index.txt", table.concat(index, "\n") .. "\n")
