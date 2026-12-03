@@ -32,6 +32,9 @@ H.alias("src/client/init.client/WorldArt", "src/client/WorldArt")
 H.alias("src/client/init.client/CameraRig", "src/client/CameraRig")
 H.alias("src/client/init.client/CoreFx", "src/client/CoreFx")
 H.alias("src/client/init.client/Payoffs", "src/client/Payoffs")
+H.alias("src/client/init.client/Sfx", "src/client/Sfx")
+H.alias("src/client/init.client/Music", "src/client/Music")
+H.alias("src/client/init.client/Kit", "src/client/Kit")
 
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
@@ -440,6 +443,33 @@ H.test("payoffs: confetti, a flash, the flying word and the reveal cards all pla
 	H.eq(Payoffs.lastError, nil)
 end)
 
+H.test("settings: toggles save to the server and apply at once", function()
+	local seen = nil
+	Hud.onSettings(function(st)
+		seen = { music = st.music, sfx = st.sfx, shake = st.shake }
+	end)
+	click(find("SettingsBtn"))
+	H.truthy(find("Settings").Visible, "no settings panel")
+	click(find("Toggle_sfx"))
+	local saved = nil
+	for _, c in calls do
+		if c.action == "settings.set" then
+			saved = c.payload
+		end
+	end
+	H.truthy(saved and saved.sfx == false, "sound effects off wasn't saved")
+	task.wait(0.05)
+	H.truthy(seen and seen.sfx == false, "sound effects off wasn't applied")
+	click(find("Toggle_shake"))
+	task.wait(0.05)
+	H.eq(seen.shake, false)
+	H.truthy(M.countText(find("Settings"), "REDUCED") >= 1, "camera shake doesn't say REDUCED")
+	click(find("Toggle_sfx"))
+	click(find("Toggle_shake"))
+	click(find("CloseSettings"))
+	H.truthy(not find("Settings").Visible, "settings didn't close")
+end)
+
 H.test("no button is covered by another piece of the HUD", function()
 	local covered = M.coveredButtons(gui)
 	H.eq(#covered, 0, "covered: " .. table.concat(covered, ", "))
@@ -510,13 +540,14 @@ H.test("HUD pieces never overlap or leave the screen, at every screen size", fun
 		end
 	end
 	-- a setter giving clues
-	check("clue phase", { "Goal", "Timer", "Scores", "Clues", "Dock", "Secret" })
+	check("clue phase", { "Goal", "Timer", "Scores", "Clues", "Dock", "Secret", "SettingsBtn" })
 	-- a guesser in the guess phase
-	check("guess phase", { "Goal", "Timer", "Scores", "Clues", "Dock" })
+	check("guess phase", { "Goal", "Timer", "Scores", "Clues", "Dock", "SettingsBtn" })
 	-- practice
 	check("practice", { "Goal", "Timer", "Scores", "PracticeBoard", "Dock" })
 	-- the lobby
-	check("lobby", { "Goal", "Play", "Mode", "Bots", "Live", "Lab" })
+	check("lobby", { "Goal", "Play", "Mode", "Bots", "Live", "Lab", "SettingsBtn" })
+	check("settings", { "Settings" })
 	-- centred panels fit inside every screen
 	check("results", { "Results" })
 	check("core lab", { "CoreLab" })

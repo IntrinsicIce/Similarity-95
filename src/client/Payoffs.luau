@@ -28,6 +28,7 @@ Payoffs.CardFlip = 0.35 -- seconds for a card to flip
 Payoffs.CardGap = 0.8 -- seconds between cards
 Payoffs.CardLife = 4.5
 Payoffs.lastError = nil :: string?
+Payoffs.sound = function(_name: string, _opts: any?) end -- (init.client points it at Sfx.play)
 
 type Item = { kind: string, age: number, life: number, update: (Item, number) -> (), done: () -> () }
 local items: { Item } = {}
@@ -248,6 +249,10 @@ function Payoffs.revealCards(parent: Instance, results: { any }, podiums: { any 
 					else
 						if not flipped then
 							flipped = true
+							Payoffs.sound("flip")
+							task.delay(0.12, function()
+								Payoffs.sound(if r.correct then "correct" else "wrong")
+							end)
 							face.Text = text
 							if r.correct then
 								card.BackgroundColor3 = Color3.fromRGB(34, 170, 90)

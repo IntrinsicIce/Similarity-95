@@ -63,6 +63,10 @@ local livePanel: Frame
 local labPanel: Frame
 local practiceBoard: Frame
 local secretChip: TextLabel
+local settingsBtn: TextButton
+local settingsPanel: Frame
+local settings = { music = true, sfx = true, shake = true }
+local settingsListeners: { (any) -> () } = {}
 
 local guessDraft = { "", "" }
 local tokenOpen = false
@@ -104,6 +108,7 @@ local function setMessage(text: string, color: Color3?)
 end
 
 local function showBanner(title: string, sub: string?, seconds: number?)
+	Kit.sound("pop")
 	bannerTitle.Text = title
 	bannerSub.Text = sub or ""
 	bannerSub.Visible = sub ~= nil and sub ~= ""
@@ -498,6 +503,28 @@ local function build()
 		ZIndex = 25,
 		Parent = gui,
 	})
+	-- Settings (handoff 8.4): music, sound effects and camera shake, saved.
+	settingsBtn = Kit.button({
+		Name = "SettingsBtn",
+		Text = "SETTINGS",
+		Color = Color3.fromRGB(143, 99, 255),
+		Shadow = Color3.fromRGB(90, 56, 190),
+		Size = UDim2.new(0, 130, 0, 40),
+		Position = UDim2.new(1, -120, 0, 8),
+		AnchorPoint = Vector2.new(1, 0),
+		Parent = gui,
+	}, function()
+		Hud.openSettings()
+	end)
+	settingsPanel = Kit.panel({
+		Name = "Settings",
+		Size = UDim2.new(0, 400, 0, 300),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Visible = false,
+		ZIndex = 40,
+		Parent = gui,
+	})
 
 	-- Typing: Enter sends and the box keeps focus; game keys and prompts off.
 	box.FocusLost:Connect(function(enter)
@@ -526,6 +553,9 @@ local function build()
 			end
 			if b == box then
 				chips.Visible = false
+			end
+			if b:IsFocused() then
+				Kit.sound("key", { pitch = 0.92 + (#b.Text % 5) * 0.04 })
 			end
 			if state.phase == "guess" or (state.phase == "clue" and not isSetter()) then
 				guessDraft[slot] = b.Text
@@ -849,6 +879,96 @@ function Hud.openLab()
 end
 
 -- The game -------------------------------------------------------------------------
+
+-- Settings --------------------------------------------------------------------
+
+function Hud.onSettings(fn: (any) -> ())
+	table.insert(settingsListeners, fn)
+	fn(settings)
+end
+
+local function applySettings()
+	for _, fn in settingsListeners do
+		task.spawn(fn, settings)
+	end
+end
+
+-- The saved settings (from the player's data) without saving them again.
+function Hud.loadSettings(saved: any)
+	if type(saved) ~= "table" then
+		return
+	end
+	for _, k in { "music", "sfx", "shake" } do
+		if type(saved[k]) == "boolean" then
+			settings[k] = saved[k]
+		end
+	end
+	applySettings()
+end
+
+function Hud.settings(): any
+	return settings
+end
+
+function Hud.openSettings()
+	Kit.clear(settingsPanel)
+	settingsPanel.Visible = true
+	Kit.label({
+		Text = "SETTINGS",
+		Size = UDim2.new(1, -20, 0, 44),
+		Position = UDim2.new(0.5, 0, 0, 10),
+		AnchorPoint = Vector2.new(0.5, 0),
+		TextColor3 = U.gold,
+		ZIndex = 41,
+		Parent = settingsPanel,
+	})
+	local rows = {
+		{ key = "music", label = "MUSIC", on = "ON", off = "OFF" },
+		{ key = "sfx", label = "SOUND EFFECTS", on = "ON", off = "OFF" },
+		{ key = "shake", label = "CAMERA SHAKE", on = "FULL", off = "REDUCED" },
+	}
+	for i, r in rows do
+		local y = 64 + (i - 1) * 56
+		Kit.label({
+			Text = r.label,
+			Size = UDim2.new(0.55, 0, 0, 40),
+			Position = UDim2.new(0, 20, 0, y),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			ZIndex = 41,
+			MaxText = 26,
+			Parent = settingsPanel,
+		})
+		local b
+		b = Kit.button({
+			Name = "Toggle_" .. r.key,
+			Text = if settings[r.key] then r.on else r.off,
+			Color = if settings[r.key] then U.green else U.disabled,
+			Size = UDim2.new(0, 140, 0, 42),
+			Position = UDim2.new(1, -20, 0, y),
+			AnchorPoint = Vector2.new(1, 0),
+			ZIndex = 42,
+			Parent = settingsPanel,
+		}, function()
+			settings[r.key] = not settings[r.key]
+			Net.invoke("settings.set", { music = settings.music, sfx = settings.sfx, shake = settings.shake })
+			applySettings()
+			Hud.openSettings()
+		end)
+		local _ = b
+	end
+	Kit.button({
+		Name = "CloseSettings",
+		Text = "CLOSE",
+		Color = U.disabled,
+		Size = UDim2.new(0, 160, 0, 44),
+		Position = UDim2.new(0.5, 0, 1, -14),
+		AnchorPoint = Vector2.new(0.5, 1),
+		ZIndex = 42,
+		Parent = settingsPanel,
+	}, function()
+		settingsPanel.Visible = false
+	end)
+end
 
 function Hud.submit(text: string, slot: number)
 	if text == "" then
@@ -1447,6 +1567,8 @@ function Hud.layout(w: number, h: number)
 	secretChip.Position = UDim2.new(0.5, 0, 0, 8 + goalH + 6)
 	secretChip.Size = UDim2.new(0.26, 0, 0, secretH)
 	local topBottom = 8 + goalH + 6 + secretH + 8
+	scaleOf(settingsBtn, k)
+	settingsBtn.Position = UDim2.new(1, -12 - 96 * k - 8, 0, 8)
 
 	-- The dock, bottom middle.
 	scaleOf(dock, k)
@@ -1502,6 +1624,7 @@ function Hud.layout(w: number, h: number)
 	fit(resultsPanel, 520, 420)
 	fit(livePanel, 460, 380)
 	fit(labPanel, 560, 420)
+	fit(settingsPanel, 400, 300)
 	scaleOf(banner, k)
 	banner.Size = UDim2.new(0.62 / k, 0, 0, 110)
 	scaleOf(burst, k)

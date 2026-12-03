@@ -86,6 +86,10 @@ function Kit.panel(props: { [string]: any }): Frame
 end
 
 -- A chunky button that dips slightly when pressed (handoff 4.3).
+-- A sound hook (init.client points it at Sfx.play): UI code calls
+-- Kit.sound("click") without needing the sound module.
+Kit.sound = function(_name: string, _opts: any?) end
+
 function Kit.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 	local color = props.Color or U.button
 	local shadow = props.Shadow or U.buttonShadow
@@ -144,6 +148,7 @@ function Kit.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 	if onClick then
 		b.Activated:Connect(function()
 			if b:GetAttribute("Enabled") then
+				Kit.sound("click")
 				onClick()
 			end
 		end)

@@ -1,0 +1,82 @@
+{
+ "click": {
+  "id": "129964250699113",
+  "sha": "5958b258a6d21d1e35d1ff84e479297ef680294792811a5e068023d05febb854"
+ },
+ "corepick": {
+  "id": "100723310053408",
+  "sha": "8325be86e6f226332ab49cac9f59ec2b9fb8c0fee4ebdf4a8b53e298ac7e602a"
+ },
+ "correct": {
+  "id": "107277642744247",
+  "sha": "3f16760a31933a0ccc8caa91eeaf8e893e6780aea041b94ab9dd97a1075adc6f"
+ },
+ "drumroll": {
+  "id": "106437845658731",
+  "sha": "5f71d292f73779ced787bf3f839b64fbe60118c7af888445de38bdad93efb09d"
+ },
+ "envelope": {
+  "id": "132226275364202",
+  "sha": "638deae8720897dda4dfcea969913f662c3093df8f18ea419e352c813ed8e78a"
+ },
+ "fanfare": {
+  "id": "83021106557232",
+  "sha": "99a34b990785e8c067af94983ff03090a8764971a8ee4053faca11eb2de95fe5"
+ },
+ "flip": {
+  "id": "82778420532457",
+  "sha": "4bd08f13873d81bb391a0974e3d05cc0bd023e535e9d15a3cbe575e7606e24a5"
+ },
+ "jackpot": {
+  "id": "87415567677325",
+  "sha": "e4f1b297af3f62a4d62b74bfa88ad3e5bb09ef44da7e42bb44c87f2bb09af798"
+ },
+ "key": {
+  "id": "103640813836899",
+  "sha": "7134ad542204d36bfb5334e082cd07eb9d768b53cb56aeba1e14302d00170523"
+ },
+ "lift": {
+  "id": "111631594139026",
+  "sha": "22b82f2845ae0f8976fee61d64d7f75910a5d0cf56c175df5b9de58f89e0630b"
+ },
+ "lockin": {
+  "id": "71709225681344",
+  "sha": "b51a001795043f8b469b8575d30a3ffd6f90225c4b821bc6b4045d42d49437e8"
+ },
+ "lots": {
+  "id": "74517236389248",
+  "sha": "e10f4e26e674cbfa85bfcaba749951b4eba3d75b06105c70b128ab415b2acfeb"
+ },
+ "pop": {
+  "id": "139920757690487",
+  "sha": "1090e37af9dbd386a8d686d4e006cf3968ba4cbd86d4f92eb1839398ee9a19a7"
+ },
+ "round2": {
+  "id": "79414945251260",
+  "sha": "6733709ec5eba78bf35e14ffdec541479d243bae8d92bf12801f5c187b131cec"
+ },
+ "score": {
+  "id": "101416443073064",
+  "sha": "12abc40f886f3d50b4b2c0653dc99558d8bcdd37db97015021bf4bf8d534806b"
+ },
+ "soclose": {
+  "id": "81821653723162",
+  "sha": "20fc0f0672110964d94da74e04f820b2f251b51c2fec26963ae860ee47115d35"
+ },
+ "spinup": {
+  "id": "77597760101772",
+  "sha": "100cc44be4e54ed5f1fac61d35c3f1feffd7be9619c7d63e5bd82cbcfd41ed7b"
+ },
+ "stage": {
+  "id": "109935901584989",
+  "sha": "12e5b7a856f68f559f2b92ef292a076f45776fa5182f68b41dbe01c6bcee26e6"
+ },
+ "whoosh": {
+  "id": "138445288470553",
+  "sha": "41220d41393015ec19d8a8fd1c7a39a6be45226d3bf4022c52148596493275d6"
+ },
+ "wrong": {
+  "id": "102755736511769",
+  "sha": "70d4bf67835f988e2ea3fad0dbfc0184353326f766cd16a687efa69040a304cd"
+ }
+}

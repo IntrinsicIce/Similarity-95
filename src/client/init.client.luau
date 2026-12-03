@@ -8,6 +8,9 @@ local WorldArt = require(script:WaitForChild("WorldArt"))
 local CameraRig = require(script:WaitForChild("CameraRig"))
 local CoreFx = require(script:WaitForChild("CoreFx"))
 local Payoffs = require(script:WaitForChild("Payoffs"))
+local Sfx = require(script:WaitForChild("Sfx"))
+local Music = require(script:WaitForChild("Music"))
+local Kit = require(script:WaitForChild("Kit"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config") :: any)
 
@@ -31,6 +34,27 @@ do
 	Payoffs.attach(layer)
 end
 local chamberInfo: any = nil
+local MusicTracks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MusicTracks") :: any)
+local Net = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Net") :: any)
+
+-- Sound: our own effects through one hook, the music by the moment.
+Sfx.preload()
+Kit.sound = Sfx.play
+Payoffs.sound = Sfx.play
+Hud.onSettings(function(s)
+	Sfx.enabled = s.sfx
+	Music.setEnabled(s.music)
+	CameraRig.ShakeScale = if s.shake then 1 else 0.25
+end)
+task.spawn(function()
+	local r = Net.invoke("data.get")
+	if r and r.ok and r.data then
+		Hud.loadSettings(r.data.settings)
+	end
+end)
+Music.want("lobby")
+local lastRound = 0
+local drumroll: Sound? = nil
 
 task.spawn(function()
 	local atrium = workspace:WaitForChild("Atrium", 30)
@@ -55,11 +79,46 @@ Hud.on(function(e, d)
 		if d.phase == "turnIntro" or d.phase == "pick" or d.phase == "practice" and lastPhase ~= "practice" then
 			CoreFx.reset()
 		end
+		if d.phase ~= lastPhase then
+			Music.want(MusicTracks.ForPhase[d.phase] or "practice")
+			if d.phase == "lots" then
+				Sfx.play("lots")
+			elseif d.phase == "turnIntro" then
+				Sfx.play("lift")
+			elseif d.phase == "reveal" and drumroll then
+				drumroll:Stop()
+			end
+			if d.phase == "guess" then
+				-- the drumroll builds under the last seconds of guessing
+				task.delay(math.max(0, (d.timer or 0) - 1.6), function()
+					if lastPhase == "guess" then
+						drumroll = drumroll or Sfx.loop("drumroll")
+						if drumroll then
+							drumroll.Volume = Sfx.Volumes.drumroll
+							drumroll:Play()
+							task.delay(2.4, function()
+								if drumroll then
+									drumroll:Stop()
+								end
+							end)
+						end
+					end
+				end)
+			end
+		end
+		if (d.round or 0) == 2 and lastRound == 1 then
+			Sfx.play("round2")
+		end
+		lastRound = d.round or 0
 		lastPhase = d.phase
 	elseif e == "clue" or e == "practiceScore" then
 		-- the word flies from the setter's lectern into the Core, which spins
 		-- up; then the score lands on it, the billboard and the HUD together
 		CoreFx.clue(d.score)
+		Sfx.play("spinup")
+		if e == "clue" then
+			Sfx.play("whoosh")
+		end
 		if e == "clue" and chamberInfo and chamberInfo.model then
 			local st = Hud.state()
 			local setter = st.turn and st.turn.setter
@@ -73,16 +132,25 @@ Hud.on(function(e, d)
 		task.delay(CoreFx.SpinUp, function()
 			WorldArt.clue(d.word, d.score)
 			CameraRig.punch()
+			-- the score's bell rings higher the higher the score
+			Sfx.play("score", { pitch = 0.7 + math.clamp(d.score, 0, 100) / 100 * 0.75 })
 			if d.score >= Config.Scale.Pass then
+				Sfx.play("jackpot")
 				Payoffs.flash(Color3.fromRGB(255, 226, 120), 0.6)
 				Payoffs.confetti(Config.Feel.ConfettiJackpot)
 				CameraRig.shake(Config.Feel.JackpotShake, 0.5)
 			elseif d.score >= 90 then
+				Sfx.play("soclose")
 				CameraRig.shake(Config.Feel.SoCloseShake, 0.4)
 			end
 		end)
 	elseif e == "corePick" then
 		CoreFx.corePick()
+		Sfx.play("corepick")
+	elseif e == "locked" then
+		Sfx.play("lockin")
+	elseif e == "envelope" then
+		Sfx.play("envelope")
 	elseif e == "reveal" then
 		if chamberInfo and chamberInfo.model then
 			Payoffs.revealCards(chamberInfo.model, d.results, chamberInfo.podiums, d.guessPoints)
@@ -94,10 +162,14 @@ Hud.on(function(e, d)
 		end
 	elseif e == "results" then
 		Payoffs.confetti(Config.Feel.ConfettiResults)
+		Sfx.play("fanfare")
 	elseif e == "stage" then
 		CoreFx.reset()
+		Sfx.play("stage")
 	elseif e == "lobby" then
 		chamberInfo = nil
+		Music.want("lobby")
+		Music.setIntensity(1)
 		Payoffs.clear()
 		CoreFx.detach()
 		WorldArt.clearChamber()
@@ -109,6 +181,16 @@ local timerTick = 0
 RunService.RenderStepped:Connect(function(dt)
 	CoreFx.step(dt)
 	Payoffs.step(dt)
+	-- the clue phase's bed swells as its timer runs low
+	local st = Hud.state()
+	if st.phase == "clue" and st.timer then
+		Music.setIntensity(0.35 + 0.65 * (1 - math.clamp(st.timer / 25, 0, 1)))
+	elseif st.phase == "guess" then
+		Music.setIntensity(0.6)
+	else
+		Music.setIntensity(1)
+	end
+	Music.update(dt)
 	if Hud.state().phase == "lobby" then
 		WorldArt.stepLobby(dt)
 	end
