@@ -13,6 +13,15 @@ the decisions win.
 - 2026-12-03, later: "if a setter gives 8 clues below 95% a clue above 95% is automatically given randomly" (the Core's pick, build prompt section 7; the planner extended it to time-up and dropped the "no 95%, no defence points" idea), and "maybe you can put an autocorrect system like krillion in as well" (spelling help, build prompt 8.6).
 - Waiting for the owner at Step 0: the assumptions in build prompt section 3.
 
+- **3 Dec, owner (CRUCIAL, every graphic in the game): "The auras are looking mad sus and not up to my standard can you see how the cargo delivery auras are crafted", then "do this for the other graphics as well write it into claude md so you dont forget this is crucial for the game".** My first five versions of The 95 were flat UI stickers floating in the air (score chips, a dashboard gauge, letter tiles, "95%" plates), small and thinly layered. The bar is Delivery Chaos's auras (`/home/user/cargo/src/client/common/AuraDesigns.luau`, `Auras.luau`, `tools/fx/textures.js`; read Void Bloom, Seraph, Limitless before drawing any effect). The rules, for auras AND every other effect and graphic (Core effects, podium skins, clue styles, payoffs, flares, the chamber and lobby effects, icons' glow):
+  - **Energy, not stickers.** Glowing effects are white line art and soft glow on alpha (wells, spirals, rings, seals, motes, shafts, strands, flames), tinted in the engine and blended with partial emission. Only real objects are solid colour images (an orb, a gem, wings, a comet), drawn like the Limitless orbs: shaded in colour, white tint, brightness about 1, in a soft glow billboard. No UI elements (chips, gauges, panels, labels, tiles) floating in the world as effects.
+  - **Big.** Ground swirls 11-15 studs, shells 9-12, wings and rings up to 9-10, sky shafts about 28 tall; readable across the lobby.
+  - **Dense and layered (8-15 layers).** A shimmer shell (sparks on a sphere's surface, ~60/s), a soft glow skin, light pulled inward (inward emitters, squash), orbiting objects with glowing cores and trails, gyroscope rings, a wave pulsing out every few seconds, body energy (at least 45% see-through), a light (~1, range 14-16).
+  - **Contrast:** a dark ground layer under a bright counter-rotating one, so colours hold in daylight.
+  - **Everything moves:** counter-rotating grounds, orbits, tumbling, pulses, flaps.
+  - **Flares are staged events:** phases over ~2.4 s (rings close in, light is dragged in, a crushing burst, a flash, a shake for the wearer), matching what the aura is.
+  - Each aura its own textures; previews (`tools/aura_shot`) and tests before the owner sees it; one sample first.
+
 ### Session log
 
 - Step 0 (first build session): repo `IntrinsicIce/Similarity-95`, branch `claude/sleepy-thompson-78m9e2`. Attached Word Hinge (`IntrinsicIce/hinge`, cloned to `/home/user/hinge`) for its test harness, word pipeline, PartyService, ArenaBuilder and checks. Attaching Delivery Chaos (`IntrinsicIce/cargo`) was refused by the session's permission check; the owner needs to allow it (or attach it) before Phase 2 reuse of its Net, DataService, crates, UI kit, auras and tools.
