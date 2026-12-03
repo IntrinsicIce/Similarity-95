@@ -56,6 +56,7 @@ local TEMPLATE = {
 	tutorialDone = false,
 	seenHowTo = {}, -- first-time HOW TO cards already shown
 	receipts = {},
+	reports = { day = -1, count = 0, sent = {} }, -- score reports sent today
 	settings = { music = true, sfx = true, shake = true },
 	firstJoin = 0,
 }

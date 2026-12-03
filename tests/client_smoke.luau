@@ -1001,6 +1001,8 @@ H.test("HUD pieces never overlap or leave the screen, at every screen size", fun
 	check("clue phase", { "Goal", "Timer", "Scores", "Clues", "Dock", "Secret", "SettingsBtn" })
 	-- a guesser in the guess phase
 	check("guess phase", { "Goal", "Timer", "Scores", "Clues", "Dock", "SettingsBtn" })
+	-- a reveal banner over the game: clear of the scoreboard and the clues
+	check("reveal banner", { "Banner", "Scores", "Clues", "Timer", "SettingsBtn" })
 	-- practice
 	check("practice", { "Goal", "Timer", "Scores", "PracticeBoard", "Dock" })
 	-- the lobby
@@ -1041,6 +1043,41 @@ H.test("planted fault: a scoreboard as tall as the screen is caught", function()
 	hit = overlap(a, b)
 	scores.Size = was
 	H.truthy(hit, "the overlap check missed a planted overlap")
+end)
+
+H.test(
+	"scaled text always wraps (a scaled label that doesn't wrap goes tiny in Roblox; planted fault caught)",
+	function()
+		local function bad()
+			local out = {}
+			for _, d in M.playerGui:GetDescendants() do
+				if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.TextScaled and not d.TextWrapped then
+					table.insert(out, d:GetFullName())
+				end
+			end
+			return out
+		end
+		local list = bad()
+		H.eq(#list, 0, "scaled text that doesn't wrap: " .. table.concat(list, ", "))
+		-- the goal line, the old offender, is bigger now too
+		Hud.layout(1280, 720)
+		H.truthy(find("Goal").Size.Y.Offset >= 44, "the goal line is still small")
+		local goal = find("Goal")
+		goal.TextWrapped = false
+		H.eq(#bad(), 1, "the check missed a planted non-wrapping label")
+		goal.TextWrapped = true
+	end
+)
+
+H.test("the score stamp: no copy of the Core's word and score, and nothing left on screen after it fades", function()
+	local burst = find("Burst")
+	Hud.showBurst("SAD", 10.2, "cold", "COLD")
+	H.eq(burst.Visible, false, "a low score still stamps over the Core's billboard")
+	Hud.showBurst("ALLOY", 94.2, "close", "SO CLOSE")
+	H.eq(burst.Text, "SO CLOSE")
+	H.truthy(not string.find(burst.Text, "ALLOY", 1, true), "the stamp repeats the word")
+	task.wait(2.4)
+	H.eq(burst.Visible, false, "the stamp (and its outline) stayed on screen")
 end)
 
 if not H.summary() then

@@ -65,6 +65,12 @@ function Kit.label(props: { [string]: any }): TextLabel
 	for k, v in props do
 		(l :: any)[k] = v
 	end
+	-- Scaled text always wraps. Roblox turns wrapping on with TextScaled, and
+	-- a scaled label with wrapping turned back off shrinks long lines to
+	-- almost nothing (the owner's tiny goal line and scoreboard names).
+	if l.TextScaled then
+		l.TextWrapped = true
+	end
 	if stroke ~= false and stroke ~= 0 then
 		Kit.stroke(U.ink, stroke or 3).Parent = l
 	end

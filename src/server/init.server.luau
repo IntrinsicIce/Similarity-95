@@ -32,6 +32,9 @@ local WordBook = require(script:WaitForChild("Services"):WaitForChild("WordBook"
 local Leaderboards = require(script:WaitForChild("Services"):WaitForChild("Leaderboards"))
 local Tutorial = require(script:WaitForChild("Services"):WaitForChild("Tutorial"))
 local Monetization = require(script:WaitForChild("Services"):WaitForChild("Monetization"))
+local AdminService = require(script:WaitForChild("Services"):WaitForChild("AdminService"))
+local ReportService = require(script:WaitForChild("Services"):WaitForChild("ReportService"))
+local GameAdmin = require(script:WaitForChild("Game"):WaitForChild("GameAdmin"))
 
 local lobby = LobbyBuilder.build(workspace)
 DataService.init()
@@ -46,10 +49,17 @@ DailyWord.init()
 Tutorial.init()
 TableService.init(lobby)
 CoreLabService.init()
+-- admin and score reports: trolls stay out of games, seated admins see no words
+AdminService.inGame = TableService.inGame
+AdminService.init()
+ReportService.lastTurnOf = TableService.lastTurnFor
+ReportService.init(AdminService.isAdmin, TableService.seated)
+GameAdmin.init()
 -- (every start() hands its loop to its own thread and returns at once)
 TableService.start()
 DataService.start()
 Leaderboards.start()
+GameAdmin.start()
 
 Players.CharacterAutoLoads = true
 print("[Hit95] server ready")

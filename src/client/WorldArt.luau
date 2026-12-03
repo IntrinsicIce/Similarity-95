@@ -294,10 +294,19 @@ function WorldArt.chamber(info: any)
 		bb.LightInfluence = 0
 		bb.Adornee = corePart
 		bb.Parent = corePart
-		bbWord = Kit.label({ Size = UDim2.new(1, 0, 0.4, 0), Text = "", Parent = bb })
+		-- the word as big as the score (the owner: "SAD is too small")
+		bbWord = Kit.label({
+			Name = "Word",
+			Size = UDim2.new(1, 0, 0.47, 0),
+			Text = "",
+			MaxText = 100,
+			Stroke = 5,
+			Parent = bb,
+		})
 		bbScore = Kit.label({
-			Size = UDim2.new(1, 0, 0.6, 0),
-			Position = UDim2.new(0, 0, 0.4, 0),
+			Name = "Score",
+			Size = UDim2.new(1, 0, 0.53, 0),
+			Position = UDim2.new(0, 0, 0.47, 0),
 			Text = "",
 			MaxText = 100,
 			Stroke = 5,
@@ -315,6 +324,16 @@ local function bandColor(score: number): Color3
 	end
 	return Kit.bandColor("cold")
 end
+
+-- The Core's billboard is empty outside a turn's clues and guesses (it kept
+-- the last clue over the results in the owner's screenshot).
+function WorldArt.clearScore()
+	if bbWord and bbScore then
+		bbWord.Text = ""
+		bbScore.Text = ""
+	end
+end
+WorldArt.ScorePhases = { clue = true, guess = true, reveal = true, practice = true }
 
 function WorldArt.clue(word: string, score: number)
 	if bbWord and bbScore then

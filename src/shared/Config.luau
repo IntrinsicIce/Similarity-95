@@ -136,6 +136,13 @@ Config.Server = {
 
 Config.Start = { coins = 0, gems = 0 }
 
+-- Score reports (build prompt 18): per player per UTC day; the queue's cap.
+Config.Reports = { PerDay = 5, MaxQueue = 300 }
+
+-- Owners (admin): the experience's owner, this user id and anyone listed.
+Config.OwnerUserId = 7677100027
+Config.Admins = {} :: { number }
+
 -- The tutorial (build prompt 16): a one-time reward for finishing it.
 Config.Tutorial = {
 	Reward = 500, -- two Aura Crates

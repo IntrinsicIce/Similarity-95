@@ -309,7 +309,6 @@ local function titlesPage(p: Frame)
 			Text = if owned then string.upper(t.how) else string.format("%s (%d/%d)", string.upper(t.how), have, goal),
 			Size = UDim2.new(0, 222, 0, 15),
 			Position = UDim2.new(0, 10, 0, 26),
-			TextWrapped = false,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = U.muted,
 			Stroke = 1,

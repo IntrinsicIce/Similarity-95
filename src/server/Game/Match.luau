@@ -833,6 +833,15 @@ function Match:endTurn(setterLeft: boolean)
 			)
 		end
 	end
+	-- what can be reported (build prompt 18): the turn's clues and scores,
+	-- now that the word is out
+	if turn.secret then
+		local list = {}
+		for _, c in turn.clues do
+			table.insert(list, { id = c.id, word = c.word, score = c.score, core = c.core })
+		end
+		self.lastTurn = { secretId = turn.secret.id, word = string.upper(turn.secret.word), clues = list }
+	end
 	self:broadcast("turnEnd", {
 		word = turn.secret and string.upper(turn.secret.word) or "",
 		setter = turn.setter.key,

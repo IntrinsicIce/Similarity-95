@@ -118,6 +118,12 @@ Net.on("aura.flare", function(d)
 	end
 end)
 -- the lobby's leaderboards (all-time wins)
+-- answers to admin chat commands (";skip me")
+Net.on("toast", function(d)
+	if type(d) == "table" and type(d.text) == "string" then
+		Hud.message(string.upper(d.text))
+	end
+end)
 Net.on("board", function(d)
 	if type(d) == "table" then
 		WorldArt.updateBoard(d.id, d.rows or {})
@@ -246,6 +252,9 @@ Hud.on(function(e, d)
 			Sfx.play("round2")
 		end
 		lastRound = d.round or 0
+		if d.phase ~= lastPhase and not WorldArt.ScorePhases[d.phase] then
+			WorldArt.clearScore()
+		end
 		lastPhase = d.phase
 	elseif e == "clue" or e == "practiceScore" then
 		-- the word flies from the setter's lectern into the Core, which spins

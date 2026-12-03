@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config") :: any)
 local WordData = require(script.Parent.WordData)
+local WordRules = require(script.Parent.WordRules)
 
 local Engine = {}
 
@@ -69,9 +70,13 @@ end
 
 -- Finds a tidy word in the list. Returns its id, or nil and a code:
 -- "cant_use" for real words that are never shown, "not_a_word" otherwise.
+-- A word the owner banned live (8.3) is "cant_use" too.
 function Engine.lookup(word: string): (number?, string?)
 	local id = WordData.id(word)
 	if id then
+		if WordRules.isBanned(id) then
+			return nil, "cant_use"
+		end
 		return id, nil
 	end
 	-- Try without hyphens or apostrophes (ice-cream -> icecream).
@@ -79,6 +84,9 @@ function Engine.lookup(word: string): (number?, string?)
 	if bare ~= word then
 		id = WordData.id(bare)
 		if id then
+			if WordRules.isBanned(id) then
+				return nil, "cant_use"
+			end
 			return id, nil
 		end
 	end
@@ -181,7 +189,12 @@ end
 -- The score shown for a clue. Rare words near a secret word have exact scores
 -- stored with it; any other rare word is held just below the near list's
 -- floor, so compression error never lifts a far word toward 95%.
+-- The owner's score override for a pair (from a score report) wins.
 function Engine.scoreClue(secret: Secret, clueId: number): number
+	local fixed = WordRules.override(secret.id, clueId)
+	if fixed then
+		return fixed
+	end
 	local shown = Engine.shown(Engine.score(Engine.similarity(secret.id, clueId), secret.anchors))
 	if clueId >= WordData.everyday() and (secret.nearRaw ~= nil or secret.near ~= nil) then
 		local near = WordData.near(secret)
@@ -238,7 +251,7 @@ end
 function Engine.corePick(secret: Secret, usedFamilies: { [number]: boolean }, rng: (number) -> number): number?
 	local options = {}
 	for _, id in secret.top do
-		if not usedFamilies[WordData.family(id)] and not secret.banned[id] then
+		if not usedFamilies[WordData.family(id)] and not secret.banned[id] and not WordRules.isBanned(id) then
 			table.insert(options, id)
 		end
 	end

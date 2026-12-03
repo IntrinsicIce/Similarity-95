@@ -132,11 +132,22 @@ local function showBanner(title: string, sub: string?, seconds: number?)
 	end)
 end
 
-local function showBurst(word: string, score: number, band: string, label: string?)
-	burst.Text = string.format("%s  %.1f%%", word, score) .. (if label and score >= 85 then "  " .. label else "")
+-- The band's stamp ("SO CLOSE!") over the Core's own score. The word and the
+-- score are shown big on the Core's billboard (WorldArt.clue); the HUD used
+-- to repeat them here, and its outline stayed on screen after the text faded
+-- (a UIStroke doesn't fade with TextTransparency): the owner's "ghost".
+local function showBurst(_word: string, score: number, band: string, label: string?)
+	if not label or score < 85 then
+		return
+	end
+	local stroke = burst:FindFirstChildOfClass("UIStroke")
+	burst.Text = label
 	burst.TextColor3 = Kit.bandColor(band)
 	burst.Visible = true
 	burst.TextTransparency = 0
+	if stroke then
+		stroke.Transparency = 0
+	end
 	burst.Size = UDim2.new(0.3, 0, 0, 40)
 	Kit.tween(burst, 0.3, { Size = UDim2.new(0.5, 0, 0, 80) }, Enum.EasingStyle.Back)
 	local stamp = os.clock()
@@ -144,9 +155,18 @@ local function showBurst(word: string, score: number, band: string, label: strin
 	task.delay(1.8, function()
 		if burst:GetAttribute("At") == stamp then
 			Kit.tween(burst, 0.3, { TextTransparency = 1 })
+			if stroke then
+				Kit.tween(stroke, 0.3, { Transparency = 1 })
+			end
+			task.delay(0.35, function()
+				if burst:GetAttribute("At") == stamp then
+					burst.Visible = false
+				end
+			end)
 		end
 	end)
 end
+Hud.showBurst = showBurst
 
 local function bandOf(score: number): (string, string)
 	for _, b in Config.Bands do
@@ -178,8 +198,7 @@ local function build()
 		BackgroundColor3 = U.ink,
 		TextColor3 = U.text,
 		Text = "STAND ON A PAD BY A DOOR, THEN PRESS PLAY",
-		TextWrapped = false,
-		MaxText = 26,
+		MaxText = 30,
 		Stroke = 0,
 		Parent = gui,
 	})
@@ -1339,8 +1358,28 @@ local function chip(text: string, top: boolean)
 	return b
 end
 
-local function renderClues()
+-- Score reports (build prompt 18): after a turn each clue gets a small FLAG
+-- ("score seem wrong?"); the server checks it against the turn just played.
+local flagged: { [number]: boolean } = {}
+Hud.flagged = flagged
+local renderClues: () -> ()
+function Hud.flag(i: number)
+	if flagged[i] then
+		return
+	end
+	local r = Net.invoke("report.clue", { index = i })
+	if type(r) == "table" and r.ok then
+		flagged[i] = true
+		Hud.message(r.text or "THANKS! THE OWNER WILL CHECK IT")
+	else
+		Hud.message(type(r) == "table" and r.text or "THAT DIDN'T WORK")
+	end
+	renderClues()
+end
+
+function renderClues()
 	Kit.clear(clueList, true)
+	local canFlag = state.phase == "turnEnd" and not watching
 	local best = 0
 	for _, c in clues do
 		best = math.max(best, c.score)
@@ -1371,8 +1410,24 @@ local function renderClues()
 			TextXAlignment = Enum.TextXAlignment.Right,
 			Parent = card,
 		})
+		local flaggable = canFlag and not c.core
+		if flaggable then
+			local f = Kit.button({
+				Name = "Flag" .. i,
+				Text = if flagged[i] then "SENT" else "FLAG",
+				Color = if flagged[i] then U.disabled else U.pink,
+				Size = UDim2.new(0, 56, 0, 20),
+				Position = UDim2.new(1, -8, 1, -5),
+				AnchorPoint = Vector2.new(1, 1),
+				ZIndex = card.ZIndex + 2,
+				Parent = card,
+			}, function()
+				Hud.flag(i)
+			end)
+			f:SetAttribute("Enabled", not flagged[i])
+		end
 		local bar = Kit.new("Frame", {
-			Size = UDim2.new(1, -20, 0, 9),
+			Size = UDim2.new(1, if flaggable then -80 else -20, 0, 9),
 			Position = UDim2.new(0, 10, 1, -14),
 			BackgroundColor3 = Color3.fromRGB(90, 60, 170),
 			BorderSizePixel = 0,
@@ -1470,7 +1525,6 @@ local function renderScores()
 		end
 		Kit.label({
 			Text = string.upper(s.name) .. (if s.key == myKey then " (YOU)" else ""),
-			TextWrapped = false,
 			Size = UDim2.new(0.74, 0, 0.7, 0),
 			Position = UDim2.new(0, 8, 0.15, 0),
 			TextXAlignment = Enum.TextXAlignment.Left,
@@ -1785,6 +1839,7 @@ local function onMatch(e: string, d: any)
 				chips.Visible = false
 			end
 			if d.phase == "turnIntro" then
+				table.clear(flagged)
 				mySecret = nil
 				tokenOpen = false
 				guessDraft = { "", "" }
@@ -1926,7 +1981,7 @@ Hud.MaxScale = 1.25
 
 function Hud.layout(w: number, h: number)
 	local k = math.clamp(math.min(w / 1280, h / 720), Hud.MinScale, Hud.MaxScale)
-	local goalH = math.max(24, math.floor(34 * k))
+	local goalH = math.max(28, math.floor(44 * k))
 	goal.Size = UDim2.new(0.56, 0, 0, goalH)
 	timerLabel.Size = UDim2.new(0, math.floor(96 * k), 0, math.floor(44 * k))
 	local secretH = math.max(20, math.floor(30 * k))
@@ -2004,8 +2059,13 @@ function Hud.layout(w: number, h: number)
 	fit(livePanel, 460, 380)
 	fit(labPanel, 560, 420)
 	fit(settingsPanel, 400, 300)
+	-- the banner sits between the scoreboard and the clue list (it covered
+	-- the clue list in the owner's screenshot)
 	scaleOf(banner, k)
-	banner.Size = UDim2.new(0.62 / k, 0, 0, 110)
+	local leftEdge = 10 + 210 * k + 10
+	local rightEdge = w - 10 - 290 * k - 10
+	local half = math.min(w / 2 - leftEdge, rightEdge - w / 2, w * 0.31)
+	banner.Size = UDim2.new(0, math.max(160, 2 * half / k), 0, 110)
 	scaleOf(burst, k)
 	burst.Size = UDim2.new(0.5 / k, 0, 0, 80)
 end
@@ -2050,7 +2110,9 @@ function Hud.init()
 		end
 		if state.timer then
 			state.timer = math.max(0, state.timer - dt)
-			timerLabel.Text = tostring(math.ceil(state.timer))
+			-- the same "0:05" as the chamber's timer rings
+			local secs = math.ceil(state.timer)
+			timerLabel.Text = string.format("%d:%02d", secs // 60, secs % 60)
 			timerLabel.TextColor3 = if state.timer <= 10 then Color3.fromRGB(255, 106, 31) else U.text
 			if state.phase == "guess" and os.clock() - lastDraftSent > 0.6 and not isSetter() and not watching then
 				lastDraftSent = os.clock()

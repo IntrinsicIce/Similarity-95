@@ -105,7 +105,17 @@ H.test(
 		Leaderboards.loopSpawn = function()
 			loops += 1
 		end
-		local mods = { DataService = DataService, TableService = TableService, Leaderboards = Leaderboards }
+		local GameAdmin = H.load("src/server/Game/GameAdmin")
+		local adminLoops = 0
+		GameAdmin.spawn = function()
+			adminLoops += 1
+		end
+		local mods = {
+			DataService = DataService,
+			TableService = TableService,
+			Leaderboards = Leaderboards,
+			GameAdmin = GameAdmin,
+		}
 		for _, name in order do
 			local mod = mods[name]
 			H.truthy(mod ~= nil, "unknown start() in init.server: " .. name)

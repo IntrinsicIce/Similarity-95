@@ -21,6 +21,7 @@ local Spelling = require(Core:WaitForChild("Spelling") :: any)
 local Match = require(script.Parent:WaitForChild("Match") :: any)
 local Bots = require(script.Parent:WaitForChild("Bots") :: any)
 local Rewards = require(script.Parent:WaitForChild("Rewards") :: any)
+local WordRules = require(Core:WaitForChild("WordRules") :: any)
 local DailyWord = require(script.Parent:WaitForChild("DailyWord") :: any)
 local Tutorial = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("Tutorial") :: any)
 local WordBook = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("WordBook") :: any)
@@ -331,8 +332,9 @@ function TableService.startMatch(t: Table)
 		spelling = Spelling,
 		rng = rng,
 		recent = recent,
-		-- today's Daily Word never goes in an envelope
-		avoid = { [DailyWord.todayId()] = true },
+		-- today's Daily Word never goes in an envelope, nor does any word
+		-- the owner pulled (WordRules, from a score report)
+		avoid = WordRules.pulledIds({ [DailyWord.todayId()] = true }),
 		send = function(player, event, data)
 			if player then
 				Net.push(player, "m", { e = event, d = data })
@@ -449,8 +451,12 @@ local function updatePads(dt: number)
 	end
 end
 
+-- The admin's time scale (build prompt 18): every game runs faster or slower.
+TableService.TimeScale = 1
+
 local function step(dt: number)
 	updatePads(dt)
+	dt *= TableService.TimeScale
 	for _, t in tables do
 		local m = t.match
 		if m and not m.ended then
@@ -510,6 +516,57 @@ function TableService.startTutorial(player: Player): { [string]: any }
 	table.insert(tutorials, t)
 	TableService.startMatch(t)
 	return { ok = true }
+end
+
+-- For admin and reports --------------------------------------------------------
+
+-- Seated at a table (playing): no peeking at words for admins.
+function TableService.seated(player: Player): boolean
+	return inMatch[player.UserId] ~= nil
+end
+
+local function watchedBy(player: Player): Table?
+	for _, t in tables do
+		if t.match and table.find(t.watchers, player) then
+			return t
+		end
+	end
+	return nil
+end
+
+-- In a game at all (playing or watching): trolls never reach a game.
+function TableService.inGame(player: Player): boolean
+	return inMatch[player.UserId] ~= nil or watchedBy(player) ~= nil
+end
+
+-- The match a player is playing or watching.
+function TableService.matchOf(player: Player): any?
+	local t = inMatch[player.UserId] or watchedBy(player)
+	return t and t.match
+end
+
+-- The turn a player just played (for a score report): only while its
+-- turnEnd is up or until the next turn starts, and only for players seated.
+function TableService.lastTurnFor(player: Player): any?
+	local t = inMatch[player.UserId]
+	local m = t and t.match
+	if not m or not m.lastTurn then
+		return nil
+	end
+	return m.lastTurn
+end
+
+-- Admin: end a game now (it goes to the results, as if it had finished).
+function TableService.endGame(m: any): boolean
+	if not m or m.ended then
+		return false
+	end
+	if m.phase == "results" then
+		m:finish()
+	else
+		m:showResults()
+	end
+	return true
 end
 
 function TableService.tutorialCount(): number
