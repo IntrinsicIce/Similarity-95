@@ -21,6 +21,7 @@ local Spelling = require(Core:WaitForChild("Spelling") :: any)
 local Match = require(script.Parent:WaitForChild("Match") :: any)
 local Bots = require(script.Parent:WaitForChild("Bots") :: any)
 local Rewards = require(script.Parent:WaitForChild("Rewards") :: any)
+local WordBook = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("WordBook") :: any)
 local ChamberBuilder = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("ChamberBuilder") :: any)
 
 local TableService = {}
@@ -265,7 +266,7 @@ end
 function TableService.startMatch(t: Table)
 	local list = {}
 	for _, p in t.members do
-		table.insert(list, { key = p.UserId, player = p, name = p.DisplayName })
+		table.insert(list, { key = p.UserId, player = p, name = p.DisplayName, title = WordBook.titleOf(p) })
 	end
 	for b = 1, t.bots do
 		table.insert(list, { key = -(t.index * 100 + b), player = nil, name = "TEST BOT " .. b, isBot = true })
@@ -308,6 +309,9 @@ function TableService.startMatch(t: Table)
 			Rewards.award(data, function(key)
 				local s = m.byKey[key]
 				return s and s.player or nil
+			end, function(key)
+				local s = m.byKey[key]
+				return s and s.found or nil
 			end)
 		end
 	end
@@ -319,8 +323,14 @@ function TableService.startMatch(t: Table)
 		model = t.chamber.model,
 	}
 	for i, pod in t.chamber.podiums do
-		chamberInfo.podiums[i] =
-			{ stand = pod.stand, plate = pod.plate, key = list[i].key, name = list[i].name, color = i }
+		chamberInfo.podiums[i] = {
+			stand = pod.stand,
+			plate = pod.plate,
+			key = list[i].key,
+			name = list[i].name,
+			title = list[i].title,
+			color = i,
+		}
 	end
 	for i, seg in t.chamber.display do
 		chamberInfo.display[i] = seg
@@ -540,7 +550,14 @@ function TableService.init(lobbyWorld: any)
 		}
 		for i, pod in t.chamber.podiums do
 			local s = t.match.seats[i]
-			info.podiums[i] = { stand = pod.stand, plate = pod.plate, key = s.key, name = s.name, color = i }
+			info.podiums[i] = {
+				stand = pod.stand,
+				plate = pod.plate,
+				key = s.key,
+				name = s.name,
+				title = if s.player then WordBook.titleOf(s.player) else nil,
+				color = i,
+			}
 		end
 		Net.push(player, "chamber", { info = info, you = 0, watching = true })
 		Net.push(player, "m", { e = "state", d = t.match:publicState() })

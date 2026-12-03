@@ -9,18 +9,24 @@ local Net = require(Shared:WaitForChild("Net") :: any)
 local Services = script.Parent.Parent:WaitForChild("Services")
 local DataService = require(Services:WaitForChild("DataService") :: any)
 local Progress = require(Services:WaitForChild("Progress") :: any)
+local WordBook = require(Services:WaitForChild("WordBook") :: any)
 
 local Rewards = {}
 
--- results: Match.results; playerOf: key -> Player (nil for bots).
-function Rewards.award(results: any, playerOf: (number) -> Player?): { [number]: number }
+-- results: Match.results; playerOf: key -> Player (nil for bots); foundOf:
+-- key -> the envelope words that player guessed right (Word Book stamps).
+function Rewards.award(
+	results: any,
+	playerOf: (number) -> Player?,
+	foundOf: ((number) -> { any }?)?
+): { [number]: number }
 	local paid = {}
 	for _, row in results.rows do
 		local player = if row.isBot then nil else playerOf(row.key)
 		if player then
 			local total, lines, why = Economy.payout(row, results)
 			local data = DataService.get(player)
-			if data then
+			if data and why == nil then
 				data.coins += total
 				local st = data.stats
 				st.games += 1
@@ -33,14 +39,32 @@ function Rewards.award(results: any, playerOf: (number) -> Player?): { [number]:
 				st.firstClue95 += row.firstClue95 or 0
 				DataService.markDirty(player)
 			end
-			-- Quests count only games that pay (no farming with short or idle games).
-			local done = if data and why == nil then Progress.addGame(player, row) else {}
+			-- Quests and stamps count only games that pay (no farming with short
+			-- or idle games).
+			local done, titles = {}, {}
+			if data and why == nil then
+				done = Progress.addGame(player, row)
+				local stampCoins, stampLines, bookTitles = WordBook.stampAll(player, foundOf and foundOf(row.key))
+				total += stampCoins
+				for _, l in stampLines do
+					table.insert(lines, l)
+				end
+				titles = bookTitles
+			end
+			if data then
+				for _, name in WordBook.checkTitles(player) do
+					table.insert(titles, name)
+				end
+			end
 			paid[row.key] = total
-			Net.push(
-				player,
-				"rewards",
-				{ coins = total, lines = lines, why = why, balance = data and data.coins, questsDone = done }
-			)
+			Net.push(player, "rewards", {
+				coins = total,
+				lines = lines,
+				why = why,
+				balance = data and data.coins,
+				questsDone = done,
+				titles = titles,
+			})
 		end
 	end
 	return paid

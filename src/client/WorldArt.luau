@@ -126,15 +126,29 @@ function WorldArt.chamber(info: any)
 		local plate = pod.plate :: BasePart
 		if plate then
 			local g = surface(plate, Enum.NormalId.Front, 60)
+			local titled = type(pod.title) == "string" and pod.title ~= ""
 			local name = Kit.label({
-				Size = UDim2.new(1, -10, 0.6, 0),
+				Size = UDim2.new(1, -10, if titled then 0.42 else 0.6, 0),
 				Position = UDim2.new(0.5, 0, 0, 2),
 				AnchorPoint = Vector2.new(0.5, 0),
 				Text = string.upper(pod.name),
 				Parent = g,
 			})
+			if titled then
+				-- the worn title (a preset, never player text)
+				Kit.label({
+					Name = "Title",
+					Size = UDim2.new(1, -10, 0.2, 0),
+					Position = UDim2.new(0.5, 0, 0.44, 0),
+					AnchorPoint = Vector2.new(0.5, 0),
+					Text = pod.title,
+					TextColor3 = U.pink,
+					Stroke = 2,
+					Parent = g,
+				})
+			end
 			local pts = Kit.label({
-				Size = UDim2.new(1, -10, 0.36, 0),
+				Size = UDim2.new(1, -10, if titled then 0.3 else 0.36, 0),
 				Position = UDim2.new(0.5, 0, 1, -2),
 				AnchorPoint = Vector2.new(0.5, 1),
 				Text = "0 PTS",

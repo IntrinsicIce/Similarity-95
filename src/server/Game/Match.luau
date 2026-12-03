@@ -79,6 +79,7 @@ function Match.new(opts: any)
 			away = 0,
 			skipped = false,
 			isBot = p.isBot == true,
+			found = {}, -- envelope words guessed right ({ word, category }, for the Word Book)
 			stats = {
 				correct = 0,
 				fastest = nil,
@@ -761,6 +762,9 @@ function Match:resolveGuesses()
 			s.stats.correct += 1
 			if turn.stage == 1 then
 				s.stats.stage1 += 1
+			end
+			if turn.secret.kind == "E" then
+				table.insert(s.found, { word = turn.secret.word, category = turn.secret.category })
 			end
 			local at = g and g.at or Config.Timers.Guess
 			if s.stats.fastest == nil or at < (s.stats.fastest :: number) then

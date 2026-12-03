@@ -172,6 +172,11 @@ H.test("a 95% clue locks in; a correct guess scores and ends the turn", function
 	H.eq(others[1].stats.stage1, 1)
 	H.eq(others[2].stats.stage1, 0)
 	H.eq(setter.stats.fullDefence, 0)
+	-- the Word Book: the right guesser found the envelope word, nobody else did
+	H.eq(#others[1].found, 1)
+	H.eq(others[1].found[1].word, secret.word)
+	H.eq(others[1].found[1].category, secret.category)
+	H.eq(#others[2].found, 0)
 	runUntil(m, "turnEnd")
 	local te
 	for _, e in log do

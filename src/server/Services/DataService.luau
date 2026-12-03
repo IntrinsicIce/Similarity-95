@@ -44,7 +44,9 @@ local TEMPLATE = {
 	pity = {},
 	crateOpens = {},
 	gifts = { welcome = false, day = -1, streak = 0 },
-	wordBook = {}, -- [word] = true for envelope words guessed correctly
+	wordBook = {}, -- [word] = category, for envelope words guessed correctly
+	titles = {}, -- [title id] = true
+	title = "", -- the title worn
 	recentWords = {}, -- word ids dealt recently (kept out of new envelopes)
 	daily = { day = -1, guesses = {}, found = false, streak = 0, best = 0 },
 	lab = { best = {} }, -- Core Lab personal bests: [practice word] = clues to 95%

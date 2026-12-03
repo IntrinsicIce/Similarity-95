@@ -66,6 +66,7 @@ local secretChip: TextLabel
 local settingsBtn: TextButton
 local collectBtn: TextButton
 local questsBtn: TextButton
+local bookBtn: TextButton
 local wallet: TextLabel
 local settingsPanel: Frame
 local settings = { music = true, sfx = true, shake = true }
@@ -533,6 +534,18 @@ local function build()
 	}, function()
 		emit("openQuests")
 	end)
+	bookBtn = Kit.button({
+		Name = "BookBtn",
+		Text = "WORD BOOK",
+		Color = U.blue,
+		Shadow = U.blueShadow,
+		Size = UDim2.new(0, 190, 0, 50),
+		Position = UDim2.new(0, 12, 1, -16 - 116),
+		AnchorPoint = Vector2.new(0, 1),
+		Parent = gui,
+	}, function()
+		emit("openBook")
+	end)
 	local badge = Kit.label({
 		Name = "Badge",
 		Text = "!",
@@ -672,6 +685,7 @@ local function updateLobbyButtons()
 	lobbyBtn.Visible = watching
 	collectBtn.Visible = inLobby and not labOpen
 	questsBtn.Visible = inLobby and not labOpen
+	bookBtn.Visible = inLobby and not labOpen
 	wallet.Visible = inLobby
 end
 
@@ -996,13 +1010,16 @@ function Hud.showRewards(d: any)
 		})
 		return
 	end
+	-- rows close up when there are many (stamps and a page bonus add lines)
+	local nLines = #(d.lines or {})
+	local gap = math.min(25, math.floor((250 - 62) / math.max(1, nLines)))
 	for i, line in d.lines or {} do
 		local row = Kit.label({
 			Name = "Line",
 			Text = string.format("%s  +%d", line.label, line.coins),
 			FontFace = Kit.BodyHeavy,
-			Size = UDim2.new(1, -16, 0, 22),
-			Position = UDim2.new(0.5, 0, 0, 56 + (i - 1) * 25),
+			Size = UDim2.new(1, -16, 0, gap - 3),
+			Position = UDim2.new(0.5, 0, 0, 56 + (i - 1) * gap),
 			AnchorPoint = Vector2.new(0.5, 0),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			Stroke = false,
@@ -1016,7 +1033,12 @@ function Hud.showRewards(d: any)
 			Kit.sound("click", { pitch = 1 + i * 0.06 })
 		end)
 	end
-	if d.questsDone and #d.questsDone > 0 then
+	if d.titles and #d.titles > 0 then
+		local name = d.titles[1]
+		task.delay(2.2, function() -- after the rows have dealt in
+			showBanner("NEW TITLE!", name .. " (WEAR IT FROM THE WORD BOOK)", 3)
+		end)
+	elseif d.questsDone and #d.questsDone > 0 then
 		setMessage("QUEST DONE: " .. string.upper(d.questsDone[1]) .. ". CLAIM IT IN THE LOBBY", U.green)
 	end
 	-- the total counts up with ticks
@@ -1729,6 +1751,8 @@ function Hud.layout(w: number, h: number)
 	scaleOf(collectBtn, k)
 	scaleOf(questsBtn, k)
 	questsBtn.Position = UDim2.new(0, 12, 1, -16 - 58 * k)
+	scaleOf(bookBtn, k)
+	bookBtn.Position = UDim2.new(0, 12, 1, -16 - 116 * k)
 	scaleOf(wallet, k)
 	wallet.Position = UDim2.new(1, -12, 0, 8 + 48 * k)
 

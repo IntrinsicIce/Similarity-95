@@ -37,6 +37,7 @@ H.alias("src/client/init.client/Music", "src/client/Music")
 H.alias("src/client/init.client/Kit", "src/client/Kit")
 H.alias("src/client/init.client/Collection", "src/client/Collection")
 H.alias("src/client/init.client/QuestBoard", "src/client/QuestBoard")
+H.alias("src/client/init.client/BookBoard", "src/client/BookBoard")
 
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
@@ -621,6 +622,55 @@ H.test("gifts and quests: the badge, the board opens itself once for a gift, cla
 	click(qg:FindFirstChild("CloseQuests", true))
 end)
 
+H.test("the Word Book: pages with stamps out of their size, your words, titles to wear", function()
+	local BookBoard = H.load("src/client/BookBoard")
+	local view = {
+		coins = 0,
+		gems = 0,
+		inventory = {},
+		equipped = {},
+		gifts = { welcome = true, day = -1, streak = 0 },
+		claimWaiting = false,
+		stats = { games = 3, correct = 12, defences = 2, hits95 = 4, firstClue95 = 1, wins = 1 },
+		wordBook = { pizza = "food", taco = "food", moon = "space", comet = "space" },
+		bookTotals = { food = 205, space = 2 },
+		titles = { book_space = true },
+		title = "",
+	}
+	M.push("data", view)
+	task.wait(0.05)
+	click(find("BookBtn"))
+	local bg = M.playerGui:FindFirstChild("Hit95Book")
+	H.truthy(bg and bg.Book.Visible, "WORD BOOK didn't open the book")
+	H.truthy(M.countText(bg, "2/205") >= 1, "the food page doesn't count its stamps")
+	H.truthy(M.countText(bg, "2/2") >= 1, "the space page doesn't count its stamps")
+	click(bg:FindFirstChild("Page_food", true))
+	H.truthy(M.countText(bg, "PIZZA · TACO") >= 1, "the page's words aren't listed")
+	H.truthy(M.countText(bg, "FOOD CRITIC") >= 1, "the page's title isn't shown")
+	-- titles: an earned one can be worn, a locked one can't
+	click(bg:FindFirstChild("Tab_titles", true))
+	calls = {}
+	replies["title.equip"] = { ok = true }
+	local astro = bg:FindFirstChild("Title_book_space", true)
+	H.truthy(astro, "no card for an earned title")
+	click(astro:FindFirstChild("Wear"))
+	task.wait(0.05)
+	H.eq(calls[#calls].action, "title.equip")
+	H.eq(calls[#calls].payload.id, "book_space")
+	H.truthy(M.countText(bg, "WEARING: ASTRONAUT") >= 1, "the worn title isn't shown")
+	local locked = bg:FindFirstChild("Title_mind_reader", true)
+	H.truthy(not locked:FindFirstChild("Wear"):GetAttribute("Enabled"), "a locked title can be worn")
+	H.truthy(M.countText(locked, "12/50") >= 1, "no progress on a locked title")
+	for _, sz in { { 1280, 720 }, { 667, 375 }, { 2560, 1080 } } do
+		BookBoard.layout(sz[1], sz[2])
+		local board = bg.Book.Board
+		local k = board.Fit.Scale
+		H.truthy(board.Size.X.Offset * k <= sz[1] and board.Size.Y.Offset * k <= sz[2], "the book leaves the screen")
+	end
+	click(bg:FindFirstChild("CloseBook", true))
+	H.truthy(not bg.Book.Visible, "the book didn't close")
+end)
+
 H.test("no button is covered by another piece of the HUD", function()
 	local covered = M.coveredButtons(gui)
 	H.eq(#covered, 0, "covered: " .. table.concat(covered, ", "))
@@ -697,7 +747,10 @@ H.test("HUD pieces never overlap or leave the screen, at every screen size", fun
 	-- practice
 	check("practice", { "Goal", "Timer", "Scores", "PracticeBoard", "Dock" })
 	-- the lobby
-	check("lobby", { "Goal", "Play", "Mode", "Bots", "Live", "Lab", "SettingsBtn", "Collect", "QuestsBtn", "Wallet" })
+	check(
+		"lobby",
+		{ "Goal", "Play", "Mode", "Bots", "Live", "Lab", "SettingsBtn", "Collect", "QuestsBtn", "BookBtn", "Wallet" }
+	)
 	check("settings", { "Settings" })
 	-- centred panels fit inside every screen
 	check("results", { "Results" })

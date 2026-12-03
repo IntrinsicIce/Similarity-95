@@ -16,7 +16,6 @@ local QuestBoard = {}
 
 local U = Kit.Colors
 local player = Players.LocalPlayer
-local gui: ScreenGui? = nil
 local root: Frame? = nil
 local panel: Frame? = nil
 local data: any = nil
@@ -39,7 +38,6 @@ local function build()
 	g.IgnoreGuiInset = false
 	g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	g.Parent = player:WaitForChild("PlayerGui")
-	gui = g
 	-- a full-screen panel dims the world behind it (handoff 8.2)
 	local back = Kit.new("TextButton", {
 		Name = "Quests",

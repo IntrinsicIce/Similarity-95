@@ -11,6 +11,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Titles = require(Shared:WaitForChild("Titles") :: any)
 local Collectibles = require(Shared:WaitForChild("Collectibles") :: any)
 local Net = require(Shared:WaitForChild("Net") :: any)
 
@@ -83,6 +84,40 @@ function Inventory.dress(player: Player)
 	char:SetAttribute("Aura", Inventory.equipped(player, "Aura") or "")
 	char:SetAttribute("Podium", Inventory.equipped(player, "Podium") or "")
 	char:SetAttribute("ClueStyle", Inventory.equipped(player, "ClueStyle") or "")
+	-- the worn title over the head (a preset from shared/Titles)
+	local data = DataService.get(player)
+	local t = data and data.title and Titles.ById[data.title]
+	char:SetAttribute("Title", if t then t.name else "")
+	local head = char:FindFirstChild("Head")
+	if head then
+		local tag = head:FindFirstChild("TitleTag")
+		if not t then
+			if tag then
+				tag:Destroy()
+			end
+		else
+			if not tag then
+				tag = Instance.new("BillboardGui")
+				tag.Name = "TitleTag"
+				tag.Size = UDim2.new(0, 200, 0, 26)
+				tag.StudsOffset = Vector3.new(0, 2.6, 0)
+				tag.MaxDistance = 60
+				tag.AlwaysOnTop = false
+				local label = Instance.new("TextLabel")
+				label.Name = "Text"
+				label.Size = UDim2.new(1, 0, 1, 0)
+				label.BackgroundTransparency = 1
+				label.TextScaled = true
+				label.FontFace = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Heavy)
+				label.TextColor3 = Color3.fromRGB(255, 95, 174)
+				label.TextStrokeTransparency = 0.2
+				label.TextStrokeColor3 = Color3.fromRGB(42, 15, 92)
+				label.Parent = tag
+				tag.Parent = head
+			end
+			(tag:FindFirstChild("Text") :: TextLabel).Text = t.name
+		end
+	end
 end
 
 function Inventory.equip(player: Player, id: string, category: string?): (boolean, string?)

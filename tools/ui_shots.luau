@@ -37,6 +37,7 @@ H.alias("src/client/init.client/Music", "src/client/Music")
 H.alias("src/client/init.client/Kit", "src/client/Kit")
 H.alias("src/client/init.client/Collection", "src/client/Collection")
 H.alias("src/client/init.client/QuestBoard", "src/client/QuestBoard")
+H.alias("src/client/init.client/BookBoard", "src/client/BookBoard")
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
 task.wait(0.05)
@@ -285,6 +286,67 @@ do
 	QuestBoard.layout(1280, 720)
 	fs.writeFile(outDir .. "/12b_streak.html", Preview.html(M.unwrap(qg), 1280, 720, BACK))
 	table.insert(index, "12b_streak 1280 720")
+end
+
+-- The Word Book (a page picked) and the titles.
+do
+	local BookBoard = H.load("src/client/BookBoard")
+	BookBoard.setData({
+		stats = { games = 12, correct = 31, defences = 9, hits95 = 40, firstClue95 = 10, wins = 4 },
+		wordBook = {
+			pizza = "food",
+			taco = "food",
+			pancake = "food",
+			mango = "food",
+			noodle = "food",
+			moon = "space",
+			comet = "space",
+			rocket = "space",
+			planet = "space",
+			lion = "animals",
+			penguin = "animals",
+			guitar = "music",
+		},
+		bookTotals = {
+			animals = 170,
+			food = 205,
+			home = 159,
+			nature = 150,
+			things = 79,
+			people = 61,
+			places = 58,
+			transport = 42,
+			body = 40,
+			clothes = 38,
+			sports = 34,
+			school = 34,
+			music = 28,
+			toys = 22,
+			tech = 19,
+			tools = 17,
+			space = 4,
+		},
+		titles = { book_space = true, sharpshooter = true },
+		title = "sharpshooter",
+	})
+	BookBoard.open("book")
+	local bg = M.playerGui:FindFirstChild("Hit95Book")
+	for _, d in bg:GetDescendants() do
+		if d.Name == "Page_food" then
+			M.click(d)
+		end
+	end
+	task.wait(0.05)
+	for _, sz in SIZES do
+		BookBoard.layout(sz[2], sz[3])
+		local file = "13_wordbook" .. sz[1]
+		fs.writeFile(outDir .. "/" .. file .. ".html", Preview.html(M.unwrap(bg), sz[2], sz[3], BACK))
+		table.insert(index, string.format("%s %d %d", file, sz[2], sz[3]))
+	end
+	BookBoard.open("titles")
+	BookBoard.layout(1280, 720)
+	fs.writeFile(outDir .. "/13b_titles.html", Preview.html(M.unwrap(bg), 1280, 720, BACK))
+	table.insert(index, "13b_titles 1280 720")
 end
 
 fs.writeFile(outDir .. "/index.txt", table.concat(index, "\n") .. "\n")

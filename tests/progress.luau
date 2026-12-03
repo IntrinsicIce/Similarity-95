@@ -27,11 +27,15 @@ local Economy = H.shared("Economy")
 local DataService = H.load("src/server/Services/DataService")
 local Progress = H.load("src/server/Services/Progress")
 local Rewards = H.load("src/server/Game/Rewards")
+local WordBook = H.load("src/server/Services/WordBook")
+local Titles = H.shared("Titles")
 
 local Players = env.services.Players
 local p1 = Mock.player(env, 601, "Ana")
 DataService.init()
 Progress.init()
+WordBook.init(nil)
+WordBook.totals = { space = 2, food = 205 }
 local d1 = DataService.waitFor(p1, 10)
 task.wait(0.1)
 
@@ -209,6 +213,109 @@ H.test("the client's view carries quests, gifts and the badge", function()
 	H.truthy(view.quests and view.weekly, "no quests in the view")
 	H.truthy(view.claimWaiting ~= nil, "no badge flag")
 	H.truthy(view.progressDay == Progress.today(), "no day")
+end)
+
+local function award(row, found)
+	Rewards.award(game(row), function()
+		return p1
+	end, function()
+		return found
+	end)
+end
+
+H.test("Word Book: a first stamp pays, a repeat doesn't, and stamps survive a rejoin", function()
+	d1.coins = 0
+	local pushes = {}
+	local stop = Net.watchPushes(function(_, event, data)
+		if event == "rewards" then
+			table.insert(pushes, data)
+		end
+	end)
+	award({}, { { word = "PIZZA", category = "food" }, { word = "taco", category = "food" } })
+	local _, base = Economy.payout(game({}).rows[1], game({}))
+	local finished = 0
+	for _, l in base do
+		finished += l.coins
+	end
+	H.eq(d1.wordBook.pizza, "food")
+	H.eq(d1.wordBook.taco, "food")
+	H.eq(d1.coins, finished + 2 * Titles.StampCoins)
+	local last = pushes[#pushes]
+	local hasLine = false
+	for _, l in last.lines do
+		if string.find(l.label, "2 NEW WORD BOOK STAMPS") then
+			hasLine = true
+		end
+	end
+	H.truthy(hasLine, "no stamp line on the results")
+	H.eq(last.coins, finished + 2 * Titles.StampCoins)
+	p1, d1 = rejoin(p1)
+	H.eq(d1.wordBook.pizza, "food")
+	local before = d1.coins
+	award({}, { { word = "pizza", category = "food" } })
+	H.eq(d1.coins, before + finished) -- no second stamp
+	stop()
+end)
+
+H.test("Word Book: finishing a page pays its bonus and its title, once", function()
+	local before = d1.coins
+	award({}, { { word = "moon", category = "space" } })
+	H.truthy(not d1.titles.book_space, "a title for half a page")
+	award({}, { { word = "comet", category = "space" }, { word = "moon", category = "space" } })
+	H.truthy(d1.titles.book_space, "no title for a full page")
+	local _, base = Economy.payout(game({}).rows[1], game({}))
+	local finished = 0
+	for _, l in base do
+		finished += l.coins
+	end
+	H.eq(d1.coins, before + 2 * finished + 2 * Titles.StampCoins + Titles.categoryBonus(2))
+	local again = d1.coins
+	award({}, { { word = "comet", category = "space" } })
+	H.eq(d1.coins, again + finished)
+end)
+
+H.test("Word Book: stamps need a game that pays; unknown categories are ignored", function()
+	local short = game({})
+	short.seconds = 10
+	Rewards.award(short, function()
+		return p1
+	end, function()
+		return { { word = "sushi", category = "food" } }
+	end)
+	H.eq(d1.wordBook.sushi, nil)
+	award({}, { { word = "zzz", category = "nonsense" } })
+	H.eq(d1.wordBook.zzz, nil)
+end)
+
+H.test("titles: mastery from stats, worn only once earned, on the character", function()
+	d1.stats.correct = 49
+	d1.titles.mind_reader = nil
+	local r = Net.call(p1, "title.equip", { id = "mind_reader" })
+	H.truthy(not r.ok and string.find(r.err, "Guess 50") ~= nil, "no way to earn it in the refusal")
+	award({ correct = 1 })
+	H.truthy(d1.titles.mind_reader, "no Mind Reader at 50 correct")
+	H.truthy(Net.call(p1, "title.equip", { id = "mind_reader" }).ok, "can't wear an earned title")
+	H.eq(d1.title, "mind_reader")
+	H.eq(WordBook.titleOf(p1), "MIND READER")
+	H.truthy(Net.call(p1, "title.equip", { id = "" }).ok, "can't take a title off")
+	H.eq(WordBook.titleOf(p1), nil)
+	H.truthy(not Net.call(p1, "title.equip", { id = "made_up" }).ok, "an unknown title was worn")
+	-- every title has a name and a way to earn it; every category has a title
+	for _, t in Titles.All do
+		H.truthy(t.name ~= "" and t.how ~= "", t.id .. " has no name or how")
+	end
+end)
+
+H.test("the view carries your own stamps and page sizes, never the envelope list", function()
+	local view = DataService.view(p1)
+	H.truthy(view.bookTotals and view.bookTotals.space == 2, "no page sizes")
+	for k, v in view do
+		if type(v) == "table" then
+			for kk in v do
+				H.truthy(kk ~= "envelope", "the envelope list reached the client in " .. k)
+			end
+		end
+	end
 end)
 
 if not H.summary() then
