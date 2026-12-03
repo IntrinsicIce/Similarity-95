@@ -39,6 +39,7 @@ local ChamberBuilder = H.load("src/server/World/ChamberBuilder")
 H.setGlobals({ Instance = env.Instance, Enum = env.Enum, workspace = env.workspace, Random = env.Random })
 
 local Net = H.shared("Net")
+local Config = H.shared("Config")
 Net.RateLimit, Net.ActRateLimit, Net.StreamRateLimit = math.huge, math.huge, math.huge
 local WordData = H.load("src/server/Core/WordData")
 WordData.init(function(name)
@@ -130,9 +131,50 @@ H.test("the live games list shows it, and WATCH puts a player in the gallery", f
 	H.truthy(table.find(t.watchers, p3), "not watching")
 end)
 
+H.test("the setter's lift glides up during their turn, and the others stay down", function()
+	local t = TableService.tables()[1]
+	local m = t.match
+	local guard = 0
+	while m.phase ~= "clue" and guard < 400 do
+		steps(1, 0.5)
+		guard += 1
+	end
+	H.eq(m.phase, "clue")
+	steps(3, 0.1)
+	local setterIdx = t.seatOf[m.turn.setter.key]
+	for idx, pod in t.chamber.podiums do
+		local top = pod.lift.CFrame.Position.Y + pod.lift.Size.X / 2 - t.chamber.origin.Position.Y
+		local want = Config.Chamber.LiftTop + (if idx == setterIdx then Config.Chamber.SetterRise else 0)
+		H.truthy(math.abs(top - want) < 0.01, string.format("lift %d at %.2f, want %.2f", idx, top, want))
+	end
+	-- the setter (a person) rode up with it
+	local s = m.byKey[m.turn.setter.key]
+	if s.player then
+		local root = s.player.Character.HumanoidRootPart
+		local feet = root.CFrame.Position.Y - 3
+		local stand = t.chamber.podiums[setterIdx].stand.Position.Y + Config.Chamber.SetterRise
+		H.truthy(math.abs(feet - stand) < 0.05, "the setter didn't ride the lift")
+	end
+end)
+
 H.test("a whole game runs to the results; players go back to the lobby", function()
 	local t = TableService.tables()[1]
 	local m = t.match
+	-- run to the results and check the lifts rise by placement
+	local guard = 0
+	while m.phase ~= "results" and guard < 5000 do
+		steps(1, 1)
+		guard += 1
+	end
+	H.eq(m.phase, "results")
+	steps(3, 0.1)
+	for _, row in m.results.rows do
+		local idx = t.seatOf[row.key]
+		local pod = t.chamber.podiums[idx]
+		local top = pod.lift.CFrame.Position.Y + pod.lift.Size.X / 2 - t.chamber.origin.Position.Y
+		local want = Config.Chamber.LiftTop + (Config.Chamber.PlaceRise[row.place] or 0)
+		H.truthy(math.abs(top - want) < 0.01, string.format("place %d lift at %.2f, want %.2f", row.place, top, want))
+	end
 	steps(2400, 1)
 	H.truthy(m.ended, "game did not end: " .. m.phase)
 	H.truthy(t.match == nil, "table still holds the match")

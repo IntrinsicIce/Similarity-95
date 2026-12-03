@@ -7,6 +7,9 @@ local Hud = require(script:WaitForChild("Hud"))
 local WorldArt = require(script:WaitForChild("WorldArt"))
 local CameraRig = require(script:WaitForChild("CameraRig"))
 local CoreFx = require(script:WaitForChild("CoreFx"))
+local Payoffs = require(script:WaitForChild("Payoffs"))
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config") :: any)
 
 local player = Players.LocalPlayer
 local lastPhase = ""
@@ -17,6 +20,17 @@ pcall(function()
 end)
 
 Hud.init()
+do
+	-- the payoffs draw on their own layer above the HUD
+	local layer = Instance.new("ScreenGui")
+	layer.Name = "Hit95Payoffs"
+	layer.ResetOnSpawn = false
+	layer.IgnoreGuiInset = true
+	layer.DisplayOrder = 10
+	layer.Parent = player:WaitForChild("PlayerGui")
+	Payoffs.attach(layer)
+end
+local chamberInfo: any = nil
 
 task.spawn(function()
 	local atrium = workspace:WaitForChild("Atrium", 30)
@@ -29,6 +43,7 @@ Hud.on(function(e, d)
 	if e == "lobbyTables" then
 		WorldArt.updateSigns(d)
 	elseif e == "chamber" then
+		chamberInfo = d.info
 		WorldArt.chamber(d.info)
 		CameraRig.chamber(d.info, d.you)
 		if d.info.model then
@@ -42,15 +57,48 @@ Hud.on(function(e, d)
 		end
 		lastPhase = d.phase
 	elseif e == "clue" or e == "practiceScore" then
-		-- the Core spins up, then the score lands on it and the billboard
+		-- the word flies from the setter's lectern into the Core, which spins
+		-- up; then the score lands on it, the billboard and the HUD together
 		CoreFx.clue(d.score)
+		if e == "clue" and chamberInfo and chamberInfo.model then
+			local st = Hud.state()
+			local setter = st.turn and st.turn.setter
+			for _, p in chamberInfo.podiums do
+				if p.key == setter then
+					local from = (p.stand :: CFrame).Position + Vector3.new(0, Config.Chamber.SetterRise + 4, 0)
+					Payoffs.flyWord(chamberInfo.model, d.word, from, chamberInfo.core)
+				end
+			end
+		end
 		task.delay(CoreFx.SpinUp, function()
 			WorldArt.clue(d.word, d.score)
 			CameraRig.punch()
+			if d.score >= Config.Scale.Pass then
+				Payoffs.flash(Color3.fromRGB(255, 226, 120), 0.6)
+				Payoffs.confetti(Config.Feel.ConfettiJackpot)
+				CameraRig.shake(Config.Feel.JackpotShake, 0.5)
+			elseif d.score >= 90 then
+				CameraRig.shake(Config.Feel.SoCloseShake, 0.4)
+			end
 		end)
+	elseif e == "corePick" then
+		CoreFx.corePick()
+	elseif e == "reveal" then
+		if chamberInfo and chamberInfo.model then
+			Payoffs.revealCards(chamberInfo.model, d.results, chamberInfo.podiums, d.guessPoints)
+		end
+		if d.anyCorrect then
+			task.delay(0.6, function()
+				Payoffs.flash(Color3.fromRGB(120, 255, 170), 0.35)
+			end)
+		end
+	elseif e == "results" then
+		Payoffs.confetti(Config.Feel.ConfettiResults)
 	elseif e == "stage" then
 		CoreFx.reset()
 	elseif e == "lobby" then
+		chamberInfo = nil
+		Payoffs.clear()
 		CoreFx.detach()
 		WorldArt.clearChamber()
 		CameraRig.lobby()
@@ -60,6 +108,7 @@ end)
 local timerTick = 0
 RunService.RenderStepped:Connect(function(dt)
 	CoreFx.step(dt)
+	Payoffs.step(dt)
 	if Hud.state().phase == "lobby" then
 		WorldArt.stepLobby(dt)
 	end

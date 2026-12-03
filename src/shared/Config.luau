@@ -84,6 +84,8 @@ Config.Chamber = {
 	LiftTop = 0.15, -- the lifts stand this far above the floor (clear of its art)
 	LecternHeight = 3.5,
 	SetterRise = 5,
+	LiftSpeed = 4, -- studs a second
+	PlaceRise = { 5, 3.6, 2.6, 1.8, 1.2, 0.8 }, -- lift heights at the results, by place
 	WallHeight = 18,
 	Panels = 24,
 	DoorWidth = 10,
@@ -97,6 +99,15 @@ Config.Chamber = {
 	DomeHigh = 56,
 	OculusRadius = 9,
 	SlotSpacing = 400, -- studs between chamber slots in the one place
+}
+
+-- Feel (build prompt 13): the Core's spin-up before a score lands, shakes.
+Config.Feel = {
+	SpinUp = 0.6, -- seconds; the score lands on the Core, the billboard and the HUD together
+	SoCloseShake = 0.35, -- camera shake for 90-94.9%
+	JackpotShake = 0.6, -- 95% or more
+	ConfettiJackpot = 90,
+	ConfettiResults = 140,
 }
 
 Config.Server = {

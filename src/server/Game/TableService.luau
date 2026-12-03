@@ -36,7 +36,8 @@ type Table = {
 	chamber: any?,
 	watchers: { Player },
 	again: { [number]: boolean },
-	raised: any?,
+	liftTarget: { number }?,
+	liftHeight: { number }?,
 	seatOf: { [number]: number }, -- key -> podium index
 }
 
@@ -152,34 +153,27 @@ local function syncWorld(t: Table, event: string, data: any)
 		return
 	end
 	if event == "state" then
-		-- The setter's lift rises 5 during their turn.
-		local want = nil
-		if m.turn and (m.phase ~= "turnEnd") then
-			want = t.seatOf[m.turn.setter.key]
+		-- The setter's lift rises during their turn; at the results every
+		-- lift rises by placement, first place highest. The lifts glide
+		-- there (stepLifts).
+		local targets = {}
+		for i = 1, #chamber.podiums do
+			targets[i] = 0
 		end
-		if t.raised ~= want then
-			if t.raised then
-				local pod = chamber.podiums[t.raised]
-				ChamberBuilder.raise(pod, -Config.Chamber.SetterRise)
-				for key, idx in t.seatOf do
-					if idx == t.raised then
-						local s = m.byKey[key]
-						if s and s.player and s.connected and not s.isBot then
-							placeCharacter(s.player, pod.stand, true)
-						end
-					end
+		if m.phase == "results" and m.results then
+			for _, row in m.results.rows do
+				local idx = t.seatOf[row.key]
+				if idx then
+					targets[idx] = Config.Chamber.PlaceRise[row.place] or 0
 				end
 			end
-			if want then
-				local pod = chamber.podiums[want]
-				ChamberBuilder.raise(pod, Config.Chamber.SetterRise)
-				local s = m.byKey[m.turn.setter.key]
-				if s and s.player and not s.isBot then
-					placeCharacter(s.player, pod.stand + Vector3.new(0, Config.Chamber.SetterRise, 0), true)
-				end
+		elseif m.turn and m.phase ~= "turnEnd" then
+			local idx = t.seatOf[m.turn.setter.key]
+			if idx then
+				targets[idx] = Config.Chamber.SetterRise
 			end
-			t.raised = want
 		end
+		t.liftTarget = targets
 		if data.phase == "clue" or data.phase == "guess" and #(data.turn and data.turn.locked or {}) == 0 then
 			for _, pod in chamber.podiums do
 				pod.lamp.Color = Palette.Showtime.lampOff
@@ -192,6 +186,35 @@ local function syncWorld(t: Table, event: string, data: any)
 		end
 	end
 end
+
+-- Moves each lift a little toward its target, carrying its player.
+local function stepLifts(t: Table, dt: number)
+	local chamber, m = t.chamber, t.match
+	if not chamber or not m or not t.liftTarget then
+		return
+	end
+	t.liftHeight = t.liftHeight or {}
+	for idx, pod in chamber.podiums do
+		local h = t.liftHeight[idx] or 0
+		local want = t.liftTarget[idx] or 0
+		if math.abs(want - h) > 1e-3 then
+			local speed = Config.Chamber.LiftSpeed
+			local dh = math.clamp(want - h, -speed * dt, speed * dt)
+			ChamberBuilder.raise(pod, dh)
+			t.liftHeight[idx] = h + dh
+			for key, i in t.seatOf do
+				if i == idx then
+					local s = m.byKey[key]
+					local root = s and s.player and s.connected and not s.isBot and rootOf(s.player)
+					if root and root.Anchored then
+						root.CFrame += Vector3.new(0, dh, 0)
+					end
+				end
+			end
+		end
+	end
+end
+TableService.stepLifts = stepLifts
 
 local function endMatch(t: Table)
 	local m = t.match
@@ -220,7 +243,8 @@ local function endMatch(t: Table)
 		t.chamber = nil
 	end
 	t.match = nil
-	t.raised = nil
+	t.liftTarget = nil
+	t.liftHeight = nil
 	t.again = {}
 	t.members = stay
 	if #stay + t.bots >= Config.Rules.MinPlayers and #stay > 0 then
@@ -356,6 +380,7 @@ local function step(dt: number)
 		local m = t.match
 		if m and not m.ended then
 			m:step(dt)
+			stepLifts(t, dt)
 			if TableService.IsStudio and t.match == m then
 				Bots.think(m, Engine, WordData, rng)
 			end
@@ -556,7 +581,8 @@ function TableService.init(lobbyWorld: any)
 					inMatch[player.UserId] = r.tbl
 					recentMatch[player.UserId] = nil
 					local idx = r.tbl.seatOf[player.UserId]
-					placeCharacter(player, r.tbl.chamber.podiums[idx].stand, true)
+					local h = (r.tbl.liftHeight and r.tbl.liftHeight[idx]) or 0
+					placeCharacter(player, r.tbl.chamber.podiums[idx].stand + Vector3.new(0, h, 0), true)
 				end
 			end
 		end)

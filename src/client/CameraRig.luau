@@ -1,8 +1,10 @@
 --!strict
--- Scripted cameras in the chamber (build prompt 10.4): the setter looks over
--- their own shoulder at the Core; guessers see the raised setter and the
--- Core from their podium; a calm wide shot while guessing; a sweep at the
--- results. A gentle sway; each score gets a short push toward the Core. The
+-- Scripted cameras in the chamber (build prompt 10.4): a crane shot for the
+-- intro; the setter looks over their own shoulder at the Core; guessers see
+-- the raised setter and the Core from their podium; a calm wide shot while
+-- guessing; a sweep from lectern to lectern at the reveal; the Core and the
+-- ring display at the turn's end; a low orbit at the results so the lifts
+-- read. A gentle sway; each score gets a short push toward the Core. The
 -- player's own avatar is hidden when the camera sits near their head.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -17,6 +19,15 @@ local myKey = 0
 local state: any = {}
 local active = false
 local push = 0
+local shakeLeft, shakeTime, shakeStrength = 0, 0, 0
+CameraRig.ShakeScale = 1 -- 0.25 with "reduce camera shake"
+
+-- A short shake (SO CLOSE, the 95% jackpot), only on this screen.
+function CameraRig.shake(strength: number, seconds: number?)
+	shakeStrength = strength * CameraRig.ShakeScale
+	shakeTime = seconds or 0.4
+	shakeLeft = shakeTime
+end
 local conn: RBXScriptConnection? = nil
 
 local function podiumOf(key: number): any
@@ -45,6 +56,10 @@ local function hideSelf(cam: Camera)
 	end
 end
 
+local phaseStart = 0
+local lastPhase = ""
+
+-- Where the camera wants to be for the phase, and who's in the shot.
 local function target(): CFrame?
 	if not info then
 		return nil
@@ -53,10 +68,44 @@ local function target(): CFrame?
 	local origin = info.origin :: Vector3
 	local phase = state.phase
 	local t = os.clock()
+	local since = t - phaseStart
 	local sway = Vector3.new(math.sin(t * 0.35) * 0.6, math.sin(t * 0.5) * 0.3, 0)
-	if phase == "guess" or phase == "results" or phase == "lots" or phase == "intro" or myKey == 0 then
-		-- Calm wide shot from the gallery.
-		local a = t * (if phase == "intro" or phase == "results" then 0.08 else 0.02)
+	local floorY = origin.Y
+	if phase == "intro" then
+		-- A crane shot round the gallery that comes down and ends on the Core.
+		local k = math.clamp(since / 7, 0, 1)
+		local ease = 1 - (1 - k) ^ 3
+		local a = math.rad(200) + ease * math.rad(150)
+		local r = 38 - ease * 6
+		local pos = origin + Vector3.new(math.cos(a) * r, 34 - ease * 12, math.sin(a) * r)
+		return CFrame.lookAt(pos + sway, core:Lerp(origin + Vector3.new(0, 8, 0), 0.4 * (1 - ease)))
+	elseif phase == "reveal" then
+		-- A sweep from the Core to each lectern in turn as answers flip.
+		local pods = info.podiums
+		local n = math.max(1, #pods)
+		local per = 1.2
+		local i = math.clamp(math.floor(since / per), 0, n - 1) + 1
+		local nexti = math.min(n, i + 1)
+		local f = math.clamp((since / per) % 1 * 1.6 - 0.6, 0, 1)
+		local function head(p): Vector3
+			return (p.stand :: CFrame).Position + Vector3.new(0, 4.5, 0)
+		end
+		local look = head(pods[i]):Lerp(head(pods[nexti]), f)
+		local pos = core - Vector3.new(0, 7, 0) + (look - core).Unit * 6
+		return CFrame.lookAt(pos + sway * 0.5, look)
+	elseif phase == "turnEnd" then
+		-- The word on the ring display, the Core in front of it.
+		local a = since * 0.05
+		local pos = origin + Vector3.new(math.cos(a) * 14, 6, math.sin(a) * 14)
+		return CFrame.lookAt(pos + sway, core + Vector3.new(0, 9, 0))
+	elseif phase == "results" then
+		-- Low and slow so the lifts rising by placement read.
+		local a = since * 0.07
+		local pos = origin + Vector3.new(math.cos(a) * 34, 12, math.sin(a) * 34)
+		return CFrame.lookAt(pos + sway, origin + Vector3.new(0, 7, 0))
+	elseif phase == "guess" or phase == "lots" or myKey == 0 then
+		-- Calm wide shot from the gallery (the HUD's clue list is the focus).
+		local a = t * 0.02
 		local pos = origin + Vector3.new(math.cos(a) * 36, 26, math.sin(a) * 36)
 		return CFrame.lookAt(pos + sway, core - Vector3.new(0, 6, 0))
 	end
@@ -82,6 +131,7 @@ local function target(): CFrame?
 		focus = setterHead:Lerp(core + Vector3.new(0, 2.5, 0), 0.5)
 	end
 	eye = eye:Lerp(core, push * 0.06)
+	local _ = floorY
 	return CFrame.lookAt(eye + sway, focus)
 end
 
@@ -103,12 +153,23 @@ function CameraRig.chamber(newInfo: any, key: number)
 		if cf then
 			cam.CFrame = cam.CFrame:Lerp(cf, math.min(1, dt * 4))
 		end
+		if shakeLeft > 0 then
+			shakeLeft = math.max(0, shakeLeft - dt)
+			local k = shakeStrength * (shakeLeft / shakeTime)
+			local t = os.clock() * 40
+			cam.CFrame = cam.CFrame * CFrame.Angles(math.sin(t) * k * 0.02, math.cos(t * 1.3) * k * 0.02, 0)
+				+ Vector3.new(math.sin(t * 0.9) * k * 0.3, math.cos(t * 1.1) * k * 0.3, 0)
+		end
 		hideSelf(cam)
 	end)
 end
 
 function CameraRig.setState(s: any)
 	state = s
+	if s.phase ~= lastPhase then
+		lastPhase = s.phase
+		phaseStart = os.clock()
+	end
 end
 
 -- A short push toward the Core on each score.

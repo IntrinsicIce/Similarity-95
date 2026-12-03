@@ -31,6 +31,7 @@ H.alias("src/client/init.client/Hud", "src/client/Hud")
 H.alias("src/client/init.client/WorldArt", "src/client/WorldArt")
 H.alias("src/client/init.client/CameraRig", "src/client/CameraRig")
 H.alias("src/client/init.client/CoreFx", "src/client/CoreFx")
+H.alias("src/client/init.client/Payoffs", "src/client/Payoffs")
 
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
@@ -392,6 +393,51 @@ H.test("the Core: rings spin, a clue spins it up, then the score lands", functio
 	end
 	H.truthy(math.abs(c.coreLights[1][1].Transparency - 0.35) < 1e-4, "segments didn't empty on a new word")
 	CoreFx.detach()
+end)
+
+H.test("payoffs: confetti, a flash, the flying word and the reveal cards all play and clear", function()
+	local Payoffs = H.load("src/client/Payoffs")
+	local layer = roblox.Instance.new("ScreenGui")
+	Payoffs.attach(layer)
+	Payoffs.confetti(40)
+	Payoffs.flash(roblox.Color3.new(1, 1, 0))
+	H.eq(Payoffs.count("confetti"), 40)
+	H.eq(Payoffs.count("flash"), 1)
+	local world = roblox.Instance.new("Folder")
+	Payoffs.flyWord(world, "KENNEL", roblox.Vector3.new(0, 10, 25), roblox.Vector3.new(0, 16, 0), 0.6)
+	local holder = world:FindFirstChild("PayoffHolder")
+	H.truthy(holder, "no flying word")
+	Payoffs.step(0.3)
+	H.truthy(holder.CFrame.Position.Z < 20 and holder.CFrame.Position.Z > 1, "the word didn't fly toward the Core")
+	-- two answers: one right, one wrong; they flip one after the other
+	local stand = function(z)
+		return roblox.CFrame.new(0, 0, z)
+	end
+	Payoffs.revealCards(world, {
+		{ key = 1, answers = { { word = "DOG" } }, correct = true },
+		{ key = 2, answers = { { word = "CAT" } }, correct = false },
+	}, { { key = 1, stand = stand(10) }, { key = 2, stand = stand(-10) } }, 3)
+	local cards = {}
+	for _, d in world:GetDescendants() do
+		if d.Name == "Card" then
+			table.insert(cards, d)
+		end
+	end
+	H.eq(#cards, 2)
+	Payoffs.step(Payoffs.CardFlip)
+	H.truthy(cards[1]:GetAttribute("Flipped") and not cards[2]:GetAttribute("Flipped"), "the cards didn't flip in turn")
+	Payoffs.step(Payoffs.CardGap)
+	H.truthy(cards[2]:GetAttribute("Flipped"), "the second card never flipped")
+	H.eq(cards[1]:GetAttribute("Correct"), true)
+	H.eq(cards[2]:GetAttribute("Correct"), false)
+	H.truthy(string.find(cards[1].Verdict.Text, "+3") ~= nil, "no points on a right answer")
+	for _ = 1, 400 do
+		Payoffs.step(1 / 60)
+	end
+	H.eq(Payoffs.count(), 0)
+	H.eq(#layer:GetChildren(), 0)
+	H.eq(#world:GetChildren(), 0)
+	H.eq(Payoffs.lastError, nil)
 end)
 
 H.test("no button is covered by another piece of the HUD", function()

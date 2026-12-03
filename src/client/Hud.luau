@@ -120,7 +120,7 @@ local function showBanner(title: string, sub: string?, seconds: number?)
 end
 
 local function showBurst(word: string, score: number, band: string, label: string?)
-	burst.Text = string.format("%s  %.1f%%", word, score)
+	burst.Text = string.format("%s  %.1f%%", word, score) .. (if label and score >= 85 then "  " .. label else "")
 	burst.TextColor3 = Kit.bandColor(band)
 	burst.Visible = true
 	burst.TextTransparency = 0
@@ -133,7 +133,6 @@ local function showBurst(word: string, score: number, band: string, label: strin
 			Kit.tween(burst, 0.3, { TextTransparency = 1 })
 		end
 	end)
-	local _ = label
 end
 
 local function bandOf(score: number): (string, string)
@@ -1091,7 +1090,8 @@ end
 local function renderResults(res: any)
 	Kit.clear(resultsPanel)
 	resultsPanel.Visible = true
-	Kit.label({
+	local title = Kit.label({
+		Name = "Title",
 		Text = "RESULTS",
 		Size = UDim2.new(1, -20, 0, 54),
 		Position = UDim2.new(0.5, 0, 0, 10),
@@ -1101,6 +1101,11 @@ local function renderResults(res: any)
 		ZIndex = 31,
 		Parent = resultsPanel,
 	})
+	-- the title slams in (handoff 8.5)
+	local slam = Instance.new("UIScale")
+	slam.Scale = 2.4
+	slam.Parent = title
+	Kit.tween(slam, 0.45, { Scale = 1 }, Enum.EasingStyle.Back)
 	for i, r in res.rows do
 		local row = Kit.label({
 			Text = string.format(
@@ -1342,11 +1347,14 @@ local function onMatch(e: string, d: any)
 		mySecret = d.word
 		Hud.refresh()
 	elseif e == "clue" then
+		-- the score lands with the Core, after its spin-up
 		local band, label = bandOf(d.score)
-		showBurst(d.word, d.score, band, label)
-		if d.locked and not d.core then
-			showBanner(string.format("%s  %.1f%%", d.word, d.score), "LOCKED IN! NOW EVERYONE ELSE GUESSES", 2.5)
-		end
+		task.delay(Config.Feel.SpinUp, function()
+			showBurst(d.word, d.score, band, label)
+			if d.locked and not d.core then
+				showBanner(string.format("%s  %.1f%%", d.word, d.score), "LOCKED IN! NOW EVERYONE ELSE GUESSES", 2.5)
+			end
+		end)
 	elseif e == "corePick" then
 		showBanner("THE CORE STEPS IN", "A RANDOM 95% CLUE", 2.5)
 	elseif e == "reject" then

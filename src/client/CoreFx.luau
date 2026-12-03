@@ -18,7 +18,7 @@ local Meshes = require(Shared:WaitForChild("Meshes") :: any)
 
 local CoreFx = {}
 
-CoreFx.SpinUp = 0.6 -- seconds of spin-up before a score lands
+CoreFx.SpinUp = Config.Feel.SpinUp -- seconds of spin-up before a score lands
 CoreFx.FillTime = 0.45 -- seconds for the segments to count up
 CoreFx.RingSpeeds = { 0.55, -0.8, 0.38 } -- radians a second, idle
 CoreFx.SpinBoost = 9 -- times faster during a spin-up
@@ -173,6 +173,28 @@ function CoreFx.clue(score: number)
 	end
 	s.pending = { score = score, at = CoreFx.clock + CoreFx.SpinUp }
 	s.boost = 1
+end
+
+-- The Core's pick: the room's lights dip and it spins up hard.
+function CoreFx.corePick()
+	local s = S
+	if not s then
+		return
+	end
+	s.boost = 1.4
+	for _, d in s.model:GetChildren() do
+		if d.Name == "Wash" then
+			local l = d:FindFirstChildOfClass("PointLight")
+			if l then
+				local was = l:GetAttribute("Base") or l.Brightness
+				l:SetAttribute("Base", was)
+				l.Brightness = was * 0.25
+				task.delay(1.4, function()
+					l.Brightness = was
+				end)
+			end
+		end
+	end
 end
 
 -- A new word: the segments empty and the gem goes back to its idle colour.
