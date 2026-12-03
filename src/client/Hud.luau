@@ -934,6 +934,15 @@ end
 
 -- Core Lab ------------------------------------------------------------------------
 
+-- A line on the message strip, and a banner, for other screens.
+function Hud.message(text: string)
+	setMessage(text, U.gold)
+end
+
+function Hud.banner(title: string, sub: string?, seconds: number?)
+	showBanner(title, sub, seconds)
+end
+
 -- HOW TO PLAY (the kiosk): the game in three lines.
 Hud.RulesLines = {
 	{ "HOW TO PLAY 1/3", "TAKE TURNS AS THE WORD SETTER: PICK A SECRET WORD FROM YOUR ENVELOPE" },
@@ -1639,9 +1648,41 @@ local function renderResults(res: any)
 end
 
 -- The goal line: what to do right now, for each role and phase (12).
+-- The tutorial's four steps (build prompt 16), on the goal line.
+local function tutorialGoal(): string?
+	local p = state.phase
+	local t = state.turn
+	local mine = t ~= nil and t.setter == myKey
+	if p == "intro" or p == "lots" or p == "envelopes" then
+		return "TUTORIAL · THE TUTORIAL HOST WILL PLAY WITH YOU"
+	elseif p == "practice" then
+		return "STEP 1/4 · TYPE ANY WORD AND SEE ITS SCORE (OPPOSITES SCORE HIGH TOO!)"
+	elseif (p == "turnIntro" or p == "pick") and mine then
+		return "STEP 2/4 · YOU'RE THE SETTER: PICK ONE WORD FROM YOUR ENVELOPE"
+	elseif p == "clue" and mine then
+		return "STEP 2/4 · GIVE CLUES UNTIL ONE SCORES 95% (MISS 8 AND THE CORE PICKS ONE)"
+	elseif p == "guess" and not mine then
+		if tokenOpen then
+			return "STEP 4/4 · TWO GUESSES THIS STAGE: TYPE ONE IN EACH BOX"
+		elseif guessDraft[1] ~= "" then
+			return "STEP 4/4 · PRESS EXTRA GUESS TO USE A TOKEN FOR A SECOND TRY"
+		end
+		return "STEP 3/4 · GUESS THE HOST'S SECRET WORD FROM ITS CLUES"
+	elseif p == "results" then
+		return "TUTORIAL DONE! YOU'RE READY FOR A REAL TABLE"
+	end
+	return nil
+end
+
 local function goalText(): string
 	local p = state.phase
 	local t = state.turn
+	if state.tutorial then
+		local line = tutorialGoal()
+		if line then
+			return line
+		end
+	end
 	if watching then
 		return if t then "WATCHING · " .. nameOf(t.setter) .. " IS SETTING" else "WATCHING"
 	end

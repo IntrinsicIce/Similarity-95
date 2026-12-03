@@ -58,6 +58,10 @@ function Match.new(opts: any)
 	self.words = opts.words
 	self.spelling = opts.spelling
 	self.quick = opts.quick == true
+	-- the tutorial (build prompt 16): one round, the player sets first, then
+	-- guesses the TUTORIAL HOST's word
+	self.tutorial = opts.tutorial == true
+	self.turnsDone = 0
 	self.rng = opts.rng
 	self.clock = 0
 	self.timeScale = opts.timeScale or 1
@@ -73,7 +77,7 @@ function Match.new(opts: any)
 			points = 0,
 			envelope = {},
 			usedWords = {},
-			tokens = Rules.tokens(self.quick),
+			tokens = math.max(1, Rules.tokens(self.quick)),
 			connected = true,
 			leftAt = nil,
 			away = 0,
@@ -140,6 +144,10 @@ function Match:active(): { Seat }
 end
 
 -- The public picture of the table (what a watcher may see).
+function Match:rounds(): number
+	return if self.tutorial then 1 else Rules.rounds(self.quick)
+end
+
 function Match:publicState(): any
 	local seats = {}
 	for _, s in self.seats do
@@ -180,8 +188,9 @@ function Match:publicState(): any
 		timer = math.max(0, self.timer),
 		timerMax = self.timerMax or 0,
 		round = self.round,
-		rounds = Rules.rounds(self.quick),
+		rounds = self:rounds(),
 		quick = self.quick,
+		tutorial = self.tutorial or nil,
 		seats = seats,
 		order = self:orderKeys(),
 		turn = t,
@@ -287,6 +296,9 @@ function Match:drawLots()
 	end
 	self.order = table.clone(self.seats)
 	table.sort(self.order, function(a, b)
+		if self.tutorial and a.isBot ~= b.isBot then
+			return b.isBot -- (the player sets first in the tutorial)
+		end
 		return a.lot < b.lot
 	end)
 	self:enter("lots")
@@ -404,7 +416,7 @@ function Match:nextTurn()
 		self.turnIndex += 1
 	end
 	if self.turnIndex > #order then
-		if self.round < Rules.rounds(self.quick) then
+		if self.round < self:rounds() then
 			self.turn = nil
 			self:enter("roundSummary")
 		else
@@ -810,6 +822,7 @@ end
 -- The word on the ring display, who got it, and the three best clues.
 function Match:endTurn(setterLeft: boolean)
 	local turn = self.turn
+	self.turnsDone += 1
 	local best = {}
 	if turn.secret then
 		for i = 1, math.min(3, #turn.secret.top) do

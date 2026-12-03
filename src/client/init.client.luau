@@ -19,6 +19,7 @@ local PodiumFx = require(script:WaitForChild("PodiumFx"))
 local ClueStyles = require(script:WaitForChild("ClueStyles"))
 local Store = require(script:WaitForChild("Store"))
 local DailyPanel = require(script:WaitForChild("DailyPanel"))
+local TutorialCard = require(script:WaitForChild("TutorialCard"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config") :: any)
 
@@ -63,9 +64,30 @@ local function onData(view: any)
 	QuestBoard.setData(view)
 	BookBoard.setData(view)
 	Store.setData(view)
+	TutorialCard.setData(view)
 	Hud.setQuestBadge(QuestBoard.waiting())
+	-- first launch: the tutorial offer comes first (the gifts wait for it)
+	if not TutorialCard.shown and TutorialCard.shouldOffer(view) and Hud.state().phase == "lobby" then
+		TutorialCard.shown = true
+		task.spawn(function()
+			local cam = workspace.CurrentCamera
+			local waited = 0
+			while cam and cam.ViewportSize.X < 320 and waited < 10 do
+				waited += task.wait(0.2)
+			end
+			if Hud.state().phase == "lobby" then
+				TutorialCard.offer()
+			end
+		end)
+		return
+	end
 	-- a gift waiting opens the board by itself, once, in the lobby
-	if not QuestBoard.autoOpened and QuestBoard.giftWaiting() and Hud.state().phase == "lobby" then
+	if
+		not QuestBoard.autoOpened
+		and not TutorialCard.isOpen()
+		and QuestBoard.giftWaiting()
+		and Hud.state().phase == "lobby"
+	then
 		QuestBoard.autoOpened = true
 		task.spawn(function()
 			-- wait for the window to settle (start-up can report a tiny screen)
@@ -135,6 +157,17 @@ for _, p in Players:GetPlayers() do
 end
 Players.PlayerAdded:Connect(watchPlayer)
 
+TutorialCard.onRules = Hud.showRules
+TutorialCard.onMessage = Hud.message
+Net.on("tutorial.done", function(d)
+	local coins = type(d) == "table" and d.coins or 0
+	Hud.banner(
+		"TUTORIAL DONE!",
+		if coins > 0 then string.format("+%d COINS · NOW FIND A REAL TABLE", coins) else "NOW FIND A REAL TABLE",
+		5
+	)
+end)
+
 -- the lobby's kiosks open their screens
 WorldArt.onKiosk = function(kiosk: string)
 	if Hud.state().phase ~= "lobby" then
@@ -151,7 +184,7 @@ WorldArt.onKiosk = function(kiosk: string)
 	elseif kiosk == "CoreLab" then
 		Hud.openLab()
 	elseif kiosk == "Rules" then
-		Hud.showRules()
+		TutorialCard.replay()
 	end
 end
 

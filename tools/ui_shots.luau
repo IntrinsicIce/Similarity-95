@@ -43,6 +43,7 @@ H.alias("src/client/init.client/PodiumFx", "src/client/PodiumFx")
 H.alias("src/client/init.client/ClueStyles", "src/client/ClueStyles")
 H.alias("src/client/init.client/Store", "src/client/Store")
 H.alias("src/client/init.client/DailyPanel", "src/client/DailyPanel")
+H.alias("src/client/init.client/TutorialCard", "src/client/TutorialCard")
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
 task.wait(0.05)
@@ -369,6 +370,26 @@ do
 	fs.writeFile(outDir .. "/16b_daily_found.html", Preview.html(M.unwrap(dg), 1280, 720, BACK))
 	table.insert(index, "16b_daily_found 1280 720")
 	DailyPanel.close()
+end
+
+-- The tutorial offer and its second ask.
+do
+	local TutorialCard = H.load("src/client/TutorialCard")
+	TutorialCard.setData({ tutorialReward = 500, tutorial = { offered = false } })
+	TutorialCard.offer()
+	local tg = M.playerGui:FindFirstChild("Hit95Tutorial")
+	for _, sz in SIZES do
+		TutorialCard.layout(sz[2], sz[3])
+		local file = "17_tutorial" .. sz[1]
+		fs.writeFile(outDir .. "/" .. file .. ".html", Preview.html(M.unwrap(tg), sz[2], sz[3], BACK))
+		table.insert(index, string.format("%s %d %d", file, sz[2], sz[3]))
+	end
+	M.click(tg.Tutorial.Card.NoThanks)
+	task.wait(0.05)
+	TutorialCard.layout(1280, 720)
+	fs.writeFile(outDir .. "/17b_tutorial_sure.html", Preview.html(M.unwrap(tg), 1280, 720, BACK))
+	table.insert(index, "17b_tutorial_sure 1280 720")
+	TutorialCard.close()
 end
 
 -- The Word Book (a page picked) and the titles.

@@ -22,6 +22,7 @@ local Match = require(script.Parent:WaitForChild("Match") :: any)
 local Bots = require(script.Parent:WaitForChild("Bots") :: any)
 local Rewards = require(script.Parent:WaitForChild("Rewards") :: any)
 local DailyWord = require(script.Parent:WaitForChild("DailyWord") :: any)
+local Tutorial = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("Tutorial") :: any)
 local WordBook = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("WordBook") :: any)
 local Inventory = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("Inventory") :: any)
 local PodiumLooks = require(Shared:WaitForChild("PodiumLooks") :: any)
@@ -47,6 +48,10 @@ type Table = {
 }
 
 local tables: { Table } = {}
+-- tutorial games: one player and the TUTORIAL HOST, in chamber slots of
+-- their own (indexes from TutorialSlot up)
+local tutorials: { Table } = {}
+TableService.TutorialSlot = 50
 local inMatch: { [number]: Table } = {} -- userId -> table
 local recentMatch: { [number]: { tbl: Table, at: number } } = {}
 local lobby: any = nil
@@ -226,6 +231,28 @@ local function endMatch(t: Table)
 	if not m then
 		return
 	end
+	if (t :: any).tutorial then
+		Bots.forget(m)
+		for _, seat in m.seats do
+			if seat.player and not seat.isBot then
+				inMatch[seat.key] = nil
+				recentMatch[seat.key] = nil
+				if seat.connected then
+					toLobby(seat.player)
+				end
+			end
+		end
+		if t.chamber then
+			t.chamber.model:Destroy()
+			t.chamber = nil
+		end
+		t.match = nil
+		local i = table.find(tutorials, t)
+		if i then
+			table.remove(tutorials, i)
+		end
+		return
+	end
 	Bots.forget(m)
 	local stay = {}
 	for _, s in m.seats do
@@ -279,7 +306,12 @@ function TableService.startMatch(t: Table)
 		})
 	end
 	for b = 1, t.bots do
-		table.insert(list, { key = -(t.index * 100 + b), player = nil, name = "TEST BOT " .. b, isBot = true })
+		table.insert(list, {
+			key = -(t.index * 100 + b),
+			player = nil,
+			name = if (t :: any).tutorial then Config.Tutorial.HostName else "TEST BOT " .. b,
+			isBot = true,
+		})
 	end
 	local n = #list
 	t.chamber = ChamberBuilder.build(TableService.world, slotFor(t), n, "Chamber" .. t.index)
@@ -293,6 +325,7 @@ function TableService.startMatch(t: Table)
 	t.match = Match.new({
 		players = list,
 		quick = t.quick,
+		tutorial = (t :: any).tutorial,
 		engine = Engine,
 		words = WordData,
 		spelling = Spelling,
@@ -318,7 +351,14 @@ function TableService.startMatch(t: Table)
 	m.broadcast = function(self, event, data)
 		baseBroadcast(self, event, data)
 		syncWorld(t, event, data)
-		if event == "results" then
+		if event == "results" and (t :: any).tutorial then
+			-- the tutorial's reward: both turns played and still here
+			for _, seat in m.seats do
+				if seat.player and seat.connected and m.turnsDone >= #m.seats then
+					Tutorial.finished(seat.player)
+				end
+			end
+		elseif event == "results" then
 			-- pay everyone at the table (coins, stats) as the results show
 			Rewards.award(data, function(key)
 				local s = m.byKey[key]
@@ -421,13 +461,66 @@ local function step(dt: number)
 			end
 		end
 	end
+	-- (the TUTORIAL HOST plays in live games too)
+	for _, t in table.clone(tutorials) do
+		local m = t.match
+		if m and not m.ended then
+			m:step(dt)
+			stepLifts(t, dt)
+			if t.match == m then
+				Bots.think(m, Engine, WordData, rng)
+			end
+		end
+	end
 	pushSigns()
+end
+
+-- A tutorial game for one player (Tutorial.start).
+function TableService.startTutorial(player: Player): { [string]: any }
+	if inMatch[player.UserId] then
+		return { ok = false, text = "FINISH YOUR GAME FIRST" }
+	end
+	local other = tableOf(player)
+	if other then
+		table.remove(other.members, table.find(other.members, player) :: number)
+	end
+	local used = {}
+	for _, t in tutorials do
+		used[t.index] = true
+	end
+	local index = TableService.TutorialSlot
+	while used[index] do
+		index += 1
+	end
+	local t: any = {
+		index = index,
+		pad = nil,
+		members = { player },
+		bots = 1,
+		host = player,
+		quick = true,
+		countdown = nil,
+		match = nil,
+		chamber = nil,
+		watchers = {},
+		again = {},
+		seatOf = {},
+		tutorial = true,
+	}
+	table.insert(tutorials, t)
+	TableService.startMatch(t)
+	return { ok = true }
+end
+
+function TableService.tutorialCount(): number
+	return #tutorials
 end
 
 -- Network ---------------------------------------------------------------------
 
 function TableService.init(lobbyWorld: any)
 	lobby = lobbyWorld
+	Tutorial.start = TableService.startTutorial
 	tables = {}
 	for _, pad in lobby.pads do
 		table.insert(tables, {

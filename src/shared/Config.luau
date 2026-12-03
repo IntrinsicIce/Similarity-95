@@ -136,6 +136,12 @@ Config.Server = {
 
 Config.Start = { coins = 0, gems = 0 }
 
+-- The tutorial (build prompt 16): a one-time reward for finishing it.
+Config.Tutorial = {
+	Reward = 500, -- two Aura Crates
+	HostName = "TUTORIAL HOST",
+}
+
 -- Daily Word (build prompt 11.2).
 Config.DailyWord = {
 	Coins = 60, -- once a day, on finding it

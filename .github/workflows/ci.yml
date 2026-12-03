@@ -57,6 +57,8 @@ jobs:
         run: lune run tests/store
       - name: Daily Word
         run: lune run tests/daily
+      - name: Tutorial
+        run: lune run tests/tutorial
       - name: World check
         run: lune run tests/world_check
       - name: Economy simulation

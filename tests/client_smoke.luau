@@ -43,6 +43,7 @@ H.alias("src/client/init.client/PodiumFx", "src/client/PodiumFx")
 H.alias("src/client/init.client/ClueStyles", "src/client/ClueStyles")
 H.alias("src/client/init.client/Store", "src/client/Store")
 H.alias("src/client/init.client/DailyPanel", "src/client/DailyPanel")
+H.alias("src/client/init.client/TutorialCard", "src/client/TutorialCard")
 
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
@@ -703,6 +704,74 @@ H.test("gifts and quests: the badge, the board opens itself once for a gift, cla
 	H.truthy(not qg.Quests.Visible, "clicking the backdrop didn't close the board")
 	click(find("QuestsBtn"))
 	click(qg:FindFirstChild("CloseQuests", true))
+end)
+
+H.test("the tutorial offer: shown once on first launch and saved; NO THANKS asks again; SKIP gives it up", function()
+	M.push("data", {
+		coins = 0,
+		gems = 0,
+		inventory = {},
+		equipped = {},
+		stats = { games = 0 },
+		tutorial = { offered = false, done = false, forfeit = false },
+		tutorialReward = 500,
+		gifts = { welcome = true, day = -1, streak = 0 },
+	})
+	task.wait(0.3)
+	M.step()
+	local tg = M.playerGui:FindFirstChild("Hit95Tutorial")
+	H.truthy(tg and tg.Tutorial.Visible, "no tutorial offer on first launch")
+	H.truthy(M.countText(tg, "+500 COINS") >= 1, "no reward sticker")
+	H.truthy(M.countText(tg, "ONLY SHOWS ONCE") == 1, "no 'only once'")
+	local offered = false
+	for _, c in calls do
+		if c.action == "tutorial.offered" then
+			offered = true
+		end
+	end
+	H.truthy(offered, "the offer wasn't saved as it showed")
+	click(tg.Tutorial.Card.NoThanks)
+	H.truthy(M.countText(tg, "ARE YOU SURE") == 1, "NO THANKS didn't ask again")
+	H.truthy(M.countText(tg, "MISS OUT ON 500 COINS") == 1, "the second ask doesn't say what's lost")
+	click(tg.Tutorial.Card.Skip)
+	task.wait(0.05)
+	H.eq(calls[#calls].action, "tutorial.decline")
+	H.truthy(not tg.Tutorial.Visible)
+	-- it never shows again this session, even with the same save
+	M.push("data", { stats = { games = 0 }, tutorial = { offered = false }, tutorialReward = 500 })
+	task.wait(0.3)
+	M.step()
+	H.truthy(not tg.Tutorial.Visible, "the offer showed twice")
+	-- the HOW TO PLAY kiosk opens it to replay; PLAY TUTORIAL starts one
+	local TutorialCard = H.load("src/client/TutorialCard")
+	TutorialCard.replay()
+	H.truthy(tg.Tutorial.Visible)
+	click(tg.Tutorial.Card.PlayTutorial)
+	task.wait(0.05)
+	H.eq(calls[#calls].action, "tutorial.start")
+end)
+
+H.test("tutorial games show their step on the goal line", function()
+	M.push("chamber", {
+		info = { podiums = {}, core = roblox.Vector3.new(0, 16, 0), origin = roblox.Vector3.new(), display = {} },
+		you = 101,
+	})
+	task.wait()
+	push("state", state("practice", { tutorial = true, rounds = 1 }))
+	H.truthy(string.find(find("Goal").Text, "STEP 1/4", 1, true) ~= nil, "no step 1: " .. find("Goal").Text)
+	push("state", state("clue", { tutorial = true, turn = turn(101) }))
+	H.truthy(string.find(find("Goal").Text, "STEP 2/4", 1, true) ~= nil, "no step 2: " .. find("Goal").Text)
+	push("state", state("guess", { tutorial = true, turn = turn(202) }))
+	local g = find("Goal").Text
+	-- (step 3, or step 4 once a guess is typed or the token is open)
+	H.truthy(
+		string.find(g, "STEP 3/4", 1, true) ~= nil or string.find(g, "STEP 4/4", 1, true) ~= nil,
+		"no step 3: " .. g
+	)
+	push("state", state("practice", {}))
+	H.truthy(not string.find(find("Goal").Text, "STEP", 1, true), "a real game shows tutorial steps")
+	Hud.toLobby()
+	settle()
 end)
 
 H.test("the Word Book: pages with stamps out of their size, your words, titles to wear", function()
