@@ -67,6 +67,9 @@ local settingsBtn: TextButton
 local collectBtn: TextButton
 local questsBtn: TextButton
 local bookBtn: TextButton
+local storeBtn: TextButton
+local flareBtn: TextButton
+local flareReadyAt = 0
 local wallet: TextLabel
 local settingsPanel: Frame
 local settings = { music = true, sfx = true, shake = true }
@@ -546,6 +549,33 @@ local function build()
 	}, function()
 		emit("openBook")
 	end)
+	-- FLARE: your aura's flare for everyone to see, with a short cooldown the
+	-- server keeps (CrateService.flare).
+	flareBtn = Kit.button({
+		Name = "FlareBtn",
+		Text = "FLARE",
+		Color = Color3.fromRGB(255, 106, 31),
+		Shadow = Color3.fromRGB(180, 60, 10),
+		Size = UDim2.new(0, 190, 0, 50),
+		Position = UDim2.new(0, 12, 1, -16 - 174),
+		AnchorPoint = Vector2.new(0, 1),
+		Parent = gui,
+	}, function()
+		Hud.flare()
+	end)
+	-- the store (client/Store)
+	storeBtn = Kit.button({
+		Name = "StoreBtn",
+		Text = "STORE",
+		Color = U.gold,
+		Shadow = Color3.fromRGB(190, 140, 20),
+		Size = UDim2.new(0, 170, 0, 46),
+		Position = UDim2.new(1, -12, 1, -124),
+		AnchorPoint = Vector2.new(1, 1),
+		Parent = gui,
+	}, function()
+		emit("openStore")
+	end)
 	local badge = Kit.label({
 		Name = "Badge",
 		Text = "!",
@@ -686,7 +716,38 @@ local function updateLobbyButtons()
 	collectBtn.Visible = inLobby and not labOpen
 	questsBtn.Visible = inLobby and not labOpen
 	bookBtn.Visible = inLobby and not labOpen
+	storeBtn.Visible = inLobby and not labOpen
+	flareBtn.Visible = inLobby and not labOpen
 	wallet.Visible = inLobby
+end
+
+-- FLARE pressed: the server checks the aura and the cooldown, then tells
+-- everyone ("aura.flare"); the button counts the cooldown down.
+function Hud.flare()
+	if os.clock() < flareReadyAt then
+		return
+	end
+	local res = Net.invoke("aura.flare", {})
+	if res and res.ok then
+		flareReadyAt = os.clock() + (res.wait or 8)
+	elseif res and res.wait then
+		flareReadyAt = os.clock() + res.wait
+	elseif res and res.err then
+		setMessage(string.upper(res.err), U.gold)
+	end
+	Hud.updateFlare()
+end
+
+function Hud.updateFlare()
+	local left = flareReadyAt - os.clock()
+	if left > 0 then
+		Kit.setText(flareBtn, "FLARE " .. tostring(math.ceil(left)))
+		Kit.setEnabled(flareBtn, false)
+	elseif flareBtn:GetAttribute("Cooling") ~= false then
+		Kit.setText(flareBtn, "FLARE")
+		Kit.setEnabled(flareBtn, true, Color3.fromRGB(255, 106, 31))
+	end
+	flareBtn:SetAttribute("Cooling", left > 0)
 end
 
 -- The red "!" on QUESTS: a gift to open or a finished quest to claim.
@@ -1753,6 +1814,10 @@ function Hud.layout(w: number, h: number)
 	questsBtn.Position = UDim2.new(0, 12, 1, -16 - 58 * k)
 	scaleOf(bookBtn, k)
 	bookBtn.Position = UDim2.new(0, 12, 1, -16 - 116 * k)
+	scaleOf(flareBtn, k)
+	flareBtn.Position = UDim2.new(0, 12, 1, -16 - 174 * k)
+	scaleOf(storeBtn, k)
+	storeBtn.Position = UDim2.new(1, -12, 1, -16 - (46 + 8) * 2 * k)
 	scaleOf(wallet, k)
 	wallet.Position = UDim2.new(1, -12, 0, 8 + 48 * k)
 
@@ -1851,6 +1916,9 @@ function Hud.init()
 				return GuiService:GetGuiInset()
 			end)
 			Hud.layout(lastSize.X, lastSize.Y - (if ok and inset then inset.Y else 0))
+		end
+		if flareBtn.Visible then
+			Hud.updateFlare()
 		end
 		if state.timer then
 			state.timer = math.max(0, state.timer - dt)

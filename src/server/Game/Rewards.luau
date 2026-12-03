@@ -10,6 +10,7 @@ local Services = script.Parent.Parent:WaitForChild("Services")
 local DataService = require(Services:WaitForChild("DataService") :: any)
 local Progress = require(Services:WaitForChild("Progress") :: any)
 local WordBook = require(Services:WaitForChild("WordBook") :: any)
+local Leaderboards = require(Services:WaitForChild("Leaderboards") :: any)
 
 local Rewards = {}
 
@@ -32,6 +33,7 @@ function Rewards.award(
 				st.games += 1
 				if row.place == 1 then
 					st.wins += 1
+					Leaderboards.recordWins(player, st.wins)
 				end
 				st.correct += row.correct or 0
 				st.defences += row.defended or 0

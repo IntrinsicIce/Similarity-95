@@ -31,6 +31,7 @@ export type Lobby = {
 	spawn: SpawnLocation,
 	pads: { Pad },
 	kiosks: { [string]: Part },
+	boards: { [string]: Part },
 }
 
 local function part(parent: Instance, props: { [string]: any }): Part
@@ -254,6 +255,12 @@ function LobbyBuilder.build(parent: Instance): Lobby
 		kiosks[k.name] = base
 	end
 
+	-- Leaderboards by the hall's corners, facing the plaza (build prompt 15):
+	-- all-time wins now, the Daily Word's board on the other corner later.
+	-- Clients write the rows (WorldArt) from the server's "board" pushes.
+	local boards = {}
+	boards.wins = LobbyBuilder.board(model, "WinsBoard", LobbyBuilder.BoardAngles.wins, "ALL-TIME WINS", P.violet)
+
 	-- The aura gallery: a labelled stand for every aura, in two arcs round
 	-- the plaza either side of the spawn's view of the hall.
 	local stands = LobbyBuilder.auraStands(model, LobbyBuilder.Gallery)
@@ -340,7 +347,42 @@ function LobbyBuilder.build(parent: Instance): Lobby
 	spawn.Parent = model
 
 	model.Parent = parent
-	return { model = model, spawn = spawn, pads = pads, kiosks = kiosks, stands = stands }
+	return { model = model, spawn = spawn, pads = pads, kiosks = kiosks, stands = stands, boards = boards }
+end
+
+LobbyBuilder.BoardAngles = { wins = 39, daily = 141 }
+LobbyBuilder.BoardRadius = 54
+
+-- A leaderboard on two posts: a navy face (BoardFace, attributes Board and
+-- Title) in a frame of its colour.
+function LobbyBuilder.board(parent: Instance, name: string, angle: number, title: string, colour: Color3): Part
+	local f = facing(polar(angle, LobbyBuilder.BoardRadius, 0), Vector3.zero)
+	local folder = Instance.new("Folder")
+	folder.Name = name
+	folder.Parent = parent
+	for _, x in { -4.6, 4.6 } do
+		local post = Meshes.round(Vector3.new(0.8, 14, 0.8))
+		post.Name = "BoardPost"
+		post.Color = P.white
+		post.CFrame = f * CFrame.new(x, 7, 0.4)
+		post.CanCollide = true
+		post.Parent = folder
+	end
+	local frame = Meshes.round(Vector3.new(10.6, 9.4, 0.5), true)
+	frame.Name = "BoardFrame"
+	frame.Color = colour
+	frame.CFrame = f * CFrame.new(0, 8.6, 0.1)
+	frame.Parent = folder
+	local face = part(folder, {
+		Name = "BoardFace",
+		Size = Vector3.new(9.8, 8.6, 0.2),
+		CFrame = f * CFrame.new(0, 8.6, -0.25),
+		Color = Color3.fromRGB(27, 31, 74),
+		CanCollide = false,
+	})
+	face:SetAttribute("Board", name)
+	face:SetAttribute("Title", title)
+	return face
 end
 
 LobbyBuilder.StandRadius = 56

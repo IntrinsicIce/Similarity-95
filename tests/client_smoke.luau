@@ -41,6 +41,7 @@ H.alias("src/client/init.client/BookBoard", "src/client/BookBoard")
 H.alias("src/client/init.client/Auras", "src/client/Auras")
 H.alias("src/client/init.client/PodiumFx", "src/client/PodiumFx")
 H.alias("src/client/init.client/ClueStyles", "src/client/ClueStyles")
+H.alias("src/client/init.client/Store", "src/client/Store")
 
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
@@ -688,6 +689,94 @@ H.test("the Word Book: pages with stamps out of their size, your words, titles t
 	H.truthy(not bg.Book.Visible, "the book didn't close")
 end)
 
+H.test(
+	"the store: passes, gem packs, the Starter Pack; Studio test buys go to the server; random items hidden where restricted",
+	function()
+		H.truthy(visible(find("StoreBtn")), "no STORE button in the lobby")
+		M.push("data", { coins = 0, gems = 0, inventory = {}, equipped = {}, isStudio = true, passes = {} })
+		task.wait(0.05)
+		click(find("StoreBtn"))
+		local sg = M.playerGui:FindFirstChild("Hit95Store")
+		H.truthy(sg and sg.Store.Visible, "the store didn't open")
+		local board = sg.Store.Board
+		for _, n in { "Pass_VIP", "Pass_Luck", "Gems_Gems100", "Gems_Gems2600", "Starter" } do
+			H.truthy(board:FindFirstChild(n) ~= nil, "no " .. n)
+		end
+		H.eq(M.countText(sg, "COINS FOR"), 0)
+		click(board.Pass_VIP.Buy)
+		local found = false
+		for i = #calls, 1, -1 do
+			local a = calls[i]
+			if a.action == "shop.simulate" and a.payload.kind == "pass" and a.payload.key == "VIP" then
+				found = true
+				break
+			end
+		end
+		H.truthy(found, "BUY didn't reach the server's Studio test")
+		-- owned: the button says so and can't be pressed
+		M.push("data", { coins = 0, gems = 0, inventory = {}, equipped = {}, isStudio = true, passes = { VIP = true } })
+		task.wait(0.05)
+		M.step()
+		H.truthy(M.countText(sg.Store.Board.Pass_VIP, "OWNED") >= 1, "VIP not shown as owned")
+		-- where paid random items aren't allowed: no Lucky pass, gems or Starter Pack
+		M.push("data", { coins = 0, gems = 0, inventory = {}, equipped = {}, restricted = true, passes = {} })
+		task.wait(0.05)
+		M.step()
+		board = sg.Store.Board
+		H.truthy(board:FindFirstChild("Pass_VIP") ~= nil, "VIP should still be sold")
+		for _, n in { "Pass_Luck", "Gems_Gems100", "Starter" } do
+			H.eq(board:FindFirstChild(n), nil, n .. " shown where paid random items aren't allowed")
+		end
+		click(board.Close)
+		H.truthy(not sg.Store.Visible, "CLOSE didn't close the store")
+	end
+)
+
+H.test("FLARE asks the server, then counts its cooldown down", function()
+	local flare = find("FlareBtn")
+	H.truthy(visible(flare), "no FLARE button in the lobby")
+	replies["aura.flare"] = { ok = true, wait = 8 }
+	click(flare)
+	local asked = 0
+	for _, c in calls do
+		if c.action == "aura.flare" then
+			asked += 1
+		end
+	end
+	H.eq(asked, 1, "FLARE didn't ask the server")
+	H.eq(M.countText(flare, "FLARE 8"), 1, "no cooldown shown")
+	click(flare) -- (cooling down: not asked again)
+	local again = 0
+	for _, c in calls do
+		if c.action == "aura.flare" then
+			again += 1
+		end
+	end
+	H.eq(again, 1, "FLARE asked again during its cooldown")
+	replies["aura.flare"] = nil
+end)
+
+H.test("the wins board: rows from the server's board push, an empty board says so", function()
+	local WorldArt = H.load("src/client/WorldArt")
+	-- (this suite builds no Atrium: hand WorldArt a lobby with the wins board)
+	local atrium = roblox.Instance.new("Folder")
+	local face = roblox.Instance.new("Part")
+	face:SetAttribute("Board", "WinsBoard")
+	face:SetAttribute("Title", "ALL-TIME WINS")
+	face.Parent = atrium
+	WorldArt.lobby(atrium)
+	local rows = WorldArt.board("wins")
+	H.truthy(rows ~= nil and #rows == WorldArt.BoardRows, "the lobby has no wins board")
+	H.truthy(string.find(rows[1].name.Text, "BE THE FIRST") ~= nil, "an empty board says nothing")
+	M.push("board", { id = "wins", rows = { { name = "Ana", value = 12 }, { name = "Ben", value = 7 } } })
+	task.wait(0.05)
+	M.step()
+	H.eq(rows[1].name.Text, "1. ANA")
+	H.eq(rows[1].value.Text, "12")
+	H.eq(rows[2].name.Text, "2. BEN")
+	H.eq(rows[3].name.Text, "")
+end)
+
 H.test("buttons draw their depth with their own gradient, not a strip (the owner's line under buttons)", function()
 	local n = 0
 	for _, g in M.playerGui:GetDescendants() do
@@ -776,10 +865,21 @@ H.test("HUD pieces never overlap or leave the screen, at every screen size", fun
 	-- practice
 	check("practice", { "Goal", "Timer", "Scores", "PracticeBoard", "Dock" })
 	-- the lobby
-	check(
-		"lobby",
-		{ "Goal", "Play", "Mode", "Bots", "Live", "Lab", "SettingsBtn", "Collect", "QuestsBtn", "BookBtn", "Wallet" }
-	)
+	check("lobby", {
+		"Goal",
+		"Play",
+		"Mode",
+		"Bots",
+		"Live",
+		"Lab",
+		"StoreBtn",
+		"SettingsBtn",
+		"Collect",
+		"QuestsBtn",
+		"BookBtn",
+		"FlareBtn",
+		"Wallet",
+	})
 	check("settings", { "Settings" })
 	-- centred panels fit inside every screen
 	check("results", { "Results" })

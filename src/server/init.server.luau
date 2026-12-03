@@ -28,6 +28,8 @@ local Inventory = require(script:WaitForChild("Services"):WaitForChild("Inventor
 local CrateService = require(script:WaitForChild("Game"):WaitForChild("CrateService"))
 local Progress = require(script:WaitForChild("Services"):WaitForChild("Progress"))
 local WordBook = require(script:WaitForChild("Services"):WaitForChild("WordBook"))
+local Leaderboards = require(script:WaitForChild("Services"):WaitForChild("Leaderboards"))
+local Monetization = require(script:WaitForChild("Services"):WaitForChild("Monetization"))
 
 local lobby = LobbyBuilder.build(workspace)
 DataService.init()
@@ -36,11 +38,14 @@ Progress.init()
 WordBook.init(WordData)
 WordBook.onTitle = Inventory.dress
 CrateService.init()
+Monetization.init()
+Leaderboards.init()
 TableService.init(lobby)
 CoreLabService.init()
 -- (every start() hands its loop to its own thread and returns at once)
 TableService.start()
 DataService.start()
+Leaderboards.start()
 
 Players.CharacterAutoLoads = true
 print("[Hit95] server ready")

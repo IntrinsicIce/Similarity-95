@@ -100,7 +100,12 @@ H.test(
 			table.insert(order, name)
 		end
 		H.truthy(table.find(order, "TableService") ~= nil, "init.server never starts the lobby loop")
-		local mods = { DataService = DataService, TableService = TableService }
+		local Leaderboards = H.load("src/server/Services/Leaderboards")
+		local loops = 0
+		Leaderboards.loopSpawn = function()
+			loops += 1
+		end
+		local mods = { DataService = DataService, TableService = TableService, Leaderboards = Leaderboards }
 		for _, name in order do
 			local mod = mods[name]
 			H.truthy(mod ~= nil, "unknown start() in init.server: " .. name)
@@ -113,6 +118,7 @@ H.test(
 			local _ = thread
 		end
 		H.truthy(spawned >= 1, "the autosave loop wasn't started")
+		H.eq(loops, 1, "the leaderboard loop wasn't started")
 	end
 )
 

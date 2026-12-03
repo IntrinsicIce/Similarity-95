@@ -103,6 +103,11 @@ function Progress.addGame(player: Player, row: any): { string }
 	return done
 end
 
+-- The daily gift's multiplier (Monetization sets it: VIP owners get more).
+Progress.giftBonus = function(_player: Player): number
+	return 1
+end
+
 local function pay(data: any, reward: any)
 	data.coins += reward.coins or 0
 	data.gems += reward.gems or 0
@@ -159,6 +164,13 @@ function Progress.claimGift(player: Player, which: any): { [string]: any }
 		g.streak = if g.day == today - 1 then g.streak + 1 else 1
 		g.day = today
 		reward = Quests.Gifts.daily[step]
+		-- VIP: the daily gift's coins x Products.VipGiftBonus
+		local bonus = Progress.giftBonus(player)
+		if bonus ~= 1 and reward.coins then
+			reward = table.clone(reward)
+			reward.coins = math.floor(reward.coins * bonus)
+			reward.vip = true
+		end
 	else
 		return { ok = false, err = "Unknown gift." }
 	end

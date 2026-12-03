@@ -12,6 +12,10 @@ local WorldArt = {}
 local U = Kit.Colors
 local signs: { [number]: { top: TextLabel, sub: TextLabel } } = {}
 local display: { { kind: number, frame: Frame } } = {}
+-- the lobby's leaderboards: id -> its rows (name label, value label)
+local boards: { [string]: { { name: TextLabel, value: TextLabel } } } = {}
+local boardIds: { [string]: string } = { WinsBoard = "wins", DailyBoard = "daily" }
+WorldArt.BoardRows = 10
 local plates: { [number]: { name: TextLabel, pts: TextLabel } } = {}
 local billboard: BillboardGui? = nil
 local bbWord: TextLabel? = nil
@@ -101,6 +105,54 @@ function WorldArt.lobby(root: Instance)
 				MaxText = 100,
 				Parent = g,
 			})
+		elseif d:IsA("BasePart") and d:GetAttribute("Board") then
+			-- a leaderboard: its title and ten rows (filled by "board" pushes)
+			local g = Instance.new("SurfaceGui")
+			g.Name = "BoardGui"
+			g.Face = Enum.NormalId.Front
+			g.LightInfluence = 0
+			g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			g.PixelsPerStud = 40
+			g.Parent = d
+			Kit.label({
+				Name = "Title",
+				Size = UDim2.new(1, -20, 0, 50),
+				Position = UDim2.new(0.5, 0, 0, 8),
+				AnchorPoint = Vector2.new(0.5, 0),
+				Text = d:GetAttribute("Title") :: string,
+				TextColor3 = U.gold,
+				MaxText = 100,
+				Parent = g,
+			})
+			local rows = {}
+			local top, rowH = 66, 26
+			for i = 1, WorldArt.BoardRows do
+				local y = top + (i - 1) * rowH
+				local name = Kit.label({
+					Name = "Name" .. i,
+					Size = UDim2.new(0.72, -16, 0, rowH - 4),
+					Position = UDim2.new(0, 14, 0, y),
+					TextXAlignment = Enum.TextXAlignment.Left,
+					FontFace = Kit.BodyHeavy,
+					Text = if i == 1 then "NO WINS YET: BE THE FIRST!" else "",
+					Stroke = 2,
+					MaxText = 40,
+					Parent = g,
+				})
+				local value = Kit.label({
+					Name = "Value" .. i,
+					Size = UDim2.new(0.28, -14, 0, rowH - 4),
+					Position = UDim2.new(1, -14, 0, y),
+					AnchorPoint = Vector2.new(1, 0),
+					TextXAlignment = Enum.TextXAlignment.Right,
+					TextColor3 = U.gold,
+					Text = "",
+					MaxText = 40,
+					Parent = g,
+				})
+				table.insert(rows, { name = name, value = value })
+			end
+			boards[boardIds[d:GetAttribute("Board") :: string] or (d:GetAttribute("Board") :: string)] = rows
 		elseif d:IsA("BasePart") and d:GetAttribute("Kiosk") then
 			local bb = Instance.new("BillboardGui")
 			bb.Size = UDim2.new(0, 220, 0, 50)
@@ -111,6 +163,29 @@ function WorldArt.lobby(root: Instance)
 			Kit.label({ Size = UDim2.new(1, 0, 1, 0), Text = d:GetAttribute("Label") :: string, Parent = bb })
 		end
 	end
+end
+
+-- A leaderboard's rows: { name, value } from the server (display names
+-- only; no player text).
+function WorldArt.updateBoard(id: string, list: { any })
+	local rows = boards[id]
+	if not rows then
+		return
+	end
+	for i, row in rows do
+		local entry = list[i]
+		if entry then
+			row.name.Text = string.format("%d. %s", i, string.upper(tostring(entry.name)))
+			row.value.Text = tostring(entry.value)
+		else
+			row.name.Text = if i == 1 and #list == 0 then "NO WINS YET: BE THE FIRST!" else ""
+			row.value.Text = ""
+		end
+	end
+end
+
+function WorldArt.board(id: string): { any }?
+	return boards[id]
 end
 
 -- Door signs: the host's choice, the headcount and the estimate.

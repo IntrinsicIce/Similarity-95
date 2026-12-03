@@ -53,6 +53,8 @@ jobs:
         run: lune run tests/auras
       - name: Podium skins and clue styles
         run: lune run tests/styles
+      - name: Store, wins board, FLARE
+        run: lune run tests/store
       - name: World check
         run: lune run tests/world_check
       - name: Economy simulation

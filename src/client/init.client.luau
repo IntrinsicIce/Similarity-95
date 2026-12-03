@@ -17,6 +17,7 @@ local BookBoard = require(script:WaitForChild("BookBoard"))
 local Auras = require(script:WaitForChild("Auras"))
 local PodiumFx = require(script:WaitForChild("PodiumFx"))
 local ClueStyles = require(script:WaitForChild("ClueStyles"))
+local Store = require(script:WaitForChild("Store"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config") :: any)
 
@@ -60,6 +61,7 @@ local function onData(view: any)
 	Collection.setData(view)
 	QuestBoard.setData(view)
 	BookBoard.setData(view)
+	Store.setData(view)
 	Hud.setQuestBadge(QuestBoard.waiting())
 	-- a gift waiting opens the board by itself, once, in the lobby
 	if not QuestBoard.autoOpened and QuestBoard.giftWaiting() and Hud.state().phase == "lobby" then
@@ -85,6 +87,19 @@ task.spawn(function()
 	end
 end)
 Net.on("data", onData)
+-- FLARE: someone's aura flares for everyone (the server kept the cooldown)
+Net.on("aura.flare", function(d)
+	local p = type(d) == "table" and Players:GetPlayerByUserId(d.userId)
+	if p and p.Character then
+		Auras.flare(p.Character)
+	end
+end)
+-- the lobby's leaderboards (all-time wins)
+Net.on("board", function(d)
+	if type(d) == "table" then
+		WorldArt.updateBoard(d.id, d.rows or {})
+	end
+end)
 Music.want("lobby")
 local lastRound = 0
 local drumroll: Sound? = nil
@@ -126,6 +141,8 @@ Hud.on(function(e, d)
 		QuestBoard.open()
 	elseif e == "openBook" then
 		BookBoard.open()
+	elseif e == "openStore" then
+		Store.open()
 	elseif e == "lobbyTables" then
 		WorldArt.updateSigns(d)
 	elseif e == "chamber" then

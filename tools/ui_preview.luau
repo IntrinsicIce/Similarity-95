@@ -246,6 +246,11 @@ function Preview.node(inst, x: number, y: number, w: number, h: number, out: { s
 		end
 		table.insert(style, string.format("font-weight:%d", weight))
 		local size = if inst.TextScaled then math.min(h * 0.8, w / math.max(1, #text) * 1.9) else inst.TextSize
+		-- (scaled text never grows past its UITextSizeConstraint, as in Roblox)
+		local cap = inst:FindFirstChildOfClass("UITextSizeConstraint")
+		if inst.TextScaled and cap then
+			size = math.min(size, cap.MaxTextSize)
+		end
 		local align = tostring(inst.TextXAlignment):match("%.(%w+)$") or "Center"
 		table.insert(
 			style,

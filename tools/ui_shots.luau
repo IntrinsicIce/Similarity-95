@@ -41,6 +41,7 @@ H.alias("src/client/init.client/BookBoard", "src/client/BookBoard")
 H.alias("src/client/init.client/Auras", "src/client/Auras")
 H.alias("src/client/init.client/PodiumFx", "src/client/PodiumFx")
 H.alias("src/client/init.client/ClueStyles", "src/client/ClueStyles")
+H.alias("src/client/init.client/Store", "src/client/Store")
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
 task.wait(0.05)
@@ -289,6 +290,25 @@ do
 	QuestBoard.layout(1280, 720)
 	fs.writeFile(outDir .. "/12b_streak.html", Preview.html(M.unwrap(qg), 1280, 720, BACK))
 	table.insert(index, "12b_streak 1280 720")
+end
+
+-- The store (and as it shows where paid random items aren't allowed).
+do
+	local Store = H.load("src/client/Store")
+	Store.setData({ coins = 0, gems = 0, passes = { VIP = true }, isStudio = true })
+	Store.open()
+	local sg = M.playerGui:FindFirstChild("Hit95Store")
+	for _, sz in SIZES do
+		Store.layout(sz[2], sz[3])
+		local file = "15_store" .. sz[1]
+		fs.writeFile(outDir .. "/" .. file .. ".html", Preview.html(M.unwrap(sg), sz[2], sz[3], BACK))
+		table.insert(index, string.format("%s %d %d", file, sz[2], sz[3]))
+	end
+	Store.setData({ coins = 0, gems = 0, passes = {}, restricted = true })
+	Store.layout(1280, 720)
+	fs.writeFile(outDir .. "/15b_store_restricted.html", Preview.html(M.unwrap(sg), 1280, 720, BACK))
+	table.insert(index, "15b_store_restricted 1280 720")
+	Store.close()
 end
 
 -- The Word Book (a page picked) and the titles.

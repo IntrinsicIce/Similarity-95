@@ -76,6 +76,9 @@ function Inventory.grant(player: Player, id: string): (boolean, number)
 end
 
 -- Puts what's equipped on the character, where every client reads it.
+-- VIP pass owners (set by Monetization; the gold tag over the head).
+Inventory.vip = {} :: { [Player]: boolean }
+
 function Inventory.dress(player: Player)
 	local char = player.Character
 	if not char or not DataService.get(player) then
@@ -84,6 +87,33 @@ function Inventory.dress(player: Player)
 	char:SetAttribute("Aura", Inventory.equipped(player, "Aura") or "")
 	char:SetAttribute("Podium", Inventory.equipped(player, "Podium") or "")
 	char:SetAttribute("ClueStyle", Inventory.equipped(player, "ClueStyle") or "")
+	-- the VIP pass's gold nameplate tag (Monetization sets Inventory.vip)
+	local head0 = char:FindFirstChild("Head")
+	if head0 then
+		local vipTag = head0:FindFirstChild("VipTag")
+		if Inventory.vip[player] and not vipTag then
+			vipTag = Instance.new("BillboardGui")
+			vipTag.Name = "VipTag"
+			vipTag.Size = UDim2.new(0, 70, 0, 26)
+			vipTag.StudsOffset = Vector3.new(0, 4, 0)
+			vipTag.MaxDistance = 60
+			local label = Instance.new("TextLabel")
+			label.Name = "Text"
+			label.Size = UDim2.new(1, 0, 1, 0)
+			label.BackgroundColor3 = Color3.fromRGB(255, 207, 74)
+			label.TextScaled = true
+			label.Text = "VIP"
+			label.FontFace = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Heavy)
+			label.TextColor3 = Color3.fromRGB(42, 15, 92)
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(0.5, 0)
+			corner.Parent = label
+			label.Parent = vipTag
+			vipTag.Parent = head0
+		elseif not Inventory.vip[player] and vipTag then
+			vipTag:Destroy()
+		end
+	end
 	-- the worn title over the head (a preset from shared/Titles)
 	local data = DataService.get(player)
 	local t = data and data.title and Titles.ById[data.title]
