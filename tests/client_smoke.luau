@@ -289,6 +289,14 @@ H.test("the reveal, a new stage, the turn end and the results", function()
 		},
 	})
 	H.truthy(find("Results").Visible, "no results")
+	push("rewards", {
+		coins = 240,
+		lines = { { label = "FINISHED THE GAME", coins = 60 }, { label = "2 CORRECT GUESSES", coins = 60 } },
+	})
+	local rewards = find("Rewards")
+	H.truthy(rewards and rewards.Visible ~= false, "no rewards box on the results")
+	H.eq(rewards.Total:GetAttribute("Coins"), 240)
+	H.truthy(M.countText(rewards, "2 CORRECT GUESSES") >= 1, "the reasons aren't listed")
 	H.truthy(button("PLAY AGAIN") and button("LOBBY"), "results buttons")
 	replies.again = true
 	click(button("PLAY AGAIN"))

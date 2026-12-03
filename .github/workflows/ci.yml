@@ -45,6 +45,8 @@ jobs:
         run: lune run tests/client_smoke
       - name: World check
         run: lune run tests/world_check
+      - name: Economy simulation
+        run: lune run tools/economy_sim 3
 
       - name: Lint
         run: selene src

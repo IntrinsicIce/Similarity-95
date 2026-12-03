@@ -880,6 +880,86 @@ end
 
 -- The game -------------------------------------------------------------------------
 
+-- The coins a game paid, on the results panel's right: the total counts up,
+-- then the reasons deal in (or the reason it paid nothing).
+function Hud.showRewards(d: any)
+	local old = resultsPanel:FindFirstChild("Rewards")
+	if old then
+		old:Destroy()
+	end
+	local box = Kit.new("Frame", {
+		Name = "Rewards",
+		Size = UDim2.new(0.42, -10, 0, 250),
+		Position = UDim2.new(1, -14, 0, 70),
+		AnchorPoint = Vector2.new(1, 0),
+		BackgroundColor3 = Color3.fromRGB(40, 18, 96),
+		ZIndex = 31,
+		Parent = resultsPanel,
+	})
+	Kit.corner(14).Parent = box
+	Kit.stroke(U.gold, 3, true).Parent = box
+	local total = Kit.label({
+		Name = "Total",
+		Text = "+0 COINS",
+		Size = UDim2.new(1, -16, 0, 44),
+		Position = UDim2.new(0.5, 0, 0, 8),
+		AnchorPoint = Vector2.new(0.5, 0),
+		TextColor3 = U.gold,
+		MaxText = 40,
+		ZIndex = 32,
+		Parent = box,
+	})
+	if d.why then
+		total.Text = "NO COINS"
+		Kit.label({
+			Text = d.why,
+			FontFace = Kit.BodyHeavy,
+			Size = UDim2.new(1, -16, 0, 60),
+			Position = UDim2.new(0.5, 0, 0, 60),
+			AnchorPoint = Vector2.new(0.5, 0),
+			Stroke = false,
+			TextColor3 = U.muted,
+			ZIndex = 32,
+			Parent = box,
+		})
+		return
+	end
+	for i, line in d.lines or {} do
+		local row = Kit.label({
+			Name = "Line",
+			Text = string.format("%s  +%d", line.label, line.coins),
+			FontFace = Kit.BodyHeavy,
+			Size = UDim2.new(1, -16, 0, 22),
+			Position = UDim2.new(0.5, 0, 0, 56 + (i - 1) * 25),
+			AnchorPoint = Vector2.new(0.5, 0),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Stroke = false,
+			TextTransparency = 1,
+			ZIndex = 32,
+			MaxText = 18,
+			Parent = box,
+		})
+		task.delay(0.6 + 0.18 * i, function()
+			Kit.tween(row, 0.25, { TextTransparency = 0 })
+			Kit.sound("click", { pitch = 1 + i * 0.06 })
+		end)
+	end
+	-- the total counts up with ticks
+	local want = d.coins or 0
+	total:SetAttribute("Coins", want)
+	task.spawn(function()
+		local steps = 20
+		for k = 1, steps do
+			if not total.Parent then
+				return
+			end
+			total.Text = string.format("+%d COINS", math.floor(want * k / steps + 0.5))
+			task.wait(0.04)
+		end
+		total.Text = string.format("+%d COINS", want)
+	end)
+end
+
 -- Settings --------------------------------------------------------------------
 
 function Hud.onSettings(fn: (any) -> ())
@@ -1235,21 +1315,21 @@ local function renderResults(res: any)
 				if r.key == myKey then " (YOU!)" else "",
 				r.points
 			),
-			Size = UDim2.new(1, -40, 0, 34),
-			Position = UDim2.new(0.5, 0, 0, 70 + (i - 1) * 40),
-			AnchorPoint = Vector2.new(0.5, 0),
+			Size = UDim2.new(0.56, -20, 0, 34),
+			Position = UDim2.new(0, 20, 0, 70 + (i - 1) * 40),
+			AnchorPoint = Vector2.new(0, 0),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = if r.key == myKey then U.gold else U.text,
 			ZIndex = 31,
 			Parent = resultsPanel,
 		})
-		row.Position = UDim2.new(0.5, 60, 0, 70 + (i - 1) * 40)
+		row.Position = UDim2.new(0, 80, 0, 70 + (i - 1) * 40)
 		row.TextTransparency = 1
 		task.delay(0.15 * i, function()
 			Kit.tween(
 				row,
 				0.35,
-				{ Position = UDim2.new(0.5, 0, 0, 70 + (i - 1) * 40), TextTransparency = 0 },
+				{ Position = UDim2.new(0, 20, 0, 70 + (i - 1) * 40), TextTransparency = 0 },
 				Enum.EasingStyle.Back
 			)
 		end)
@@ -1527,6 +1607,8 @@ local function onMatch(e: string, d: any)
 			"BEST CLUES: " .. table.concat(best, " · "),
 			5
 		)
+	elseif e == "rewards" then
+		Hud.showRewards(d)
 	elseif e == "results" then
 		renderResults(d)
 	elseif e == "areYouThere" then

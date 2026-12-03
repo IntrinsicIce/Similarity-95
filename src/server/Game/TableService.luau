@@ -20,6 +20,7 @@ local WordData = require(Core:WaitForChild("WordData") :: any)
 local Spelling = require(Core:WaitForChild("Spelling") :: any)
 local Match = require(script.Parent:WaitForChild("Match") :: any)
 local Bots = require(script.Parent:WaitForChild("Bots") :: any)
+local Rewards = require(script.Parent:WaitForChild("Rewards") :: any)
 local ChamberBuilder = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("ChamberBuilder") :: any)
 
 local TableService = {}
@@ -302,6 +303,13 @@ function TableService.startMatch(t: Table)
 	m.broadcast = function(self, event, data)
 		baseBroadcast(self, event, data)
 		syncWorld(t, event, data)
+		if event == "results" then
+			-- pay everyone at the table (coins, stats) as the results show
+			Rewards.award(data, function(key)
+				local s = m.byKey[key]
+				return s and s.player or nil
+			end)
+		end
 	end
 	local chamberInfo = {
 		podiums = {},

@@ -110,6 +110,26 @@ Config.Feel = {
 	ConfettiResults = 140,
 }
 
+-- Coins (build prompt 15). Targets, checked by tools/economy_sim: a 4-player
+-- Full game pays an average player about one Aura Crate; a first roll is
+-- possible in the first session (the welcome gift); games under 5 minutes and
+-- players away for most of a game earn nothing.
+Config.Economy = {
+	AuraCrate = 250,
+	StyleCrate = 200,
+	MinGameSeconds = 300,
+	MinActedShare = 0.5, -- took part in at least half the stages they could
+	Finish = 60,
+	Correct = 30, -- each correct guess
+	Defended = 22, -- each stage nobody guessed
+	Hit95 = 12, -- each own clue at 95%+
+	FirstClue95 = 10, -- 95% with the first clue of a turn
+	TokenLeft = 5, -- each unused Extra Guess token
+	Place = { 60, 35, 20, 10, 5, 0 },
+	Welcome = 300, -- once ever
+	Daily = { 40, 50, 60, 70, 80, 100, 160 }, -- the 7-day streak
+}
+
 Config.Server = {
 	Size = 24,
 }

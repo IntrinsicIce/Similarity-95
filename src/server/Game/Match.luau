@@ -79,7 +79,17 @@ function Match.new(opts: any)
 			away = 0,
 			skipped = false,
 			isBot = p.isBot == true,
-			stats = { correct = 0, fastest = nil, defence = 0, bestClue = 0, firstClue95 = 0 },
+			stats = {
+				correct = 0,
+				fastest = nil,
+				defence = 0,
+				bestClue = 0,
+				firstClue95 = 0,
+				hits95 = 0, -- the setter's own clues at 95%+
+				defended = 0, -- stages nobody guessed
+				chances = 0, -- stages they could play (setter or guesser)
+				acted = 0, -- stages they did play (a clue, or an answer typed)
+			},
 		}
 		table.insert(self.seats, seat)
 		self.byKey[p.key] = seat
@@ -546,6 +556,9 @@ function Match:addClue(id: number, core: boolean)
 	local passes = self.engine.passes(shown)
 	if passes then
 		clue.locked = true
+		if not core then
+			turn.setter.stats.hits95 += 1
+		end
 		if not core and turn.attempts == 1 and turn.stage == 1 then
 			turn.setter.stats.firstClue95 += 1
 		end
@@ -692,10 +705,19 @@ function Match:resolveGuesses()
 	local results = {}
 	local anyCorrect = false
 	local guessPts = Rules.guessPoints(self.round, self.quick)
+	-- who took part in this stage (coins need players who were there)
+	turn.setter.stats.chances += 1
+	if turn.attempts > 0 then
+		turn.setter.stats.acted += 1
+	end
 	for _, s in self:guessers() do
 		local g = turn.guesses[s.key]
 		local shown = {}
 		local right = false
+		s.stats.chances += 1
+		if g and ((g.answers[1] and g.answers[1].text ~= "") or (g.answers[2] and g.answers[2].text ~= "")) then
+			s.stats.acted += 1
+		end
 		if g then
 			for k = 1, 2 do
 				local a = g.answers[k]
@@ -744,6 +766,7 @@ function Match:resolveGuesses()
 		setterPts = Rules.defencePoints(self.round, turn.stage, self.quick)
 		turn.setter.points += setterPts
 		turn.setter.stats.defence += setterPts
+		turn.setter.stats.defended += 1
 	end
 	turn.lastResult = { anyCorrect = anyCorrect, setterPoints = setterPts }
 	self:broadcast("reveal", {
@@ -809,6 +832,13 @@ function Match:showResults()
 			place = places[s.key],
 			tokensLeft = s.tokens,
 			connected = s.connected,
+			isBot = s.isBot,
+			correct = s.stats.correct,
+			defended = s.stats.defended,
+			hits95 = s.stats.hits95,
+			firstClue95 = s.stats.firstClue95,
+			chances = s.stats.chances,
+			acted = s.stats.acted,
 		})
 		if s.stats.bestClue > 0 and (not bestClue or s.stats.bestClue > bestClue.score) then
 			bestClue = { name = s.name, score = s.stats.bestClue }
@@ -823,8 +853,13 @@ function Match:showResults()
 	table.sort(rows, function(a, b)
 		return a.place < b.place
 	end)
-	self.results =
-		{ rows = rows, stats = { bestClue = bestClue, fastest = fastest, defence = defence }, quick = self.quick }
+	self.results = {
+		rows = rows,
+		stats = { bestClue = bestClue, fastest = fastest, defence = defence },
+		quick = self.quick,
+		seconds = self.clock,
+		players = #self.seats,
+	}
 	self.turn = nil
 	self:broadcast("results", self.results)
 	self:enter("results", Config.Timers.PlayAgain)

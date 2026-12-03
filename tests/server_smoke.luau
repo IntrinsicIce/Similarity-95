@@ -185,6 +185,16 @@ H.test("a whole game runs to the results; players go back to the lobby", functio
 		end
 	end
 	H.truthy(results, "no results")
+	-- coins: each person at the table is paid, with the reasons; watchers aren't
+	local paid = {}
+	for _, e in pushes do
+		if e.event == "rewards" then
+			paid[e.to] = e.data
+		end
+	end
+	H.truthy(paid[p1] and paid[p2], "the players weren't paid")
+	H.truthy(paid[p3] == nil, "a watcher was paid")
+	H.truthy(paid[p1].coins == 0 or #paid[p1].lines > 0, "coins without reasons")
 	local spawnDist = (root1.CFrame.Position - lobby.spawn.CFrame.Position).Magnitude
 	H.truthy(spawnDist < 12, "player not back at the lobby spawn")
 end)
