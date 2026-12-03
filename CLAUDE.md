@@ -20,7 +20,8 @@ the decisions win.
   - **Contrast:** a dark ground layer under a bright counter-rotating one, so colours hold in daylight.
   - **Everything moves:** counter-rotating grounds, orbits, tumbling, pulses, flaps.
   - **Flares are staged events:** phases over ~2.4 s (rings close in, light is dragged in, a crushing burst, a flash, a shake for the wearer), matching what the aura is.
-  - Each aura its own textures; previews (`tools/aura_shot`) and tests before the owner sees it; one sample first.
+  - **No reused assets, ever (owner, 3 Dec: "Make sure not to reuse assets either").** Nothing from earlier games (Delivery Chaos, Hinge, Midnight Line, Word Frenzy: reuse their code and techniques only, never a texture, image, sound or mesh). Inside this game no two auras, aura versions, podium skins, clue styles, effects or icons share a texture, not even a glow or a spark: each draws its own (`t95a_glow`, `t95b_glow`, ...). Tests fail if two share one (tests/auras: every texture an aura uses belongs to it alone).
+  - Previews (`tools/aura_shot`) and tests before the owner sees it; one sample first.
 
 ### Session log
 
