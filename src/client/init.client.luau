@@ -6,8 +6,10 @@ local StarterGui = game:GetService("StarterGui")
 local Hud = require(script:WaitForChild("Hud"))
 local WorldArt = require(script:WaitForChild("WorldArt"))
 local CameraRig = require(script:WaitForChild("CameraRig"))
+local CoreFx = require(script:WaitForChild("CoreFx"))
 
 local player = Players.LocalPlayer
+local lastPhase = ""
 
 -- Roblox's player list would cover the scoreboard (handoff 8.2).
 pcall(function()
@@ -29,18 +31,34 @@ Hud.on(function(e, d)
 	elseif e == "chamber" then
 		WorldArt.chamber(d.info)
 		CameraRig.chamber(d.info, d.you)
+		if d.info.model then
+			CoreFx.attach(d.info.model)
+		end
 	elseif e == "state" then
 		CameraRig.setState(d)
 		WorldArt.updateDisplay(d)
-	elseif e == "clue" then
-		WorldArt.clue(d.word, d.score)
-		CameraRig.punch()
-	elseif e == "practiceScore" then
-		CameraRig.punch()
+		if d.phase == "turnIntro" or d.phase == "pick" or d.phase == "practice" and lastPhase ~= "practice" then
+			CoreFx.reset()
+		end
+		lastPhase = d.phase
+	elseif e == "clue" or e == "practiceScore" then
+		-- the Core spins up, then the score lands on it and the billboard
+		CoreFx.clue(d.score)
+		task.delay(CoreFx.SpinUp, function()
+			WorldArt.clue(d.word, d.score)
+			CameraRig.punch()
+		end)
+	elseif e == "stage" then
+		CoreFx.reset()
 	elseif e == "lobby" then
+		CoreFx.detach()
 		WorldArt.clearChamber()
 		CameraRig.lobby()
 	end
+end)
+
+RunService.RenderStepped:Connect(function(dt)
+	CoreFx.step(dt)
 end)
 
 -- Which pad am I standing on (for the PLAY button and the host's mode).

@@ -279,8 +279,13 @@ function TableService.startMatch(t: Table)
 		baseBroadcast(self, event, data)
 		syncWorld(t, event, data)
 	end
-	local chamberInfo =
-		{ podiums = {}, core = t.chamber.core.CFrame.Position, origin = t.chamber.origin.Position, display = {} }
+	local chamberInfo = {
+		podiums = {},
+		core = t.chamber.core.CFrame.Position,
+		origin = t.chamber.origin.Position,
+		display = {},
+		model = t.chamber.model,
+	}
 	for i, pod in t.chamber.podiums do
 		chamberInfo.podiums[i] =
 			{ stand = pod.stand, plate = pod.plate, key = list[i].key, name = list[i].name, color = i }
@@ -498,6 +503,7 @@ function TableService.init(lobbyWorld: any)
 			core = t.chamber.core.CFrame.Position,
 			origin = t.chamber.origin.Position,
 			display = t.chamber.display,
+			model = t.chamber.model,
 		}
 		for i, pod in t.chamber.podiums do
 			local s = t.match.seats[i]

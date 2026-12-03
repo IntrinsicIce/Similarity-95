@@ -25,6 +25,30 @@ H.test("lighting uses Future", function()
 	H.truthy(game:GetService("Lighting").Technology == roblox.Enum.Technology.Future, "lighting is not Future")
 end)
 
+H.test("every sculpted mesh is in the place, each piece at its size", function()
+	local shared = game:GetService("ReplicatedStorage"):FindFirstChild("Shared")
+	H.truthy(shared, "no Shared")
+	local pieces = shared:FindFirstChild("MeshPieces")
+	H.truthy(pieces, "no MeshPieces")
+	local count = 0
+	for _, f in fs.readDir("src/shared/MeshData") do
+		local key = string.match(f, "^(.-)%.luau$")
+		if key then
+			local text = fs.readFile("src/shared/MeshData/" .. f)
+			local model = pieces:FindFirstChild(key)
+			H.truthy(model, "mesh model missing: " .. key)
+			for name, x, y, z in string.gmatch(text, "\t\t(%w+) = { center = [^}]-, size = Vector3.new%(([%d%.%-]+), ([%d%.%-]+), ([%d%.%-]+)%) }") do
+				local mp = model:FindFirstChild(name, true)
+				H.truthy(mp and mp:IsA("MeshPart"), key .. "/" .. name .. " is not a MeshPart")
+				local want = roblox.Vector3.new(tonumber(x), tonumber(y), tonumber(z))
+				H.truthy((mp.Size - want).Magnitude < 0.05, key .. "/" .. name .. " is the wrong size")
+				count += 1
+			end
+		end
+	end
+	H.truthy(count >= 20, "only " .. count .. " mesh pieces checked")
+end)
+
 if not H.summary() then
 	require("@lune/process").exit(1)
 end

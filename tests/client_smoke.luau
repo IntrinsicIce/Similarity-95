@@ -30,6 +30,7 @@ H.setGlobals(env)
 H.alias("src/client/init.client/Hud", "src/client/Hud")
 H.alias("src/client/init.client/WorldArt", "src/client/WorldArt")
 H.alias("src/client/init.client/CameraRig", "src/client/CameraRig")
+H.alias("src/client/init.client/CoreFx", "src/client/CoreFx")
 
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
@@ -338,6 +339,59 @@ H.test("the Core Lab: pick a word, type clues, see scores, the 95% list", functi
 	click(M.findButtons(lab, "CLOSE")[1])
 	H.truthy(not lab.Visible, "the lab didn't close")
 	H.truthy(find("Play").Visible, "PLAY not back after the lab")
+end)
+
+H.test("the Core: rings spin, a clue spins it up, then the score lands", function()
+	local CoreFx = H.load("src/client/CoreFx")
+	local ChamberBuilder = H.load("src/server/World/ChamberBuilder")
+	local holder = roblox.Instance.new("Folder")
+	local c = ChamberBuilder.build(holder, roblox.CFrame.new(0, 0, 0), 4, "FxCheck")
+	CoreFx.attach(c.model)
+	H.truthy(CoreFx.attached(), "CoreFx didn't attach")
+	local ring1 = c.coreRings[1]
+	local before = ring1.CFrame
+	for _ = 1, 10 do
+		CoreFx.step(1 / 60)
+	end
+	H.truthy((ring1.CFrame.LookVector - before.LookVector).Magnitude > 1e-3, "the rings don't spin")
+	-- a SO CLOSE clue: nothing lands during the spin-up
+	CoreFx.clue(91.2)
+	CoreFx.step(CoreFx.SpinUp * 0.5)
+	H.eq(CoreFx.state().score, nil)
+	for _ = 1, 90 do
+		CoreFx.step(1 / 60)
+	end
+	local lit = 0
+	for _, seg in c.coreLights[1] do
+		if seg.Transparency == 0 then
+			lit += 1
+		end
+	end
+	H.eq(lit, math.floor(91.2 / 100 * ChamberBuilder.CoreSegments + 0.5))
+	H.truthy(c.model:FindFirstChild("CoreBeam") == nil, "a beam fired under 95%")
+	-- the segments stay on their ring as it turns
+	local seg = c.coreLights[2][5]
+	local want = c.coreRings[2].CFrame * seg:GetAttribute("RingLocal")
+	H.truthy((seg.CFrame.Position - want.Position).Magnitude < 1e-3, "a light segment left its ring")
+	-- 95%: the gem goes gold, a beam and a shockwave, then they clear away
+	CoreFx.clue(96.4)
+	CoreFx.step(CoreFx.SpinUp + 0.01)
+	H.truthy(c.model:FindFirstChild("CoreBeam") and c.model:FindFirstChild("CoreWave"), "no 95% burst")
+	H.eq(c.gem.Color, CoreFx.Colors.gold)
+	H.eq(CoreFx.ringsReached(96.4), 4)
+	H.eq(CoreFx.ringsReached(30), 2)
+	for _ = 1, 150 do
+		CoreFx.step(1 / 60)
+	end
+	H.truthy(c.model:FindFirstChild("CoreBeam") == nil, "the beam never cleared")
+	H.truthy(c.model:FindFirstChild("CoreWave") == nil, "the shockwave never cleared")
+	H.eq(CoreFx.lastError, nil)
+	CoreFx.reset()
+	for _ = 1, 60 do
+		CoreFx.step(1 / 60)
+	end
+	H.truthy(math.abs(c.coreLights[1][1].Transparency - 0.35) < 1e-4, "segments didn't empty on a new word")
+	CoreFx.detach()
 end)
 
 H.test("no button is covered by another piece of the HUD", function()

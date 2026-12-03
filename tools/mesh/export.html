@@ -1,0 +1,26 @@
+<!doctype html><html><body><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+const params = new URLSearchParams(location.search);
+const mod = await import(params.get("model"));
+const scene = new THREE.Scene();
+const holder = new THREE.Group(); scene.add(holder);
+const boxes = {};
+for (const obj of mod.build(THREE, params)) {
+  holder.add(obj);
+  // each piece's box in the model's own space (before the turn below)
+  obj.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(obj);
+  const c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
+  boxes[obj.name] = { center: [c.x, c.y, c.z], size: [sz.x, sz.y, sz.z] };
+}
+// Roblox's importer turns a model 180 degrees about Y: turn it first, so
+// the pieces arrive where they were drawn
+holder.rotation.y = Math.PI;
+window.boxes = boxes;
+new GLTFExporter().parse(scene, (glb) => {
+  const bytes = new Uint8Array(glb); let s = ""; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  window.result = btoa(s); window.done = true;
+}, (e) => { window.error = String(e); window.done = true; }, { binary: true });
+</script></body></html>

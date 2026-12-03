@@ -1,0 +1,114 @@
+{
+ "Shapes": {
+  "RoundBox": [
+   255,
+   255,
+   255
+  ],
+  "SoftBox": [
+   255,
+   255,
+   255
+  ],
+  "Torus": [
+   255,
+   255,
+   255
+  ],
+  "TorusFat": [
+   255,
+   255,
+   255
+  ],
+  "TorusThin": [
+   255,
+   255,
+   255
+  ]
+ },
+ "Core": {
+  "Gem": [
+   255,
+   92,
+   176,
+   "Glass",
+   0.25
+  ],
+  "Heart": [
+   255,
+   150,
+   210,
+   "Neon"
+  ],
+  "Ring*": [
+   255,
+   196,
+   64,
+   "SmoothPlastic"
+  ]
+ },
+ "Lectern": {
+  "Body": [
+   250,
+   247,
+   255,
+   "SmoothPlastic"
+  ],
+  "Band": [
+   255,
+   95,
+   174,
+   "SmoothPlastic"
+  ],
+  "Top": [
+   255,
+   95,
+   174,
+   "SmoothPlastic"
+  ],
+  "Frame": [
+   42,
+   24,
+   84,
+   "SmoothPlastic"
+  ]
+ },
+ "Chamber": {
+  "Dome": [
+   52,
+   22,
+   128,
+   "SmoothPlastic"
+  ],
+  "Arcs": [
+   255,
+   226,
+   140,
+   "Neon"
+  ],
+  "UpperWall": [
+   96,
+   52,
+   206,
+   "SmoothPlastic"
+  ],
+  "Deck": [
+   150,
+   112,
+   255,
+   "SmoothPlastic"
+  ],
+  "Soffit": [
+   72,
+   36,
+   160,
+   "SmoothPlastic"
+  ],
+  "Fascia": [
+   40,
+   18,
+   96,
+   "SmoothPlastic"
+  ]
+ }
+}

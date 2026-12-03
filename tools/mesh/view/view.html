@@ -1,0 +1,36 @@
+<!doctype html><html><body style="margin:0;background:#bcd">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Looks at an exported enemy mesh: each piece coloured as the game colours
+// it (?colours=<json>), from a three-quarter view, with triangle counts.
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const p = new URLSearchParams(location.search);
+let colours = JSON.parse(p.get("colours") || "{}");
+// or the kind's looks from tools/mesh/looks.json (names with * match by prefix/suffix)
+if (p.get("key")) { const all = await (await fetch("/looks.json")).json(); const L = all[p.get("key")] || {}; colours = new Proxy({}, { get: (_, n) => {
+  let v = L[n]; if (!v) for (const k of Object.keys(L)) { if (k.endsWith("*") && n.startsWith(k.slice(0, -1))) v = L[k]; else if (k.startsWith("*") && n.endsWith(k.slice(1))) v = L[k]; if (v) break; }
+  return v ? [v[0] / 255, v[1] / 255, v[2] / 255, v[4] || 0] : undefined; } }); }
+const W = 1200, H = 900;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); document.body.appendChild(r.domElement);
+r.outputColorSpace = THREE.SRGBColorSpace;
+const s = new THREE.Scene(); s.background = new THREE.Color(0xbfd3e6);
+s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+s.add(new THREE.HemisphereLight(0xffffff, 0x667788, 1.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-6, 10, -8); s.add(sun);
+const g = await new GLTFLoader().loadAsync(p.get("glb"));
+g.scene.rotation.y = Math.PI; // (undo export.html's turn for Roblox)
+const tris = {};
+g.scene.traverse((m) => { if (!m.isMesh) return; const c = colours[m.name] || [0.8, 0.8, 0.8, 0];
+  m.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(c[0], c[1], c[2]), roughness: 0.55, transparent: (c[3] || 0) > 0, opacity: 1 - (c[3] || 0) });
+  tris[m.name] = (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; });
+s.add(g.scene);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0x7a8090 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -2.6; s.add(ground);
+const cam = new THREE.PerspectiveCamera(35, W / H, 0.1, 200);
+const v = (p.get("view") || "front").split(",");
+const D = Number(p.get("dist") || 1); const views = { front: [-9 * D, 5 * D, -14 * D], side: [-16 * D, 4 * D, 0], back: [8 * D, 6 * D, 13 * D] };
+const LY = Number(p.get("lookY") || 1.2); cam.position.set(...(views[v[0]] || views.front)); cam.position.y += LY - 1.2; cam.lookAt(0, LY, 0);
+r.render(s, cam);
+window.tris = tris; window.done = true;
+</script></body></html>
