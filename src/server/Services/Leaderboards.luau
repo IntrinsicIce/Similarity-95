@@ -20,6 +20,13 @@ Leaderboards.NamesName = "Hit95_BoardNames_v1"
 Leaderboards.Size = 10
 Leaderboards.Every = 60
 Leaderboards.rows = {} :: { { name: string, value: number } }
+Leaderboards.dailyRows = {} :: { { name: string, value: string } }
+Leaderboards.dailyFinds = 0
+Leaderboards.DailyPrefix = "Hit95_Daily_v1_"
+Leaderboards.FindsName = "Hit95_DailyFinds_v1"
+Leaderboards.day = function(): number
+	return math.floor(os.time() / 86400)
+end
 Leaderboards.spawn = task.spawn -- (tests run writes inline)
 Leaderboards.loopSpawn = task.spawn -- (tests swap it: the loop never ends)
 Leaderboards.lastError = nil :: string?
@@ -54,6 +61,78 @@ function Leaderboards.recordWins(player: Player, wins: number)
 	end)
 end
 
+-- A Daily Word find: fewest guesses first, ties by time (one number, lower
+-- is better: an ascending board), and today's count of finds.
+function Leaderboards.dailyValue(guesses: number, seconds: number): number
+	return math.floor(guesses) * 100000 + math.clamp(math.floor(seconds), 0, 99999)
+end
+
+function Leaderboards.recordDaily(player: Player, day: number, guesses: number, seconds: number)
+	local key = tostring(player.UserId)
+	local name = player.DisplayName
+	nameCache[key] = name
+	Leaderboards.spawn(function()
+		local _, n = stores()
+		local ok, err = pcall(function()
+			local board = DataStoreService:GetOrderedDataStore(Leaderboards.DailyPrefix .. tostring(day))
+			local value = Leaderboards.dailyValue(guesses, seconds)
+			local first = false
+			board:UpdateAsync(key, function(old)
+				if type(old) == "number" then
+					return math.min(old, value)
+				end
+				first = true
+				return value
+			end)
+			n:SetAsync(key, name)
+			if first then
+				DataStoreService:GetDataStore(Leaderboards.FindsName):UpdateAsync(tostring(day), function(old)
+					return (if type(old) == "number" then old else 0) + 1
+				end)
+			end
+		end)
+		if not ok then
+			Leaderboards.lastError = tostring(err)
+			warn("[Leaderboards] " .. tostring(err))
+		end
+	end)
+end
+
+local function nameOf(n: any, key: string): string
+	local name = nameCache[key]
+	if not name then
+		local got = n:GetAsync(key)
+		name = if type(got) == "string" then got else "Player"
+		nameCache[key] = name
+	end
+	return name :: string
+end
+
+-- Today's Daily Word board and count of finds.
+function Leaderboards.refreshDaily()
+	local _, n = stores()
+	local day = Leaderboards.day()
+	local ok, err = pcall(function()
+		local board = DataStoreService:GetOrderedDataStore(Leaderboards.DailyPrefix .. tostring(day))
+		local page = board:GetSortedAsync(true, Leaderboards.Size):GetCurrentPage()
+		local rows = {}
+		for _, entry in page do
+			local key = tostring(entry.key)
+			local guesses = math.floor(entry.value / 100000)
+			table.insert(rows, { name = nameOf(n, key), value = string.format("%d GUESSES", guesses) })
+		end
+		Leaderboards.dailyRows = rows
+		local finds = DataStoreService:GetDataStore(Leaderboards.FindsName):GetAsync(tostring(day))
+		Leaderboards.dailyFinds = if type(finds) == "number" then finds else 0
+	end)
+	if not ok then
+		Leaderboards.lastError = tostring(err)
+		warn("[Leaderboards] " .. tostring(err))
+		return
+	end
+	Net.broadcast("board", { id = "daily", rows = Leaderboards.dailyRows, finds = Leaderboards.dailyFinds })
+end
+
 -- Reads the top ten and tells everyone.
 function Leaderboards.refresh()
 	local o, n = stores()
@@ -62,13 +141,7 @@ function Leaderboards.refresh()
 		local rows = {}
 		for _, entry in page do
 			local key = tostring(entry.key)
-			local name = nameCache[key]
-			if not name then
-				local got = n:GetAsync(key)
-				name = if type(got) == "string" then got else "Player"
-				nameCache[key] = name
-			end
-			table.insert(rows, { name = name :: string, value = entry.value })
+			table.insert(rows, { name = nameOf(n, key), value = entry.value })
 		end
 		Leaderboards.rows = rows
 	end)
@@ -85,6 +158,11 @@ function Leaderboards.init()
 		task.delay(3, function()
 			if player.Parent then
 				Net.push(player, "board", { id = "wins", rows = Leaderboards.rows })
+				Net.push(
+					player,
+					"board",
+					{ id = "daily", rows = Leaderboards.dailyRows, finds = Leaderboards.dailyFinds }
+				)
 			end
 		end)
 	end)
@@ -95,6 +173,7 @@ function Leaderboards.start()
 	Leaderboards.loopSpawn(function()
 		while true do
 			Leaderboards.refresh()
+			Leaderboards.refreshDaily()
 			task.wait(Leaderboards.Every)
 		end
 	end)

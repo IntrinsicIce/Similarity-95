@@ -42,6 +42,7 @@ H.alias("src/client/init.client/Auras", "src/client/Auras")
 H.alias("src/client/init.client/PodiumFx", "src/client/PodiumFx")
 H.alias("src/client/init.client/ClueStyles", "src/client/ClueStyles")
 H.alias("src/client/init.client/Store", "src/client/Store")
+H.alias("src/client/init.client/DailyPanel", "src/client/DailyPanel")
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
 task.wait(0.05)
@@ -309,6 +310,65 @@ do
 	fs.writeFile(outDir .. "/15b_store_restricted.html", Preview.html(M.unwrap(sg), 1280, 720, BACK))
 	table.insert(index, "15b_store_restricted 1280 720")
 	Store.close()
+end
+
+-- Daily Word: mid-hunt (a TOP 15! guess, the best list) and found.
+do
+	local DailyPanel = H.load("src/client/DailyPanel")
+	local guesses = {}
+	for i, g in
+		{
+			{ "OCEAN", 96.4 },
+			{ "WAVE", 93.1 },
+			{ "BEACH", 91.8 },
+			{ "WATER", 89.2 },
+			{ "SAND", 84.0 },
+			{ "BLUE", 71.5 },
+			{ "FISH", 66.2 },
+			{ "BOAT", 63.9 },
+			{ "SALT", 52.7 },
+			{ "CLOUD", 34.0 },
+			{ "PIANO", 8.1 },
+		}
+	do
+		guesses[i] = { w = g[1], s = g[2] }
+	end
+	local view = {
+		ok = true,
+		count = #guesses,
+		guesses = guesses,
+		found = false,
+		streak = 2,
+		hintReady = false,
+		hintIn = 14,
+		finds = 128,
+		resetIn = 5 * 3600 + 23 * 60,
+	}
+	replies["daily.get"] = function()
+		return view
+	end
+	replies["daily.guess"] = { ok = true, word = "OCEAN", score = 96.4, top15 = true, count = 11 }
+	DailyPanel.open()
+	task.wait(0.05)
+	DailyPanel.send("ocean")
+	task.wait(0.05)
+	local dg = M.playerGui:FindFirstChild("Hit95Daily")
+	for _, sz in SIZES do
+		DailyPanel.layout(sz[2], sz[3])
+		local file = "16_daily" .. sz[1]
+		fs.writeFile(outDir .. "/" .. file .. ".html", Preview.html(M.unwrap(dg), sz[2], sz[3], BACK))
+		table.insert(index, string.format("%s %d %d", file, sz[2], sz[3]))
+	end
+	view.found = true
+	view.word = "SEA"
+	view.count = 12
+	table.insert(guesses, { w = "SEA", s = 100 })
+	DailyPanel.reload()
+	task.wait(0.05)
+	DailyPanel.layout(1280, 720)
+	fs.writeFile(outDir .. "/16b_daily_found.html", Preview.html(M.unwrap(dg), 1280, 720, BACK))
+	table.insert(index, "16b_daily_found 1280 720")
+	DailyPanel.close()
 end
 
 -- The Word Book (a page picked) and the titles.

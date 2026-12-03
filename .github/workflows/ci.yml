@@ -55,6 +55,8 @@ jobs:
         run: lune run tests/styles
       - name: Store, wins board, FLARE
         run: lune run tests/store
+      - name: Daily Word
+        run: lune run tests/daily
       - name: World check
         run: lune run tests/world_check
       - name: Economy simulation

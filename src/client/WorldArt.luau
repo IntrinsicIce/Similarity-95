@@ -16,6 +16,7 @@ local display: { { kind: number, frame: Frame } } = {}
 local boards: { [string]: { { name: TextLabel, value: TextLabel } } } = {}
 local boardIds: { [string]: string } = { WinsBoard = "wins", DailyBoard = "daily" }
 WorldArt.BoardRows = 10
+WorldArt.onKiosk = nil :: ((string) -> ())?
 local plates: { [number]: { name: TextLabel, pts: TextLabel } } = {}
 local billboard: BillboardGui? = nil
 local bbWord: TextLabel? = nil
@@ -161,6 +162,20 @@ function WorldArt.lobby(root: Instance)
 			bb.Adornee = d
 			bb.Parent = d
 			Kit.label({ Size = UDim2.new(1, 0, 1, 0), Text = d:GetAttribute("Label") :: string, Parent = bb })
+			-- walk up and press to open the kiosk's screen
+			local prompt = Instance.new("ProximityPrompt")
+			prompt.Name = "KioskPrompt"
+			prompt.ActionText = "OPEN"
+			prompt.ObjectText = d:GetAttribute("Label") :: string
+			prompt.MaxActivationDistance = 12
+			prompt.RequiresLineOfSight = false
+			prompt.Parent = d
+			local kiosk = d:GetAttribute("Kiosk") :: string
+			prompt.Triggered:Connect(function()
+				if WorldArt.onKiosk then
+					WorldArt.onKiosk(kiosk)
+				end
+			end)
 		end
 	end
 end

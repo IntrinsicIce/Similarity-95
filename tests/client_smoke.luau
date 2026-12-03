@@ -42,6 +42,7 @@ H.alias("src/client/init.client/Auras", "src/client/Auras")
 H.alias("src/client/init.client/PodiumFx", "src/client/PodiumFx")
 H.alias("src/client/init.client/ClueStyles", "src/client/ClueStyles")
 H.alias("src/client/init.client/Store", "src/client/Store")
+H.alias("src/client/init.client/DailyPanel", "src/client/DailyPanel")
 
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
@@ -137,7 +138,76 @@ H.test("PLAY alone says why (NEED 1 MORE PLAYER)", function()
 	click(find("Play"))
 	H.eq(find("Message").Text, "NEED 1 MORE PLAYER")
 	H.truthy(find("Message").Visible, "message not shown")
+	-- it offers DAILY WORD or FIND A TABLE
+	H.truthy(visible(find("PlayChoice")), "no DAILY WORD / FIND A TABLE choice")
+	click(find("FindChoice"))
+	H.eq(calls[#calls].action, "findTable")
+	H.truthy(not find("PlayChoice").Visible, "the choice stayed open")
 end)
+
+H.test(
+	"Daily Word: the choice opens it, guesses go to the server, the result and best guesses show, HINT waits",
+	function()
+		replies.play = { ok = false, text = "STAND ON A PAD BY A DOOR TO JOIN A TABLE", offerDaily = true }
+		click(find("Play"))
+		local state = {
+			count = 0,
+			guesses = {},
+			found = false,
+			streak = 0,
+			hintReady = false,
+			hintIn = 25,
+			finds = 3,
+			resetIn = 3600 * 5,
+		}
+		replies["daily.get"] = function()
+			local v = table.clone(state)
+			v.ok = true
+			return v
+		end
+		replies["daily.guess"] = function(payload)
+			state.count += 1
+			table.insert(state.guesses, { w = string.upper(payload.text), s = 96.2 })
+			return { ok = true, word = string.upper(payload.text), score = 96.2, top15 = true, count = state.count }
+		end
+		click(find("DailyChoice"))
+		task.wait(0.1)
+		M.step()
+		local dg = M.playerGui:FindFirstChild("Hit95Daily")
+		H.truthy(dg and dg.Daily.Visible, "Daily Word didn't open")
+		H.truthy(M.countText(dg, "3 FOUND IT TODAY") == 1, "no count of finds")
+		local hint = dg.Daily.Board.Hint
+		H.truthy(M.countText(hint, "HINT IN 25") == 1, "HINT isn't waiting")
+		local box = dg.Daily.Board.Box
+		box.Text = "ocean"
+		click(dg.Daily.Board.Guess)
+		task.wait(0.1)
+		M.step()
+		H.eq(calls[#calls - 1].action, "daily.guess")
+		H.eq(calls[#calls - 1].payload.text, "ocean")
+		H.truthy(M.countText(dg, "TOP 15!") >= 1, "no TOP 15! stamp")
+		H.truthy(dg.Daily.Board:FindFirstChild("Row1") ~= nil, "the guess isn't listed")
+		H.truthy(M.countText(dg, "1 GUESSES SO FAR") == 1, "no guess count")
+		-- found: the box goes, the find shows
+		state.found = true
+		state.word = "SEA"
+		state.streak = 4
+		replies["daily.guess"] =
+			{ ok = true, word = "SEA", score = 100, found = true, count = 2, coins = 60, streak = 4 }
+		dg.Daily.Board.Box.Text = "sea"
+		click(dg.Daily.Board.Guess)
+		task.wait(0.1)
+		M.step()
+		H.eq(dg.Daily.Board:FindFirstChild("Box"), nil, "the box stayed after the find")
+		H.truthy(M.countText(dg, "FOUND IT: SEA") == 1, "the find isn't shown")
+		H.truthy(M.countText(dg, "STREAK 4") == 1, "no streak")
+		click(dg.Daily.Board.Close)
+		H.truthy(not dg.Daily.Visible)
+		replies["daily.get"] = nil
+		replies["daily.guess"] = nil
+		replies.play = nil
+	end
+)
 
 H.test("door signs follow the server", function()
 	M.push("lobby", {
@@ -880,6 +950,10 @@ H.test("HUD pieces never overlap or leave the screen, at every screen size", fun
 		"FlareBtn",
 		"Wallet",
 	})
+	check(
+		"play choice",
+		{ "PlayChoice", "Play", "Collect", "QuestsBtn", "BookBtn", "FlareBtn", "Live", "Lab", "StoreBtn", "Goal" }
+	)
 	check("settings", { "Settings" })
 	-- centred panels fit inside every screen
 	check("results", { "Results" })

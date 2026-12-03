@@ -256,10 +256,12 @@ function LobbyBuilder.build(parent: Instance): Lobby
 	end
 
 	-- Leaderboards by the hall's corners, facing the plaza (build prompt 15):
-	-- all-time wins now, the Daily Word's board on the other corner later.
+	-- all-time wins on one corner, today's Daily Word on the other.
 	-- Clients write the rows (WorldArt) from the server's "board" pushes.
 	local boards = {}
 	boards.wins = LobbyBuilder.board(model, "WinsBoard", LobbyBuilder.BoardAngles.wins, "ALL-TIME WINS", P.violet)
+	boards.daily =
+		LobbyBuilder.board(model, "DailyBoard", LobbyBuilder.BoardAngles.daily, "TODAY'S DAILY WORD", P.coral)
 
 	-- The aura gallery: a labelled stand for every aura, in two arcs round
 	-- the plaza either side of the spawn's view of the hall.

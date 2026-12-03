@@ -70,6 +70,7 @@ local bookBtn: TextButton
 local storeBtn: TextButton
 local flareBtn: TextButton
 local flareReadyAt = 0
+local choicePanel: Frame
 local wallet: TextLabel
 local settingsPanel: Frame
 local settings = { music = true, sfx = true, shake = true }
@@ -549,6 +550,55 @@ local function build()
 	}, function()
 		emit("openBook")
 	end)
+	-- PLAY off a pad: DAILY WORD or FIND A TABLE, above PLAY
+	choicePanel = Kit.panel({
+		Name = "PlayChoice",
+		Size = UDim2.new(0, 400, 0, 120),
+		Position = UDim2.new(0.5, 0, 1, -100),
+		AnchorPoint = Vector2.new(0.5, 1),
+		Visible = false,
+		ZIndex = 20,
+		Parent = gui,
+	})
+	Kit.button({
+		Name = "DailyChoice",
+		Text = "DAILY WORD",
+		Color = Color3.fromRGB(255, 120, 110),
+		Shadow = Color3.fromRGB(190, 70, 60),
+		Size = UDim2.new(0, 180, 0, 54),
+		Position = UDim2.new(0.25, 0, 0, 16),
+		AnchorPoint = Vector2.new(0.5, 0),
+		ZIndex = 21,
+		Parent = choicePanel,
+	}, function()
+		Hud.showChoice(false)
+		emit("openDaily")
+	end)
+	Kit.button({
+		Name = "FindChoice",
+		Text = "FIND A TABLE",
+		Color = U.green,
+		Size = UDim2.new(0, 180, 0, 54),
+		Position = UDim2.new(0.75, 0, 0, 16),
+		AnchorPoint = Vector2.new(0.5, 0),
+		ZIndex = 21,
+		Parent = choicePanel,
+	}, function()
+		Hud.findTable()
+	end)
+	Kit.button({
+		Name = "ChoiceClose",
+		Text = "NOT NOW",
+		Color = U.disabled,
+		Size = UDim2.new(0, 120, 0, 30),
+		Position = UDim2.new(0.5, 0, 1, -8),
+		AnchorPoint = Vector2.new(0.5, 1),
+		ZIndex = 21,
+		Parent = choicePanel,
+	}, function()
+		Hud.showChoice(false)
+	end)
+
 	-- FLARE: your aura's flare for everyone to see, with a short cooldown the
 	-- server keeps (CrateService.flare).
 	flareBtn = Kit.button({
@@ -680,6 +730,22 @@ function Hud.play()
 	local r = Net.invoke("play", {})
 	if r and not r.ok then
 		setMessage(r.text)
+		if r.offerDaily then
+			Hud.showChoice(true)
+		end
+	end
+end
+
+-- PLAY off a pad (or alone on one) offers DAILY WORD or FIND A TABLE.
+function Hud.showChoice(on: boolean)
+	choicePanel.Visible = on
+end
+
+function Hud.findTable()
+	Hud.showChoice(false)
+	local r = Net.invoke("findTable", {})
+	if r and not r.ok and r.text then
+		setMessage(r.text)
 	end
 end
 
@@ -717,6 +783,9 @@ local function updateLobbyButtons()
 	questsBtn.Visible = inLobby and not labOpen
 	bookBtn.Visible = inLobby and not labOpen
 	storeBtn.Visible = inLobby and not labOpen
+	if not inLobby then
+		choicePanel.Visible = false
+	end
 	flareBtn.Visible = inLobby and not labOpen
 	wallet.Visible = inLobby
 end
@@ -864,6 +933,22 @@ function Hud.openLive()
 end
 
 -- Core Lab ------------------------------------------------------------------------
+
+-- HOW TO PLAY (the kiosk): the game in three lines.
+Hud.RulesLines = {
+	{ "HOW TO PLAY 1/3", "TAKE TURNS AS THE WORD SETTER: PICK A SECRET WORD FROM YOUR ENVELOPE" },
+	{ "HOW TO PLAY 2/3", "GIVE ONE-WORD CLUES: THE CORE SCORES EACH ONE. 95% LOCKS IT IN FOR EVERYONE" },
+	{ "HOW TO PLAY 3/3", "GUESS THE OTHER SETTERS' WORDS FROM THEIR CLUES. RIGHT GUESSES AND DEFENCES SCORE" },
+}
+function Hud.showRules()
+	for i, line in Hud.RulesLines do
+		task.delay((i - 1) * 4.5, function()
+			if state.phase == "lobby" then
+				showBanner(line[1], line[2], 4.2)
+			end
+		end)
+	end
+end
 
 function Hud.openLab()
 	labOpen = true
@@ -1814,6 +1899,8 @@ function Hud.layout(w: number, h: number)
 	questsBtn.Position = UDim2.new(0, 12, 1, -16 - 58 * k)
 	scaleOf(bookBtn, k)
 	bookBtn.Position = UDim2.new(0, 12, 1, -16 - 116 * k)
+	scaleOf(choicePanel, k)
+	choicePanel.Position = UDim2.new(0.5, 0, 1, -16 - 70 * k - 10)
 	scaleOf(flareBtn, k)
 	flareBtn.Position = UDim2.new(0, 12, 1, -16 - 174 * k)
 	scaleOf(storeBtn, k)

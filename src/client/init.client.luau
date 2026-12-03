@@ -18,6 +18,7 @@ local Auras = require(script:WaitForChild("Auras"))
 local PodiumFx = require(script:WaitForChild("PodiumFx"))
 local ClueStyles = require(script:WaitForChild("ClueStyles"))
 local Store = require(script:WaitForChild("Store"))
+local DailyPanel = require(script:WaitForChild("DailyPanel"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config") :: any)
 
@@ -134,6 +135,26 @@ for _, p in Players:GetPlayers() do
 end
 Players.PlayerAdded:Connect(watchPlayer)
 
+-- the lobby's kiosks open their screens
+WorldArt.onKiosk = function(kiosk: string)
+	if Hud.state().phase ~= "lobby" then
+		return
+	end
+	if kiosk == "DailyWord" then
+		DailyPanel.open()
+	elseif kiosk == "Store" then
+		Store.open()
+	elseif kiosk == "WordBook" then
+		BookBoard.open()
+	elseif kiosk == "Crates" then
+		Collection.open("Aura")
+	elseif kiosk == "CoreLab" then
+		Hud.openLab()
+	elseif kiosk == "Rules" then
+		Hud.showRules()
+	end
+end
+
 Hud.on(function(e, d)
 	if e == "openCollection" then
 		Collection.open(d)
@@ -143,6 +164,8 @@ Hud.on(function(e, d)
 		BookBoard.open()
 	elseif e == "openStore" then
 		Store.open()
+	elseif e == "openDaily" then
+		DailyPanel.open()
 	elseif e == "lobbyTables" then
 		WorldArt.updateSigns(d)
 	elseif e == "chamber" then

@@ -21,6 +21,7 @@ local Spelling = require(Core:WaitForChild("Spelling") :: any)
 local Match = require(script.Parent:WaitForChild("Match") :: any)
 local Bots = require(script.Parent:WaitForChild("Bots") :: any)
 local Rewards = require(script.Parent:WaitForChild("Rewards") :: any)
+local DailyWord = require(script.Parent:WaitForChild("DailyWord") :: any)
 local WordBook = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("WordBook") :: any)
 local Inventory = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("Inventory") :: any)
 local PodiumLooks = require(Shared:WaitForChild("PodiumLooks") :: any)
@@ -297,6 +298,8 @@ function TableService.startMatch(t: Table)
 		spelling = Spelling,
 		rng = rng,
 		recent = recent,
+		-- today's Daily Word never goes in an envelope
+		avoid = { [DailyWord.todayId()] = true },
 		send = function(player, event, data)
 			if player then
 				Net.push(player, "m", { e = event, d = data })
@@ -466,6 +469,22 @@ function TableService.init(lobbyWorld: any)
 		end
 		pushSigns(true)
 		return { ok = true }
+	end)
+
+	-- FIND A TABLE (PLAY off a pad): the busiest open pad, else the first.
+	Net.handle("findTable", function(player: Player)
+		local best, bestCount = nil, -1
+		for _, t in tables do
+			local n = count(t)
+			if not t.match and n < Config.Rules.MaxPlayers and n > bestCount then
+				best, bestCount = t, n
+			end
+		end
+		if not best then
+			return { ok = false, text = "EVERY TABLE IS PLAYING: WATCH ONE FROM LIVE GAMES" }
+		end
+		placeCharacter(player, best.pad.cframe, false)
+		return { ok = true, pad = best.index }
 	end)
 
 	Net.handle("mode", function(player: Player, payload: any)

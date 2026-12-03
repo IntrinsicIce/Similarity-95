@@ -136,6 +136,18 @@ Config.Server = {
 
 Config.Start = { coins = 0, gems = 0 }
 
+-- Daily Word (build prompt 11.2).
+Config.DailyWord = {
+	Coins = 60, -- once a day, on finding it
+	HintAfter = 25, -- guesses before the first HINT
+	HintEvery = 10, -- then one per this many guesses
+	HintAim = 90, -- a hint scores about this
+	HintLow = 86,
+	HintHigh = 93,
+	HintScan = 30000, -- the most frequent words searched for hints
+	MaxGuesses = 500,
+}
+
 -- The Daily Word starts on this UTC day (day 0 of the schedule).
 Config.DailyEpoch = { year = 2027, month = 1, day = 1 }
 
