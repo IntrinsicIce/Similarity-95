@@ -25,6 +25,15 @@ local function server(action, payload)
 	return { ok = true }
 end
 
+local function lastCall(action)
+	for i = #calls, 1, -1 do
+		if calls[i].action == action then
+			return calls[i]
+		end
+	end
+	return nil
+end
+
 local env = M.environment(H.node("src/shared"), server)
 H.setGlobals(env)
 H.alias("src/client/init.client/Hud", "src/client/Hud")
@@ -322,6 +331,26 @@ H.test("guessers: type early, LOCK IN, the Extra Guess opens a second box", func
 	push("tokenOpen", {})
 	push("state", state("guess", { turn = turn(202) }))
 	H.truthy(find("Box2").Visible, "no second answer box")
+	-- the spelling choices and the message stay clear of both boxes (the
+	-- owner couldn't see them with the second box open)
+	push("suggest", { choices = { "ELEMENT" } })
+	push("reject", { code = "slow_down", text = "SLOW DOWN" })
+	local function rectIn(f)
+		local p, sz = f.Position, f.Size
+		local w = sz.X.Scale * 560 + sz.X.Offset
+		local x = p.X.Scale * 560 + p.X.Offset - f.AnchorPoint.X * w
+		local y = p.Y.Offset - f.AnchorPoint.Y * sz.Y.Offset
+		return { x = x, y = y, w = w, h = sz.Y.Offset }
+	end
+	local function hits(a, b)
+		return a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
+	end
+	for _, name in { "Chips", "Message" } do
+		for _, b in { "Box", "Box2" } do
+			H.truthy(not hits(rectIn(find(name)), rectIn(find(b))), name .. " sits under " .. b)
+		end
+	end
+	H.truthy(not hits(rectIn(find("Chips")), rectIn(find("Message"))), "the chips sit on the message")
 	find("Box2").Text = "puppy"
 	settle()
 	click(find("Lock"))
@@ -769,8 +798,40 @@ H.test("tutorial games show their step on the goal line", function()
 		string.find(g, "STEP 3/4", 1, true) ~= nil or string.find(g, "STEP 4/4", 1, true) ~= nil,
 		"no step 3: " .. g
 	)
+	-- SKIP TUTORIAL: asks first while the coins are on offer (the owner:
+	-- "they will lose their one time money opportunity")
+	local skip = find("SkipTutorial")
+	H.truthy(visible(skip), "no SKIP TUTORIAL button in a tutorial game")
+	Hud.tutorialReward = 500
+	click(skip)
+	task.wait(0.05)
+	local ask = find("SkipTutorialAsk")
+	H.truthy(visible(ask), "SKIP didn't ask while the coins are on offer")
+	H.truthy(string.find(ask:FindFirstChild("Lose").Text, "LOSE", 1, true) ~= nil)
+	click(ask:FindFirstChild("KeepPlaying"))
+	task.wait(0.05)
+	H.eq(ask.Visible, false, "KEEP PLAYING didn't close the question")
+	H.truthy(lastCall("tutorial.skip") == nil, "KEEP PLAYING skipped anyway")
+	click(skip)
+	task.wait(0.05)
+	click(ask:FindFirstChild("SkipAnyway"))
+	task.wait(0.1)
+	H.truthy(lastCall("tutorial.skip") ~= nil, "SKIP, NO COINS didn't tell the server")
+	-- back in a tutorial with no reward left: SKIP goes straight away
+	M.push("chamber", {
+		info = { podiums = {}, core = roblox.Vector3.new(0, 16, 0), origin = roblox.Vector3.new(), display = {} },
+		you = 101,
+	})
+	task.wait()
+	push("state", state("practice", { tutorial = true, rounds = 1 }))
+	local before = #calls
+	click(find("SkipTutorial"))
+	task.wait(0.1)
+	H.eq(find("SkipTutorialAsk").Visible, false, "asked again with nothing to lose")
+	H.truthy(#calls > before, "SKIP with no reward didn't skip")
 	push("state", state("practice", {}))
 	H.truthy(not string.find(find("Goal").Text, "STEP", 1, true), "a real game shows tutorial steps")
+	H.eq(find("SkipTutorial").Visible, false, "SKIP TUTORIAL shows in a real game")
 	Hud.toLobby()
 	settle()
 end)

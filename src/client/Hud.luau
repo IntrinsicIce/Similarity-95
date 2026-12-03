@@ -65,6 +65,9 @@ local practiceBoard: Frame
 local secretChip: TextLabel
 local settingsBtn: TextButton
 local guideBtn: TextButton
+local skipTutBtn: TextButton
+local skipTutPanel: Frame
+Hud.tutorialReward = 0 -- (the one-time reward still on offer, from the data view)
 Hud.onGuide = nil :: (() -> ())?
 local collectBtn: TextButton
 local questsBtn: TextButton
@@ -443,6 +446,83 @@ local function build()
 		Hud.toLobby()
 	end)
 
+	-- SKIP TUTORIAL (tutorial games only): asks first while the one-time
+	-- reward is still on offer, because skipping gives it up for good.
+	skipTutBtn = Kit.button({
+		Name = "SkipTutorial",
+		Text = "SKIP TUTORIAL",
+		Color = U.disabled,
+		Shadow = Color3.fromRGB(90, 90, 110),
+		Size = UDim2.new(0, 190, 0, 40),
+		Position = UDim2.new(0, 12, 1, -16),
+		AnchorPoint = Vector2.new(0, 1),
+		Visible = false,
+		Parent = gui,
+	}, function()
+		if Hud.tutorialReward > 0 then
+			skipTutPanel.Visible = true
+		else
+			Hud.skipTutorial()
+		end
+	end)
+	skipTutPanel = Kit.panel({
+		Name = "SkipTutorialAsk",
+		Size = UDim2.new(0, 460, 0, 250),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Visible = false,
+		ZIndex = 40,
+		Active = true,
+		Parent = gui,
+	})
+	Kit.label({
+		Name = "Title",
+		Text = "SKIP THE TUTORIAL?",
+		Size = UDim2.new(1, -40, 0, 44),
+		Position = UDim2.new(0.5, 0, 0, 16),
+		AnchorPoint = Vector2.new(0.5, 0),
+		TextColor3 = U.gold,
+		ZIndex = 41,
+		Parent = skipTutPanel,
+	})
+	Kit.label({
+		Name = "Lose",
+		Text = "YOU'LL LOSE THE TUTORIAL COINS FOR GOOD!",
+		Size = UDim2.new(1, -50, 0, 60),
+		Position = UDim2.new(0.5, 0, 0, 74),
+		AnchorPoint = Vector2.new(0.5, 0),
+		FontFace = Kit.BodyHeavy,
+		TextColor3 = U.pink,
+		Stroke = 2,
+		MaxText = 22,
+		ZIndex = 41,
+		Parent = skipTutPanel,
+	})
+	Kit.button({
+		Name = "KeepPlaying",
+		Text = "KEEP PLAYING",
+		Color = U.green,
+		Size = UDim2.new(0, 200, 0, 52),
+		Position = UDim2.new(0.5, -8, 1, -18),
+		AnchorPoint = Vector2.new(1, 1),
+		ZIndex = 42,
+		Parent = skipTutPanel,
+	}, function()
+		skipTutPanel.Visible = false
+	end)
+	Kit.button({
+		Name = "SkipAnyway",
+		Text = "SKIP, NO COINS",
+		Color = U.disabled,
+		Size = UDim2.new(0, 200, 0, 52),
+		Position = UDim2.new(0.5, 8, 1, -18),
+		AnchorPoint = Vector2.new(0, 1),
+		ZIndex = 42,
+		Parent = skipTutPanel,
+	}, function()
+		Hud.skipTutorial()
+	end)
+
 	-- Envelope picker (setter, pick phase), centred.
 	envelopePanel = Kit.panel({
 		Name = "Envelope",
@@ -785,6 +865,15 @@ function Hud.findTable()
 	end
 end
 
+-- Skips the tutorial game: the reward is given up (the server keeps that),
+-- and the player goes back to the lobby.
+function Hud.skipTutorial()
+	skipTutPanel.Visible = false
+	Hud.tutorialReward = 0
+	Net.invoke("tutorial.skip", {})
+	Hud.toLobby()
+end
+
 function Hud.toLobby()
 	resultsPanel.Visible = false
 	state = { phase = "lobby" }
@@ -815,6 +904,10 @@ local function updateLobbyButtons()
 		Kit.setText(playBtn, "PLAY")
 	end
 	lobbyBtn.Visible = watching
+	skipTutBtn.Visible = state.tutorial == true and not watching and state.phase ~= "lobby" and state.phase ~= "ended"
+	if not skipTutBtn.Visible then
+		skipTutPanel.Visible = false
+	end
 	collectBtn.Visible = inLobby and not labOpen
 	questsBtn.Visible = inLobby and not labOpen
 	bookBtn.Visible = inLobby and not labOpen
@@ -1826,6 +1919,10 @@ function Hud.refresh()
 	box.PlaceholderText = if p == "practice" then "TYPE ANY WORD" elseif isSetter() then "TYPE A CLUE" else "YOUR ANSWER"
 	box2.Visible = box.Visible and tokenOpen and not isSetter() and p ~= "practice"
 	box2.PlaceholderText = "SECOND ANSWER"
+	-- with the second box open, the message and the spelling choices move up
+	-- above both boxes (the boxes covered them: the owner's screenshot)
+	message.Position = UDim2.new(0.5, 0, 0, if box2.Visible then -74 else 0)
+	chips.Position = UDim2.new(0, 0, 0, if box2.Visible then -46 else 28)
 	lockBtn.Visible = p == "guess" and not isSetter() and not watching
 	tokenBtn.Visible = (p == "clue" or p == "guess") and not isSetter() and not watching and not tokenOpen
 	readyBtn.Visible = p == "practice" and not watching
@@ -2033,6 +2130,7 @@ function Hud.layout(w: number, h: number)
 
 	-- Left column: the scoreboard (below the chat corner), above LEAVE.
 	scaleOf(lobbyBtn, k)
+	scaleOf(skipTutBtn, k)
 	local leaveTop = h - 16 - 40 * k
 	local scoresW = 210 * k
 	local scoresTop = math.max(topBottom, math.floor(h * 0.3))
@@ -2080,6 +2178,7 @@ function Hud.layout(w: number, h: number)
 	fit(livePanel, 460, 380)
 	fit(labPanel, 560, 420)
 	fit(settingsPanel, 400, 300)
+	fit(skipTutPanel, 460, 250)
 	-- the banner sits between the scoreboard and the clue list (it covered
 	-- the clue list in the owner's screenshot)
 	scaleOf(banner, k)

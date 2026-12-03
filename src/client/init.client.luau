@@ -66,6 +66,7 @@ local function onData(view: any)
 	BookBoard.setData(view)
 	Store.setData(view)
 	TutorialCard.setData(view)
+	Hud.tutorialReward = view.tutorialReward or 0
 	Hud.setQuestBadge(QuestBoard.waiting())
 	-- first launch: the tutorial offer comes first (the gifts wait for it)
 	if not TutorialCard.shown and TutorialCard.shouldOffer(view) and Hud.state().phase == "lobby" then

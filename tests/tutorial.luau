@@ -202,6 +202,20 @@ H.test("leaving part-way pays nothing and keeps the reward on offer; NO THANKS g
 	H.truthy(DataService.view(p3).tutorial.forfeit)
 end)
 
+H.test("SKIP TUTORIAL mid-game gives the reward up and goes back to the lobby", function()
+	local p4 = playerAt(904, "Dee")
+	DataService.waitFor(p4, 10)
+	task.wait(0.1)
+	H.eq(DataService.view(p4).tutorialReward, Config.Tutorial.Reward)
+	H.truthy(Net.call(p4, "tutorial.start", {}).ok)
+	steps(5)
+	H.truthy(Net.call(p4, "tutorial.skip", {}).ok)
+	H.eq(TableService.tutorialCount(), 0, "the tutorial game is still running")
+	H.eq(DataService.view(p4).tutorialReward, 0, "skipping kept the reward")
+	H.truthy(DataService.view(p4).tutorial.forfeit)
+	H.eq(TableService.seated(p4), false, "still seated after skipping")
+end)
+
 if not H.summary() then
 	process.exit(1)
 end

@@ -16,6 +16,8 @@ local DataService = require(script.Parent:WaitForChild("DataService") :: any)
 local Tutorial = {}
 -- TableService sets this: starts a tutorial game for a player.
 Tutorial.start = nil :: ((Player) -> { [string]: any })?
+-- TableService sets this: takes a player out of their game, back to the lobby.
+Tutorial.leave = nil :: ((Player) -> ())?
 
 local function flags(data: any): any
 	data.tutorial = data.tutorial or { offered = false, done = false, forfeit = false }
@@ -71,6 +73,25 @@ function Tutorial.init()
 		end
 		DataService.markDirty(player)
 		task.spawn(DataService.saveNow, player)
+		return { ok = true }
+	end)
+	-- SKIP TUTORIAL mid-game: the one-time reward is gone for good (the
+	-- client asks first), and the player goes back to the lobby.
+	Net.handle("tutorial.skip", function(player: Player)
+		local data = DataService.get(player)
+		if not data then
+			return { ok = false }
+		end
+		local f = flags(data)
+		f.offered = true
+		if not f.done then
+			f.forfeit = true
+		end
+		DataService.markDirty(player)
+		task.spawn(DataService.saveNow, player)
+		if Tutorial.leave then
+			Tutorial.leave(player)
+		end
 		return { ok = true }
 	end)
 	Net.handle("tutorial.start", function(player: Player)

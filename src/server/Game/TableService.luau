@@ -673,11 +673,16 @@ function TableService.init(lobbyWorld: any)
 		return false
 	end)
 
-	Net.handle("toLobby", function(player: Player)
+	-- Leaving a game (or watching) for the lobby. A tutorial with only the
+	-- host left ends at once.
+	local function leaveGame(player: Player)
 		local t = inMatch[player.UserId]
 		if t and t.match then
 			t.match:leave(player.UserId)
 			inMatch[player.UserId] = nil
+			if (t :: any).tutorial then
+				endMatch(t)
+			end
 		end
 		for _, tt in tables do
 			local i = table.find(tt.watchers, player)
@@ -686,6 +691,10 @@ function TableService.init(lobbyWorld: any)
 			end
 		end
 		toLobby(player)
+	end
+	Tutorial.leave = leaveGame
+	Net.handle("toLobby", function(player: Player)
+		leaveGame(player)
 		return true
 	end)
 
