@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from check_lists import MODEL, read_list  # noqa: E402
 from feel import dictionary  # noqa: E402
 from forms import Forms  # noqa: E402
-from scale import ANCHORS, EVERYDAY, K95, Model  # noqa: E402
+from scale import ANCHORS, EVERYDAY, TOP_MIN as K95, Model  # noqa: E402  (a 2 Dec study, rank scale)
 
 SCALE_BITS = 16  # per-word scale stored as uint16 of (max|v| * 2^16)
 
@@ -112,7 +112,7 @@ def fidelity(dims_list):
     banned = {s: forms.banned(s) for s in secrets}
     ref = {}
     for s in secrets:
-        pts, top = m.anchors(s, banned[s])
+        pts, _, top = m.anchors(s, banned[s])
         sims = m.everyday @ m.vec(s)
         near = np.argsort(-sims)[:300]
         far = rng.integers(0, len(m.display), 200)
@@ -125,7 +125,7 @@ def fidelity(dims_list):
         qm = QModel(m, q, s16)
         same, diffs, agree = 0, [], []
         for s in secrets:
-            pts, top = qm.anchors(s, banned[s])
+            pts, _, top = qm.anchors(s, banned[s])
             tset, clues, shown = ref[s]
             got = set(t for t, _ in top)
             if got == tset:
@@ -196,7 +196,7 @@ def pq_test(m_list):
         recon = np.concatenate([books[j][codes[:, j]] for j in range(m_sub)], axis=1)
         diffs = []
         for s in secrets:
-            pts, _ = m.anchors(s, forms.banned(s))
+            pts, _, _ = m.anchors(s, forms.banned(s))
             v = m.vec(s)
             exact = rare @ v
             approx = recon @ v

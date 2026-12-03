@@ -15,8 +15,9 @@ Layout (see src/server/Core/WordData.luau):
               outside the everyday set
   Family_N    word family id per word (uint24), base64
   Rejected    real words the game knows but never shows: (fnv32, reason) pairs
-  Secrets_N   one line per secret word: anchors, 95% list, banned forms,
-              accepted answers, and the near list: every rare word scoring
+  Secrets_N   one line per secret word: rank anchors, 95% list, banned forms,
+              accepted answers, relation floors (WordNet links the vectors
+              under-score: "id:floor,..."), and the near list: every rare word scoring
               NEAR_MIN or more, with its exact shown score (base64 of
               uint24 id + uint16 shown x 10, sorted by id). A rare word not on
               the list is held below NEAR_MIN, so product-quantisation error
@@ -40,12 +41,26 @@ from check_lists import MODEL  # noqa: E402
 from compress import pq_encode, pq_train  # noqa: E402
 from feel import dictionary  # noqa: E402
 from forms import Forms  # noqa: E402
-from scale import ANCHORS, CACHE, EVERYDAY, K95, ROOT, TOP_CAP, Model  # noqa: E402
+from relations import floors as relation_floors  # noqa: E402
+from scale import (  # noqa: E402
+    ABS_CURVE,
+    ANCHORS,
+    CACHE,
+    EVERYDAY,
+    PASS,
+    ROOT,
+    TOP_CAP,
+    TOP_MAX,
+    TOP_MIN,
+    Model,
+    rank_curve,
+)
 
 OUT = os.path.join(ROOT, "src", "serverdata", "WordData")
 MAX_CHARS = 189_000
 DIMS = 300
 NEAR_MIN = 70.0  # rare words scoring at least this are stored exactly per secret
+FLOOR_MIN_SIM = 0.2  # a relation floor only lifts a word the vectors see as a little related
 REASONS = {"unsafe": 1, "chat": 2, "number": 3, "contact": 4, "personal_name": 5, "two_letters": 6}
 
 
@@ -93,18 +108,25 @@ def quantise_rows(mat):
 
 
 def shown_array(sims, pts):
-    """m.shown(m.score(sim, pts)) for an array of similarities."""
+    """m.shown(m.score(sim, pts)) for an array of similarities: the higher of
+    the shared curve and the secret's rank curve (scale.py)."""
+    sims = np.asarray(sims, dtype=np.float64)
+    ax = np.array([a for a, _ in ABS_CURVE])
+    ay = np.array([b for _, b in ABS_CURVE])
+    absv = np.where(sims <= 0, 0.0, np.interp(np.minimum(sims, 1.0), ax, ay))
+    absv = np.where(sims >= 1.0, TOP_CAP, absv)
     s1, v1 = pts[0]
-    out = np.zeros_like(sims, dtype=np.float64)
+    rank = np.zeros_like(sims, dtype=np.float64)
     xp = np.array([0.0] + [p[0] for p in reversed(pts)])  # increasing similarity
     fp = np.array([0.0] + [p[1] for p in reversed(pts)])
     mid = (sims > 0) & (sims < s1)
-    out[mid] = np.interp(sims[mid], xp, fp)
+    rank[mid] = np.interp(sims[mid], xp, fp)
     top = sims >= s1
     if s1 >= 1:
-        out[top] = TOP_CAP
+        rank[top] = TOP_CAP
     else:
-        out[top] = np.minimum(TOP_CAP, v1 + (sims[top] - s1) / (1 - s1) * 1.0)
+        rank[top] = np.minimum(TOP_CAP, v1 + (sims[top] - s1) / (1 - s1) * (TOP_CAP - v1))
+    out = np.maximum(absv, rank)
     return np.floor(out * 10 + 0.5 + 1e-7) / 10
 
 
@@ -129,7 +151,7 @@ def main():
     words = m.display
     n_words = len(words)
     full = m.mat.astype(np.float32)
-    meta = {"words": n_words, "everyday": EVERYDAY, "dims": DIMS, "k95": K95}
+    meta = {"words": n_words, "everyday": EVERYDAY, "dims": DIMS, "topMin": TOP_MIN, "topMax": TOP_MAX}
 
     # Words.
     chunks, cur, size = [], [], 0
@@ -159,6 +181,18 @@ def main():
     meta["pq"].update({"subspaces": m_sub, "subDims": d_sub, "centroids": 256})
     bookbytes = np.stack(books).astype(np.float32).tobytes()  # [m][256][d]
     meta["books"] = chunk_b64("Books", bookbytes, 256 * d_sub * 4)
+
+    # Hub penalties (scale.HUB_START): sparse [u24 id][u16 penalty x 10000].
+    hb = bytearray()
+    for k in np.nonzero(m.hub > 0)[0]:
+        hb += int(k).to_bytes(3, "little") + int(min(65535, round(float(m.hub[k]) * 10000))).to_bytes(2, "little")
+    q16 = np.zeros(EVERYDAY, dtype=np.float64)
+    for k in np.nonzero(m.hub > 0)[0]:
+        q16[k] = min(65535, round(float(m.hub[k]) * 10000)) / 10000
+    m.hub_q = q16  # what the game reads (rounded)
+    write_module("Hub", lua_string(base64.b64encode(bytes(hb)).decode()))
+    meta["hubWords"] = int((m.hub > 0).sum())
+    print(f"hub words: {meta['hubWords']}")
 
     # Lists.
     env = [(w, c) for w, c in read_kept("envelope") if w in m.index]
@@ -195,6 +229,8 @@ def main():
     cats = {w: c for w, c in env}
     rare_unit = full[EVERYDAY:] / (np.linalg.norm(full[EVERYDAY:], axis=1, keepdims=True) + 1e-12)
     near_total = 0
+    floor_total = 0
+    allowed = set(m.display)
     for w in secrets:
         banned = forms.banned(w)
         pts, top = gm.anchors(w, banned)
@@ -210,6 +246,30 @@ def main():
         gm.near[i] = {int(k + EVERYDAY): float(shown[k]) for k in hits}
         ban_idx = sorted(m.index[b] for b in banned if b in m.index)
         acc_idx = sorted(m.index[a] for a in forms.accepted(w) if a in m.index)
+        # Relation floors: WordNet links the vectors score too low (MOOLAH for
+        # MONEY), only where the vectors agree a little and the floor lifts.
+        fl = {}
+        skip = set(banned) | set(forms.accepted(w))
+        for clue, floor in relation_floors(w, allowed).items():
+            j = m.index.get(clue)
+            if j is None or clue in skip:
+                continue
+            if float(v @ (full[j] / (np.linalg.norm(full[j]) + 1e-12))) < FLOOR_MIN_SIM:
+                continue
+            gm.floors[i] = {}
+            if gm.shown(i, j, pts) < floor:
+                fl[j] = floor
+        gm.floors[i] = fl
+        floor_total += len(fl)
+        # floored words at 95%+ join the 95% list (after the vectors' own)
+        top_ids = [m.index[t] for t, _ in top]
+        have = {m.group[k] for k in top_ids if k < EVERYDAY}
+        for j, floor in sorted(fl.items(), key=lambda kv: (-kv[1], kv[0])):
+            if len(top_ids) >= TOP_MAX:
+                break
+            if floor >= PASS and j < EVERYDAY and m.group[j] not in have:
+                top_ids.append(j)
+                have.add(m.group[j])
         kind = "E" if w in cats else "P"
         cat = cats.get(w, "practice")
         lines.append(
@@ -219,10 +279,11 @@ def main():
                     kind,
                     cat,
                     ",".join(f"{r}:{repr(s)}:{v}" for (s, v), r in zip(pts, [a for a in gm.last_ranks])),
-                    ",".join(str(m.index[t]) for t, _ in top),
+                    ",".join(map(str, top_ids)),
                     ",".join(map(str, ban_idx)),
                     ",".join(map(str, acc_idx)),
                     base64.b64encode(bytes(nb)).decode(),
+                    ",".join(f"{j}:{fl[j]!r}" for j in sorted(fl)),
                 ]
             )
         )
@@ -244,8 +305,10 @@ def main():
     rng.shuffle(daily)
     meta["daily"] = [m.index[w] for w in daily]
     meta["anchorRanks"] = [r for r, _ in ANCHORS]
+    meta["absCurve"] = [[a, b] for a, b in ABS_CURVE]
     meta["nearMin"] = NEAR_MIN
     print(f"near lists: {near_total} entries ({near_total / max(1, len(secrets)):.0f} per secret)")
+    print(f"relation floors: {floor_total} ({floor_total / max(1, len(secrets)):.1f} per secret)")
     meta["source"] = json.load(open(os.path.join(CACHE, "glove_" + MODEL[0], "source.json")))
     write_module("Meta", lua_meta(meta))
 
@@ -285,15 +348,20 @@ class GameMath:
         self.books = [b.astype(np.float64) for b in books]
         self.last_ranks = []
         self.near = {}
+        self.floors = {}
 
     def shown(self, i, j, pts):
         """The score the game shows for clue j against secret i (Engine.scoreClue)."""
         near = self.near.get(i)
         if near is not None and j >= EVERYDAY:
             if j in near:
-                return near[j]
-            return min(self.m.shown(self.m.score(self.sim(i, j), pts)), NEAR_MIN - 0.1)
-        return self.m.shown(self.m.score(self.sim(i, j), pts))
+                base = near[j]
+            else:
+                base = min(self.m.shown(self.m.score(self.sim(i, j), pts)), NEAR_MIN - 0.1)
+        else:
+            base = self.m.shown(self.m.score(self.sim(i, j), pts))
+        floor = self.floors.get(i, {}).get(j)
+        return floor if floor is not None and floor > base else base
 
     def scale(self, i):
         return self.s16[i] / 65536 / 127
@@ -309,7 +377,7 @@ class GameMath:
 
     def sim(self, i, j):
         if j < EVERYDAY:
-            return self.sim_everyday(i, j)
+            return self.sim_everyday(i, j) - self.m.hub_q[j]
         t = self.table(i)
         code = self.codes[j - EVERYDAY]
         total = 0.0
@@ -320,35 +388,12 @@ class GameMath:
     def anchors(self, secret, banned):
         i = self.m.index[secret]
         dots = (self.q[:EVERYDAY].astype(np.int32) @ self.q[i].astype(np.int32)).astype(np.float64)
-        sims = dots * self.scale(i) * (self.s16[:EVERYDAY] / 65536 / 127)
+        sims = dots * self.scale(i) * (self.s16[:EVERYDAY] / 65536 / 127) - self.m.hub_q
         for w in banned:
             k = self.m.index.get(w)
             if k is not None and k < EVERYDAY:
                 sims[k] = -2.0
-        order = np.argsort(-sims, kind="stable")
-        want = {r for r, _ in ANCHORS}
-        last = max(want)
-        seen, at, top, rank = set(), {}, [], 0
-        for k in order:
-            if sims[k] <= -1.5:
-                break
-            g = self.m.group[k]
-            if g in seen:
-                continue
-            seen.add(g)
-            rank += 1
-            if rank <= K95:
-                top.append((self.m.display[k], float(sims[k])))
-            if rank in want:
-                at[rank] = float(sims[k])
-                if rank == last:
-                    break
-        pts, ranks = [], []
-        for r, s in ANCHORS:
-            sim = at.get(r)
-            if sim is not None and sim > 0 and (not pts or sim < pts[-1][0]):
-                pts.append((sim, s))
-                ranks.append(r)
+        pts, ranks, top = rank_curve(sims, self.m.group, self.m.display)
         self.last_ranks = ranks
         return pts, top
 
@@ -361,7 +406,9 @@ def fidelity_report(m, gm, secrets, forms, full):
     for w in rng.choice(secrets, 100, replace=False):
         pts, _ = gm.anchors(w, forms.banned(w))
         i = m.index[w]
-        exact = shown_array((unit @ unit[i]).astype(np.float64), pts)
+        raw = (unit @ unit[i]).astype(np.float64)
+        raw[:EVERYDAY] -= m.hub
+        exact = shown_array(raw, pts)
         ev, ra = exact[:EVERYDAY], exact[EVERYDAY:]
         picks = {
             "everyday near": np.argsort(-ev)[1:301],

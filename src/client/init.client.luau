@@ -21,6 +21,7 @@ local Store = require(script:WaitForChild("Store"))
 local ScoreGuide = require(script:WaitForChild("ScoreGuide"))
 local DailyPanel = require(script:WaitForChild("DailyPanel"))
 local TutorialCard = require(script:WaitForChild("TutorialCard"))
+local AdminPanel = require(script:WaitForChild("AdminPanel"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config") :: any)
 
@@ -67,6 +68,8 @@ local function onData(view: any)
 	Store.setData(view)
 	TutorialCard.setData(view)
 	Hud.tutorialReward = view.tutorialReward or 0
+	AdminPanel.setAdmin(view.isAdmin == true)
+	Hud.setAdmin(view.isAdmin == true)
 	Hud.setQuestBadge(QuestBoard.waiting())
 	-- first launch: the tutorial offer comes first (the gifts wait for it)
 	if not TutorialCard.shown and TutorialCard.shouldOffer(view) and Hud.state().phase == "lobby" then
@@ -168,6 +171,12 @@ Players.PlayerAdded:Connect(watchPlayer)
 TutorialCard.onRules = Hud.showRules
 -- the "?" beside SETTINGS: HOW SCORES WORK
 Hud.onGuide = ScoreGuide.toggle
+-- ADMIN (and P): the owner's panel
+Hud.onAdmin = AdminPanel.toggle
+AdminPanel.onConfetti = function()
+	Payoffs.confetti(Config.Feel.ConfettiJackpot)
+end
+AdminPanel.init()
 TutorialCard.onMessage = Hud.message
 Net.on("tutorial.done", function(d)
 	local coins = type(d) == "table" and d.coins or 0

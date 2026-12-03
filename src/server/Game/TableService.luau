@@ -26,6 +26,7 @@ local DailyWord = require(script.Parent:WaitForChild("DailyWord") :: any)
 local Tutorial = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("Tutorial") :: any)
 local WordBook = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("WordBook") :: any)
 local Inventory = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("Inventory") :: any)
+local Analytics = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("Analytics") :: any)
 local PodiumLooks = require(Shared:WaitForChild("PodiumLooks") :: any)
 local ChamberBuilder = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("ChamberBuilder") :: any)
 
@@ -339,6 +340,9 @@ function TableService.startMatch(t: Table)
 			if player then
 				Net.push(player, "m", { e = event, d = data })
 			end
+		end,
+		track = function(player, name, value, fields)
+			Analytics.log(player, name, value, fields)
 		end,
 		watchers = function()
 			return t.watchers

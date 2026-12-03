@@ -54,6 +54,7 @@ H.alias("src/client/init.client/Store", "src/client/Store")
 H.alias("src/client/init.client/ScoreGuide", "src/client/ScoreGuide")
 H.alias("src/client/init.client/DailyPanel", "src/client/DailyPanel")
 H.alias("src/client/init.client/TutorialCard", "src/client/TutorialCard")
+H.alias("src/client/init.client/AdminPanel", "src/client/AdminPanel")
 
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
@@ -1135,6 +1136,122 @@ H.test("HOW SCORES WORK: the ? opens three cards (meaning, together, linked) in 
 	task.wait(0.05)
 	H.eq(board.Visible, false)
 end)
+
+H.test(
+	"ADMIN: only admins see it; P and the button open it; targets stay picked; commands and reviews reach the server",
+	function()
+		local btn = find("AdminBtn")
+		H.truthy(btn ~= nil and not visible(btn), "a non-admin sees ADMIN")
+		M.pressKey(Enum.KeyCode.P)
+		settle()
+		local ag = M.playerGui:FindFirstChild("Hit95Admin")
+		H.truthy(ag == nil or not ag.Admin.Visible, "P opened the panel for a non-admin")
+		replies["admin.commands"] = {
+			ok = true,
+			commands = {
+				{ name = "coins", category = "Give", usage = "coins <player> [amount]", description = "Give coins" },
+				{
+					name = "blind",
+					category = "Trolls",
+					usage = "blind <player> [seconds]",
+					description = "Black screen",
+				},
+				{ name = "skip", category = "Game", usage = "skip", description = "Skip the stage" },
+			},
+		}
+		replies["admin.run"] = { ok = true, msg = "Done" }
+		replies["report.list"] = {
+			ok = true,
+			reports = { { id = "r1", secret = "MONEY", clue = "SALARY", score = 72, now = 93.5, count = 3 } },
+		}
+		M.push("data", { coins = 0, gems = 0, isAdmin = true })
+		settle()
+		H.truthy(visible(btn), "an admin has no ADMIN button")
+		-- the top row stays clear with ADMIN in it, at every screen size
+		for _, sz in SIZES do
+			Hud.layout(sz[2], sz[3])
+			local rects = {}
+			for _, n in { "Goal", "Timer", "AdminBtn", "GuideBtn", "SettingsBtn" } do
+				local r = rectOf(find(n), sz[2], sz[3])
+				H.truthy(r.x >= -1 and r.x + r.w <= sz[2] + 1, n .. " off screen at " .. sz[1])
+				table.insert(rects, { n = n, r = r })
+			end
+			for a = 1, #rects do
+				for b = a + 1, #rects do
+					H.truthy(
+						not overlap(rects[a].r, rects[b].r),
+						rects[a].n .. " overlaps " .. rects[b].n .. " at " .. sz[1]
+					)
+				end
+			end
+		end
+		Hud.layout(1280, 720)
+		click(btn)
+		ag = M.playerGui:FindFirstChild("Hit95Admin")
+		H.truthy(ag and ag.Admin.Visible, "ADMIN opened nothing")
+		local panel = ag.Admin.AdminPanel
+		H.truthy(panel:FindFirstChild("Cmd_coins", true) ~= nil, "no Give command")
+		H.eq(panel:FindFirstChild("Cmd_blind", true), nil, "Trolls showed on the Give tab")
+		-- pick a target: it stays picked
+		M.click(panel:FindFirstChild("Target_others", true))
+		settle()
+		local box = panel:FindFirstChild("Box", true)
+		box.Text = "500"
+		M.click(panel:FindFirstChild("Cmd_coins", true))
+		settle()
+		local c = lastCall("admin.run")
+		H.truthy(c ~= nil, "the command never reached the server")
+		H.eq(c.payload.command, "coins")
+		H.eq(c.payload.args[1], "others", "the picked target wasn't sent")
+		H.eq(c.payload.args[2], "500")
+		H.eq(panel:FindFirstChild("Status", true).Text, "DONE")
+		-- an empty box means the default: nothing but the target is sent
+		box.Text = ""
+		M.click(panel:FindFirstChild("Cmd_coins", true))
+		settle()
+		H.eq(#lastCall("admin.run").payload.args, 1, "an empty box sent something")
+		-- the Reports tab: the queue, FINE / BAN CLUE / PULL WORD / SET SCORE
+		M.click(panel:FindFirstChild("Tab_Reports", true))
+		settle()
+		local row = panel:FindFirstChild("Report1", true)
+		H.truthy(row ~= nil, "the report queue didn't show")
+		box.Text = ""
+		M.click(row:FindFirstChild("Review_score", true))
+		settle()
+		H.eq(lastCall("report.review"), nil, "SET SCORE with no score was sent")
+		box.Text = "92"
+		M.click(panel:FindFirstChild("Report1", true):FindFirstChild("Review_score", true))
+		settle()
+		local r = lastCall("report.review")
+		H.truthy(r ~= nil, "SET SCORE never reached the server")
+		H.eq(r.payload.id, "r1")
+		H.eq(r.payload.action, "score")
+		H.eq(r.payload.score, 92)
+		-- P closes it; the backdrop closes it too
+		M.focused = nil -- (P types into a focused box)
+		M.pressKey(Enum.KeyCode.P)
+		settle()
+		H.eq(ag.Admin.Visible, false, "P didn't close it")
+		M.pressKey(Enum.KeyCode.P)
+		settle()
+		H.truthy(ag.Admin.Visible, "P didn't open it")
+		M.click(ag.Admin)
+		settle()
+		H.eq(ag.Admin.Visible, false, "the backdrop didn't close it")
+		-- admin effects on this screen: blind ends by itself
+		M.push("admin.fx", { action = "blind", seconds = 1 })
+		settle()
+		H.truthy(ag.Blind.Visible, "blind didn't black the screen")
+		task.wait(1.1)
+		M.step()
+		settle()
+		H.eq(ag.Blind.Visible, false, "blind never ended")
+		-- losing admin hides it all
+		M.push("data", { coins = 0, gems = 0, isAdmin = false })
+		settle()
+		H.eq(visible(btn), false, "ADMIN stayed after losing admin")
+	end
+)
 
 H.test(
 	"scaled text always wraps (a scaled label that doesn't wrap goes tiny in Roblox; planted fault caught)",

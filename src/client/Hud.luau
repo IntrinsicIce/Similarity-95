@@ -65,10 +65,12 @@ local practiceBoard: Frame
 local secretChip: TextLabel
 local settingsBtn: TextButton
 local guideBtn: TextButton
+local adminBtn: TextButton
 local skipTutBtn: TextButton
 local skipTutPanel: Frame
 Hud.tutorialReward = 0 -- (the one-time reward still on offer, from the data view)
 Hud.onGuide = nil :: (() -> ())?
+Hud.onAdmin = nil :: (() -> ())?
 local collectBtn: TextButton
 local questsBtn: TextButton
 local bookBtn: TextButton
@@ -781,6 +783,22 @@ local function build()
 	}, function()
 		if Hud.onGuide then
 			Hud.onGuide()
+		end
+	end)
+	-- ADMIN (admins only; P too): client/AdminPanel
+	adminBtn = Kit.button({
+		Name = "AdminBtn",
+		Text = "ADMIN",
+		Color = Color3.fromRGB(255, 92, 120),
+		Shadow = Color3.fromRGB(170, 40, 70),
+		Size = UDim2.new(0, 96, 0, 40),
+		Position = UDim2.new(1, -310, 0, 8),
+		AnchorPoint = Vector2.new(1, 0),
+		Visible = false,
+		Parent = gui,
+	}, function()
+		if Hud.onAdmin then
+			Hud.onAdmin()
 		end
 	end)
 	settingsPanel = Kit.panel({
@@ -2093,11 +2111,24 @@ end
 Hud.MinScale = 0.5
 Hud.MaxScale = 1.25
 
+function Hud.setAdmin(on: boolean)
+	if adminBtn and adminBtn.Visible ~= on then
+		adminBtn.Visible = on
+		local cam = workspace.CurrentCamera
+		if cam then
+			Hud.layout(cam.ViewportSize.X, cam.ViewportSize.Y)
+		end
+	end
+end
+
 function Hud.layout(w: number, h: number)
 	local k = math.clamp(math.min(w / 1280, h / 720), Hud.MinScale, Hud.MaxScale)
 	local goalH = math.max(28, math.floor(44 * k))
 	-- the goal line stays clear of the ? and SETTINGS on the right
 	local guideLeft = w - (12 + 96 * k + 8 + 130 * k + 8) - 44 * k
+	if adminBtn.Visible then
+		guideLeft -= 96 * k + 8
+	end
 	goal.Size = UDim2.new(0, math.floor(math.min(w * 0.5, 2 * (guideLeft - w / 2 - 8))), 0, goalH)
 	timerLabel.Size = UDim2.new(0, math.floor(96 * k), 0, math.floor(44 * k))
 	local secretH = math.max(20, math.floor(30 * k))
@@ -2108,6 +2139,8 @@ function Hud.layout(w: number, h: number)
 	settingsBtn.Position = UDim2.new(1, -12 - 96 * k - 8, 0, 8)
 	scaleOf(guideBtn, k)
 	guideBtn.Position = UDim2.new(1, -12 - 96 * k - 8 - 130 * k - 8, 0, 8)
+	scaleOf(adminBtn, k)
+	adminBtn.Position = UDim2.new(1, -12 - 96 * k - 8 - 130 * k - 8 - 44 * k - 8, 0, 8)
 	scaleOf(collectBtn, k)
 	scaleOf(questsBtn, k)
 	questsBtn.Position = UDim2.new(0, 12, 1, -16 - 58 * k)

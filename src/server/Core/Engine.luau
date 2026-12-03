@@ -131,7 +131,8 @@ local function pqTable(secretId: number): buffer
 	return t
 end
 
--- Cosine similarity between a secret word (with a full vector) and any word.
+-- Cosine similarity between a secret word (with a full vector) and any word,
+-- less the clue's hub penalty (WordData.hub).
 function Engine.similarity(secretId: number, clueId: number): number
 	local meta = WordData.meta()
 	local a, ao, sa = WordData.fullRow(secretId)
@@ -142,7 +143,7 @@ function Engine.similarity(secretId: number, clueId: number): number
 		for x = 0, meta.dims - 1 do
 			dot += buffer.readi8(a :: buffer, ao + x) * buffer.readi8(b :: buffer, bo + x)
 		end
-		return dot * sa * sb
+		return dot * sa * sb - WordData.hub(clueId)
 	end
 	local t = pqTable(secretId)
 	local codes, co = WordData.pqCode(clueId)
@@ -154,14 +155,35 @@ function Engine.similarity(secretId: number, clueId: number): number
 	return total
 end
 
--- The 95% scale (5.3): piecewise linear in similarity between anchors.
-function Engine.score(sim: number, anchors: { { sim: number, score: number, rank: number } }): number
+-- The shared curve: the same for every secret word (Config.Scale.Absolute).
+function Engine.absScore(sim: number): number
+	if sim <= 0 then
+		return 0
+	end
+	local curve = Config.Scale.Absolute
+	for i = 1, #curve - 1 do
+		local a, b = curve[i], curve[i + 1]
+		if sim <= b.sim then
+			return a.score + (sim - a.sim) / (b.sim - a.sim) * (b.score - a.score)
+		end
+	end
+	return Config.Scale.TopCap
+end
+
+-- The secret's own rank curve: piecewise linear in similarity between anchors.
+function Engine.rankScore(sim: number, anchors: { { sim: number, score: number, rank: number } }): number
 	local top = anchors[1]
+	if not top then
+		return 0
+	end
 	if sim >= top.sim then
 		if top.sim >= 1 then
 			return Config.Scale.TopCap
 		end
-		return math.min(Config.Scale.TopCap, top.score + (sim - top.sim) / (1 - top.sim) * 1.0)
+		return math.min(
+			Config.Scale.TopCap,
+			top.score + (sim - top.sim) / (1 - top.sim) * (Config.Scale.TopCap - top.score)
+		)
 	end
 	if sim <= 0 then
 		return 0
@@ -181,7 +203,12 @@ function Engine.score(sim: number, anchors: { { sim: number, score: number, rank
 	return 0
 end
 
--- The shown score: one decimal, halves up. The 95% check uses this number.
+-- The score: the higher of the two curves (the owner: any number of words can
+-- reach 95% if they're close enough).
+function Engine.score(sim: number, anchors: { { sim: number, score: number, rank: number } }): number
+	return math.max(Engine.absScore(sim), Engine.rankScore(sim, anchors))
+end
+
 function Engine.shown(score: number): number
 	return math.floor(score * 10 + 0.5 + 1e-7) / 10
 end
@@ -200,12 +227,18 @@ function Engine.scoreClue(secret: Secret, clueId: number): number
 		local near = WordData.near(secret)
 		local exact = near[clueId]
 		if exact then
-			return exact
+			local lifted = WordData.floors(secret)[clueId]
+			return if lifted and lifted > exact then lifted else exact
 		end
 		local floor = WordData.meta().nearMin or 0
 		if floor > 0 then
-			return math.min(shown, Engine.shown(floor - 0.1))
+			shown = math.min(shown, Engine.shown(floor - 0.1))
 		end
+	end
+	-- a relation floor (WordNet: same meaning, category and member, opposite)
+	local lifted = WordData.floors(secret)[clueId]
+	if lifted and lifted > shown then
+		return lifted
 	end
 	return shown
 end
@@ -246,7 +279,7 @@ function Engine.isCorrect(secret: Secret, guessId: number): boolean
 	return guessId == secret.id or secret.accepted[guessId] == true
 end
 
--- The Core's pick (7): a random word from the K95 list that isn't used
+-- The Core's pick (7): a random word from the 95% list that isn't used
 -- (by family) or banned. rng: function(n) -> 1..n.
 function Engine.corePick(secret: Secret, usedFamilies: { [number]: boolean }, rng: (number) -> number): number?
 	local options = {}
@@ -278,7 +311,7 @@ function Engine.anchorsFor(secretId: number): ({ { sim: number, score: number, r
 		elseif hasFull then
 			sims[i + 1] = Engine.similarity(secretId, i)
 		else
-			sims[i + 1] = Engine.similarity(i, secretId)
+			sims[i + 1] = Engine.similarity(i, secretId) - WordData.hub(i)
 		end
 	end
 	table.sort(ids, function(x, y)
@@ -303,9 +336,7 @@ function Engine.anchorsFor(secretId: number): ({ { sim: number, score: number, r
 		if not seen[f] then
 			seen[f] = true
 			rank += 1
-			if rank <= Config.Scale.K95 then
-				table.insert(top, i)
-			end
+			table.insert(top, i)
 			local sc = want[rank]
 			if sc then
 				local s = sims[i + 1]
@@ -318,7 +349,19 @@ function Engine.anchorsFor(secretId: number): ({ { sim: number, score: number, r
 			end
 		end
 	end
-	return anchors, top
+	-- the 95% list: every family's best word at 95%+, up to TopMax
+	local list = {}
+	for _, i in top do
+		if #list >= Config.Scale.TopMax then
+			break
+		end
+		if Engine.passes(Engine.shown(Engine.score(sims[i + 1], anchors))) then
+			table.insert(list, i)
+		else
+			break
+		end
+	end
+	return anchors, list
 end
 
 return Engine

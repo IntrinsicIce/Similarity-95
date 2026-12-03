@@ -50,7 +50,7 @@ local PHASE_TIME = {
 --   send = fn(player, event, data), engine, words, spelling,
 --   rng = fn(n) -> 1..n, recent = { [key] = { [wordId] = true } },
 --   avoid = { [wordId] = true } (today's Daily Word), onEnd = fn(results),
---   timeScale = number? }
+--   timeScale = number?, track = fn(player, name, value, fields)? (analytics) }
 function Match.new(opts: any)
 	local self = setmetatable({}, Match)
 	self.opts = opts
@@ -211,7 +211,32 @@ end
 
 -- Phases ------------------------------------------------------------------
 
+-- Analytics (build prompt 7): logged for the game's first human player
+-- (Roblox's custom events need a player), or the seat's own player.
+function Match:track(name: string, value: number, fields: { string }?, seat: Seat?)
+	local fn = self.opts.track
+	if not fn or self.tutorial then
+		return
+	end
+	local who = seat and seat.player
+	if not who then
+		for _, s in self.seats do
+			if s.player and not s.isBot then
+				who = s.player
+				break
+			end
+		end
+	end
+	if who then
+		fn(who, name, value, fields)
+	end
+end
+
 function Match:enter(phase: string, time: number?)
+	local last = self.log[#self.log]
+	if last and last.phase ~= "none" then
+		self:track("PhaseSeconds", math.floor((self.clock - last.at) * 10 + 0.5) / 10, { last.phase })
+	end
 	self.phase = phase
 	self.timer = time or PHASE_TIME[phase] or 0
 	self.timerMax = self.timer
@@ -523,6 +548,7 @@ function Match:resolveEntry(s: Seat, text: string, secret: any?, skipRate: boole
 				table.insert(out, string.upper(c.word))
 			end
 			self:send(s, "suggest", { choices = out })
+			self:track("SpellingHelp", 1, { if secret then "clue" else "guess" }, s)
 			return nil, "suggest"
 		end
 	end
@@ -581,6 +607,9 @@ function Match:addClue(id: number, core: boolean)
 		if not core and turn.attempts <= 3 then
 			turn.setter.stats.quick95 += 1
 		end
+		if not core then
+			self:track("CluesTo95", turn.attempts, { "stage" .. turn.stage })
+		end
 	end
 	self:broadcast("clue", {
 		word = clue.word,
@@ -603,6 +632,7 @@ end
 function Match:corePick()
 	local turn = self.turn
 	local id = self.engine.corePick(turn.secret, turn.usedFamilies, self.rng)
+	self:track("CorePick", 1, { if turn.attempts >= Config.Rules.CluesPerStage then "misses" else "timeUp" })
 	self:broadcast("corePick", {})
 	if id then
 		self:addClue(id, true)
@@ -823,6 +853,9 @@ end
 function Match:endTurn(setterLeft: boolean)
 	local turn = self.turn
 	self.turnsDone += 1
+	if turn.secret and not setterLeft then
+		self:track("StageReached", turn.stage, { if turn.correct and #turn.correct > 0 then "cracked" else "defended" })
+	end
 	local best = {}
 	if turn.secret then
 		for i = 1, math.min(3, #turn.secret.top) do

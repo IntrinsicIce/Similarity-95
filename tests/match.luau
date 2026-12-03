@@ -54,6 +54,7 @@ local function newTable(n, opts)
 		words = WordData,
 		spelling = opts.spelling and Spelling or nil,
 		rng = makeRng(opts.seed or 7),
+		track = opts.track,
 		send = function(player, event, data)
 			table.insert(log, { to = player.UserId, event = event, data = data, phase = nil })
 		end,
@@ -432,6 +433,55 @@ local function audit(log, m)
 	end
 	return true
 end
+
+H.test("analytics: phase lengths, stages reached, clues to 95%, Core picks and spelling help; never a word", function()
+	local events = {}
+	local m = newTable(3, {
+		spelling = true,
+		track = function(player, name, value, fields)
+			table.insert(events, { player = player, name = name, value = value, fields = fields or {} })
+		end,
+	})
+	m:start()
+	runUntil(m, "pick")
+	local setter = m.turn.setter
+	m:input(setter.key, "pick", { id = setter.envelope[1] })
+	local secret = m.turn.secret
+	m:input(setter.key, "clue", { text = "elefantt" }) -- spelling help
+	m:step(1)
+	m:input(setter.key, "clue", { text = "galaxy" })
+	m:step(1)
+	m:input(setter.key, "clue", { text = WordData.word(secret.top[1]) })
+	run(m, 4000)
+	local by = {}
+	for _, e in events do
+		by[e.name] = by[e.name] or {}
+		table.insert(by[e.name], e)
+		H.truthy(e.player ~= nil, e.name .. " has no player")
+		for _, f in e.fields do
+			for _, sc in WordData.envelope() do
+				H.truthy(string.lower(f) ~= sc.word, e.name .. " carries a word: " .. f)
+			end
+		end
+	end
+	for _, name in { "PhaseSeconds", "StageReached", "CluesTo95", "CorePick", "SpellingHelp" } do
+		H.truthy(by[name] and #by[name] > 0, "no " .. name .. " event")
+	end
+	local first = by.CluesTo95[1]
+	H.truthy(first.value >= 1 and first.value <= 3, "CluesTo95 counted " .. tostring(first.value))
+	H.eq(first.fields[1], "stage1")
+	-- the tutorial logs nothing
+	local quiet = {}
+	local t = newTable(2, {
+		track = function(_, name)
+			table.insert(quiet, name)
+		end,
+	})
+	t.tutorial = true
+	t:start()
+	run(t, 200)
+	H.eq(#quiet, 0, "the tutorial logged events")
+end)
 
 H.test("secrets audit passes on a played game, and catches a planted leak", function()
 	local m, log = newTable(4, { seed = 3 })

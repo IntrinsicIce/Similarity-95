@@ -79,10 +79,12 @@ H.test("rare words near a secret score exactly; far ones stay below the near flo
 	local withNear = 0
 	for _, s in WordData.envelope() do
 		local near = WordData.near(s)
+		local lifts = WordData.floors(s)
 		for id, shown in near do
 			H.truthy(id >= WordData.everyday(), "near list holds an everyday word")
 			H.truthy(shown >= floor, "near entry under the floor")
-			H.eq(Engine.scoreClue(s, id), shown)
+			-- (a relation floor can lift it further)
+			H.eq(Engine.scoreClue(s, id), math.max(shown, lifts[id] or 0))
 			withNear += 1
 		end
 	end
@@ -92,7 +94,7 @@ H.test("rare words near a secret score exactly; far ones stay below the near flo
 	local near = WordData.near(s)
 	for k = 0, 400 do
 		local id = WordData.everyday() + (k * 389) % (WordData.count() - WordData.everyday())
-		if not near[id] then
+		if not near[id] and not WordData.floors(s)[id] then
 			H.truthy(Engine.scoreClue(s, id) < floor, "far rare word at or over the floor")
 		end
 	end
@@ -101,13 +103,96 @@ end)
 H.test("every word in every secret word's 95% list scores 95.0% or more", function()
 	for _, list in { WordData.envelope(), WordData.practice() } do
 		for _, s in list do
-			H.eq(#s.top, Config.Scale.K95, s.word .. " has a short 95% list")
+			H.truthy(
+				#s.top >= Config.Scale.TopMin and #s.top <= Config.Scale.TopMax,
+				string.format("%s has %d words in its 95%% list", s.word, #s.top)
+			)
 			for _, id in s.top do
 				local shown = Engine.scoreClue(s, id)
 				H.truthy(Engine.passes(shown), string.format("%s/%s scores %.1f", s.word, WordData.word(id), shown))
 			end
 		end
 	end
+end)
+
+H.test("the owner's similarity requirements (3 Dec): close words score high however many there are", function()
+	local function sc(secret, clue)
+		local s = WordData.secret(secret)
+		local id = WordData.id(clue)
+		if not s or not id then
+			return nil
+		end
+		return Engine.scoreClue(s, id)
+	end
+	-- any number of words at 95%+: a broad word has far more than 10
+	local money = WordData.secret("money")
+	if money then
+		H.truthy(#money.top > Config.Scale.TopMin, "MONEY has only " .. #money.top .. " words at 95%+")
+		-- SALARY was 72% on the old top-15 scale
+		H.truthy((sc("money", "salary") or 100) >= 90, "SALARY for MONEY: " .. tostring(sc("money", "salary")))
+		H.truthy((sc("money", "cash") or 100) >= 95, "CASH for MONEY")
+		-- a relation floor: MOOLAH (rare on the web) means money
+		local moolah = sc("money", "moolah")
+		if moolah then
+			H.truthy(moolah >= 90, "MOOLAH for MONEY: " .. moolah)
+		end
+		-- slang listed in WordNet but not the word's main meaning gets no lift
+		local lettuce = sc("money", "lettuce")
+		if lettuce then
+			H.truthy(lettuce < 60, "LETTUCE for MONEY: " .. lettuce)
+		end
+	end
+	-- unrelated words stay low
+	for _, pair in { { "money", "giraffe" }, { "sponge", "democracy" }, { "iron", "pickle" } } do
+		local v = sc(pair[1], pair[2])
+		if v then
+			H.truthy(v < 35, pair[1] .. "/" .. pair[2] .. " scores " .. v)
+		end
+	end
+end)
+
+H.test("hub words (NOW, GET, THERE...) don't fill a 95% list; months and real clue words keep every point", function()
+	local function hub(w)
+		return WordData.hub(WordData.id(w) :: number)
+	end
+	for _, w in { "now", "get", "there", "know", "think", "want" } do
+		H.truthy(hub(w) > 0.2, w .. " isn't treated as a hub")
+	end
+	for _, w in { "cash", "pay", "february", "monday", "butter", "neck", "absorb" } do
+		H.eq(hub(w), 0, w .. " was treated as a hub")
+	end
+	local function filler(top)
+		local bad = {}
+		for _, id in top do
+			if WordData.hub(id) > 0.2 then
+				table.insert(bad, WordData.word(id))
+			end
+		end
+		return bad
+	end
+	local money = WordData.secret("money") :: any
+	H.eq(#filler(money.top), 0, "filler in MONEY's 95% list: " .. table.concat(filler(money.top), " "))
+	-- planted fault: a list with NOW in it is caught
+	local planted = table.clone(money.top)
+	table.insert(planted, WordData.id("now"))
+	H.eq(#filler(planted), 1)
+	local now = Engine.scoreClue(money, WordData.id("now") :: number)
+	H.truthy(now < 90, string.format("NOW scores %.1f for MONEY", now))
+end)
+
+H.test("relation floors only lift: a floored word never scores below its floor, and floors are in range", function()
+	local n = 0
+	for _, list in { WordData.envelope(), WordData.practice() } do
+		for _, s in list do
+			for id, floor in WordData.floors(s) do
+				n += 1
+				H.truthy(floor >= 80 and floor <= 95, "a floor out of range")
+				H.truthy(Engine.scoreClue(s, id) >= floor, s.word .. "/" .. WordData.word(id) .. " under its floor")
+				H.truthy(id ~= s.id and not s.banned[id], "a floor on the word itself or a banned form")
+			end
+		end
+	end
+	H.truthy(n > 0, "no relation floors at all")
 end)
 
 H.test("input tidying", function()

@@ -1,7 +1,7 @@
 """Checks the envelope and practice lists (build prompt 5.2 and 5.5):
 every word accepted, an ordinary word (not a name), common, and reachable:
-its 15 legal everyday words at 95% or more include at least 10 of the 20,000
-most frequent words. Writes .cache/words/lists/<list>.tsv with each word's
+its 95% list (every legal everyday word family at 95% or more) includes at
+least MIN_COMMON of the COMMON most frequent words. Writes .cache/words/lists/<list>.tsv with each word's
 95% list for reading, and prints the drops.
 
     python3 tools/words/check_lists.py [list=envelope]
@@ -12,7 +12,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from forms import Forms  # noqa: E402
-from scale import CACHE, K95, ROOT, Model  # noqa: E402
+from scale import CACHE, ROOT, Model  # noqa: E402
 from feel import dictionary  # noqa: E402
 
 MAX_RANK = 60_000
@@ -62,7 +62,7 @@ def main():
             if i >= MAX_RANK:
                 drops.append((w, f"rare (rank {i})"))
                 continue
-            pts, top = m.anchors(w, forms.banned(w))
+            pts, _, top = m.anchors(w, forms.banned(w))
             common = sum(1 for t, _ in top if m.index[t] < COMMON)
             if common < MIN_COMMON:
                 drops.append((w, f"only {common} common words in its 95% list"))

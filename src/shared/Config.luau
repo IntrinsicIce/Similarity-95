@@ -5,16 +5,35 @@ local Config = {}
 
 -- The Core's scale (build prompt 5.3, tuned in Phase 1; see CLAUDE.md).
 Config.Scale = {
-	-- (family rank, shown %) anchors. Similarity 0 is 0%.
-	Anchors = {
-		{ rank = 1, score = 99.9 }, -- the closest word (owner, 3 Dec: option A)
-		{ rank = 15, score = 95.0 },
-		{ rank = 100, score = 85.0 },
-		{ rank = 1000, score = 60.0 },
-		{ rank = 5000, score = 30.0 },
-		{ rank = 10000, score = 15.0 },
+	-- The owner's rule (3 Dec): any number of words can score 95%+ if they meet
+	-- the similarity requirements. A clue scores the higher of two curves:
+	-- Absolute, the same for every secret word (cosine similarity -> score),
+	-- and the secret's own rank curve (its closest ideas are always close).
+	-- tools/words/scale.py holds the same numbers (the export checks them).
+	Absolute = {
+		{ sim = 0.0, score = 0.0 },
+		{ sim = 0.15, score = 20.0 },
+		{ sim = 0.30, score = 52.0 },
+		{ sim = 0.40, score = 72.0 },
+		{ sim = 0.50, score = 87.0 },
+		{ sim = 0.56, score = 92.0 },
+		{ sim = 0.62, score = 95.0 },
+		{ sim = 0.75, score = 97.5 },
+		{ sim = 0.90, score = 99.5 },
+		{ sim = 1.0, score = 99.9 },
 	},
-	K95 = 15, -- the number of legal everyday word families at 95% or more
+	-- (family rank, shown %) anchors of the rank curve. Similarity 0 is 0%.
+	Anchors = {
+		{ rank = 1, score = 99.9 }, -- the closest word (owner, 3 Dec: "A")
+		{ rank = 15, score = 95.0 }, -- every secret has at least 15 families at 95%+
+		{ rank = 25, score = 92.0 },
+		{ rank = 100, score = 82.0 },
+		{ rank = 1000, score = 57.0 },
+		{ rank = 5000, score = 27.0 },
+		{ rank = 10000, score = 13.0 },
+	},
+	TopMin = 15, -- the fewest everyday word families at 95%+ for any secret
+	TopMax = 60, -- the most kept in a secret's 95% list (the Core's pick, bots)
 	Pass = 95.0, -- the shown score that locks a clue in
 	TopCap = 99.9,
 	Everyday = 50000, -- the most frequent displayable words

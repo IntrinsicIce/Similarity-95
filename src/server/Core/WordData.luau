@@ -11,11 +11,13 @@ export type Secret = {
 	kind: string, -- "E" envelope, "P" practice
 	category: string,
 	anchors: { { sim: number, score: number, rank: number } },
-	top: { number }, -- the K95 legal everyday words at 95%+ (ids, best first)
+	top: { number }, -- the 95% list: legal everyday words at 95%+ (ids, best first; 15 to 60)
 	banned: { [number]: boolean },
 	accepted: { [number]: boolean },
 	nearRaw: string?, -- base64: rare words scoring nearMin+, exact (decoded on first use)
 	near: { [number]: number }?, -- rare word id -> exact shown score
+	floorsRaw: string?, -- "id:floor,...": relation floors (decoded on first use)
+	floors: { [number]: number }?, -- clue id -> the lowest score it can show
 }
 
 local WordData = {}
@@ -28,6 +30,7 @@ local scale: buffer = buffer.create(0)
 local family: buffer = buffer.create(0)
 local rejected: buffer = buffer.create(0)
 local books: buffer = buffer.create(0)
+local hub: { [number]: number } = {}
 local vecChunks: { [number]: buffer } = {}
 local pqChunks: { [number]: buffer } = {}
 local extra: { [number]: { offset: number, scale: number } } = {}
@@ -100,7 +103,32 @@ local function parseSecret(line: string): Secret
 		banned = banned,
 		accepted = accepted,
 		nearRaw = f[8] or "",
+		floorsRaw = f[9] or "",
 	}
+end
+
+-- A secret's relation floors (WordNet links the vectors under-score: same
+-- meaning, category and member, opposite): clue id -> the lowest score.
+local NOFLOORS: { [number]: number } = {}
+function WordData.floors(s: Secret): { [number]: number }
+	local got = s.floors
+	if got then
+		return got
+	end
+	local raw = s.floorsRaw or ""
+	if raw == "" then
+		s.floors = NOFLOORS
+		return NOFLOORS
+	end
+	local out = {}
+	for part in string.gmatch(raw, "[^,]+") do
+		local id, v = string.match(part, "^(%d+):([%d%.]+)$")
+		if id then
+			out[tonumber(id) :: number] = tonumber(v) :: number
+		end
+	end
+	s.floors = out
+	return out
 end
 
 -- The exact scores of the rare words near a secret word (export_luau's near
@@ -141,6 +169,14 @@ function WordData.init(load_: (string) -> any)
 	family = decodeChunks("Family", meta.family)
 	rejected = decodeChunks("Rejected", meta.rejected)
 	books = decodeChunks("Books", meta.books)
+	-- Hub penalties: [u24 id][u16 penalty x 10000] (tools/words/scale.py HUB_START)
+	hub = {}
+	local hb = Base64.decode(load("Hub"))
+	for k = 0, buffer.len(hb) // 5 - 1 do
+		local o = k * 5
+		local id = buffer.readu16(hb, o) + buffer.readu8(hb, o + 2) * 65536
+		hub[id] = buffer.readu16(hb, o + 3) / 10000
+	end
 	vecChunks = {}
 	pqChunks = {}
 	-- Extra: [n x u32 ids][n x u16 scales][n x 300 int8]
@@ -164,6 +200,12 @@ function WordData.init(load_: (string) -> any)
 		end
 	end
 	loaded = true
+end
+
+-- What a hub word (NOW, GET, THERE...) loses from every similarity: words
+-- close to almost everything in web text say little about meaning.
+function WordData.hub(id: number): number
+	return hub[id] or 0
 end
 
 function WordData.isLoaded(): boolean

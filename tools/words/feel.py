@@ -45,7 +45,7 @@ def run(name="wikigiga", pcs=0, verbose=True):
             if m.vec(a) is None or m.vec(b) is None:
                 lines.append(f"{a}/{b}: MISSING")
                 continue
-            pts, top = m.anchors(a, forms.banned(a))
+            pts, _, top = m.anchors(a, forms.banned(a))
             sim = float(m.vec(a) @ m.vec(b))
             sc = m.shown(m.score(sim, pts))
             scores.append(sc)
