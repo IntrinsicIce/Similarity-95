@@ -1,0 +1,1442 @@
+--!strict
+-- The player's screen: the lobby (PLAY bottom middle, table mode, test bots,
+-- live games, Core Lab), the game (goal line, timer, scoreboard, clue list,
+-- the text box with spelling help, the envelope, the reveal, the turn end,
+-- results) and the Core Lab panel. One layout: zones from the screen size,
+-- the middle of the screen left to the game.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Net = require(Shared:WaitForChild("Net") :: any)
+local Config = require(Shared:WaitForChild("Config") :: any)
+local Kit = require(script.Parent:WaitForChild("Kit") :: any)
+
+local Hud = {}
+
+local player = Players.LocalPlayer
+local U = Kit.Colors
+
+local gui: ScreenGui
+local state: any = { phase = "lobby" }
+local myKey = 0
+local seatsByKey: { [number]: any } = {}
+local envelope: { any } = {}
+local mySecret: string? = nil
+local clues: { any } = {}
+local watching = false
+local onPadIndex: number? = nil
+local lobbyTables: { any } = {}
+local labOpen = false
+local listeners: { (string, any) -> () } = {}
+
+-- Elements
+local goal: TextLabel
+local timerLabel: TextLabel
+local scoreList: Frame
+local clueList: ScrollingFrame
+local dock: Frame
+local box: TextBox
+local box2: TextBox
+local chips: Frame
+local message: TextLabel
+local lockBtn: TextButton
+local tokenBtn: TextButton
+local readyBtn: TextButton
+local playBtn: TextButton
+local modeBtn: TextButton
+local botsBtn: TextButton
+local liveBtn: TextButton
+local labBtn: TextButton
+local lobbyBtn: TextButton
+local envelopePanel: Frame
+local banner: Frame
+local bannerTitle: TextLabel
+local bannerSub: TextLabel
+local burst: TextLabel
+local resultsPanel: Frame
+local livePanel: Frame
+local labPanel: Frame
+local practiceBoard: Frame
+local secretChip: TextLabel
+
+local guessDraft = { "", "" }
+local tokenOpen = false
+local lastDraftSent = 0
+local lastDraft = ""
+
+-- Small helpers -------------------------------------------------------------
+
+function Hud.on(fn: (string, any) -> ())
+	table.insert(listeners, fn)
+end
+
+local function emit(e: string, d: any)
+	for _, fn in listeners do
+		task.spawn(fn, e, d)
+	end
+end
+
+local function nameOf(key: number): string
+	local s = seatsByKey[key]
+	return if s then string.upper(s.name) else "?"
+end
+
+local function isSetter(): boolean
+	return state.turn ~= nil and state.turn.setter == myKey
+end
+
+local function setMessage(text: string, color: Color3?)
+	message.Text = text
+	message.TextColor3 = color or Color3.fromRGB(255, 120, 140)
+	message.Visible = text ~= ""
+	local stamp = os.clock()
+	message:SetAttribute("At", stamp)
+	task.delay(3, function()
+		if message:GetAttribute("At") == stamp then
+			message.Visible = false
+		end
+	end)
+end
+
+local function showBanner(title: string, sub: string?, seconds: number?)
+	bannerTitle.Text = title
+	bannerSub.Text = sub or ""
+	bannerSub.Visible = sub ~= nil and sub ~= ""
+	banner.Visible = true
+	banner.Size = UDim2.new(0.5, 0, 0, 10)
+	Kit.tween(banner, 0.25, { Size = UDim2.new(0.62, 0, 0, 110) }, Enum.EasingStyle.Back)
+	local stamp = os.clock()
+	banner:SetAttribute("At", stamp)
+	task.delay(seconds or 3, function()
+		if banner:GetAttribute("At") == stamp then
+			banner.Visible = false
+		end
+	end)
+end
+
+local function showBurst(word: string, score: number, band: string, label: string?)
+	burst.Text = string.format("%s  %.1f%%", word, score)
+	burst.TextColor3 = Kit.bandColor(band)
+	burst.Visible = true
+	burst.TextTransparency = 0
+	burst.Size = UDim2.new(0.3, 0, 0, 40)
+	Kit.tween(burst, 0.3, { Size = UDim2.new(0.5, 0, 0, 80) }, Enum.EasingStyle.Back)
+	local stamp = os.clock()
+	burst:SetAttribute("At", stamp)
+	task.delay(1.8, function()
+		if burst:GetAttribute("At") == stamp then
+			Kit.tween(burst, 0.3, { TextTransparency = 1 })
+		end
+	end)
+	local _ = label
+end
+
+local function bandOf(score: number): (string, string)
+	for _, b in Config.Bands do
+		if score >= b.min then
+			return b.key, b.label
+		end
+	end
+	return "cold", "COLD"
+end
+
+-- Building the screen ----------------------------------------------------------
+
+local function build()
+	gui = Kit.new("ScreenGui", {
+		Name = "Hit95",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		Parent = player:WaitForChild("PlayerGui"),
+	})
+
+	-- Goal line, top middle (below Roblox's top bar; chat keeps top left).
+	goal = Kit.label({
+		Name = "Goal",
+		Size = UDim2.new(0.56, 0, 0, 34),
+		Position = UDim2.new(0.5, 0, 0, 8),
+		AnchorPoint = Vector2.new(0.5, 0),
+		BackgroundTransparency = 0.05,
+		BackgroundColor3 = U.ink,
+		TextColor3 = U.text,
+		Text = "STAND ON A PAD BY A DOOR, THEN PRESS PLAY",
+		MaxText = 26,
+		Stroke = 0,
+		Parent = gui,
+	})
+	Kit.corner(14).Parent = goal
+	Kit.stroke(U.panelHi, 3, true).Parent = goal
+	Kit.new("UIPadding", {
+		PaddingLeft = UDim.new(0, 14),
+		PaddingRight = UDim.new(0, 14),
+		PaddingTop = UDim.new(0, 4),
+		PaddingBottom = UDim.new(0, 4),
+	}).Parent =
+		goal
+
+	timerLabel = Kit.label({
+		Name = "Timer",
+		Size = UDim2.new(0, 96, 0, 44),
+		Position = UDim2.new(1, -12, 0, 8),
+		AnchorPoint = Vector2.new(1, 0),
+		Text = "",
+		MaxText = 40,
+		Parent = gui,
+	})
+
+	secretChip = Kit.label({
+		Name = "Secret",
+		Size = UDim2.new(0.26, 0, 0, 30),
+		Position = UDim2.new(0.5, 0, 0, 48),
+		AnchorPoint = Vector2.new(0.5, 0),
+		BackgroundColor3 = U.gold,
+		BackgroundTransparency = 0,
+		TextColor3 = U.ink,
+		Stroke = 0,
+		Visible = false,
+		MaxText = 22,
+		Parent = gui,
+	})
+	Kit.corner(12).Parent = secretChip
+	Kit.stroke(U.ink, 3, true).Parent = secretChip
+
+	-- Scoreboard, left column (below the chat corner).
+	scoreList = Kit.new("Frame", {
+		Name = "Scores",
+		Size = UDim2.new(0, 210, 0.5, 0),
+		Position = UDim2.new(0, 10, 0.3, 0),
+		BackgroundTransparency = 1,
+		Visible = false,
+		Parent = gui,
+	})
+	Kit.new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }).Parent = scoreList
+
+	-- Clue list, right column.
+	clueList = Kit.new("ScrollingFrame", {
+		Name = "Clues",
+		Size = UDim2.new(0, 290, 0.56, 0),
+		Position = UDim2.new(1, -10, 0, 64),
+		AnchorPoint = Vector2.new(1, 0),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 4,
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		CanvasSize = UDim2.new(),
+		Visible = false,
+		Parent = gui,
+	})
+	Kit.new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }).Parent = clueList
+	Kit.new("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), PaddingLeft = UDim.new(0, 4) }).Parent =
+		clueList
+
+	-- Bottom dock: chips, message, text box(es), buttons.
+	dock = Kit.new("Frame", {
+		Name = "Dock",
+		Size = UDim2.new(0, 560, 0, 190),
+		Position = UDim2.new(0.5, 0, 1, -12),
+		AnchorPoint = Vector2.new(0.5, 1),
+		BackgroundTransparency = 1,
+		Parent = gui,
+	})
+	Kit.new("UISizeConstraint", { MaxSize = Vector2.new(560, 190) }).Parent = dock
+	message = Kit.label({
+		Name = "Message",
+		Size = UDim2.new(1, 0, 0, 26),
+		Position = UDim2.new(0.5, 0, 0, 0),
+		AnchorPoint = Vector2.new(0.5, 0),
+		Visible = false,
+		MaxText = 22,
+		Parent = dock,
+	})
+	chips = Kit.new("Frame", {
+		Name = "Chips",
+		Size = UDim2.new(1, 0, 0, 44),
+		Position = UDim2.new(0, 0, 0, 28),
+		BackgroundTransparency = 1,
+		Visible = false,
+		Parent = dock,
+	})
+	Kit.new("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		Padding = UDim.new(0, 8),
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}).Parent =
+		chips
+
+	local function makeBox(name: string, y: number): TextBox
+		local b = Kit.new("TextBox", {
+			Name = name,
+			Size = UDim2.new(1, 0, 0, 56),
+			Position = UDim2.new(0, 0, 0, y),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			FontFace = Kit.Display,
+			TextColor3 = U.ink,
+			PlaceholderColor3 = Color3.fromRGB(150, 150, 175),
+			PlaceholderText = "TYPE A CLUE",
+			Text = "",
+			TextSize = 30,
+			ClearTextOnFocus = false,
+			Visible = false,
+			Parent = dock,
+		})
+		Kit.corner(16).Parent = b
+		Kit.stroke(U.ink, 4, true).Parent = b
+		Kit.new("UIPadding", { PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16) }).Parent = b
+		return b
+	end
+	box = makeBox("Box", 76)
+	box2 = makeBox("Box2", 18)
+
+	lockBtn = Kit.button({
+		Name = "Lock",
+		Text = "LOCK IN",
+		Size = UDim2.new(0, 170, 0, 46),
+		Position = UDim2.new(0, 0, 0, 140),
+		Visible = false,
+		Parent = dock,
+	}, function()
+		Hud.sendGuess(true)
+	end)
+	tokenBtn = Kit.button({
+		Name = "Token",
+		Text = "EXTRA GUESS",
+		Color = U.blue,
+		Shadow = U.blueShadow,
+		Size = UDim2.new(0, 200, 0, 46),
+		Position = UDim2.new(0, 180, 0, 140),
+		Visible = false,
+		Parent = dock,
+	}, function()
+		Net.act("m", { k = "token" })
+	end)
+	readyBtn = Kit.button({
+		Name = "Ready",
+		Text = "READY",
+		Size = UDim2.new(0, 170, 0, 46),
+		Position = UDim2.new(1, -170, 0, 140),
+		Visible = false,
+		Parent = dock,
+	}, function()
+		Net.act("m", { k = "ready" })
+		Kit.setEnabled(readyBtn, false)
+	end)
+
+	-- Lobby buttons: PLAY bottom middle (handoff 4.6).
+	playBtn = Kit.button({
+		Name = "Play",
+		Text = "PLAY",
+		Size = UDim2.new(0, 240, 0, 70),
+		Position = UDim2.new(0.5, 0, 1, -16),
+		AnchorPoint = Vector2.new(0.5, 1),
+		Parent = gui,
+	}, function()
+		Hud.play()
+	end)
+	modeBtn = Kit.button({
+		Name = "Mode",
+		Text = "FULL GAME",
+		Color = U.pink,
+		Shadow = Color3.fromRGB(176, 40, 110),
+		Size = UDim2.new(0, 170, 0, 48),
+		Position = UDim2.new(0.5, -136, 1, -22),
+		AnchorPoint = Vector2.new(1, 1),
+		Visible = false,
+		Parent = gui,
+	}, function()
+		local quick = modeBtn:GetAttribute("Quick") ~= true
+		Net.invoke("mode", { quick = quick })
+	end)
+	botsBtn = Kit.button({
+		Name = "Bots",
+		Text = "+ TEST BOT",
+		Color = U.blue,
+		Shadow = U.blueShadow,
+		Size = UDim2.new(0, 170, 0, 48),
+		Position = UDim2.new(0.5, 136, 1, -22),
+		AnchorPoint = Vector2.new(0, 1),
+		Visible = false,
+		Parent = gui,
+	}, function()
+		local r = Net.invoke("addBots", { n = 1 })
+		if r and not r.ok then
+			setMessage(r.text)
+		end
+	end)
+	liveBtn = Kit.button({
+		Name = "Live",
+		Text = "LIVE GAMES",
+		Color = U.pink,
+		Shadow = Color3.fromRGB(176, 40, 110),
+		Size = UDim2.new(0, 170, 0, 46),
+		Position = UDim2.new(1, -12, 1, -16),
+		AnchorPoint = Vector2.new(1, 1),
+		Parent = gui,
+	}, function()
+		Hud.openLive()
+	end)
+	labBtn = Kit.button({
+		Name = "Lab",
+		Text = "CORE LAB",
+		Color = Color3.fromRGB(47, 224, 200),
+		Shadow = Color3.fromRGB(20, 150, 130),
+		Size = UDim2.new(0, 170, 0, 46),
+		Position = UDim2.new(1, -12, 1, -70),
+		AnchorPoint = Vector2.new(1, 1),
+		Parent = gui,
+	}, function()
+		Hud.openLab()
+	end)
+	lobbyBtn = Kit.button({
+		Name = "ToLobby",
+		Text = "LEAVE",
+		Color = U.disabled,
+		Shadow = Color3.fromRGB(90, 90, 110),
+		Size = UDim2.new(0, 120, 0, 40),
+		Position = UDim2.new(0, 12, 1, -16),
+		AnchorPoint = Vector2.new(0, 1),
+		Visible = false,
+		Parent = gui,
+	}, function()
+		Net.invoke("toLobby")
+		Hud.toLobby()
+	end)
+
+	-- Envelope picker (setter, pick phase), centred.
+	envelopePanel = Kit.panel({
+		Name = "Envelope",
+		Size = UDim2.new(0, 420, 0, 300),
+		Position = UDim2.new(0.5, 0, 0.5, 20),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Color3.fromRGB(47, 224, 200),
+		Visible = false,
+		Parent = gui,
+	})
+
+	-- Banner for new moments; the score burst.
+	banner = Kit.panel({
+		Name = "Banner",
+		Size = UDim2.new(0.62, 0, 0, 110),
+		Position = UDim2.new(0.5, 0, 0.26, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = U.ink,
+		Visible = false,
+		ZIndex = 20,
+		Parent = gui,
+	})
+	bannerTitle = Kit.label({
+		Size = UDim2.new(1, -24, 0.56, 0),
+		Position = UDim2.new(0.5, 0, 0, 8),
+		AnchorPoint = Vector2.new(0.5, 0),
+		TextColor3 = U.gold,
+		MaxText = 44,
+		ZIndex = 21,
+		Parent = banner,
+	})
+	bannerSub = Kit.label({
+		Size = UDim2.new(1, -24, 0.3, 0),
+		Position = UDim2.new(0.5, 0, 1, -8),
+		AnchorPoint = Vector2.new(0.5, 1),
+		MaxText = 24,
+		ZIndex = 21,
+		Parent = banner,
+	})
+	burst = Kit.label({
+		Name = "Burst",
+		Size = UDim2.new(0.5, 0, 0, 80),
+		Position = UDim2.new(0.5, 0, 0.16, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Visible = false,
+		MaxText = 70,
+		Stroke = 5,
+		ZIndex = 15,
+		Parent = gui,
+	})
+
+	-- Practice board (five closest: names and scores only).
+	practiceBoard = Kit.panel({
+		Name = "PracticeBoard",
+		Size = UDim2.new(0, 260, 0, 210),
+		Position = UDim2.new(1, -10, 0, 64),
+		AnchorPoint = Vector2.new(1, 0),
+		Visible = false,
+		Parent = gui,
+	})
+
+	resultsPanel = Kit.panel({
+		Name = "Results",
+		Size = UDim2.new(0, 520, 0, 420),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Visible = false,
+		ZIndex = 30,
+		Parent = gui,
+	})
+	livePanel = Kit.panel({
+		Name = "LiveGames",
+		Size = UDim2.new(0, 460, 0, 380),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Visible = false,
+		ZIndex = 30,
+		Parent = gui,
+	})
+	labPanel = Kit.panel({
+		Name = "CoreLab",
+		Size = UDim2.new(0, 560, 0, 420),
+		Position = UDim2.new(0.5, 0, 0.45, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Visible = false,
+		ZIndex = 25,
+		Parent = gui,
+	})
+
+	-- Typing: Enter sends and the box keeps focus; game keys and prompts off.
+	box.FocusLost:Connect(function(enter)
+		ProximityPromptService.Enabled = true
+		if enter then
+			Hud.submit(box.Text, 1)
+			task.defer(function()
+				if box.Visible then
+					box:CaptureFocus()
+				end
+			end)
+		end
+	end)
+	box.Focused:Connect(function()
+		ProximityPromptService.Enabled = false
+	end)
+	box2.FocusLost:Connect(function(enter)
+		if enter then
+			Hud.submit(box2.Text, 2)
+		end
+	end)
+	for slot, b in { box, box2 } do
+		b:GetPropertyChangedSignal("Text"):Connect(function()
+			if #b.Text > Config.Typing.MaxChars then
+				b.Text = string.sub(b.Text, 1, Config.Typing.MaxChars)
+			end
+			if b == box then
+				chips.Visible = false
+			end
+			if state.phase == "guess" or (state.phase == "clue" and not isSetter()) then
+				guessDraft[slot] = b.Text
+			end
+		end)
+	end
+	-- Gamepads: a button focuses the box (and opens the on-screen keyboard).
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if processed then
+			return
+		end
+		if input.KeyCode == Enum.KeyCode.ButtonY and box.Visible then
+			box:CaptureFocus()
+		end
+	end)
+end
+
+-- Lobby -------------------------------------------------------------------------
+
+function Hud.play()
+	local r = Net.invoke("play", {})
+	if r and not r.ok then
+		setMessage(r.text)
+	end
+end
+
+function Hud.toLobby()
+	state = { phase = "lobby" }
+	watching = false
+	mySecret = nil
+	clues = {}
+	Hud.refresh()
+	emit("lobby", nil)
+end
+
+local function updateLobbyButtons()
+	local inLobby = state.phase == "lobby"
+	playBtn.Visible = inLobby and not labOpen
+	liveBtn.Visible = inLobby and not labOpen
+	labBtn.Visible = inLobby and not labOpen
+	local t = onPadIndex and lobbyTables[onPadIndex]
+	modeBtn.Visible = inLobby and t ~= nil and t.host == player.Name and not labOpen
+	botsBtn.Visible = inLobby and t ~= nil and RunService:IsStudio() and not labOpen
+	if t then
+		modeBtn:SetAttribute("Quick", t.mode == "QUICK")
+		Kit.setText(modeBtn, if t.mode == "QUICK" then "QUICK GAME" else "FULL GAME")
+		if t.countdown then
+			Kit.setText(playBtn, "STARTING " .. t.countdown)
+		else
+			Kit.setText(playBtn, "PLAY")
+		end
+	else
+		Kit.setText(playBtn, "PLAY")
+	end
+	lobbyBtn.Visible = watching
+end
+
+function Hud.lobby(data: any)
+	lobbyTables = {}
+	for _, t in data.tables do
+		lobbyTables[t.index] = t
+	end
+	emit("lobbyTables", lobbyTables)
+	if state.phase == "lobby" then
+		Hud.refresh()
+	end
+end
+
+function Hud.setPad(index: number?)
+	if onPadIndex ~= index then
+		onPadIndex = index
+		if state.phase == "lobby" then
+			Hud.refresh()
+		end
+	end
+end
+
+function Hud.openLive()
+	Kit.clear(livePanel)
+	livePanel.Visible = true
+	Kit.label({
+		Text = "LIVE GAMES",
+		Size = UDim2.new(1, -20, 0, 40),
+		Position = UDim2.new(0.5, 0, 0, 10),
+		AnchorPoint = Vector2.new(0.5, 0),
+		TextColor3 = U.gold,
+		ZIndex = 31,
+		Parent = livePanel,
+	})
+	local list = Kit.new("Frame", {
+		Size = UDim2.new(1, -30, 1, -120),
+		Position = UDim2.new(0.5, 0, 0, 60),
+		AnchorPoint = Vector2.new(0.5, 0),
+		BackgroundTransparency = 1,
+		ZIndex = 31,
+		Parent = livePanel,
+	})
+	Kit.new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }).Parent = list
+	local games = Net.invoke("liveGames") or {}
+	if #games == 0 then
+		Kit.label({
+			Text = "NO GAMES ON RIGHT NOW",
+			Size = UDim2.new(1, 0, 0, 30),
+			TextColor3 = U.muted,
+			ZIndex = 31,
+			Parent = list,
+		})
+	end
+	for i, g in games do
+		local row = Kit.new(
+			"Frame",
+			{ Size = UDim2.new(1, 0, 0, 60), BackgroundColor3 = U.card, LayoutOrder = i, ZIndex = 31, Parent = list }
+		)
+		Kit.corner(12).Parent = row
+		Kit.label({
+			Text = string.format("%s · %d PLAYERS · ROUND %d", g.mode, #g.players, g.round),
+			Size = UDim2.new(0.66, 0, 0.5, 0),
+			Position = UDim2.new(0, 10, 0, 4),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			ZIndex = 32,
+			Parent = row,
+		})
+		Kit.label({
+			Text = table.concat(g.players, ", "),
+			FontFace = Kit.Body,
+			Size = UDim2.new(0.66, 0, 0.36, 0),
+			Position = UDim2.new(0, 10, 0.55, 0),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = U.muted,
+			Stroke = false,
+			ZIndex = 32,
+			Parent = row,
+		})
+		Kit.button({
+			Text = "WATCH",
+			Size = UDim2.new(0, 120, 0, 44),
+			Position = UDim2.new(1, -8, 0.5, 0),
+			AnchorPoint = Vector2.new(1, 0.5),
+			ZIndex = 33,
+			Parent = row,
+		}, function()
+			if Net.invoke("watch", { index = g.index }) then
+				livePanel.Visible = false
+			end
+		end)
+	end
+	Kit.button({
+		Text = "CLOSE",
+		Size = UDim2.new(0, 160, 0, 46),
+		Position = UDim2.new(0.5, 0, 1, -12),
+		AnchorPoint = Vector2.new(0.5, 1),
+		Color = U.disabled,
+		ZIndex = 33,
+		Parent = livePanel,
+	}, function()
+		livePanel.Visible = false
+	end)
+end
+
+-- Core Lab ------------------------------------------------------------------------
+
+function Hud.openLab()
+	labOpen = true
+	Hud.refresh()
+	Kit.clear(labPanel)
+	labPanel.Visible = true
+	local info = Net.invoke("labWords") or { words = {}, admin = false }
+	Kit.label({
+		Text = "CORE LAB",
+		Size = UDim2.new(1, -20, 0, 40),
+		Position = UDim2.new(0.5, 0, 0, 10),
+		AnchorPoint = Vector2.new(0.5, 0),
+		TextColor3 = U.gold,
+		ZIndex = 26,
+		Parent = labPanel,
+	})
+	local sub = Kit.label({
+		Text = "PICK A PRACTICE WORD, THEN TYPE CLUES TO SEE HOW CLOSE THE CORE THINKS THEY ARE",
+		FontFace = Kit.BodyHeavy,
+		Size = UDim2.new(1, -30, 0, 22),
+		Position = UDim2.new(0.5, 0, 0, 54),
+		AnchorPoint = Vector2.new(0.5, 0),
+		Stroke = false,
+		TextColor3 = U.muted,
+		ZIndex = 26,
+		Parent = labPanel,
+	})
+	local _ = sub
+	local wordLabel = Kit.label({
+		Text = "",
+		Size = UDim2.new(1, -30, 0, 36),
+		Position = UDim2.new(0.5, 0, 0, 82),
+		AnchorPoint = Vector2.new(0.5, 0),
+		ZIndex = 26,
+		Parent = labPanel,
+	})
+	local results = Kit.new("ScrollingFrame", {
+		Size = UDim2.new(1, -30, 0, 170),
+		Position = UDim2.new(0.5, 0, 0, 124),
+		AnchorPoint = Vector2.new(0.5, 0),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		CanvasSize = UDim2.new(),
+		ScrollBarThickness = 4,
+		ZIndex = 26,
+		Parent = labPanel,
+	})
+	Kit.new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }).Parent = results
+	local input = Kit.new("TextBox", {
+		Size = UDim2.new(1, -30, 0, 48),
+		Position = UDim2.new(0.5, 0, 1, -66),
+		AnchorPoint = Vector2.new(0.5, 1),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		FontFace = Kit.Display,
+		TextSize = 26,
+		TextColor3 = U.ink,
+		PlaceholderText = if info.admin then "TYPE A CLUE (ADMIN: /WORD TO TEST ANY WORD)" else "TYPE A CLUE",
+		Text = "",
+		ClearTextOnFocus = false,
+		ZIndex = 26,
+		Parent = labPanel,
+	})
+	Kit.corner(14).Parent = input
+	Kit.stroke(U.ink, 3, true).Parent = input
+	local order = 0
+	local function addRow(text: string, color: Color3)
+		order -= 1
+		Kit.label({
+			Text = text,
+			Size = UDim2.new(1, -10, 0, 26),
+			TextColor3 = color,
+			LayoutOrder = order,
+			ZIndex = 27,
+			Parent = results,
+		})
+	end
+	local function start(word: string?)
+		local r = Net.invoke("labStart", { word = word })
+		if r and r.ok then
+			wordLabel.Text = "THE WORD: " .. r.word
+			Kit.clear(results, true)
+		elseif r then
+			addRow(r.text, Color3.fromRGB(255, 120, 140))
+		end
+	end
+	input.FocusLost:Connect(function(enter)
+		if not enter or input.Text == "" then
+			return
+		end
+		local text = input.Text
+		input.Text = ""
+		if string.sub(text, 1, 1) == "/" then
+			start(string.sub(text, 2))
+		else
+			local r = Net.invoke("labClue", { text = text })
+			if r and r.ok then
+				addRow(
+					string.format("%s  %.1f%%  %s", r.word, r.score, if r.score >= 90 then r.label else ""),
+					Kit.bandColor(r.band)
+				)
+				if r.first95 then
+					addRow(string.format("95%% IN %d CLUES!", r.clues), U.gold)
+				end
+			elseif r and r.code == "suggest" then
+				addRow("DID YOU MEAN: " .. table.concat(r.choices, " · ") .. "?", U.gold)
+			elseif r then
+				addRow(r.text or "?", Color3.fromRGB(255, 120, 140))
+			end
+		end
+		task.defer(function()
+			input:CaptureFocus()
+		end)
+	end)
+	Kit.button({
+		Text = "NEW WORD",
+		Size = UDim2.new(0, 150, 0, 42),
+		Position = UDim2.new(0, 15, 1, -12),
+		AnchorPoint = Vector2.new(0, 1),
+		ZIndex = 27,
+		Parent = labPanel,
+	}, function()
+		start(nil)
+	end)
+	Kit.button({
+		Text = "95% LIST",
+		Color = U.blue,
+		Shadow = U.blueShadow,
+		Size = UDim2.new(0, 150, 0, 42),
+		Position = UDim2.new(0.5, 0, 1, -12),
+		AnchorPoint = Vector2.new(0.5, 1),
+		ZIndex = 27,
+		Parent = labPanel,
+	}, function()
+		local r = Net.invoke("labList")
+		if r and r.ok then
+			local parts = {}
+			for _, e in r.list do
+				table.insert(parts, string.format("%s %.1f", e.word, e.score))
+			end
+			addRow(table.concat(parts, " · "), U.muted)
+		end
+	end)
+	Kit.button({
+		Text = "CLOSE",
+		Color = U.disabled,
+		Size = UDim2.new(0, 150, 0, 42),
+		Position = UDim2.new(1, -15, 1, -12),
+		AnchorPoint = Vector2.new(1, 1),
+		ZIndex = 27,
+		Parent = labPanel,
+	}, function()
+		labPanel.Visible = false
+		labOpen = false
+		Net.invoke("labEnd")
+		Hud.refresh()
+	end)
+	start(nil)
+	input:CaptureFocus()
+end
+
+-- The game -------------------------------------------------------------------------
+
+function Hud.submit(text: string, slot: number)
+	if text == "" then
+		return
+	end
+	if state.phase == "practice" then
+		Net.act("m", { k = "practice", d = { text = text } })
+		box.Text = ""
+	elseif state.phase == "clue" and isSetter() then
+		Net.act("m", { k = "clue", d = { text = text } })
+		box.Text = ""
+	elseif state.phase == "guess" and not isSetter() then
+		Hud.sendGuess(true)
+	end
+	local _ = slot
+end
+
+function Hud.sendGuess(lock: boolean)
+	Net.act("m", { k = "guess", d = { slot = 1, text = guessDraft[1], lock = lock and not tokenOpen } })
+	if tokenOpen then
+		Net.act("m", { k = "guess", d = { slot = 2, text = guessDraft[2], lock = lock } })
+	end
+end
+
+local function chip(text: string, top: boolean)
+	local b = Kit.button({
+		Text = if top then text .. "?" else text,
+		Color = if top then U.gold else Color3.new(1, 1, 1),
+		Size = UDim2.new(0, if top then 200 else 150, 0, 40),
+		LayoutOrder = if top then 0 else 1,
+		Parent = chips,
+	}, function()
+		chips.Visible = false
+		Hud.submit(text, 1)
+	end)
+	return b
+end
+
+local function renderClues()
+	Kit.clear(clueList, true)
+	local best = 0
+	for _, c in clues do
+		best = math.max(best, c.score)
+	end
+	for i, c in clues do
+		local band = bandOf(c.score)
+		local card = Kit.new("Frame", {
+			Size = UDim2.new(1, 0, 0, 52),
+			BackgroundColor3 = U.card,
+			LayoutOrder = i,
+			Parent = clueList,
+		})
+		Kit.corner(14).Parent = card
+		Kit.stroke(if c.score >= 95 then U.gold else U.panelHi, 3, true).Parent = card
+		Kit.label({
+			Text = c.word,
+			Size = UDim2.new(0.62, 0, 0, 26),
+			Position = UDim2.new(0, 10, 0, 4),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Parent = card,
+		})
+		Kit.label({
+			Text = string.format("%.1f%%", c.score),
+			TextColor3 = Kit.bandColor(band),
+			Size = UDim2.new(0.34, 0, 0, 26),
+			Position = UDim2.new(1, -8, 0, 4),
+			AnchorPoint = Vector2.new(1, 0),
+			TextXAlignment = Enum.TextXAlignment.Right,
+			Parent = card,
+		})
+		local bar = Kit.new("Frame", {
+			Size = UDim2.new(1, -20, 0, 9),
+			Position = UDim2.new(0, 10, 1, -14),
+			BackgroundColor3 = Color3.fromRGB(90, 60, 170),
+			BorderSizePixel = 0,
+			Parent = card,
+		})
+		Kit.corner(5).Parent = bar
+		local fill = Kit.new("Frame", {
+			Size = UDim2.new(math.clamp(c.score / 100, 0, 1), 0, 1, 0),
+			BackgroundColor3 = Kit.bandColor(band),
+			BorderSizePixel = 0,
+			Parent = bar,
+		})
+		Kit.corner(5).Parent = fill
+		local tag = if c.core
+			then "CORE'S PICK"
+			elseif c.locked then "LOCKED"
+			elseif c.score == best and best >= 85 then "BEST"
+			else nil
+		if tag then
+			local t = Kit.label({
+				Text = tag,
+				Size = UDim2.new(0, 96, 0, 20),
+				Position = UDim2.new(1, 6, 0, -8),
+				AnchorPoint = Vector2.new(1, 0),
+				BackgroundTransparency = 0,
+				BackgroundColor3 = if c.core then Color3.fromRGB(122, 215, 255) elseif c.locked then U.green else U.gold,
+				TextColor3 = U.ink,
+				Stroke = 0,
+				Rotation = 4,
+				Parent = card,
+			})
+			Kit.corner(6).Parent = t
+		end
+		Kit.label({
+			Text = "STAGE " .. c.stage,
+			FontFace = Kit.BodyHeavy,
+			Size = UDim2.new(0, 60, 0, 14),
+			Position = UDim2.new(0, 10, 0, -7),
+			BackgroundTransparency = 0,
+			BackgroundColor3 = U.ink,
+			TextColor3 = U.muted,
+			Stroke = false,
+			Parent = card,
+		})
+	end
+	clueList.CanvasPosition = Vector2.new(0, 1e6)
+end
+
+local function renderScores()
+	Kit.clear(scoreList, true)
+	local seats = state.seats or {}
+	local sorted = table.clone(seats)
+	table.sort(sorted, function(a, b)
+		return a.points > b.points
+	end)
+	local locked = {}
+	for _, k in (state.turn and state.turn.locked or {}) do
+		locked[k] = true
+	end
+	local colors = {
+		Color3.fromRGB(255, 59, 107),
+		Color3.fromRGB(255, 154, 31),
+		Color3.fromRGB(46, 230, 107),
+		Color3.fromRGB(31, 184, 255),
+		Color3.fromRGB(154, 92, 255),
+		Color3.fromRGB(255, 225, 31),
+	}
+	for i, s in sorted do
+		local row = Kit.new(
+			"Frame",
+			{ Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = U.card, LayoutOrder = i, Parent = scoreList }
+		)
+		Kit.corner(12).Parent = row
+		Kit.stroke(colors[s.color] or U.panelHi, 3, true).Parent = row
+		local tag = ""
+		if state.turn and state.turn.setter == s.key then
+			tag = "  SETTER"
+		elseif locked[s.key] then
+			tag = "  LOCKED"
+		end
+		Kit.label({
+			Text = string.upper(s.name) .. (if s.key == myKey then " (YOU)" else "") .. tag,
+			Size = UDim2.new(0.74, 0, 0.7, 0),
+			Position = UDim2.new(0, 8, 0.15, 0),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = if s.connected then U.text else U.disabled,
+			Parent = row,
+		})
+		Kit.label({
+			Text = tostring(s.points),
+			Size = UDim2.new(0.22, 0, 0.7, 0),
+			Position = UDim2.new(1, -8, 0.15, 0),
+			AnchorPoint = Vector2.new(1, 0),
+			TextColor3 = U.gold,
+			Parent = row,
+		})
+	end
+end
+
+local function renderEnvelope()
+	Kit.clear(envelopePanel)
+	Kit.label({
+		Text = "PICK YOUR SECRET WORD",
+		Size = UDim2.new(1, -20, 0, 40),
+		Position = UDim2.new(0.5, 0, 0, 12),
+		AnchorPoint = Vector2.new(0.5, 0),
+		Parent = envelopePanel,
+	})
+	for i, w in envelope do
+		local col = (i - 1) % 2
+		local row = (i - 1) // 2
+		local b = Kit.button({
+			Text = w.word,
+			Color = if w.used then U.disabled else Color3.new(1, 1, 1),
+			Size = UDim2.new(0.44, 0, 0, 52),
+			Position = UDim2.new(if i == 5 then 0.5 else (0.27 + col * 0.46), 0, 0, 64 + row * 70),
+			AnchorPoint = Vector2.new(0.5, 0),
+			Parent = envelopePanel,
+		}, function()
+			Net.act("m", { k = "pick", d = { id = w.id } })
+			envelopePanel.Visible = false
+		end)
+		if w.used then
+			Kit.setEnabled(b, false)
+		end
+	end
+end
+
+local function renderPractice(board: { any })
+	Kit.clear(practiceBoard)
+	Kit.label({
+		Text = "CLOSEST SO FAR",
+		Size = UDim2.new(1, -20, 0, 30),
+		Position = UDim2.new(0.5, 0, 0, 8),
+		AnchorPoint = Vector2.new(0.5, 0),
+		TextColor3 = U.gold,
+		Parent = practiceBoard,
+	})
+	for i, e in board do
+		Kit.label({
+			Text = string.format("%d. %s  %.1f%%", i, string.upper(e.name), e.score),
+			Size = UDim2.new(1, -24, 0, 28),
+			Position = UDim2.new(0.5, 0, 0, 10 + i * 32),
+			AnchorPoint = Vector2.new(0.5, 0),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Parent = practiceBoard,
+		})
+	end
+end
+
+local function renderResults(res: any)
+	Kit.clear(resultsPanel)
+	resultsPanel.Visible = true
+	Kit.label({
+		Text = "RESULTS",
+		Size = UDim2.new(1, -20, 0, 54),
+		Position = UDim2.new(0.5, 0, 0, 10),
+		AnchorPoint = Vector2.new(0.5, 0),
+		TextColor3 = U.gold,
+		MaxText = 52,
+		ZIndex = 31,
+		Parent = resultsPanel,
+	})
+	for i, r in res.rows do
+		local row = Kit.label({
+			Text = string.format(
+				"%d.  %s%s  %d",
+				r.place,
+				string.upper(r.name),
+				if r.key == myKey then " (YOU!)" else "",
+				r.points
+			),
+			Size = UDim2.new(1, -40, 0, 34),
+			Position = UDim2.new(0.5, 0, 0, 70 + (i - 1) * 40),
+			AnchorPoint = Vector2.new(0.5, 0),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = if r.key == myKey then U.gold else U.text,
+			ZIndex = 31,
+			Parent = resultsPanel,
+		})
+		row.Position = UDim2.new(0.5, 400, 0, 70 + (i - 1) * 40)
+		task.delay(0.15 * i, function()
+			Kit.tween(row, 0.35, { Position = UDim2.new(0.5, 0, 0, 70 + (i - 1) * 40) }, Enum.EasingStyle.Back)
+		end)
+	end
+	local stats = {}
+	if res.stats.bestClue then
+		table.insert(
+			stats,
+			string.format("BEST CLUE: %s %.1f%%", string.upper(res.stats.bestClue.name), res.stats.bestClue.score)
+		)
+	end
+	if res.stats.fastest then
+		table.insert(
+			stats,
+			string.format("FASTEST GUESS: %s %.1fs", string.upper(res.stats.fastest.name), res.stats.fastest.time)
+		)
+	end
+	if res.stats.defence then
+		table.insert(
+			stats,
+			string.format("BEST DEFENCE: %s +%d", string.upper(res.stats.defence.name), res.stats.defence.points)
+		)
+	end
+	Kit.label({
+		Text = table.concat(stats, "   "),
+		FontFace = Kit.BodyHeavy,
+		Size = UDim2.new(1, -30, 0, 22),
+		Position = UDim2.new(0.5, 0, 1, -76),
+		AnchorPoint = Vector2.new(0.5, 1),
+		TextColor3 = U.muted,
+		Stroke = false,
+		ZIndex = 31,
+		Parent = resultsPanel,
+	})
+	if not watching then
+		local again
+		again = Kit.button({
+			Text = "PLAY AGAIN",
+			Size = UDim2.new(0, 200, 0, 50),
+			Position = UDim2.new(0.5, -8, 1, -14),
+			AnchorPoint = Vector2.new(1, 1),
+			ZIndex = 32,
+			Parent = resultsPanel,
+		}, function()
+			if Net.invoke("again") then
+				Kit.setText(again, "WAITING...")
+				Kit.setEnabled(again, false)
+			end
+		end)
+		Kit.button({
+			Text = "LOBBY",
+			Color = U.disabled,
+			Size = UDim2.new(0, 160, 0, 50),
+			Position = UDim2.new(0.5, 8, 1, -14),
+			AnchorPoint = Vector2.new(0, 1),
+			ZIndex = 32,
+			Parent = resultsPanel,
+		}, function()
+			Net.invoke("toLobby")
+			resultsPanel.Visible = false
+			Hud.toLobby()
+		end)
+	end
+end
+
+-- The goal line: what to do right now, for each role and phase (12).
+local function goalText(): string
+	local p = state.phase
+	local t = state.turn
+	if watching then
+		return if t then "WATCHING · " .. nameOf(t.setter) .. " IS SETTING" else "WATCHING"
+	end
+	if p == "lobby" then
+		if onPadIndex then
+			return "PRESS PLAY TO START THIS TABLE · OTHERS CAN HOP ON THE PAD"
+		end
+		return "STAND ON A PAD BY A DOOR, THEN PRESS PLAY"
+	elseif p == "intro" then
+		return "WELCOME TO THE CHAMBER"
+	elseif p == "lots" then
+		return "DRAWING LOTS FOR THE ORDER"
+	elseif p == "envelopes" then
+		return "YOUR ENVELOPE: FIVE SECRET WORDS ONLY YOU CAN SEE"
+	elseif p == "practice" then
+		return "PRACTICE: TYPE ANY WORD AND SEE HOW CLOSE IT IS · PRESS READY"
+	elseif p == "turnIntro" then
+		return if t and t.setter == myKey
+			then "YOU ARE THE WORD SETTER!"
+			else nameOf(t and t.setter or 0) .. " IS THE WORD SETTER"
+	elseif p == "pick" then
+		return if isSetter() then "PICK ONE WORD FROM YOUR ENVELOPE" else nameOf(t.setter) .. " IS PICKING A WORD"
+	elseif p == "clue" then
+		if isSetter() then
+			return string.format("GET A CLUE TO 95%% WITHOUT GIVING YOUR WORD AWAY · CLUES LEFT: %d", t.cluesLeft)
+		end
+		return nameOf(t.setter) .. " IS GIVING CLUES. YOU CAN START TYPING YOUR ANSWER"
+	elseif p == "guess" then
+		if isSetter() then
+			return "THE OTHERS ARE GUESSING YOUR WORD"
+		end
+		local mine = false
+		for _, k in t.locked do
+			if k == myKey then
+				mine = true
+			end
+		end
+		if mine then
+			return "LOCKED IN. WAITING FOR THE OTHERS"
+		end
+		return string.format("GUESS %s'S WORD · %ds", nameOf(t.setter), math.ceil(state.timer))
+	elseif p == "reveal" then
+		return "THE ANSWERS..."
+	elseif p == "turnEnd" then
+		return "THE WORD WAS..."
+	elseif p == "roundSummary" then
+		return "ROUND 2: DOUBLE POINTS"
+	elseif p == "results" then
+		return "GAME OVER"
+	end
+	return ""
+end
+
+function Hud.refresh()
+	local p = state.phase
+	local inGame = p ~= "lobby"
+	goal.Text = goalText()
+	timerLabel.Visible = inGame and state.timer ~= nil and state.timer > 0
+	scoreList.Visible = inGame
+	clueList.Visible = inGame and (p == "clue" or p == "guess" or p == "reveal" or p == "turnEnd")
+	practiceBoard.Visible = p == "practice"
+	secretChip.Visible = inGame and isSetter() and mySecret ~= nil and (p == "clue" or p == "guess" or p == "reveal")
+	if mySecret then
+		secretChip.Text = "YOUR WORD: " .. mySecret
+	end
+	local typing = (p == "practice")
+		or (p == "clue" and isSetter())
+		or ((p == "clue" or p == "guess") and not isSetter() and not watching)
+	box.Visible = typing and not watching
+	box.PlaceholderText = if p == "practice" then "TYPE ANY WORD" elseif isSetter() then "TYPE A CLUE" else "YOUR ANSWER"
+	box2.Visible = box.Visible and tokenOpen and not isSetter() and p ~= "practice"
+	box2.PlaceholderText = "SECOND ANSWER"
+	lockBtn.Visible = p == "guess" and not isSetter() and not watching
+	tokenBtn.Visible = (p == "clue" or p == "guess") and not isSetter() and not watching and not tokenOpen
+	readyBtn.Visible = p == "practice" and not watching
+	envelopePanel.Visible = p == "pick" and isSetter() and not watching
+	if not box.Visible then
+		chips.Visible = false
+	end
+	updateLobbyButtons()
+end
+
+-- Events from the match ----------------------------------------------------------
+
+local function onMatch(e: string, d: any)
+	if e == "state" then
+		local prev = state.phase
+		state = d
+		seatsByKey = {}
+		for _, s in d.seats do
+			seatsByKey[s.key] = s
+		end
+		if d.turn then
+			clues = d.turn.clues
+		else
+			clues = {}
+		end
+		if prev ~= d.phase then
+			if d.phase == "clue" or d.phase == "pick" then
+				chips.Visible = false
+			end
+			if d.phase == "turnIntro" then
+				mySecret = nil
+				tokenOpen = false
+				guessDraft = { "", "" }
+				box.Text = ""
+				box2.Text = ""
+				showBanner(
+					if d.turn.setter == myKey
+						then "YOU ARE THE WORD SETTER"
+						else nameOf(d.turn.setter) .. " IS THE WORD SETTER",
+					nil,
+					2.5
+				)
+			elseif d.phase == "guess" and not isSetter() and not watching then
+				-- Send what was typed early; focus the answer box.
+				if guessDraft[1] ~= "" then
+					Hud.sendGuess(false)
+				end
+				box:CaptureFocus()
+			elseif d.phase == "clue" and isSetter() then
+				box:CaptureFocus()
+			elseif d.phase == "lots" then
+				local order = {}
+				for i, k in d.order do
+					table.insert(order, i .. ". " .. nameOf(k))
+				end
+				showBanner("THE ORDER", table.concat(order, "   "), 5)
+			elseif d.phase == "practice" then
+				Kit.setEnabled(readyBtn, true)
+				box:CaptureFocus()
+			elseif d.phase == "roundSummary" then
+				showBanner("ROUND 2: DOUBLE POINTS", "THE WORDS YOU USED ARE GREYED OUT", 5)
+			elseif d.phase == "results" then
+				box:ReleaseFocus()
+			end
+		end
+		renderClues()
+		renderScores()
+		Hud.refresh()
+	elseif e == "envelope" then
+		envelope = d.words
+		renderEnvelope()
+		Hud.refresh()
+	elseif e == "secret" then
+		mySecret = d.word
+		Hud.refresh()
+	elseif e == "clue" then
+		local band, label = bandOf(d.score)
+		showBurst(d.word, d.score, band, label)
+		if d.locked and not d.core then
+			showBanner(string.format("%s  %.1f%%", d.word, d.score), "LOCKED IN! NOW EVERYONE ELSE GUESSES", 2.5)
+		end
+	elseif e == "corePick" then
+		showBanner("THE CORE STEPS IN", "A RANDOM 95% CLUE", 2.5)
+	elseif e == "reject" then
+		setMessage(d.text or "")
+	elseif e == "suggest" then
+		Kit.clear(chips, true)
+		chips.Visible = true
+		Kit.label({ Text = "DID YOU MEAN:", Size = UDim2.new(0, 150, 0, 30), LayoutOrder = -1, Parent = chips })
+		for i, c in d.choices do
+			chip(c, i == 1)
+		end
+	elseif e == "practiceScore" then
+		local band = bandOf(d.score)
+		showBurst(d.word, d.score, band)
+	elseif e == "practice" then
+		renderPractice(d.board)
+	elseif e == "tokenOpen" then
+		tokenOpen = true
+		Hud.refresh()
+	elseif e == "reveal" then
+		local lines = {}
+		for _, r in d.results do
+			local words = {}
+			for _, a in r.answers do
+				table.insert(
+					words,
+					a.word .. (if a.fixed then " (FIXED)" else "") .. (if a.correct then " (RIGHT)" else " (WRONG)")
+				)
+			end
+			table.insert(lines, nameOf(r.key) .. ": " .. (if #words > 0 then table.concat(words, ", ") else "—"))
+		end
+		if d.anyCorrect then
+			showBanner("GOT IT!", table.concat(lines, "   "), 4)
+		else
+			showBanner(
+				string.format("NOBODY GOT IT! %s +%d", nameOf(d.setter), d.setterPoints),
+				table.concat(lines, "   "),
+				4
+			)
+		end
+	elseif e == "stage" then
+		showBanner("STAGE " .. d.stage, "NEW CLUES, THE OLD ONES STAY UP", 3)
+	elseif e == "turnEnd" then
+		local best = {}
+		for _, b in d.best do
+			table.insert(best, string.format("%s %.1f%%", b.word, b.score))
+		end
+		showBanner(
+			if d.word ~= "" then "THE WORD: " .. d.word else "TURN OVER",
+			"BEST CLUES: " .. table.concat(best, " · "),
+			5
+		)
+	elseif e == "results" then
+		renderResults(d)
+	elseif e == "areYouThere" then
+		showBanner("ARE YOU THERE?", "TYPE A CLUE NEXT TIME OR YOU'LL BE SKIPPED", 4)
+	elseif e == "left" then
+		setMessage(string.upper(d.name) .. " LEFT", U.muted)
+	end
+	emit(e, d)
+end
+
+-- Boot -------------------------------------------------------------------------------
+
+function Hud.init()
+	build()
+	Net.on("lobby", Hud.lobby)
+	Net.on("m", function(p)
+		onMatch(p.e, p.d)
+	end)
+	Net.on("chamber", function(p)
+		myKey = p.you
+		watching = p.watching == true
+		resultsPanel.Visible = false
+		labPanel.Visible = false
+		labOpen = false
+		state = { phase = "intro", seats = {} }
+		emit("chamber", p)
+		Hud.refresh()
+	end)
+	Net.on("camera", function(p)
+		if p.mode == "lobby" then
+			Hud.toLobby()
+		end
+	end)
+	Net.on("notice", function(p)
+		setMessage(p.text, U.gold)
+	end)
+	RunService.Heartbeat:Connect(function(dt)
+		if state.timer then
+			state.timer = math.max(0, state.timer - dt)
+			timerLabel.Text = tostring(math.ceil(state.timer))
+			timerLabel.TextColor3 = if state.timer <= 10 then Color3.fromRGB(255, 106, 31) else U.text
+			if state.phase == "guess" and os.clock() - lastDraftSent > 0.6 and not isSetter() and not watching then
+				lastDraftSent = os.clock()
+				-- the goal line counts down; the draft reaches the server for the buzzer
+				goal.Text = goalText()
+				local key = guessDraft[1] .. "|" .. guessDraft[2]
+				if key ~= lastDraft then
+					lastDraft = key
+					Hud.sendGuess(false)
+				end
+			end
+		end
+	end)
+	Hud.refresh()
+	local _ = GuiService
+end
+
+function Hud.state(): any
+	return state
+end
+
+function Hud.myKey(): number
+	return myKey
+end
+
+return Hud

@@ -102,6 +102,8 @@ Config.Server = {
 	Size = 24,
 }
 
+Config.Start = { coins = 0, gems = 0 }
+
 -- The Daily Word starts on this UTC day (day 0 of the schedule).
 Config.DailyEpoch = { year = 2027, month = 1, day = 1 }
 

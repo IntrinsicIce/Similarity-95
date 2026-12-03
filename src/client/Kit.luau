@@ -1,0 +1,199 @@
+--!strict
+-- UI kit in the Showtime style (owner's pick): chunky candy panels, thick
+-- dark outlines, Rubik for display text and Nunito for body text.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local Palette = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Palette") :: any)
+
+local Kit = {}
+
+local U = Palette.UI
+Kit.Colors = U
+Kit.Bands = Palette.Bands
+
+-- Rubik (Roblox Creator Store font family) and Nunito (built in).
+local RUBIK_ID = 12187365977
+local ok, display = pcall(function()
+	return Font.fromId(RUBIK_ID, Enum.FontWeight.Heavy)
+end)
+Kit.Display = if ok then display else Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+Kit.Body = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Bold)
+Kit.BodyHeavy = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Heavy)
+
+function Kit.new(className: string, props: { [string]: any }?, children: { Instance }?): any
+	local inst = Instance.new(className)
+	for k, v in props or {} do
+		if k ~= "Parent" then
+			(inst :: any)[k] = v
+		end
+	end
+	for _, c in children or {} do
+		c.Parent = inst
+	end
+	if props and props.Parent then
+		inst.Parent = props.Parent
+	end
+	return inst
+end
+
+function Kit.corner(radius: number): UICorner
+	return Kit.new("UICorner", { CornerRadius = UDim.new(0, radius) })
+end
+
+function Kit.stroke(color: Color3?, thickness: number?, border: boolean?): UIStroke
+	return Kit.new("UIStroke", {
+		Color = color or U.ink,
+		Thickness = thickness or 3,
+		ApplyStrokeMode = if border then Enum.ApplyStrokeMode.Border else Enum.ApplyStrokeMode.Contextual,
+		LineJoinMode = Enum.LineJoinMode.Round,
+	})
+end
+
+-- Outlined display text.
+function Kit.label(props: { [string]: any }): TextLabel
+	local stroke = props.Stroke
+	props.Stroke = nil
+	local l = Kit.new("TextLabel", {
+		BackgroundTransparency = 1,
+		FontFace = Kit.Display,
+		TextColor3 = U.text,
+		TextScaled = true,
+		Text = "",
+	})
+	for k, v in props do
+		(l :: any)[k] = v
+	end
+	if stroke ~= false then
+		Kit.stroke(U.ink, stroke or 3).Parent = l
+	end
+	Kit.new("UITextSizeConstraint", { MaxTextSize = props.MaxText or 64, MinTextSize = 8 }).Parent = l
+	return l
+end
+
+function Kit.panel(props: { [string]: any }): Frame
+	local f = Kit.new("Frame", {
+		BackgroundColor3 = U.panel,
+		BorderSizePixel = 0,
+	})
+	for k, v in props do
+		(f :: any)[k] = v
+	end
+	Kit.corner(18).Parent = f
+	Kit.stroke(U.ink, 4, true).Parent = f
+	return f
+end
+
+-- A chunky button that dips slightly when pressed (handoff 4.3).
+function Kit.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
+	local color = props.Color or U.button
+	local shadow = props.Shadow or U.buttonShadow
+	props.Color = nil
+	props.Shadow = nil
+	local text = props.Text or ""
+	props.Text = nil
+	local b = Kit.new("TextButton", {
+		BackgroundColor3 = color,
+		AutoButtonColor = false,
+		Text = "",
+		BorderSizePixel = 0,
+	})
+	for k, v in props do
+		(b :: any)[k] = v
+	end
+	Kit.corner(16).Parent = b
+	Kit.stroke(U.ink, 4, true).Parent = b
+	Kit.new("UIGradient", {
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(0.82, 0.82, 0.82)),
+		Rotation = 90,
+	}).Parent =
+		b
+	local shade = Kit.new("Frame", {
+		Name = "Shadow",
+		BackgroundColor3 = shadow,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 0, 6),
+		Position = UDim2.new(0, 0, 1, -2),
+		ZIndex = b.ZIndex - 1,
+	})
+	Kit.corner(10).Parent = shade
+	shade.Parent = b
+	local label = Kit.label({
+		Name = "Label",
+		Text = text,
+		Size = UDim2.new(1, -16, 0.7, 0),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		ZIndex = b.ZIndex + 1,
+	})
+	label.Parent = b
+	local enabled = true
+	b:SetAttribute("Enabled", true)
+	b.MouseButton1Down:Connect(function()
+		if enabled then
+			label.Position = UDim2.new(0.5, 0, 0.5, 3)
+		end
+	end)
+	b.MouseButton1Up:Connect(function()
+		label.Position = UDim2.new(0.5, 0, 0.5, 0)
+	end)
+	b.MouseLeave:Connect(function()
+		label.Position = UDim2.new(0.5, 0, 0.5, 0)
+	end)
+	if onClick then
+		b.Activated:Connect(function()
+			if b:GetAttribute("Enabled") then
+				onClick()
+			end
+		end)
+	end
+	return b
+end
+
+-- Disabled buttons look disabled: flat grey, no shadow (handoff 8.2).
+function Kit.setEnabled(b: TextButton, on: boolean, color: Color3?)
+	b:SetAttribute("Enabled", on)
+	b.BackgroundColor3 = if on then (color or U.button) else U.disabled
+	local shade = b:FindFirstChild("Shadow") :: Frame?
+	if shade then
+		shade.Visible = on
+	end
+end
+
+function Kit.setText(b: Instance, text: string)
+	local l = b:FindFirstChild("Label") :: TextLabel?
+	if l then
+		l.Text = text
+	elseif b:IsA("TextLabel") or b:IsA("TextButton") then
+		(b :: any).Text = text
+	end
+end
+
+function Kit.bandColor(key: string): Color3
+	return Palette.Bands[key] or Palette.Bands.cold
+end
+
+function Kit.tween(
+	inst: Instance,
+	time: number,
+	props: { [string]: any },
+	style: Enum.EasingStyle?,
+	dir: Enum.EasingDirection?
+)
+	local t = TweenService:Create(
+		inst,
+		TweenInfo.new(time, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out),
+		props
+	)
+	t:Play()
+	return t
+end
+
+function Kit.clear(parent: Instance, keepLayouts: boolean?)
+	for _, c in parent:GetChildren() do
+		if not (keepLayouts and (c:IsA("UIListLayout") or c:IsA("UIGridLayout") or c:IsA("UIPadding"))) then
+			c:Destroy()
+		end
+	end
+end
+
+return Kit

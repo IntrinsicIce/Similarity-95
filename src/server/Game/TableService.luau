@@ -1,0 +1,572 @@
+--!strict
+-- Tables in the Atrium (build prompt 6 and 11): stand on a pad to join; the
+-- first PLAY makes you host and starts a 15 s countdown; then everyone goes
+-- to their own chamber, built for the game in a far-off slot. Also: the live
+-- games list and watching from the gallery (owner's request), PLAY AGAIN,
+-- rejoining within 60 s, and Studio test bots.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config") :: any)
+local Net = require(Shared:WaitForChild("Net") :: any)
+local Palette = require(Shared:WaitForChild("Palette") :: any)
+local Rules = require(Shared:WaitForChild("Rules") :: any)
+
+local Core = script.Parent.Parent:WaitForChild("Core")
+local Engine = require(Core:WaitForChild("Engine") :: any)
+local WordData = require(Core:WaitForChild("WordData") :: any)
+local Spelling = require(Core:WaitForChild("Spelling") :: any)
+local Match = require(script.Parent:WaitForChild("Match") :: any)
+local Bots = require(script.Parent:WaitForChild("Bots") :: any)
+local ChamberBuilder = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("ChamberBuilder") :: any)
+
+local TableService = {}
+
+type Table = {
+	index: number,
+	pad: any,
+	members: { Player },
+	bots: number,
+	host: Player?,
+	quick: boolean,
+	countdown: number?,
+	match: any?,
+	chamber: any?,
+	watchers: { Player },
+	again: { [number]: boolean },
+	raised: any?,
+	seatOf: { [number]: number }, -- key -> podium index
+}
+
+local tables: { Table } = {}
+local inMatch: { [number]: Table } = {} -- userId -> table
+local recentMatch: { [number]: { tbl: Table, at: number } } = {}
+local lobby: any = nil
+local rngState = os.time() % 2147483647
+
+local function rng(n: number): number
+	rngState = (rngState * 1103515245 + 12345) % 2147483648
+	return (rngState % n) + 1
+end
+
+TableService.IsStudio = RunService:IsStudio()
+-- Where chambers are built (tests point this at their own folder).
+TableService.world = workspace
+
+-- Helpers -------------------------------------------------------------------
+
+local function rootOf(player: Player): BasePart?
+	local ch = player.Character
+	return ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+local function onPad(player: Player, pad: any): boolean
+	local root = rootOf(player)
+	if not root then
+		return false
+	end
+	local rel = pad.cframe:PointToObjectSpace(root.Position)
+	return Vector2.new(rel.X, rel.Z).Magnitude <= pad.radius and rel.Y > -2 and rel.Y < 8
+end
+
+local function estimateMinutes(n: number, quick: boolean): number
+	local perTurn = 145
+	local setup = 65
+	return math.round((setup + Rules.rounds(quick) * n * perTurn) / 60)
+end
+
+local function tableOf(player: Player): Table?
+	for _, t in tables do
+		if table.find(t.members, player) then
+			return t
+		end
+	end
+	return nil
+end
+
+local function count(t: Table): number
+	return #t.members + t.bots
+end
+
+local function placeCharacter(player: Player, cf: CFrame, anchored: boolean)
+	local root = rootOf(player)
+	if root then
+		root.Anchored = anchored
+		root.CFrame = cf + Vector3.new(0, 3, 0)
+	end
+end
+
+local function toLobby(player: Player)
+	local root = rootOf(player)
+	if root and lobby then
+		root.Anchored = false
+		root.CFrame = lobby.spawn.CFrame + Vector3.new(rng(6) - 3, 4, rng(6) - 3)
+	end
+	Net.push(player, "camera", { mode = "lobby" })
+end
+
+-- Lobby signs ----------------------------------------------------------------
+
+local function signInfo(t: Table): any
+	return {
+		index = t.index,
+		mode = if t.quick then "QUICK" else "FULL",
+		count = count(t),
+		max = Config.Rules.MaxPlayers,
+		minutes = estimateMinutes(math.max(2, count(t)), t.quick),
+		countdown = t.countdown and math.ceil(t.countdown) or nil,
+		live = t.match ~= nil,
+		host = t.host and t.host.Name or nil,
+		bots = t.bots,
+	}
+end
+
+local lastSigns = ""
+local function pushSigns(force: boolean?)
+	local info = {}
+	for _, t in tables do
+		table.insert(info, signInfo(t))
+	end
+	local key = ""
+	for _, i in info do
+		key ..= string.format("%d:%s:%d:%s:%s;", i.index, i.mode, i.count, tostring(i.countdown), tostring(i.live))
+	end
+	if force or key ~= lastSigns then
+		lastSigns = key
+		Net.broadcast("lobby", { tables = info })
+	end
+end
+
+-- Matches ---------------------------------------------------------------------
+
+local function slotFor(t: Table): CFrame
+	return CFrame.new(t.index * Config.Chamber.SlotSpacing, 400, 3000)
+end
+
+local function syncWorld(t: Table, event: string, data: any)
+	local chamber = t.chamber
+	local m = t.match
+	if not chamber or not m then
+		return
+	end
+	if event == "state" then
+		-- The setter's lift rises 5 during their turn.
+		local want = nil
+		if m.turn and (m.phase ~= "turnEnd") then
+			want = t.seatOf[m.turn.setter.key]
+		end
+		if t.raised ~= want then
+			if t.raised then
+				local pod = chamber.podiums[t.raised]
+				ChamberBuilder.raise(pod, -Config.Chamber.SetterRise)
+				for key, idx in t.seatOf do
+					if idx == t.raised then
+						local s = m.byKey[key]
+						if s and s.player and s.connected and not s.isBot then
+							placeCharacter(s.player, pod.stand, true)
+						end
+					end
+				end
+			end
+			if want then
+				local pod = chamber.podiums[want]
+				ChamberBuilder.raise(pod, Config.Chamber.SetterRise)
+				local s = m.byKey[m.turn.setter.key]
+				if s and s.player and not s.isBot then
+					placeCharacter(s.player, pod.stand + Vector3.new(0, Config.Chamber.SetterRise, 0), true)
+				end
+			end
+			t.raised = want
+		end
+		if data.phase == "clue" or data.phase == "guess" and #(data.turn and data.turn.locked or {}) == 0 then
+			for _, pod in chamber.podiums do
+				pod.lamp.Color = Palette.Showtime.lampOff
+			end
+		end
+	elseif event == "locked" then
+		local idx = t.seatOf[data.key]
+		if idx then
+			chamber.podiums[idx].lamp.Color = Palette.Showtime.lampOn
+		end
+	end
+end
+
+local function endMatch(t: Table)
+	local m = t.match
+	if not m then
+		return
+	end
+	Bots.forget(m)
+	local stay = {}
+	for _, s in m.seats do
+		if s.player and s.connected and not s.isBot then
+			inMatch[s.key] = nil
+			recentMatch[s.key] = nil
+			if t.again[s.key] then
+				table.insert(stay, s.player)
+			else
+				toLobby(s.player)
+			end
+		end
+	end
+	for _, w in t.watchers do
+		toLobby(w)
+	end
+	t.watchers = {}
+	if t.chamber then
+		t.chamber.model:Destroy()
+		t.chamber = nil
+	end
+	t.match = nil
+	t.raised = nil
+	t.again = {}
+	t.members = stay
+	if #stay + t.bots >= Config.Rules.MinPlayers and #stay > 0 then
+		t.host = stay[1]
+		TableService.startMatch(t)
+	else
+		for _, p in stay do
+			toLobby(p)
+		end
+		t.members = {}
+		t.host = nil
+		t.bots = 0
+	end
+	pushSigns(true)
+end
+
+function TableService.startMatch(t: Table)
+	local list = {}
+	for _, p in t.members do
+		table.insert(list, { key = p.UserId, player = p, name = p.DisplayName })
+	end
+	for b = 1, t.bots do
+		table.insert(list, { key = -(t.index * 100 + b), player = nil, name = "TEST BOT " .. b, isBot = true })
+	end
+	local n = #list
+	t.chamber = ChamberBuilder.build(TableService.world, slotFor(t), n, "Chamber" .. t.index)
+	t.seatOf = {}
+	for i, entry in list do
+		t.seatOf[entry.key] = i
+	end
+	local recent = {}
+	t.match = Match.new({
+		players = list,
+		quick = t.quick,
+		engine = Engine,
+		words = WordData,
+		spelling = Spelling,
+		rng = rng,
+		recent = recent,
+		send = function(player, event, data)
+			if player then
+				Net.push(player, "m", { e = event, d = data })
+			end
+		end,
+		watchers = function()
+			return t.watchers
+		end,
+		onEnd = function()
+			task.defer(endMatch, t)
+		end,
+	})
+	-- Intercept broadcasts for the world (lifts and lamps).
+	local m = t.match
+	local baseBroadcast = m.broadcast
+	m.broadcast = function(self, event, data)
+		baseBroadcast(self, event, data)
+		syncWorld(t, event, data)
+	end
+	local chamberInfo =
+		{ podiums = {}, core = t.chamber.core.Position, origin = t.chamber.origin.Position, display = {} }
+	for i, pod in t.chamber.podiums do
+		chamberInfo.podiums[i] =
+			{ stand = pod.stand, plate = pod.plate, key = list[i].key, name = list[i].name, color = i }
+	end
+	for i, seg in t.chamber.display do
+		chamberInfo.display[i] = seg
+	end
+	for i, entry in list do
+		if entry.player then
+			inMatch[entry.key] = t
+			placeCharacter(entry.player, t.chamber.podiums[i].stand, true)
+			Net.push(entry.player, "chamber", { info = chamberInfo, you = entry.key })
+		end
+	end
+	t.countdown = nil
+	m:start()
+	pushSigns(true)
+end
+
+-- Lobby loop -------------------------------------------------------------------
+
+local function updatePads(dt: number)
+	for _, t in tables do
+		if not t.match then
+			-- membership by standing on the pad
+			for _, p in Players:GetPlayers() do
+				local here = table.find(t.members, p) ~= nil
+				local on = not inMatch[p.UserId] and onPad(p, t.pad)
+				if on and not here then
+					local other = tableOf(p)
+					if other and other ~= t then
+						table.remove(other.members, table.find(other.members, p) :: number)
+					end
+					if count(t) >= Config.Rules.MaxPlayers then
+						Net.push(p, "notice", { text = "THIS TABLE IS FULL" })
+					else
+						table.insert(t.members, p)
+					end
+				elseif here and not on then
+					table.remove(t.members, table.find(t.members, p) :: number)
+				end
+			end
+			if t.host and not table.find(t.members, t.host) then
+				t.host = t.members[1]
+			end
+			if #t.members == 0 then
+				t.host = nil
+				t.countdown = nil
+				t.bots = 0
+			end
+			if t.countdown then
+				if count(t) < Config.Rules.MinPlayers then
+					t.countdown = nil
+				else
+					t.countdown -= dt
+					if t.countdown <= 0 then
+						TableService.startMatch(t)
+					end
+				end
+			end
+		end
+	end
+end
+
+local function step(dt: number)
+	updatePads(dt)
+	for _, t in tables do
+		local m = t.match
+		if m and not m.ended then
+			m:step(dt)
+			if TableService.IsStudio and t.match == m then
+				Bots.think(m, Engine, WordData, rng)
+			end
+		end
+	end
+	pushSigns()
+end
+
+-- Network ---------------------------------------------------------------------
+
+function TableService.init(lobbyWorld: any)
+	lobby = lobbyWorld
+	tables = {}
+	for _, pad in lobby.pads do
+		table.insert(tables, {
+			index = pad.index,
+			pad = pad,
+			members = {},
+			bots = 0,
+			host = nil,
+			quick = false,
+			countdown = nil,
+			match = nil,
+			chamber = nil,
+			watchers = {},
+			again = {},
+			raised = nil,
+			seatOf = {},
+		})
+	end
+
+	Net.handle("play", function(player: Player, payload: any)
+		local t = tableOf(player)
+		if not t then
+			return { ok = false, text = "STAND ON A PAD BY A DOOR TO JOIN A TABLE", offerDaily = true }
+		end
+		if t.match then
+			return { ok = false, text = "A GAME IS ALREADY ON" }
+		end
+		if not t.host then
+			t.host = player
+		end
+		if player == t.host and type(payload) == "table" and payload.mode ~= nil then
+			t.quick = payload.mode == "Quick"
+		end
+		if count(t) < Config.Rules.MinPlayers then
+			return { ok = false, text = "NEED 1 MORE PLAYER", offerDaily = true }
+		end
+		if not t.countdown then
+			t.countdown = Config.Timers.LobbyCountdown
+		end
+		pushSigns(true)
+		return { ok = true }
+	end)
+
+	Net.handle("mode", function(player: Player, payload: any)
+		local t = tableOf(player)
+		if t and t.host == player and not t.match and type(payload) == "table" then
+			t.quick = payload.quick == true
+			pushSigns(true)
+			return true
+		end
+		return false
+	end)
+
+	Net.handle("cancel", function(player: Player)
+		local t = tableOf(player)
+		if t and t.host == player then
+			t.countdown = nil
+			pushSigns(true)
+			return true
+		end
+		return false
+	end)
+
+	Net.onAct("m", function(player: Player, payload: any)
+		local t = inMatch[player.UserId]
+		if t and t.match and type(payload) == "table" and type(payload.k) == "string" then
+			t.match:input(player.UserId, payload.k, payload.d)
+		end
+	end)
+
+	Net.handle("again", function(player: Player)
+		local t = inMatch[player.UserId]
+		if t and t.match and t.match.phase == "results" then
+			t.again[player.UserId] = true
+			return true
+		end
+		return false
+	end)
+
+	Net.handle("toLobby", function(player: Player)
+		local t = inMatch[player.UserId]
+		if t and t.match then
+			t.match:leave(player.UserId)
+			inMatch[player.UserId] = nil
+		end
+		for _, tt in tables do
+			local i = table.find(tt.watchers, player)
+			if i then
+				table.remove(tt.watchers, i)
+			end
+		end
+		toLobby(player)
+		return true
+	end)
+
+	Net.handle("liveGames", function()
+		local out = {}
+		for _, t in tables do
+			local m = t.match
+			if m then
+				local names = {}
+				for _, s in m.seats do
+					if s.connected then
+						table.insert(names, s.name)
+					end
+				end
+				table.insert(out, {
+					index = t.index,
+					host = t.host and t.host.DisplayName or names[1],
+					players = names,
+					mode = if t.quick then "QUICK" else "FULL",
+					round = m.round,
+					phase = m.phase,
+					watchers = #t.watchers,
+				})
+			end
+		end
+		return out
+	end)
+
+	Net.handle("watch", function(player: Player, payload: any)
+		local idx = type(payload) == "table" and tonumber(payload.index) or nil
+		local t = idx and tables[idx]
+		if not t or not t.match or inMatch[player.UserId] then
+			return false
+		end
+		if not table.find(t.watchers, player) then
+			table.insert(t.watchers, player)
+		end
+		placeCharacter(player, t.chamber.gallerySpawn, false)
+		local info = {
+			podiums = {},
+			core = t.chamber.core.Position,
+			origin = t.chamber.origin.Position,
+			display = t.chamber.display,
+		}
+		for i, pod in t.chamber.podiums do
+			local s = t.match.seats[i]
+			info.podiums[i] = { stand = pod.stand, plate = pod.plate, key = s.key, name = s.name, color = i }
+		end
+		Net.push(player, "chamber", { info = info, you = 0, watching = true })
+		Net.push(player, "m", { e = "state", d = t.match:publicState() })
+		return true
+	end)
+
+	Net.handle("addBots", function(player: Player, payload: any)
+		if not TableService.IsStudio then
+			return { ok = false, text = "TEST BOTS ARE STUDIO ONLY" }
+		end
+		local t = tableOf(player)
+		if not t or t.match then
+			return { ok = false, text = "STAND ON A PAD FIRST" }
+		end
+		local n = math.clamp(tonumber(type(payload) == "table" and payload.n or 1) or 1, 1, 5)
+		t.bots = math.clamp(t.bots + n, 0, Config.Rules.MaxPlayers - #t.members)
+		pushSigns(true)
+		return { ok = true, bots = t.bots }
+	end)
+
+	Players.PlayerRemoving:Connect(function(player)
+		local t = inMatch[player.UserId]
+		if t and t.match then
+			t.match:leave(player.UserId)
+			recentMatch[player.UserId] = { tbl = t, at = os.clock() }
+		end
+		inMatch[player.UserId] = nil
+		for _, tt in tables do
+			local i = table.find(tt.members, player)
+			if i then
+				table.remove(tt.members, i)
+			end
+			i = table.find(tt.watchers, player)
+			if i then
+				table.remove(tt.watchers, i)
+			end
+		end
+	end)
+
+	Players.PlayerAdded:Connect(function(player)
+		player.CharacterAdded:Connect(function()
+			local r = recentMatch[player.UserId]
+			if r and r.tbl.match and os.clock() - r.at <= Config.Timers.RejoinGrace then
+				task.wait(1)
+				if r.tbl.match:rejoin(player.UserId, player) then
+					inMatch[player.UserId] = r.tbl
+					recentMatch[player.UserId] = nil
+					local idx = r.tbl.seatOf[player.UserId]
+					placeCharacter(player, r.tbl.chamber.podiums[idx].stand, true)
+				end
+			end
+		end)
+		task.defer(pushSigns, true)
+	end)
+end
+
+-- Background loop (the only start()).
+function TableService.start()
+	RunService.Heartbeat:Connect(step)
+end
+
+-- For tests: run one step.
+TableService.step = step
+TableService.tables = function()
+	return tables
+end
+
+return TableService

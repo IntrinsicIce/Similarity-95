@@ -108,6 +108,14 @@ function Net.call(player: Player, action: string, payload: any): any
 	return (invoke :: any).OnServerInvoke(player, action, payload)
 end
 
+-- For tests: run an act handler the way the remote would.
+function Net.callAct(player: Player, action: string, payload: any)
+	local h = actHandlers[action]
+	if h then
+		h(player, payload)
+	end
+end
+
 -- For tests and the leak audit: every reliable push goes through here.
 local pushWatchers: { (Player, string, any) -> () } = {}
 function Net.watchPushes(fn: (Player, string, any) -> ()): () -> ()

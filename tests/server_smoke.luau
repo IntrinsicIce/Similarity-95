@@ -1,0 +1,228 @@
+-- The server against a mocked Roblox (handoff 11.9), with the real lobby and
+-- chambers built from real Lune instances:
+--   * the Atrium has six pads; standing on one joins its table; PLAY alone
+--     says NEED 1 MORE PLAYER; two players (or a player and a test bot)
+--     start a countdown, then a chamber with one podium each;
+--   * a whole game runs to the results and everyone goes back to the lobby;
+--   * the live games list shows the game and WATCH puts a player in the
+--     gallery with public information only;
+--   * the Core Lab scores clues privately and says why it refuses words;
+--   * network secrets audit: a secret word is pushed to its setter only.
+--   lune run tests/server_smoke
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local task = require("@lune/task")
+local H = require("./harness")
+local Mock = require("./mock_roblox")
+
+local env = Mock.environment(H.node("src/shared"))
+local realWorld = roblox.Instance.new("Folder")
+realWorld.Name = "Workspace"
+local real = {
+	Instance = roblox.Instance,
+	Enum = roblox.Enum,
+	workspace = realWorld,
+	CFrame = roblox.CFrame,
+	Vector3 = roblox.Vector3,
+	Vector2 = roblox.Vector2,
+	Color3 = roblox.Color3,
+	UDim2 = roblox.UDim2,
+	UDim = roblox.UDim,
+	task = task,
+	game = env.game,
+}
+H.setGlobals(real)
+local LobbyBuilder = H.load("src/server/World/LobbyBuilder")
+local ChamberBuilder = H.load("src/server/World/ChamberBuilder")
+H.setGlobals({ Instance = env.Instance, Enum = env.Enum, workspace = env.workspace, Random = env.Random })
+
+local Net = H.shared("Net")
+Net.RateLimit, Net.ActRateLimit, Net.StreamRateLimit = math.huge, math.huge, math.huge
+local WordData = H.load("src/server/Core/WordData")
+WordData.init(function(name)
+	return luau.load(fs.readFile("src/serverdata/WordData/" .. name .. ".luau"), { debugName = name })()
+end)
+H.setGlobals({ Enum = roblox.Enum })
+local TableService = H.load("src/server/Game/TableService")
+local CoreLabService = H.load("src/server/Game/CoreLabService")
+TableService.world = realWorld
+
+local pushes = {}
+Net.watchPushes(function(to, event, data)
+	table.insert(pushes, { to = to, event = event, data = data })
+end)
+
+local lobby = LobbyBuilder.build(realWorld)
+TableService.init(lobby)
+CoreLabService.init()
+
+local function playerAt(id, name, pos)
+	local p = Mock.player(env, id, name)
+	local ch = roblox.Instance.new("Model")
+	local root = roblox.Instance.new("Part")
+	root.Name = "HumanoidRootPart"
+	root.Position = pos
+	root.Parent = ch
+	p._props.Character = ch
+	return p, root
+end
+
+local function padPos(i)
+	return lobby.pads[i].cframe.Position + roblox.Vector3.new(0, 3, 0)
+end
+
+local function steps(seconds, dt)
+	dt = dt or 0.5
+	local t = 0
+	while t < seconds do
+		TableService.step(dt)
+		t += dt
+	end
+end
+
+H.test("the Atrium: six pads with signs, a spawn, the kiosks", function()
+	H.eq(#lobby.pads, 6)
+	H.truthy(lobby.spawn, "no spawn")
+	H.truthy(lobby.kiosks.CoreLab, "no Core Lab kiosk")
+	for _, pad in lobby.pads do
+		H.truthy(pad.sign and pad.sign:GetAttribute("Pad") == pad.index, "sign missing")
+	end
+end)
+
+local p1, root1 = playerAt(101, "Mia", padPos(1))
+local p2, root2 = playerAt(102, "Jay", roblox.Vector3.new(0, 3, -50))
+local p3 = playerAt(103, "Noor", roblox.Vector3.new(10, 3, -50))
+
+H.test("PLAY alone on a pad says NEED 1 MORE PLAYER; off a pad, where to go", function()
+	steps(0.5)
+	local r = Net.call(p1, "play", {})
+	H.truthy(r and not r.ok and r.text == "NEED 1 MORE PLAYER", "got " .. tostring(r and r.text))
+	r = Net.call(p2, "play", {})
+	H.truthy(r and not r.ok and string.find(r.text, "PAD") ~= nil, "off-pad PLAY should say to stand on a pad")
+end)
+
+H.test("two players start a countdown, then a chamber with a podium each", function()
+	root2.Position = padPos(1) + roblox.Vector3.new(2, 0, 0)
+	steps(0.5)
+	local r = Net.call(p1, "play", { mode = "Quick" })
+	H.truthy(r and r.ok, "PLAY refused")
+	steps(16)
+	local t = TableService.tables()[1]
+	H.truthy(t.match, "no match after the countdown")
+	H.eq(#t.chamber.podiums, 2)
+	H.truthy(t.quick, "the host's Quick choice was lost")
+	local gotChamber = false
+	for _, e in pushes do
+		if e.to == p1 and e.event == "chamber" then
+			gotChamber = true
+		end
+	end
+	H.truthy(gotChamber, "no chamber push")
+end)
+
+H.test("the live games list shows it, and WATCH puts a player in the gallery", function()
+	local games = Net.call(p3, "liveGames")
+	H.eq(#games, 1)
+	H.truthy(Net.call(p3, "watch", { index = games[1].index }), "watch refused")
+	local t = TableService.tables()[1]
+	H.truthy(table.find(t.watchers, p3), "not watching")
+end)
+
+H.test("a whole game runs to the results; players go back to the lobby", function()
+	local t = TableService.tables()[1]
+	local m = t.match
+	steps(2400, 1)
+	H.truthy(m.ended, "game did not end: " .. m.phase)
+	H.truthy(t.match == nil, "table still holds the match")
+	local results = false
+	for _, e in pushes do
+		if e.to == p1 and e.event == "m" and e.data.e == "results" then
+			results = true
+		end
+	end
+	H.truthy(results, "no results")
+	local spawnDist = (root1.Position - lobby.spawn.Position).Magnitude
+	H.truthy(spawnDist < 12, "player not back at the lobby spawn")
+end)
+
+H.test("network secrets audit: a secret word goes to its setter only, envelopes to their owner", function()
+	local count = 0
+	for _, e in pushes do
+		if e.event == "m" and e.data.e == "secret" then
+			count += 1
+			-- the setter of that turn received it; nobody else got this event
+			for _, f in pushes do
+				if f ~= e and f.event == "m" and f.data.e == "secret" and f.data.d.word == e.data.d.word then
+					H.truthy(f.to == e.to, "secret pushed to two players")
+				end
+			end
+		end
+		if e.event == "m" and e.data.e == "envelope" then
+			H.truthy(e.to ~= p3, "a watcher got an envelope")
+		end
+	end
+	H.truthy(count > 0, "no secrets were pushed at all")
+end)
+
+H.test("test bots join a table in Studio and play a game with one person", function()
+	root1.Position = padPos(2)
+	steps(0.5)
+	local r = Net.call(p1, "addBots", { n = 2 })
+	H.truthy(r and r.ok and r.bots == 2, "bots not added")
+	H.truthy(Net.call(p1, "play", {}).ok, "PLAY refused with bots")
+	steps(16)
+	local t = TableService.tables()[2]
+	H.truthy(t.match, "no match with bots")
+	H.eq(#t.match.seats, 3)
+	local m = t.match
+	steps(4000, 1)
+	H.truthy(m.ended, "bot game did not end: " .. m.phase)
+	-- the bots gave clues
+	local clues = 0
+	for _, e in pushes do
+		if e.to == p1 and e.event == "m" and e.data.e == "clue" and not e.data.d.core then
+			clues += 1
+		end
+	end
+	H.truthy(clues > 0, "bots gave no clues")
+end)
+
+H.test("the Core Lab scores clues privately and says why it refuses", function()
+	local r = Net.call(p1, "labStart", {})
+	H.truthy(r and r.ok, "lab start failed")
+	task.wait(0.8)
+	local c = Net.call(p1, "labClue", { text = "spoon" })
+	H.truthy(c.ok or c.code == "gives_away", "clue failed: " .. tostring(c.text))
+	task.wait(0.8)
+	c = Net.call(p1, "labClue", { text = "hello" })
+	H.eq(c.code, "cant_use")
+	task.wait(0.8)
+	c = Net.call(p1, "labClue", { text = "hot dog" })
+	H.eq(c.code, "one_word")
+	local list = Net.call(p1, "labList")
+	H.truthy(list.ok and #list.list == 15, "95% list missing")
+	-- envelope words are refused for players outside admin mode
+	env.services.RunService.studio = false
+	local env1 = WordData.envelope()[1].word
+	r = Net.call(p1, "labStart", { word = env1 })
+	H.truthy(not r.ok, "an envelope word was allowed in the Core Lab")
+	env.services.RunService.studio = nil
+end)
+
+H.test("the chamber matches the layout (10.1): podiums at radius 25, the Core 16 up", function()
+	local c = ChamberBuilder.build(realWorld, roblox.CFrame.new(5000, 0, 0), 6, "LayoutCheck")
+	for _, pod in c.podiums do
+		local rel = pod.stand.Position - c.origin.Position
+		local r = roblox.Vector2.new(rel.X, rel.Z).Magnitude
+		H.truthy(math.abs(r - 25.9) < 0.2, "podium stand at radius " .. r)
+	end
+	H.truthy(math.abs(c.core.Position.Y - 16) < 0.01, "Core height")
+	H.eq(#c.display, 24)
+	c.model:Destroy()
+end)
+
+if not H.summary() then
+	process.exit(1)
+end
