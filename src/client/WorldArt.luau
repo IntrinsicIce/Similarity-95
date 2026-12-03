@@ -14,7 +14,13 @@ local signs: { [number]: { top: TextLabel, sub: TextLabel } } = {}
 local display: { { kind: number, frame: Frame } } = {}
 -- the lobby's leaderboards: id -> its rows (name label, value label)
 local boards: { [string]: { { name: TextLabel, value: TextLabel } } } = {}
-local boardIds: { [string]: string } = { WinsBoard = "wins", DailyBoard = "daily" }
+local boardIds: { [string]: string } = { WinsBoard = "wins", DailyBoard = "daily", LiveBoard = "live" }
+-- what an empty board says
+WorldArt.EmptyText = {
+	wins = "NO WINS YET: BE THE FIRST!",
+	daily = "NOBODY HAS FOUND IT YET!",
+	live = "NO GAMES ON: STAND ON A PAD AND PRESS PLAY!",
+}
 WorldArt.BoardRows = 10
 WorldArt.onKiosk = nil :: ((string) -> ())?
 local plates: { [number]: { name: TextLabel, pts: TextLabel } } = {}
@@ -126,8 +132,15 @@ function WorldArt.lobby(root: Instance)
 				Parent = g,
 			})
 			local rows = {}
+			local id = boardIds[d:GetAttribute("Board") :: string] or (d:GetAttribute("Board") :: string)
+			local count = (d:GetAttribute("Rows") :: number?) or WorldArt.BoardRows
 			local top, rowH = 66, 26
-			for i = 1, WorldArt.BoardRows do
+			if count < WorldArt.BoardRows then
+				-- a short, wide board (LIVE GAMES): fit the rows to its height
+				top = 56
+				rowH = math.floor((d.Size.Y * 40 - top - 4) / count)
+			end
+			for i = 1, count do
 				local y = top + (i - 1) * rowH
 				local name = Kit.label({
 					Name = "Name" .. i,
@@ -135,7 +148,7 @@ function WorldArt.lobby(root: Instance)
 					Position = UDim2.new(0, 14, 0, y),
 					TextXAlignment = Enum.TextXAlignment.Left,
 					FontFace = Kit.BodyHeavy,
-					Text = if i == 1 then "NO WINS YET: BE THE FIRST!" else "",
+					Text = if i == 1 then WorldArt.EmptyText[id] or "" else "",
 					Stroke = 2,
 					MaxText = 40,
 					Parent = g,
@@ -153,7 +166,7 @@ function WorldArt.lobby(root: Instance)
 				})
 				table.insert(rows, { name = name, value = value })
 			end
-			boards[boardIds[d:GetAttribute("Board") :: string] or (d:GetAttribute("Board") :: string)] = rows
+			boards[id] = rows
 		elseif d:IsA("BasePart") and d:GetAttribute("Kiosk") then
 			local bb = Instance.new("BillboardGui")
 			bb.Size = UDim2.new(0, 220, 0, 50)
@@ -190,10 +203,12 @@ function WorldArt.updateBoard(id: string, list: { any })
 	for i, row in rows do
 		local entry = list[i]
 		if entry then
-			row.name.Text = string.format("%d. %s", i, string.upper(tostring(entry.name)))
+			row.name.Text = if id == "live"
+				then string.upper(tostring(entry.name))
+				else string.format("%d. %s", i, string.upper(tostring(entry.name)))
 			row.value.Text = tostring(entry.value)
 		else
-			row.name.Text = if i == 1 and #list == 0 then "NO WINS YET: BE THE FIRST!" else ""
+			row.name.Text = if i == 1 and #list == 0 then WorldArt.EmptyText[id] or "" else ""
 			row.value.Text = ""
 		end
 	end

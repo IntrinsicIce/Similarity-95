@@ -189,7 +189,7 @@ H.test("a 95% clue locks in; a correct guess scores and ends the turn", function
 	H.eq(#te.best, 3)
 end)
 
-H.test("the Core's pick after 8 clues below 95%: one of the 15, unused, locked, phase ends", function()
+H.test("the Core's pick after 8 clues below 95%: from the 95% list, unused, locked, phase ends", function()
 	local m, log = newTable(2)
 	m:start()
 	runUntil(m, "pick")

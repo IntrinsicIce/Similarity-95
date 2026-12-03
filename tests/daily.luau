@@ -2,7 +2,7 @@
 --   * one word a day from the schedule, an envelope word, the same for
 --     everyone, no repeat within the schedule, and kept out of envelopes;
 --   * guesses score like the Core, repeats and non-words are refused, 95%+
---     stamps TOP 15!;
+--     stamps HIT 95!;
 --   * finding it pays once a day, keeps a streak (a missed day restarts it)
 --     and goes on today's board (fewest guesses first) with the day's count;
 --   * a HINT opens after 25 guesses, then once per 10, at about 90%;
@@ -158,7 +158,7 @@ H.test("guesses score like the Core; repeats, non-words and SLOW DOWN are refuse
 	H.truthy(r.ok, tostring(r.text))
 	H.eq(r.score, Engine.scoreClue(secret, WordData.id(w)))
 	H.eq(r.count, 1)
-	H.eq(r.top15, Engine.passes(r.score))
+	H.eq(r.hit95, Engine.passes(r.score))
 	local again = guess(p1, string.upper(w))
 	H.eq(again.code, "already_guessed")
 	H.eq(guess(p1, "zzqxv").ok, false)
@@ -166,9 +166,9 @@ H.test("guesses score like the Core; repeats, non-words and SLOW DOWN are refuse
 	-- too fast
 	local fast = DailyWord.guess(p1, { text = "apple" })
 	H.eq(fast.code, "slow_down")
-	-- a word from the 95% list stamps TOP 15!
+	-- a word from the 95% list stamps HIT 95!
 	local top = guess(p1, WordData.word(secret.top[3]))
-	H.truthy(top.ok and top.top15, "a 95% word didn't stamp TOP 15!")
+	H.truthy(top.ok and top.hit95, "a 95% word didn't stamp HIT 95!")
 end)
 
 H.test("the word never reaches the client before it's found (planted leak caught)", function()

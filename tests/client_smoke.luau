@@ -180,7 +180,7 @@ H.test(
 		replies["daily.guess"] = function(payload)
 			state.count += 1
 			table.insert(state.guesses, { w = string.upper(payload.text), s = 96.2 })
-			return { ok = true, word = string.upper(payload.text), score = 96.2, top15 = true, count = state.count }
+			return { ok = true, word = string.upper(payload.text), score = 96.2, hit95 = true, count = state.count }
 		end
 		click(find("DailyChoice"))
 		task.wait(0.1)
@@ -197,7 +197,7 @@ H.test(
 		M.step()
 		H.eq(calls[#calls - 1].action, "daily.guess")
 		H.eq(calls[#calls - 1].payload.text, "ocean")
-		H.truthy(M.countText(dg, "TOP 15!") >= 1, "no TOP 15! stamp")
+		H.truthy(M.countText(dg, "HIT 95!") >= 1, "no HIT 95! stamp")
 		H.truthy(dg.Daily.Board:FindFirstChild("Row1") ~= nil, "the guess isn't listed")
 		H.truthy(M.countText(dg, "1 GUESSES SO FAR") == 1, "no guess count")
 		-- found: the box goes, the find shows
@@ -978,6 +978,67 @@ H.test("the wins board: rows from the server's board push, an empty board says s
 	H.eq(rows[2].name.Text, "2. BEN")
 	H.eq(rows[3].name.Text, "")
 end)
+
+H.test(
+	"LIVE GAMES: the board over the doors fits six rows with no numbers; the list shows host, stage, phase and time",
+	function()
+		local WorldArt = H.load("src/client/WorldArt")
+		local atrium = roblox.Instance.new("Folder")
+		local face = roblox.Instance.new("Part")
+		face.Size = roblox.Vector3.new(25, 6.6, 0.2)
+		face:SetAttribute("Board", "LiveBoard")
+		face:SetAttribute("Title", "LIVE GAMES")
+		face:SetAttribute("Rows", 6)
+		face.Parent = atrium
+		WorldArt.lobby(atrium)
+		local rows = WorldArt.board("live")
+		H.truthy(rows ~= nil and #rows == 6, "no live board with six rows")
+		H.truthy(string.find(rows[1].name.Text, "STAND ON A PAD") ~= nil, "an empty live board says nothing")
+		-- every row fits on the face (40 px a stud)
+		local last = rows[6].name
+		H.truthy(last.Position.Y.Offset + last.Size.Y.Offset <= 6.6 * 40, "rows run off the live board")
+		M.push("board", { id = "live", rows = { { name = "Door 2 · Mia +2 · Guessing", value = "R1 · 4:05" } } })
+		task.wait(0.05)
+		M.step()
+		H.eq(rows[1].name.Text, "DOOR 2 · MIA +2 · GUESSING")
+		H.eq(rows[1].value.Text, "R1 · 4:05")
+		-- the HUD list
+		replies["liveGames"] = {
+			{
+				index = 2,
+				host = "Mia",
+				players = { "Mia", "Jay", "Ana" },
+				mode = "FULL",
+				round = 1,
+				rounds = 2,
+				stage = 2,
+				phase = "guess",
+				phaseLabel = "GUESSING",
+				seconds = 245,
+				watchers = 0,
+			},
+		}
+		Hud.openLive()
+		settle()
+		local panel = find("LiveGames")
+		H.truthy(panel and panel.Visible, "LIVE GAMES didn't open")
+		local found = false
+		for _, d in panel:GetDescendants() do
+			if d.Name == "Title" and string.find(d.Text, "MIA'S GAME", 1, true) then
+				found = true
+				H.truthy(string.find(d.Text, "STAGE 2", 1, true) ~= nil, "no stage: " .. d.Text)
+			end
+		end
+		H.truthy(found, "the row doesn't name the host")
+		local detail = panel:FindFirstChild("Detail", true)
+		H.truthy(string.find(detail.Text, "GUESSING · 4:05", 1, true) ~= nil, "no phase and time: " .. detail.Text)
+		click(panel:FindFirstChild("Watch", true))
+		H.eq(lastCall("watch").payload.index, 2)
+		replies["liveGames"] = nil
+		replies["watch"] = nil
+		panel.Visible = false
+	end
+)
 
 H.test("buttons draw their depth with their own gradient, not a strip (the owner's line under buttons)", function()
 	local n = 0

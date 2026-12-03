@@ -1,7 +1,7 @@
 --!strict
 -- DAILY WORD (build prompt 11.2): type guesses at today's secret word; each
 -- shows its score on the Core's scale. Your best guesses are listed with
--- bars, 95%+ stamps TOP 15!, a HINT opens after 25 guesses (one per 10), and
+-- bars, 95%+ stamps HIT 95!, a HINT opens after 25 guesses (one per 10), and
 -- finding it pays once a day, grows your streak and puts you on today's
 -- board. Opened from PLAY off a pad (DAILY WORD) and the Daily Word kiosk.
 -- The server holds the word and checks everything (server/Game/DailyWord);
@@ -107,7 +107,7 @@ function DailyPanel.send(text: string?)
 		end
 		if res.found then
 			Kit.sound("jackpot")
-		elseif res.top15 then
+		elseif res.hit95 then
 			Kit.sound("soclose")
 		else
 			Kit.sound("score")
@@ -237,7 +237,7 @@ function DailyPanel.refresh()
 		})
 	end
 
-	-- the last guess, big, with its band and TOP 15!
+	-- the last guess, big, with its band and HIT 95!
 	local y = 144
 	if last and not v.found then
 		local key, label = bandOf(last.score)
@@ -263,7 +263,7 @@ function DailyPanel.refresh()
 		})
 		Kit.label({
 			Name = "Score",
-			Text = string.format("%.1f%% %s", last.score, if last.top15 then "TOP 15!" else label),
+			Text = string.format("%.1f%% %s", last.score, if last.hit95 then "HIT 95!" else label),
 			Size = UDim2.new(0.5, -10, 1, -8),
 			Position = UDim2.new(1, -14, 0.5, 0),
 			AnchorPoint = Vector2.new(1, 0.5),

@@ -137,7 +137,7 @@ function LobbyBuilder.build(parent: Instance): Lobby
 		})
 	end
 	local drumCentre = polar(90, R + 52, 0)
-	disc(hall, "Drum", CFrame.new(drumCentre + Vector3.new(0, 20, 0)), 48, 40, P.hall)
+	disc(hall, "Drum", CFrame.new(drumCentre + Vector3.new(0, 20, 0)), LobbyBuilder.DrumRadius, 40, P.hall)
 	part(hall, {
 		Name = "Dome",
 		Shape = Enum.PartType.Ball,
@@ -262,6 +262,7 @@ function LobbyBuilder.build(parent: Instance): Lobby
 	boards.wins = LobbyBuilder.board(model, "WinsBoard", LobbyBuilder.BoardAngles.wins, "ALL-TIME WINS", P.violet)
 	boards.daily =
 		LobbyBuilder.board(model, "DailyBoard", LobbyBuilder.BoardAngles.daily, "TODAY'S DAILY WORD", P.coral)
+	boards.live = LobbyBuilder.liveBoard(model)
 
 	-- The aura gallery: a labelled stand for every aura, in two arcs round
 	-- the plaza either side of the spawn's view of the hall.
@@ -384,6 +385,48 @@ function LobbyBuilder.board(parent: Instance, name: string, angle: number, title
 	})
 	face:SetAttribute("Board", name)
 	face:SetAttribute("Title", title)
+	return face
+end
+
+-- LIVE GAMES: a marquee screen on the drum over the doors, above the
+-- cornice (the door signs fill the band under it), held off the curved drum
+-- by two brackets; six rows, one per pad (WorldArt).
+LobbyBuilder.LiveBoard = { radius = 65.3, y = 32.6, width = 30, height = 8.4, rows = 6 }
+LobbyBuilder.DrumRadius = 48
+function LobbyBuilder.liveBoard(parent: Instance): Part
+	local L = LobbyBuilder.LiveBoard
+	local f = facing(polar(90, L.radius, 0), Vector3.zero)
+	local folder = Instance.new("Folder")
+	folder.Name = "LiveBoard"
+	folder.Parent = parent
+	local drumAt = LobbyBuilder.HallRadius + 52
+	for _, x in { -L.width * 0.3, L.width * 0.3 } do
+		-- reach back to the drum's curved face (and a little into it)
+		local depth = drumAt - math.sqrt(LobbyBuilder.DrumRadius ^ 2 - x * x) - L.radius + 0.4
+		local bracket = part(folder, {
+			Name = "LiveBracket",
+			Size = Vector3.new(1, 1.6, depth),
+			CFrame = f * CFrame.new(x, L.y, depth / 2),
+			Color = P.gold,
+			Reflectance = 0.1,
+		})
+		local _ = bracket
+	end
+	local frame = Meshes.round(Vector3.new(L.width + 0.8, L.height + 0.8, 0.5), true)
+	frame.Name = "LiveFrame"
+	frame.Color = P.gold
+	frame.CFrame = f * CFrame.new(0, L.y, 0)
+	frame.Parent = folder
+	local face = part(folder, {
+		Name = "BoardFace",
+		Size = Vector3.new(L.width, L.height, 0.2),
+		CFrame = f * CFrame.new(0, L.y, -0.35),
+		Color = Color3.fromRGB(27, 31, 74),
+		CanCollide = false,
+	})
+	face:SetAttribute("Board", "LiveBoard")
+	face:SetAttribute("Title", "LIVE GAMES · PRESS LIVE GAMES TO WATCH")
+	face:SetAttribute("Rows", L.rows)
 	return face
 end
 

@@ -249,7 +249,7 @@ H.test("a repeated clue (any form) is ALREADY USED", function()
 	H.eq(Engine.checkClue(dog, WordData.id("puppies") :: number, used), "already_used")
 end)
 
-H.test("the Core's pick is one of the 15, never used or banned", function()
+H.test("the Core's pick is from the 95% list, never used or banned", function()
 	for _, s in WordData.envelope() do
 		local used = {}
 		used[WordData.family(s.top[1])] = true

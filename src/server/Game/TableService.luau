@@ -458,8 +458,91 @@ end
 -- The admin's time scale (build prompt 18): every game runs faster or slower.
 TableService.TimeScale = 1
 
+-- LIVE GAMES (owner, 2 Dec: "people can see a list of ongoing games and
+-- choose to spectate"): every game on a pad (never a tutorial), public info
+-- only: host, players, Full/Quick, round and stage, what's happening, time.
+TableService.PhaseLabels = {
+	intro = "STARTING",
+	lots = "STARTING",
+	practice = "WARM-UP",
+	pick = "PICKING A WORD",
+	clue = "GIVING CLUES",
+	guess = "GUESSING",
+	reveal = "REVEAL",
+	turnEnd = "TURN OVER",
+	roundSummary = "ROUND OVER",
+	results = "RESULTS",
+}
+function TableService.liveList(): { any }
+	local out = {}
+	for _, t in tables do
+		local m = t.match
+		if m and not m.ended then
+			local names = {}
+			for _, s in m.seats do
+				if s.connected then
+					table.insert(names, s.name)
+				end
+			end
+			table.insert(out, {
+				index = t.index,
+				host = if t.host then t.host.DisplayName else (names[1] or "?"),
+				players = names,
+				mode = if t.quick then "QUICK" else "FULL",
+				round = m.round,
+				rounds = m:rounds(),
+				stage = if m.turn then m.turn.stage else 0,
+				phase = m.phase,
+				phaseLabel = TableService.PhaseLabels[m.phase] or string.upper(m.phase),
+				seconds = math.floor(m.clock),
+				watchers = #t.watchers,
+			})
+		end
+	end
+	return out
+end
+
+-- The LIVE GAMES board over the hall's middle doors: a "board" push of rows
+-- { name, value }, sent when it changes (checked every LiveBoardEvery s).
+TableService.LiveBoardEvery = 5
+local liveClock, lastLive = 0, ""
+function TableService.liveRows(): { any }
+	local rows = {}
+	for _, g in TableService.liveList() do
+		local extra = #g.players - 1
+		table.insert(rows, {
+			name = string.format(
+				"DOOR %d · %s%s · %s",
+				g.index,
+				string.upper(g.host),
+				if extra > 0 then " +" .. extra else "",
+				g.phaseLabel
+			),
+			value = string.format("R%d · %d:%02d", g.round, g.seconds // 60, g.seconds % 60),
+		})
+	end
+	return rows
+end
+local function pushLive(dt: number)
+	liveClock += dt
+	if liveClock < TableService.LiveBoardEvery then
+		return
+	end
+	liveClock = 0
+	local rows = TableService.liveRows()
+	local key = ""
+	for _, r in rows do
+		key ..= r.name .. r.value .. ";"
+	end
+	if key ~= lastLive then
+		lastLive = key
+		Net.broadcast("board", { id = "live", rows = rows })
+	end
+end
+
 local function step(dt: number)
 	updatePads(dt)
+	pushLive(dt)
 	dt *= TableService.TimeScale
 	for _, t in tables do
 		local m = t.match
@@ -703,28 +786,7 @@ function TableService.init(lobbyWorld: any)
 	end)
 
 	Net.handle("liveGames", function()
-		local out = {}
-		for _, t in tables do
-			local m = t.match
-			if m then
-				local names = {}
-				for _, s in m.seats do
-					if s.connected then
-						table.insert(names, s.name)
-					end
-				end
-				table.insert(out, {
-					index = t.index,
-					host = t.host and t.host.DisplayName or names[1],
-					players = names,
-					mode = if t.quick then "QUICK" else "FULL",
-					round = m.round,
-					phase = m.phase,
-					watchers = #t.watchers,
-				})
-			end
-		end
-		return out
+		return TableService.liveList()
 	end)
 
 	Net.handle("watch", function(player: Player, payload: any)
@@ -797,6 +859,11 @@ function TableService.init(lobbyWorld: any)
 	end)
 
 	Players.PlayerAdded:Connect(function(player)
+		task.delay(3, function()
+			if player.Parent then
+				Net.push(player, "board", { id = "live", rows = TableService.liveRows() })
+			end
+		end)
 		player.CharacterAdded:Connect(function()
 			local r = recentMatch[player.UserId]
 			if r and r.tbl.match and os.clock() - r.at <= Config.Timers.RejoinGrace then

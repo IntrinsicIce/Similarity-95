@@ -3,7 +3,7 @@
 -- from the schedule in the word data (a shuffle of the envelope words, no
 -- repeats within a year), kept out of envelopes on its day. Type guesses;
 -- each shows its score on the Core's scale. Find it in as few guesses as you
--- can: 95%+ stamps TOP 15!; after 25 guesses a HINT shows a word scoring
+-- can: 95%+ stamps HIT 95!; after 25 guesses a HINT shows a word scoring
 -- about 90%, once per 10 guesses. Progress is saved (a rejoin carries on),
 -- with a streak, a once-a-day coin reward and today's board (fewest guesses,
 -- ties by time) on Leaderboards. Nothing typed here is shown to anyone else,
@@ -205,7 +205,7 @@ function DailyWord.guess(player: Player, payload: any): { [string]: any }
 		word = upper,
 		score = shown,
 		count = s.count,
-		top15 = not correct and Engine.passes(shown),
+		hit95 = not correct and Engine.passes(shown),
 		found = correct,
 		hintReady = false,
 	}

@@ -997,9 +997,25 @@ function Hud.setPad(index: number?)
 	end
 end
 
+-- The list refreshes every LiveRefresh seconds while it's open.
+Hud.LiveRefresh = 3
+local liveOpenedAt = 0
 function Hud.openLive()
+	local wasOpen = livePanel.Visible
 	Kit.clear(livePanel)
 	livePanel.Visible = true
+	if not wasOpen then
+		liveOpenedAt = os.clock()
+		local stamp = liveOpenedAt
+		task.spawn(function()
+			while livePanel.Visible and liveOpenedAt == stamp do
+				task.wait(Hud.LiveRefresh)
+				if livePanel.Visible and liveOpenedAt == stamp then
+					Hud.openLive()
+				end
+			end
+		end)
+	end
 	Kit.label({
 		Text = "LIVE GAMES",
 		Size = UDim2.new(1, -20, 0, 40),
@@ -1035,7 +1051,14 @@ function Hud.openLive()
 		)
 		Kit.corner(12).Parent = row
 		Kit.label({
-			Text = string.format("%s · %d PLAYERS · ROUND %d", g.mode, #g.players, g.round),
+			Name = "Title",
+			Text = string.format(
+				"%s'S GAME · %s · ROUND %d%s",
+				string.upper(g.host or "?"),
+				g.mode,
+				g.round,
+				if (g.stage or 0) > 0 then " STAGE " .. g.stage else ""
+			),
 			Size = UDim2.new(0.66, 0, 0.5, 0),
 			Position = UDim2.new(0, 10, 0, 4),
 			TextXAlignment = Enum.TextXAlignment.Left,
@@ -1043,7 +1066,14 @@ function Hud.openLive()
 			Parent = row,
 		})
 		Kit.label({
-			Text = table.concat(g.players, ", "),
+			Name = "Detail",
+			Text = string.format(
+				"%s · %d:%02d · %s",
+				g.phaseLabel or "",
+				(g.seconds or 0) // 60,
+				(g.seconds or 0) % 60,
+				string.upper(table.concat(g.players, ", "))
+			),
 			FontFace = Kit.Body,
 			Size = UDim2.new(0.66, 0, 0.36, 0),
 			Position = UDim2.new(0, 10, 0.55, 0),
@@ -1054,6 +1084,7 @@ function Hud.openLive()
 			Parent = row,
 		})
 		Kit.button({
+			Name = "Watch",
 			Text = "WATCH",
 			Size = UDim2.new(0, 120, 0, 44),
 			Position = UDim2.new(1, -8, 0.5, 0),

@@ -175,9 +175,33 @@ end)
 H.test("the live games list shows it, and WATCH puts a player in the gallery", function()
 	local games = Net.call(p3, "liveGames")
 	H.eq(#games, 1)
-	H.truthy(Net.call(p3, "watch", { index = games[1].index }), "watch refused")
+	local g = games[1]
+	-- host, players, Full/Quick, round and stage, what's on, time (public only)
+	H.truthy(type(g.host) == "string" and g.host ~= "", "no host")
+	H.eq(#g.players, 2)
+	H.eq(g.mode, "QUICK")
+	H.eq(g.round, 1)
+	H.truthy(type(g.stage) == "number" and type(g.seconds) == "number", "no stage or time")
+	H.truthy(type(g.phaseLabel) == "string" and g.phaseLabel ~= "", "no phase in plain words")
+	for k in g do
+		H.truthy(k ~= "secret" and k ~= "word" and k ~= "envelope", "LIVE GAMES carries " .. k)
+	end
+	H.truthy(Net.call(p3, "watch", { index = g.index }), "watch refused")
 	local t = TableService.tables()[1]
 	H.truthy(table.find(t.watchers, p3), "not watching")
+	H.eq(Net.call(p3, "liveGames")[1].watchers, 1)
+	-- the LIVE GAMES board over the doors gets the game's row
+	local before = #pushes
+	steps(TableService.LiveBoardEvery + 1, 1)
+	local row = nil
+	for i = before + 1, #pushes do
+		local e = pushes[i]
+		if e.to == p1 and e.event == "board" and e.data.id == "live" then
+			row = e.data.rows[1]
+		end
+	end
+	H.truthy(row ~= nil, "no LIVE GAMES board push")
+	H.truthy(string.find(row.name, "DOOR " .. g.index, 1, true) ~= nil, "board row: " .. tostring(row.name))
 end)
 
 H.test("the setter's lift glides up during their turn, and the others stay down", function()
@@ -303,7 +327,11 @@ H.test("the Core Lab scores clues privately and says why it refuses", function()
 	c = Net.call(p1, "labClue", { text = "hot dog" })
 	H.eq(c.code, "one_word")
 	local list = Net.call(p1, "labList")
-	H.truthy(list.ok and #list.list == 15, "95% list missing")
+	-- (15 to 60 words since the similarity scale; every one at 95%+)
+	H.truthy(list.ok and #list.list >= Config.Scale.TopMin and #list.list <= Config.Scale.TopMax, "95% list missing")
+	for _, e in list.list do
+		H.truthy(e.score >= Config.Scale.Pass, e.word .. " in the 95% list at " .. e.score)
+	end
 	-- envelope words are refused for players outside admin mode
 	env.services.RunService.studio = false
 	local env1 = WordData.envelope()[1].word
