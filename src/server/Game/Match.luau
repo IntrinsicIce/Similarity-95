@@ -164,6 +164,7 @@ function Match:publicState(): any
 	return {
 		phase = self.phase,
 		timer = math.max(0, self.timer),
+		timerMax = self.timerMax or 0,
 		round = self.round,
 		rounds = Rules.rounds(self.quick),
 		quick = self.quick,
@@ -190,6 +191,7 @@ end
 function Match:enter(phase: string, time: number?)
 	self.phase = phase
 	self.timer = time or PHASE_TIME[phase] or 0
+	self.timerMax = self.timer
 	table.insert(self.log, { phase = phase, at = self.clock })
 	self:pushState()
 end

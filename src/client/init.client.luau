@@ -57,8 +57,15 @@ Hud.on(function(e, d)
 	end
 end)
 
+local timerTick = 0
 RunService.RenderStepped:Connect(function(dt)
 	CoreFx.step(dt)
+	timerTick += dt
+	if timerTick >= 0.25 then
+		timerTick = 0
+		local st = Hud.state()
+		WorldArt.updateTimer(st.timer, st.timerMax)
+	end
 end)
 
 -- Which pad am I standing on (for the PLAY button and the host's mode).

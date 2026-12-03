@@ -176,5 +176,38 @@ Hud.openLab()
 task.wait(0.05)
 shot("08_core_lab")
 
+-- The ring display's four kinds of segment (drawn flat; in the game they sit
+-- on the wall band from 29 to 37 studs up).
+do
+	local WorldArt = H.load("src/client/WorldArt")
+	local segs = {}
+	for i = 1, 4 do
+		local part = roblox.Instance.new("Part")
+		part.Size = roblox.Vector3.new(10.4, 8, 0.2)
+		table.insert(segs, part)
+	end
+	WorldArt.chamber({
+		podiums = {},
+		core = roblox.Vector3.new(0, 1e6, 0),
+		origin = roblox.Vector3.new(),
+		display = segs,
+	})
+	WorldArt.updateDisplay(state("clue", { turn = turn(202, { cluesLeft = 4 }), timer = 41, timerMax = 75 }))
+	local row = roblox.Instance.new("Frame")
+	row.Size = roblox.UDim2.new(0, 1040, 0, 200)
+	row.BackgroundTransparency = 1
+	for i, part in segs do
+		local g = part:FindFirstChildOfClass("SurfaceGui")
+		local f = g and g:FindFirstChildOfClass("Frame")
+		if f then
+			f.Parent = row
+			f.Size = roblox.UDim2.new(0, 260, 0, 200)
+			f.Position = roblox.UDim2.new(0, (i - 1) * 260, 0, 0)
+		end
+	end
+	fs.writeFile(outDir .. "/09_ring_display.html", Preview.html(row, 1040, 200, "#1d0b46"))
+	table.insert(index, "09_ring_display 1040 200")
+end
+
 fs.writeFile(outDir .. "/index.txt", table.concat(index, "\n") .. "\n")
 print("wrote " .. #index .. " previews to " .. outDir)

@@ -117,7 +117,7 @@ function WorldArt.chamber(info: any)
 	for i, seg in info.display do
 		local part = seg :: BasePart
 		if part then
-			local g = surface(part, Enum.NormalId.Front, 12)
+			local g = surface(part, Enum.NormalId.Front, 25)
 			local frame = Kit.new("Frame", {
 				Size = UDim2.new(1, 0, 1, 0),
 				BackgroundColor3 = Color3.fromRGB(29, 11, 70),
@@ -172,7 +172,50 @@ function WorldArt.clue(word: string, score: number)
 	end
 end
 
--- The ring display: four kinds of segment repeat every 60 degrees.
+-- The ring display (build prompt 10.1): four kinds of segment repeat every
+-- 60 degrees: who is setting (with the stage and clues left), the clue
+-- history with score bars (two segments), and the timer in a gold ring.
+local timerLabels: { TextLabel } = {}
+local timerArcs: { Frame } = {}
+local lastTimerText = ""
+
+local function row(parent: Instance, y: number, c: any)
+	local band = bandColor(c.score)
+	Kit.label({
+		Size = UDim2.new(0.5, -8, 0, 40),
+		Position = UDim2.new(0, 10, 0, y),
+		Text = c.word,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		MaxText = 34,
+		Parent = parent,
+	})
+	Kit.label({
+		Size = UDim2.new(0.4, 0, 0, 40),
+		Position = UDim2.new(1, -10, 0, y),
+		AnchorPoint = Vector2.new(1, 0),
+		Text = string.format("%.1f%%", c.score),
+		TextXAlignment = Enum.TextXAlignment.Right,
+		TextColor3 = band,
+		MaxText = 34,
+		Parent = parent,
+	})
+	local track = Kit.new("Frame", {
+		Size = UDim2.new(1, -20, 0, 9),
+		Position = UDim2.new(0, 10, 0, y + 44),
+		BackgroundColor3 = Color3.fromRGB(70, 44, 140),
+		BorderSizePixel = 0,
+		Parent = parent,
+	})
+	Kit.corner(5).Parent = track
+	local fill = Kit.new("Frame", {
+		Size = UDim2.new(math.clamp(c.score / 100, 0, 1), 0, 1, 0),
+		BackgroundColor3 = band,
+		BorderSizePixel = 0,
+		Parent = track,
+	})
+	Kit.corner(5).Parent = fill
+end
+
 function WorldArt.updateDisplay(state: any)
 	for key, p in plates do
 		for _, s in state.seats or {} do
@@ -182,52 +225,106 @@ function WorldArt.updateDisplay(state: any)
 		end
 	end
 	local turn = state.turn
+	timerLabels = {}
+	timerArcs = {}
+	lastTimerText = ""
 	for _, seg in display do
 		Kit.clear(seg.frame)
 		if seg.kind == 0 then
 			local setter = turn and seatNames[turn.setter] or ""
 			Kit.label({
-				Size = UDim2.new(1, -8, 0.45, 0),
-				Position = UDim2.new(0.5, 0, 0, 4),
+				Size = UDim2.new(1, -16, 0, 56),
+				Position = UDim2.new(0.5, 0, 0, 14),
 				AnchorPoint = Vector2.new(0.5, 0),
 				Text = if turn then string.upper(setter) .. " IS SETTING" else "HIT 95!",
+				MaxText = 44,
 				Parent = seg.frame,
 			})
 			Kit.label({
-				Size = UDim2.new(1, -8, 0.35, 0),
-				Position = UDim2.new(0.5, 0, 1, -4),
-				AnchorPoint = Vector2.new(0.5, 1),
+				Size = UDim2.new(1, -16, 0, 34),
+				Position = UDim2.new(0.5, 0, 0, 82),
+				AnchorPoint = Vector2.new(0.5, 0),
 				Text = if turn
 					then string.format("STAGE %d · ROUND %d", turn.stage, state.round)
 					else string.upper(state.phase or ""),
 				TextColor3 = U.gold,
+				MaxText = 30,
 				Parent = seg.frame,
 			})
+			if turn and turn.cluesLeft then
+				Kit.label({
+					Size = UDim2.new(1, -16, 0, 28),
+					Position = UDim2.new(0.5, 0, 0, 124),
+					AnchorPoint = Vector2.new(0.5, 0),
+					Text = "CLUES LEFT " .. turn.cluesLeft,
+					TextColor3 = U.muted,
+					FontFace = Kit.BodyHeavy,
+					Stroke = false,
+					MaxText = 26,
+					Parent = seg.frame,
+				})
+			end
 		elseif seg.kind == 1 or seg.kind == 2 then
 			local clues = turn and turn.clues or {}
+			-- segment 1 shows the two before the newest pair, segment 2 the newest
 			local start = #clues - (if seg.kind == 1 then 3 else 1)
 			for k = 0, 1 do
 				local c = clues[start + k]
 				if c then
-					Kit.label({
-						Size = UDim2.new(1, -8, 0.45, 0),
-						Position = UDim2.new(0.5, 0, 0, 4 + k * 46),
-						AnchorPoint = Vector2.new(0.5, 0),
-						Text = string.format("%s %.1f%%", c.word, c.score),
-						TextColor3 = bandColor(c.score),
-						Parent = seg.frame,
-					})
+					row(seg.frame, 16 + k * 92, c)
 				end
 			end
 		else
-			Kit.label({
-				Size = UDim2.new(1, -8, 0.8, 0),
+			local ring = Kit.new("Frame", {
+				Size = UDim2.new(0, 150, 0, 150),
 				Position = UDim2.new(0.5, 0, 0.5, 0),
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Text = tostring(math.ceil(state.timer or 0)),
-				MaxText = 100,
+				BackgroundTransparency = 1,
 				Parent = seg.frame,
 			})
+			Kit.corner(75).Parent = ring
+			Kit.stroke(Color3.fromRGB(70, 44, 140), 10, true).Parent = ring
+			local arc = Kit.new("Frame", {
+				Size = UDim2.new(1, 0, 1, 0),
+				BackgroundTransparency = 1,
+				Parent = ring,
+			})
+			Kit.corner(75).Parent = arc
+			local st = Kit.stroke(U.gold, 10, true)
+			st.Parent = arc
+			table.insert(timerArcs, arc)
+			local label = Kit.label({
+				Size = UDim2.new(0.8, 0, 0.5, 0),
+				Position = UDim2.new(0.5, 0, 0.5, 0),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Text = "",
+				MaxText = 64,
+				Parent = ring,
+			})
+			table.insert(timerLabels, label)
+		end
+	end
+	WorldArt.updateTimer(state.timer, state.timerMax)
+end
+
+-- The timer on the ring display (called a few times a second).
+function WorldArt.updateTimer(seconds: number?, total: number?)
+	local secs = math.max(0, math.ceil(seconds or 0))
+	local text = if seconds and seconds > 0 then string.format("%d:%02d", secs // 60, secs % 60) else "--"
+	if text == lastTimerText then
+		return
+	end
+	lastTimerText = text
+	local low = seconds ~= nil and seconds <= 10
+	for _, l in timerLabels do
+		l.Text = text
+		l.TextColor3 = if low then Color3.fromRGB(255, 106, 31) else U.text
+	end
+	for _, arc in timerArcs do
+		local st = arc:FindFirstChildOfClass("UIStroke")
+		if st then
+			st.Color = if low then Color3.fromRGB(255, 106, 31) else U.gold
+			st.Transparency = if seconds and total and total > 0 then 0.6 * (1 - seconds / total) else 0
 		end
 	end
 end
