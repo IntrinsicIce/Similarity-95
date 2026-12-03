@@ -5,3 +5,4 @@ __pycache__/
 build/
 node_modules/
 tools/concept/node_modules/
+tools/mesh/node_modules
