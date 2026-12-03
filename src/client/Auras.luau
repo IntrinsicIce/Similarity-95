@@ -416,16 +416,26 @@ local function disc(rig: any, name: string, size: number, texture: string, colou
 end
 
 -- The two grounds: a dark one under a bright one, turning opposite ways.
-local function grounds(rig: any, texture: string, dark: Color3, bright: Color3, darkSize: number, brightSize: number)
-	local d, dImgs = plate(rig, "GroundDark", Vector3.new(darkSize, 0.04, darkSize), texture, { TOP })
+-- (the dark layer is a filled, soft pool, not line art: thin lines on the
+-- ground vanished at a normal camera distance in Roblox)
+local function grounds(
+	rig: any,
+	pool: string,
+	texture: string,
+	dark: Color3,
+	bright: Color3,
+	darkSize: number,
+	brightSize: number
+)
+	local d, dImgs = plate(rig, "GroundDark", Vector3.new(darkSize, 0.04, darkSize), pool, { TOP })
 	for _, img in dImgs do
 		img.ImageColor3 = dark
-		img.ImageTransparency = 0.1
+		img.ImageTransparency = 0.15
 	end
 	local b, bImgs = plate(rig, "GroundBright", Vector3.new(brightSize, 0.04, brightSize), texture, { TOP })
 	for _, img in bImgs do
 		img.ImageColor3 = bright
-		img.ImageTransparency = 0.3
+		img.ImageTransparency = 0.05
 	end
 	rig.groundPart = d
 	table.insert(rig.grounds, { part = d, lift = 0.06, speed = 0.35 })
@@ -543,7 +553,7 @@ end
 -- beam): the rings close in on the Core, light is dragged in, the Core swells,
 -- then a beam fires into the sky and a ring blasts out across the floor.
 Designs.core_crown = function(rig: any)
-	grounds(rig, "t95a_well", DEEP_VIOLET, GOLD, 15, 10)
+	grounds(rig, "t95a_pool", "t95a_well", DEEP_VIOLET, GOLD, 15, 10)
 	pulse(rig, "t95a_wave", 2.6, 22)
 	local core, coreImg = sprite(rig, "Core", "t95a_core", Vector2.new(3.6, 3.6), true)
 	local glowP = sprite(rig, "CoreGlow", "t95a_glow", Vector2.new(8, 8), true)
@@ -581,6 +591,46 @@ Designs.core_crown = function(rig: any)
 	end
 	shell(rig, "t95a_mote", "t95a_glow", GOLD, 10)
 	bodyEnergy(rig, "t95a_glow", GOLD)
+	-- three small satellite cores orbit the crown on tilted paths, with trails
+	local sats = {}
+	for i = 1, 3 do
+		local p = sprite(rig, "Satellite" .. i, "t95a_orb", Vector2.new(1.3, 1.3), true)
+		trail(rig, p, "t95a_trail", if i == 2 then PINK else GOLD, 0.5)
+		table.insert(sats, { part = p, tilt = (i - 2) * 0.7, speed = 1.6 + i * 0.3, phase = i * 2.1 })
+	end
+	-- light streaming down from the Core onto you
+	local streams = {}
+	local streamFoot = {}
+	for i = 1, 4 do
+		streamFoot[i] = holder(rig, "StreamFoot" .. i)
+		local bm = beam(rig, "Stream" .. i, core, streamFoot[i], "t95a_beam", {
+			width = 0.6,
+			width1 = 0.15,
+			length = 4,
+			speed = -3,
+			color = GOLD_HOT,
+			transparency = 0.35,
+			emission = 0.5,
+			brightness = 1.4,
+		})
+		streams[i] = bm
+	end
+	-- sparkle flashes popping round you
+	local flashes = holder(rig, "Flashes", Vector3.new(7, 7, 7))
+	table.insert(rig.followers, { part = flashes, offset = CFrame.new(0, 1.5, 0) })
+	emitter(rig, flashes, "Flash", {
+		texture = "t95a_mote",
+		color = hot(GOLD_HOT),
+		size = seq({ { 0, 0 }, { 0.3, 1.6 }, { 1, 0 } }),
+		transparency = NumberSequence.new(0.1),
+		rate = 5,
+		life = { 0.25, 0.4 },
+		speed = { 0.01, 0.02 },
+		emission = 0.8,
+		brightness = 2.5,
+		shape = SPHERE,
+		volume = true,
+	}, true)
 	local swell = 0
 	rig.step = function(t: number, dt: number, cf: CFrame)
 		local head = cf * CFrame.new(0, 4.6 + math.sin(t * 1.6) * 0.15, 0)
@@ -590,6 +640,18 @@ Designs.core_crown = function(rig: any)
 			local s = 3.6 * (1 + swell * 0.7 + math.sin(t * 3) * 0.03)
 			local bb = core:FindFirstChild("Sprite") :: BillboardGui
 			bb.Size = UDim2.new(s, 0, s, 0)
+		end
+		for _, st in sats do
+			local a = t * st.speed + st.phase
+			st.part.CFrame = head * CFrame.Angles(st.tilt, 0, 0) * CFrame.new(math.cos(a) * 3.6, 0, math.sin(a) * 3.6)
+		end
+		for i, f in streamFoot do
+			local a = (i - 1) / 4 * math.pi * 2 + t * 0.6
+			f.CFrame = cf * CFrame.new(math.cos(a) * 1.4, 0.4, math.sin(a) * 1.4)
+			local bm = streams[i]
+			if bm then
+				bm.Transparency = NumberSequence.new(0.3 + 0.3 * math.abs(math.sin(t * 2 + i)), 0.85)
+			end
 		end
 		for _, r in rings do
 			local sp = r.spec
@@ -664,7 +726,7 @@ end
 -- mandala turns under you. Flare: the halo fills at once, the shaft floods
 -- wide and every ring blasts out across the floor.
 Designs.the_95 = function(rig: any)
-	grounds(rig, "t95d_mandala", DEEP_GOLD, GOLD_HOT, 15, 10)
+	grounds(rig, "t95d_pool", "t95d_mandala", DEEP_GOLD, GOLD_HOT, 15, 10)
 	pulse(rig, "t95d_ring", 3.2, 18)
 	local shaftTop = {}
 	local shaftFoot = {}
@@ -743,6 +805,71 @@ Designs.the_95 = function(rig: any)
 	end
 	shell(rig, "t95d_mote", "t95d_glow", GOLD_HOT, 9)
 	bodyEnergy(rig, "t95d_glow", GOLD_HOT)
+	-- gold dust spiralling up round the column (a spinning ring of emitters)
+	local dust = holder(rig, "DustRing", Vector3.new(6, 0.2, 6))
+	emitter(rig, dust, "Dust", {
+		texture = "t95d_mote",
+		color = hot(GOLD),
+		size = seq({ { 0, 0 }, { 0.2, 0.45 }, { 1, 0 } }),
+		rate = 40,
+		life = { 1.6, 2.2 },
+		speed = { 3, 4.5 },
+		spread = 4,
+		emission = 0.8,
+		brightness = 2.4,
+		shape = DISC,
+	}, true)
+	-- spokes of light rising round your feet, pulsing
+	local spokeFoot, spokeTop, spokes = {}, {}, {}
+	for i = 1, 8 do
+		spokeFoot[i] = holder(rig, "SpokeFoot" .. i)
+		spokeTop[i] = holder(rig, "SpokeTop" .. i)
+		spokes[i] = beam(rig, "Spoke" .. i, spokeFoot[i], spokeTop[i], "t95d_spoke", {
+			width = 0.7,
+			width1 = 0.1,
+			length = 5,
+			speed = 0,
+			color = GOLD_HOT,
+			transparency = 0.25,
+			emission = 0.5,
+			brightness = 1.6,
+		})
+		if spokes[i] then
+			spokes[i].TextureMode = Enum.TextureMode.Stretch
+		end
+	end
+	-- sparkle flashes round you, and light falling softly down the shaft
+	local flashes = holder(rig, "Flashes", Vector3.new(7, 7, 7))
+	table.insert(rig.followers, { part = flashes, offset = CFrame.new(0, 1.5, 0) })
+	emitter(rig, flashes, "Flash", {
+		texture = "t95d_mote",
+		color = hot(GOLD_HOT),
+		size = seq({ { 0, 0 }, { 0.3, 1.8 }, { 1, 0 } }),
+		transparency = NumberSequence.new(0.1),
+		rate = 6,
+		life = { 0.25, 0.4 },
+		speed = { 0.01, 0.02 },
+		emission = 0.8,
+		brightness = 2.5,
+		shape = SPHERE,
+		volume = true,
+	}, true)
+	local sky = holder(rig, "FallingLight", Vector3.new(3, 0.2, 3))
+	table.insert(rig.followers, { part = sky, offset = CFrame.new(0, 12, 0) })
+	emitter(rig, sky, "Falling", {
+		texture = "t95d_glow",
+		color = GOLD_HOT,
+		size = seq({ { 0, 0.4 }, { 1, 0.8 } }),
+		transparency = seq({ { 0, 1 }, { 0.2, 0.5 }, { 1, 1 } }),
+		rate = 10,
+		life = { 2.5, 3 },
+		speed = { 3, 4 },
+		spread = 5,
+		emission = 0.6,
+		brightness = 1.6,
+		direction = Enum.NormalId.Bottom,
+		shape = DISC,
+	}, true)
 	local boom = 0
 	rig.step = function(t: number, dt: number, cf: CFrame)
 		for i = 1, 3 do
@@ -763,6 +890,13 @@ Designs.the_95 = function(rig: any)
 			for _, img in r.images do
 				img.ImageTransparency = if u < 0.1 then 1 - u / 0.1 else 0.1 + (u - 0.1) * 0.9
 			end
+		end
+		dust.CFrame = cf * CFrame.new(0, -rig.feet + 0.4, 0) * CFrame.Angles(0, t * 2.4, 0)
+		for i = 1, 8 do
+			local a = (i - 1) / 8 * math.pi * 2 + t * 0.3
+			local h = 3 + 2 * math.abs(math.sin(t * 1.7 + i * 0.8)) + boom * 6
+			spokeFoot[i].CFrame = cf * CFrame.new(math.cos(a) * 2.8, -rig.feet + 0.2, math.sin(a) * 2.8)
+			spokeTop[i].CFrame = cf * CFrame.new(math.cos(a) * 2.8, -rig.feet + 0.2 + h, math.sin(a) * 2.8)
 		end
 		burstP.CFrame = cf * CFrame.new(0, 2.2, 0.9)
 		if burstImg then

@@ -108,21 +108,11 @@ function Kit.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 	end
 	Kit.corner(16).Parent = b
 	Kit.stroke(U.ink, 4, true).Parent = b
-	Kit.new("UIGradient", {
-		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(0.82, 0.82, 0.82)),
-		Rotation = 90,
-	}).Parent =
-		b
-	local shade = Kit.new("Frame", {
-		Name = "Shadow",
-		BackgroundColor3 = shadow,
-		BorderSizePixel = 0,
-		Size = UDim2.new(1, 0, 0, 6),
-		Position = UDim2.new(0, 0, 1, -2),
-		ZIndex = b.ZIndex - 1,
-	})
-	Kit.corner(10).Parent = shade
-	shade.Parent = b
+	-- depth: a soft shade down the face and a darker lip along the bottom,
+	-- drawn by the button's own gradient (a separate shadow strip drew over
+	-- the button's bottom edge with squarer corners: the owner's "weird line")
+	b:SetAttribute("ShadowColor", shadow)
+	Kit.depth(b, color, shadow)
 	local label = Kit.label({
 		Name = "Label",
 		Text = text,
@@ -157,13 +147,43 @@ function Kit.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 end
 
 -- Disabled buttons look disabled: flat grey, no shadow (handoff 8.2).
+-- The button's gradient: white to a little darker down the face, then a
+-- hard step to the shadow colour for the bottom lip (UIGradient multiplies
+-- BackgroundColor3, so the lip is the shadow colour divided by the face's).
+function Kit.depth(b: GuiObject, color: Color3, shadow: Color3?)
+	local found = b:FindFirstChild("Depth") :: UIGradient?
+	local g: UIGradient
+	if found then
+		g = found
+	else
+		g = Instance.new("UIGradient")
+		g.Name = "Depth"
+		g.Rotation = 90
+		g.Parent = b
+	end
+	local function ratio(a: number, c: number): number
+		return if c > 0.01 then math.clamp(a / c, 0, 1) else 0.6
+	end
+	if shadow then
+		local lip = Color3.new(ratio(shadow.R, color.R), ratio(shadow.G, color.G), ratio(shadow.B, color.B))
+		g.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+			ColorSequenceKeypoint.new(0.8, Color3.new(0.86, 0.86, 0.86)),
+			ColorSequenceKeypoint.new(0.82, lip),
+			ColorSequenceKeypoint.new(1, lip),
+		})
+	else
+		-- disabled: flat, no lip (handoff 8.2)
+		g.Color = ColorSequence.new(Color3.new(1, 1, 1))
+	end
+end
+
 function Kit.setEnabled(b: TextButton, on: boolean, color: Color3?)
 	b:SetAttribute("Enabled", on)
-	b.BackgroundColor3 = if on then (color or U.button) else U.disabled
-	local shade = b:FindFirstChild("Shadow") :: Frame?
-	if shade then
-		shade.Visible = on
-	end
+	local face = if on then (color or U.button) else U.disabled
+	b.BackgroundColor3 = face
+	local shadow = b:GetAttribute("ShadowColor")
+	Kit.depth(b, face, if on and typeof(shadow) == "Color3" then shadow else nil)
 end
 
 function Kit.setText(b: Instance, text: string)

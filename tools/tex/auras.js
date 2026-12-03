@@ -227,3 +227,26 @@ SHEETS.t95e_comet = () => { const [c, x] = stream(); const r = rng(954); const g
   x.globalCompositeOperation = "lighter"; for (let k = 0; k < 24; k++) soft(x, r() * 400, 64 + (r() - 0.5) * 50, 3 + r() * 5, 0.9); return c; };
 SHEETS.t95e_seal = () => { const [c, x] = C2(1024); x.translate(512, 512); for (const [rad, w, a] of [[470, 8, 1], [380, 4, 0.7], [290, 6, 0.9], [200, 3, 0.6]]) ringAt(x, rad, w, a);
   around(x, 5, 380, () => soft(x, 0, 0, 36, 1)); around(x, 7, 290, () => soft(x, 0, 0, 22, 0.9)); soft(x, 0, 0, 150, 0.7); return c; };
+
+// ---- bold grounds and filled pools (3 Dec: the hairline grounds vanished at
+// a normal camera distance in Roblox: lines here are 20-40 px at 1024)
+// The 95 (Light Pillar): a filled pool of light with soft petals; a bold mandala
+SHEETS.t95d_pool = () => { const [c, x] = C2(1024); x.translate(512, 512); soft(x, 0, 0, 500, 0.95);
+  around(x, 12, 250, () => { x.save(); x.scale(0.55, 1); soft(x, 0, 0, 230, 0.55); x.restore(); }); return c; };
+SHEETS.t95d_mandala = () => { const [c, x] = C2(1024); x.translate(512, 512); ringAt(x, 470, 34, 1); ringAt(x, 410, 12, 0.8); ringAt(x, 150, 22, 1);
+  for (const [n, rad, len, w, lw] of [[12, 160, 150, 64, 20], [12, 270, 170, 70, 18]]) { around(x, n, rad, () => { x.fillStyle = "rgba(255,255,255,0.28)"; x.strokeStyle = "rgba(255,255,255,0.95)"; x.lineWidth = lw; x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-w, -len * 0.4, -w * 0.4, -len, 0, -len); x.bezierCurveTo(w * 0.4, -len, w, -len * 0.4, 0, 0); x.fill(); x.stroke(); }); x.rotate(Math.PI / 12); }
+  soft(x, 0, 0, 140, 0.9); return c; };
+SHEETS.t95d_ring = () => { const [c, x] = C2(512); x.translate(256, 256); ringAt(x, 212, 60, 0.3); ringAt(x, 212, 26, 1); around(x, 12, 212, () => soft(x, 0, 0, 30, 1)); return c; };
+SHEETS.t95d_spoke = () => { const [c, x] = stream(); bandGlow(x, 0.45); x.globalCompositeOperation = "lighter"; const g = x.createLinearGradient(0, 0, 512, 0); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 50, 512, 28); return c; };
+// Core Crown: a filled pool spiralling into the middle; bold well; a satellite core (solid); its trail
+SHEETS.t95a_pool = () => { const [c, x] = C2(1024); x.translate(512, 512); soft(x, 0, 0, 500, 0.9);
+  for (let arm = 0; arm < 5; arm++) for (let t = 0; t < 1; t += 0.01) { const a = arm * 1.2566 + t * 5, d = 40 + t * 420; soft(x, Math.cos(a) * d, Math.sin(a) * d, 20 + t * 50, 0.25); } return c; };
+SHEETS.t95a_well = () => { const [c, x] = C2(1024); x.translate(512, 512);
+  for (let arm = 0; arm < 4; arm++) for (let t = 0; t < 1; t += 0.02) { const a = arm * Math.PI / 2 + t * 6, d = 70 + t * 400; x.save(); x.rotate(a); x.fillStyle = `rgba(255,255,255,${0.45 + 0.5 * (1 - t)})`; x.beginPath(); x.roundRect(d - 16 - t * 12, -10 - t * 8, 32 + t * 24, 20 + t * 16, 9); x.fill(); x.restore(); }
+  ringAt(x, 470, 30, 1); ringAt(x, 425, 10, 0.7, [36, 22]); soft(x, 0, 0, 170, 0.95); return c; };
+SHEETS.t95a_wave = () => { const [c, x] = C2(512); x.translate(256, 256); ringAt(x, 224, 44, 0.35); ringAt(x, 224, 16, 1);
+  around(x, 24, 204, () => { x.fillStyle = "rgba(255,255,255,0.95)"; x.beginPath(); x.moveTo(-14, -6); x.lineTo(0, 12); x.lineTo(14, -6); x.lineTo(0, 0); x.closePath(); x.fill(); }); return c; };
+SHEETS.t95a_segring = () => { const [c, x] = C2(512); x.translate(256, 256); ringAt(x, 222, 10, 0.6); ringAt(x, 178, 8, 0.5);
+  around(x, 24, 200, () => { soft(x, 0, 0, 28, 0.6); x.fillStyle = "#fff"; x.beginPath(); x.roundRect(-11, -20, 22, 40, 8); x.fill(); }); return c; };
+SHEETS.t95a_orb = () => { const N = 256, c = canvas(N, N), g = c.getContext("2d"); glowDisc(g, 128, 128, 126, 0.45, "255,214,92"); sphere(g, 128, 128, 72, GOLD); return c; };
+SHEETS.t95a_trail = () => { const [c, x] = stream(); const r = rng(955); const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 512, 128); x.globalCompositeOperation = "lighter"; for (let k = 0; k < 20; k++) soft(x, r() * 512, 64 + (r() - 0.5) * 40, 4 + r() * 6, 1); return c; };

@@ -218,4 +218,5 @@ for i, r in rigs do
 	local key = r.e.id .. (if r.e.v then "_" .. r.e.v else "")
 	writeScene(key .. tag, r.e.name, V3.new(x + 4, 5.5, -13), V3.new(x, 3.6, 0))
 	writeScene(key .. "_back" .. tag, "from behind", V3.new(x - 4, 5.5, 13), V3.new(x, 3.6, 0))
+	writeScene(key .. "_far" .. tag, "as a player sees it (22 studs)", V3.new(x + 8, 6, -20), V3.new(x, 3, 0))
 end

@@ -133,6 +133,13 @@ H.test("every built aura builds on a mannequin and keeps the rules", function()
 		H.truthy(rig.light ~= nil, v .. " has no light")
 		H.truthy(#rig.envelope > 0, v .. " has no body energy")
 		H.truthy(#rig.parts >= 3, v .. " is too thin")
+		-- the dark ground is a filled pool (hairline art vanished in Roblox)
+		local dark = rig.model:FindFirstChild("GroundDark")
+		local img = dark and dark:FindFirstChildWhichIsA("ImageLabel", true)
+		H.truthy(
+			img and string.find(uploaded[img.Image] or "", "_pool$") ~= nil,
+			v .. "'s dark ground isn't a filled pool"
+		)
 		rigs[v] = { rig = rig, m = m }
 	end
 end)

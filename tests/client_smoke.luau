@@ -686,6 +686,18 @@ H.test("the Word Book: pages with stamps out of their size, your words, titles t
 	H.truthy(not bg.Book.Visible, "the book didn't close")
 end)
 
+H.test("buttons draw their depth with their own gradient, not a strip (the owner's line under buttons)", function()
+	local n = 0
+	for _, g in M.playerGui:GetDescendants() do
+		if g:IsA("TextButton") and g:GetAttribute("ShadowColor") ~= nil then
+			n += 1
+			H.truthy(g:FindFirstChild("Shadow") == nil, g.Name .. " still has a shadow strip under it")
+			H.truthy(g:FindFirstChild("Depth") ~= nil, g.Name .. " has no depth gradient")
+		end
+	end
+	H.truthy(n >= 8, "no kit buttons found")
+end)
+
 H.test("no button is covered by another piece of the HUD", function()
 	local covered = M.coveredButtons(gui)
 	H.eq(#covered, 0, "covered: " .. table.concat(covered, ", "))
