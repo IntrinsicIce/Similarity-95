@@ -109,6 +109,9 @@ function Util.formatDuration(seconds: number): string
 	seconds = math.max(0, math.floor(seconds))
 	local h = seconds // 3600
 	local m = (seconds % 3600) // 60
+	if h >= 24 then
+		return string.format("%dd %dh", h // 24, h % 24)
+	end
 	if h > 0 then
 		return string.format("%dh %02dm", h, m)
 	end

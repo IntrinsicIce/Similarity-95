@@ -36,6 +36,7 @@ H.alias("src/client/init.client/Sfx", "src/client/Sfx")
 H.alias("src/client/init.client/Music", "src/client/Music")
 H.alias("src/client/init.client/Kit", "src/client/Kit")
 H.alias("src/client/init.client/Collection", "src/client/Collection")
+H.alias("src/client/init.client/QuestBoard", "src/client/QuestBoard")
 
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
@@ -544,6 +545,82 @@ H.test("the collection: tabs, the list, the odds with pity, a roll and its revea
 	H.truthy(not cg.Collection.Visible, "the collection didn't close")
 end)
 
+H.test("gifts and quests: the badge, the board opens itself once for a gift, claims go to the server", function()
+	local QuestBoard = H.load("src/client/QuestBoard")
+	local view = {
+		coins = 0,
+		gems = 0,
+		inventory = {},
+		equipped = {},
+		gifts = { welcome = false, day = -1, streak = 0 },
+		giftStep = 1,
+		claimWaiting = true,
+		quests = {
+			day = 1,
+			list = {
+				{ id = "play2", progress = 2, claimed = false },
+				{ id = "hit3", progress = 1, claimed = false },
+				{ id = "win1", progress = 1, claimed = true },
+			},
+		},
+		weekly = { week = 1, id = "w_play10", progress = 3, claimed = false },
+	}
+	M.push("data", view)
+	task.wait(0.05)
+	M.step()
+	H.truthy(visible(find("QuestsBtn")), "no QUESTS button in the lobby")
+	H.truthy(find("QuestsBtn"):FindFirstChild("Badge").Visible, "no badge with a gift waiting")
+	local qg = M.playerGui:FindFirstChild("Hit95Quests")
+	H.truthy(qg and qg.Quests.Visible, "the board didn't open itself for the gift")
+	H.truthy(M.countText(qg, "WELCOME") >= 1, "no welcome gift")
+	H.truthy(M.countText(qg, "2/2") >= 1 and M.countText(qg, "1/3") >= 1, "no quest counts")
+	H.truthy(M.countText(qg, "CLAIMED") >= 1, "a claimed quest isn't marked")
+	-- open the welcome gift
+	calls = {}
+	replies["gift.claim"] = { ok = true, text = "300 coins", reward = { coins = 300 } }
+	click(qg:FindFirstChild("OpenWelcome", true))
+	task.wait(0.05)
+	H.truthy(#calls > 0 and calls[#calls].action == "gift.claim", "OPEN GIFT didn't ask the server")
+	H.eq(calls[#calls].payload.which, "welcome")
+	H.truthy(M.countText(qg, "+300 COINS") >= 1, "no line for what it paid")
+	-- claim the finished quest; the unfinished one's button is off
+	replies["quest.claim"] = { ok = true, text = "60 coins" }
+	local row1 = qg:FindFirstChild("Quest_1", true)
+	click(row1:FindFirstChild("Claim"))
+	task.wait(0.05)
+	H.eq(calls[#calls].action, "quest.claim")
+	H.eq(calls[#calls].payload.which, 1)
+	local row2 = qg:FindFirstChild("Quest_2", true)
+	H.truthy(not row2:FindFirstChild("Claim"):GetAttribute("Enabled"), "an unfinished quest can be claimed")
+	-- the daily streak once the welcome gift is open
+	view.gifts = { welcome = true, day = 5, streak = 3 }
+	view.giftStep = 4
+	M.push("data", view)
+	task.wait(0.05)
+	H.truthy(M.countText(qg, "DAILY GIFT: DAY 4") >= 1, "the streak isn't shown")
+	H.truthy(qg:FindFirstChild("Day7", true), "no 7-day row")
+	-- the board fits every screen; it closes; it doesn't open itself again
+	for _, sz in { { 1280, 720 }, { 667, 375 }, { 2560, 1080 } } do
+		QuestBoard.layout(sz[1], sz[2])
+		local board = qg.Quests.Board
+		local k = board.Fit.Scale
+		local bw, bh = board.Size.X.Offset * k, board.Size.Y.Offset * k
+		H.truthy(bw <= sz[1] and bh <= sz[2], "the board leaves a " .. sz[1] .. "x" .. sz[2] .. " screen")
+	end
+	click(qg:FindFirstChild("CloseQuests", true))
+	H.truthy(not qg.Quests.Visible, "the board didn't close")
+	M.push("data", view)
+	task.wait(0.05)
+	H.truthy(not qg.Quests.Visible, "the board opened itself twice")
+	view.claimWaiting = false
+	M.push("data", view)
+	task.wait(0.05)
+	H.truthy(not find("QuestsBtn"):FindFirstChild("Badge").Visible, "the badge stayed with nothing to claim")
+	click(find("QuestsBtn"))
+	H.truthy(qg.Quests.Visible, "QUESTS didn't open the board")
+	click(qg:FindFirstChild("CloseQuests", true))
+end)
+
 H.test("no button is covered by another piece of the HUD", function()
 	local covered = M.coveredButtons(gui)
 	H.eq(#covered, 0, "covered: " .. table.concat(covered, ", "))
@@ -620,7 +697,7 @@ H.test("HUD pieces never overlap or leave the screen, at every screen size", fun
 	-- practice
 	check("practice", { "Goal", "Timer", "Scores", "PracticeBoard", "Dock" })
 	-- the lobby
-	check("lobby", { "Goal", "Play", "Mode", "Bots", "Live", "Lab", "SettingsBtn", "Collect", "Wallet" })
+	check("lobby", { "Goal", "Play", "Mode", "Bots", "Live", "Lab", "SettingsBtn", "Collect", "QuestsBtn", "Wallet" })
 	check("settings", { "Settings" })
 	-- centred panels fit inside every screen
 	check("results", { "Results" })

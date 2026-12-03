@@ -47,6 +47,8 @@ jobs:
         run: lune run tests/crates
       - name: Collectibles on the server
         run: lune run tests/collect
+      - name: Gifts and quests
+        run: lune run tests/progress
       - name: World check
         run: lune run tests/world_check
       - name: Economy simulation

@@ -65,6 +65,7 @@ local practiceBoard: Frame
 local secretChip: TextLabel
 local settingsBtn: TextButton
 local collectBtn: TextButton
+local questsBtn: TextButton
 local wallet: TextLabel
 local settingsPanel: Frame
 local settings = { music = true, sfx = true, shake = true }
@@ -519,6 +520,32 @@ local function build()
 	}, function()
 		emit("openCollection", "Aura")
 	end)
+	-- Gifts and quests (the board is client/QuestBoard), with a "!" badge.
+	questsBtn = Kit.button({
+		Name = "QuestsBtn",
+		Text = "QUESTS",
+		Color = U.pink,
+		Shadow = Color3.fromRGB(190, 50, 120),
+		Size = UDim2.new(0, 190, 0, 50),
+		Position = UDim2.new(0, 12, 1, -16 - 58),
+		AnchorPoint = Vector2.new(0, 1),
+		Parent = gui,
+	}, function()
+		emit("openQuests")
+	end)
+	local badge = Kit.label({
+		Name = "Badge",
+		Text = "!",
+		Size = UDim2.new(0, 30, 0, 30),
+		Position = UDim2.new(1, 6, 0, -8),
+		AnchorPoint = Vector2.new(1, 0),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = Color3.fromRGB(255, 50, 70),
+		Visible = false,
+		ZIndex = questsBtn.ZIndex + 3,
+		Parent = questsBtn,
+	})
+	Kit.corner(15).Parent = badge
 	wallet = Kit.label({
 		Name = "Wallet",
 		Text = "0 COINS · 0 GEMS",
@@ -644,7 +671,13 @@ local function updateLobbyButtons()
 	end
 	lobbyBtn.Visible = watching
 	collectBtn.Visible = inLobby and not labOpen
+	questsBtn.Visible = inLobby and not labOpen
 	wallet.Visible = inLobby
+end
+
+-- The red "!" on QUESTS: a gift to open or a finished quest to claim.
+function Hud.setQuestBadge(on: boolean)
+	(questsBtn:FindFirstChild("Badge") :: TextLabel).Visible = on
 end
 
 -- The player's coins and gems (from their save).
@@ -982,6 +1015,9 @@ function Hud.showRewards(d: any)
 			Kit.tween(row, 0.25, { TextTransparency = 0 })
 			Kit.sound("click", { pitch = 1 + i * 0.06 })
 		end)
+	end
+	if d.questsDone and #d.questsDone > 0 then
+		setMessage("QUEST DONE: " .. string.upper(d.questsDone[1]) .. ". CLAIM IT IN THE LOBBY", U.green)
 	end
 	-- the total counts up with ticks
 	local want = d.coins or 0
@@ -1691,6 +1727,8 @@ function Hud.layout(w: number, h: number)
 	scaleOf(settingsBtn, k)
 	settingsBtn.Position = UDim2.new(1, -12 - 96 * k - 8, 0, 8)
 	scaleOf(collectBtn, k)
+	scaleOf(questsBtn, k)
+	questsBtn.Position = UDim2.new(0, 12, 1, -16 - 58 * k)
 	scaleOf(wallet, k)
 	wallet.Position = UDim2.new(1, -12, 0, 8 + 48 * k)
 

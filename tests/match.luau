@@ -109,6 +109,12 @@ H.test("scoring: defence adds up over stages (Round 1: 1+2+3 = 6, Round 2 double
 	-- Nobody guesses, so each setter defends every stage in both rounds.
 	for _, s in m.seats do
 		H.eq(s.points, Rules.maxDefence(1, false) + Rules.maxDefence(2, false), s.name)
+		H.eq(s.stats.fullDefence, 2, s.name .. ": a full defence each round")
+	end
+	local rows = m.results and m.results.rows or {}
+	for _, row in rows do
+		H.eq(row.fullDefence, 2)
+		H.truthy(row.stage1 ~= nil and row.quick95 ~= nil, "quest stats missing from the results rows")
 	end
 	H.eq(Rules.maxDefence(1, false), 6)
 	H.eq(Rules.maxDefence(2, false), 12)
@@ -159,6 +165,13 @@ H.test("a 95% clue locks in; a correct guess scores and ends the turn", function
 	H.eq(others[1].points, 1)
 	H.eq(others[2].points, 0)
 	H.eq(setter.points, 0)
+	-- quest stats: 95% on the setter's second clue, a stage-1 guess
+	H.eq(setter.stats.hits95, 1)
+	H.eq(setter.stats.quick95, 1)
+	H.eq(setter.stats.firstClue95, 0)
+	H.eq(others[1].stats.stage1, 1)
+	H.eq(others[2].stats.stage1, 0)
+	H.eq(setter.stats.fullDefence, 0)
 	runUntil(m, "turnEnd")
 	local te
 	for _, e in log do

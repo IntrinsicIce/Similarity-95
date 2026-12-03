@@ -12,6 +12,7 @@ local Sfx = require(script:WaitForChild("Sfx"))
 local Music = require(script:WaitForChild("Music"))
 local Kit = require(script:WaitForChild("Kit"))
 local Collection = require(script:WaitForChild("Collection"))
+local QuestBoard = require(script:WaitForChild("QuestBoard"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config") :: any)
 
@@ -53,6 +54,13 @@ local function onData(view: any)
 	end
 	Hud.setWallet(view.coins or 0, view.gems or 0)
 	Collection.setData(view)
+	QuestBoard.setData(view)
+	Hud.setQuestBadge(QuestBoard.waiting())
+	-- a gift waiting opens the board by itself, once, in the lobby
+	if not QuestBoard.autoOpened and QuestBoard.giftWaiting() and Hud.state().phase == "lobby" then
+		QuestBoard.autoOpened = true
+		QuestBoard.open()
+	end
 end
 task.spawn(function()
 	local r = Net.invoke("data.get")
@@ -76,6 +84,8 @@ end)
 Hud.on(function(e, d)
 	if e == "openCollection" then
 		Collection.open(d)
+	elseif e == "openQuests" then
+		QuestBoard.open()
 	elseif e == "lobbyTables" then
 		WorldArt.updateSigns(d)
 	elseif e == "chamber" then

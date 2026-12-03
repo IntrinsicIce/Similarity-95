@@ -6,7 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Economy = require(Shared:WaitForChild("Economy") :: any)
 local Net = require(Shared:WaitForChild("Net") :: any)
-local DataService = require(script.Parent.Parent:WaitForChild("Services"):WaitForChild("DataService") :: any)
+local Services = script.Parent.Parent:WaitForChild("Services")
+local DataService = require(Services:WaitForChild("DataService") :: any)
+local Progress = require(Services:WaitForChild("Progress") :: any)
 
 local Rewards = {}
 
@@ -31,8 +33,14 @@ function Rewards.award(results: any, playerOf: (number) -> Player?): { [number]:
 				st.firstClue95 += row.firstClue95 or 0
 				DataService.markDirty(player)
 			end
+			-- Quests count only games that pay (no farming with short or idle games).
+			local done = if data and why == nil then Progress.addGame(player, row) else {}
 			paid[row.key] = total
-			Net.push(player, "rewards", { coins = total, lines = lines, why = why, balance = data and data.coins })
+			Net.push(
+				player,
+				"rewards",
+				{ coins = total, lines = lines, why = why, balance = data and data.coins, questsDone = done }
+			)
 		end
 	end
 	return paid

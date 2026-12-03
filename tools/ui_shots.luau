@@ -36,6 +36,7 @@ H.alias("src/client/init.client/Sfx", "src/client/Sfx")
 H.alias("src/client/init.client/Music", "src/client/Music")
 H.alias("src/client/init.client/Kit", "src/client/Kit")
 H.alias("src/client/init.client/Collection", "src/client/Collection")
+H.alias("src/client/init.client/QuestBoard", "src/client/QuestBoard")
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
 task.wait(0.05)
@@ -250,6 +251,40 @@ do
 	task.wait(0.1)
 	fs.writeFile(outDir .. "/11_reveal.html", Preview.html(M.unwrap(cg), 1280, 720, BACK))
 	table.insert(index, "11_reveal 1280 720")
+end
+
+-- Gifts and quests: the welcome gift, then the daily streak.
+do
+	local QuestBoard = H.load("src/client/QuestBoard")
+	local view = {
+		gifts = { welcome = false, day = -1, streak = 0 },
+		giftStep = 1,
+		claimWaiting = true,
+		quests = {
+			day = 1,
+			list = {
+				{ id = "play2", progress = 2, claimed = false },
+				{ id = "quick1", progress = 0, claimed = false },
+				{ id = "win1", progress = 1, claimed = true },
+			},
+		},
+		weekly = { week = 1, id = "w_correct25", progress = 11, claimed = false },
+	}
+	QuestBoard.setData(view)
+	QuestBoard.open()
+	local qg = M.playerGui:FindFirstChild("Hit95Quests")
+	for _, sz in SIZES do
+		QuestBoard.layout(sz[2], sz[3])
+		local file = "12_quests" .. sz[1]
+		fs.writeFile(outDir .. "/" .. file .. ".html", Preview.html(M.unwrap(qg), sz[2], sz[3], BACK))
+		table.insert(index, string.format("%s %d %d", file, sz[2], sz[3]))
+	end
+	view.gifts = { welcome = true, day = 5, streak = 3 }
+	view.giftStep = 4
+	QuestBoard.setData(view)
+	QuestBoard.layout(1280, 720)
+	fs.writeFile(outDir .. "/12b_streak.html", Preview.html(M.unwrap(qg), 1280, 720, BACK))
+	table.insert(index, "12b_streak 1280 720")
 end
 
 fs.writeFile(outDir .. "/index.txt", table.concat(index, "\n") .. "\n")

@@ -89,6 +89,9 @@ function Match.new(opts: any)
 				defended = 0, -- stages nobody guessed
 				chances = 0, -- stages they could play (setter or guesser)
 				acted = 0, -- stages they did play (a clue, or an answer typed)
+				stage1 = 0, -- words guessed in stage 1
+				quick95 = 0, -- turns locked at 95% within 3 of their own clues
+				fullDefence = 0, -- turns nobody cracked in any stage
 			},
 		}
 		table.insert(self.seats, seat)
@@ -562,6 +565,9 @@ function Match:addClue(id: number, core: boolean)
 		if not core and turn.attempts == 1 and turn.stage == 1 then
 			turn.setter.stats.firstClue95 += 1
 		end
+		if not core and turn.attempts <= 3 then
+			turn.setter.stats.quick95 += 1
+		end
 	end
 	self:broadcast("clue", {
 		word = clue.word,
@@ -753,6 +759,9 @@ function Match:resolveGuesses()
 			anyCorrect = true
 			s.points += guessPts
 			s.stats.correct += 1
+			if turn.stage == 1 then
+				s.stats.stage1 += 1
+			end
 			local at = g and g.at or Config.Timers.Guess
 			if s.stats.fastest == nil or at < (s.stats.fastest :: number) then
 				s.stats.fastest = at
@@ -783,6 +792,9 @@ end
 function Match:afterReveal()
 	local turn = self.turn
 	if turn.lastResult.anyCorrect or turn.stage >= Config.Rules.Stages then
+		if not turn.lastResult.anyCorrect then
+			turn.setter.stats.fullDefence += 1 -- nobody cracked any stage
+		end
 		self:endTurn(false)
 	else
 		turn.stage += 1
@@ -839,6 +851,9 @@ function Match:showResults()
 			firstClue95 = s.stats.firstClue95,
 			chances = s.stats.chances,
 			acted = s.stats.acted,
+			stage1 = s.stats.stage1,
+			quick95 = s.stats.quick95,
+			fullDefence = s.stats.fullDefence,
 		})
 		if s.stats.bestClue > 0 and (not bestClue or s.stats.bestClue > bestClue.score) then
 			bestClue = { name = s.name, score = s.stats.bestClue }
