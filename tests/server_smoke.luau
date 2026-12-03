@@ -63,7 +63,7 @@ local function playerAt(id, name, pos)
 	local ch = roblox.Instance.new("Model")
 	local root = roblox.Instance.new("Part")
 	root.Name = "HumanoidRootPart"
-	root.Position = pos
+	root.CFrame = roblox.CFrame.new(pos)
 	root.Parent = ch
 	p._props.Character = ch
 	return p, root
@@ -104,7 +104,7 @@ H.test("PLAY alone on a pad says NEED 1 MORE PLAYER; off a pad, where to go", fu
 end)
 
 H.test("two players start a countdown, then a chamber with a podium each", function()
-	root2.Position = padPos(1) + roblox.Vector3.new(2, 0, 0)
+	root2.CFrame = roblox.CFrame.new(padPos(1) + roblox.Vector3.new(2, 0, 0))
 	steps(0.5)
 	local r = Net.call(p1, "play", { mode = "Quick" })
 	H.truthy(r and r.ok, "PLAY refused")
@@ -143,7 +143,7 @@ H.test("a whole game runs to the results; players go back to the lobby", functio
 		end
 	end
 	H.truthy(results, "no results")
-	local spawnDist = (root1.Position - lobby.spawn.Position).Magnitude
+	local spawnDist = (root1.CFrame.Position - lobby.spawn.CFrame.Position).Magnitude
 	H.truthy(spawnDist < 12, "player not back at the lobby spawn")
 end)
 
@@ -167,7 +167,7 @@ H.test("network secrets audit: a secret word goes to its setter only, envelopes 
 end)
 
 H.test("test bots join a table in Studio and play a game with one person", function()
-	root1.Position = padPos(2)
+	root1.CFrame = roblox.CFrame.new(padPos(2))
 	steps(0.5)
 	local r = Net.call(p1, "addBots", { n = 2 })
 	H.truthy(r and r.ok and r.bots == 2, "bots not added")
@@ -206,8 +206,11 @@ H.test("the Core Lab scores clues privately and says why it refuses", function()
 	-- envelope words are refused for players outside admin mode
 	env.services.RunService.studio = false
 	local env1 = WordData.envelope()[1].word
-	r = Net.call(p1, "labStart", { word = env1 })
+	-- (p1 is the mock experience's creator, CreatorId 101, so an admin: use p2)
+	r = Net.call(p2, "labStart", { word = env1 })
 	H.truthy(not r.ok, "an envelope word was allowed in the Core Lab")
+	r = Net.call(p1, "labStart", { word = env1 })
+	H.truthy(r.ok, "the creator (admin) can test any word")
 	env.services.RunService.studio = nil
 end)
 
@@ -218,7 +221,7 @@ H.test("the chamber matches the layout (10.1): podiums at radius 25, the Core 16
 		local r = roblox.Vector2.new(rel.X, rel.Z).Magnitude
 		H.truthy(math.abs(r - 25.9) < 0.2, "podium stand at radius " .. r)
 	end
-	H.truthy(math.abs(c.core.Position.Y - 16) < 0.01, "Core height")
+	H.truthy(math.abs(c.core.CFrame.Position.Y - 16) < 0.01, "Core height")
 	H.eq(#c.display, 24)
 	c.model:Destroy()
 end)

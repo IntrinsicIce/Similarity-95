@@ -166,6 +166,7 @@ local function build()
 		BackgroundColor3 = U.ink,
 		TextColor3 = U.text,
 		Text = "STAND ON A PAD BY A DOOR, THEN PRESS PLAY",
+		TextWrapped = false,
 		MaxText = 26,
 		Stroke = 0,
 		Parent = gui,
@@ -215,7 +216,7 @@ local function build()
 		Visible = false,
 		Parent = gui,
 	})
-	Kit.new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }).Parent = scoreList
+	Kit.new("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }).Parent = scoreList
 
 	-- Clue list, right column.
 	clueList = Kit.new("ScrollingFrame", {
@@ -475,6 +476,7 @@ local function build()
 		Size = UDim2.new(0, 520, 0, 420),
 		Position = UDim2.new(0.5, 0, 0.5, 0),
 		AnchorPoint = Vector2.new(0.5, 0.5),
+		ClipsDescendants = true,
 		Visible = false,
 		ZIndex = 30,
 		Parent = gui,
@@ -552,6 +554,7 @@ function Hud.play()
 end
 
 function Hud.toLobby()
+	resultsPanel.Visible = false
 	state = { phase = "lobby" }
 	watching = false
 	mySecret = nil
@@ -894,7 +897,7 @@ local function renderClues()
 	for i, c in clues do
 		local band = bandOf(c.score)
 		local card = Kit.new("Frame", {
-			Size = UDim2.new(1, 0, 0, 52),
+			Size = UDim2.new(1, 0, 0, 56),
 			BackgroundColor3 = U.card,
 			LayoutOrder = i,
 			Parent = clueList,
@@ -903,16 +906,16 @@ local function renderClues()
 		Kit.stroke(if c.score >= 95 then U.gold else U.panelHi, 3, true).Parent = card
 		Kit.label({
 			Text = c.word,
-			Size = UDim2.new(0.62, 0, 0, 26),
-			Position = UDim2.new(0, 10, 0, 4),
+			Size = UDim2.new(0.62, 0, 0, 24),
+			Position = UDim2.new(0, 10, 0, 9),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			Parent = card,
 		})
 		Kit.label({
 			Text = string.format("%.1f%%", c.score),
 			TextColor3 = Kit.bandColor(band),
-			Size = UDim2.new(0.34, 0, 0, 26),
-			Position = UDim2.new(1, -8, 0, 4),
+			Size = UDim2.new(0.34, 0, 0, 24),
+			Position = UDim2.new(1, -8, 0, 9),
 			AnchorPoint = Vector2.new(1, 0),
 			TextXAlignment = Enum.TextXAlignment.Right,
 			Parent = card,
@@ -940,14 +943,14 @@ local function renderClues()
 		if tag then
 			local t = Kit.label({
 				Text = tag,
-				Size = UDim2.new(0, 96, 0, 20),
-				Position = UDim2.new(1, 6, 0, -8),
+				Size = UDim2.new(0, 96, 0, 18),
+				Position = UDim2.new(1, -10, 0, -11),
 				AnchorPoint = Vector2.new(1, 0),
 				BackgroundTransparency = 0,
 				BackgroundColor3 = if c.core then Color3.fromRGB(122, 215, 255) elseif c.locked then U.green else U.gold,
 				TextColor3 = U.ink,
 				Stroke = 0,
-				Rotation = 4,
+				Rotation = 2,
 				Parent = card,
 			})
 			Kit.corner(6).Parent = t
@@ -993,14 +996,30 @@ local function renderScores()
 		)
 		Kit.corner(12).Parent = row
 		Kit.stroke(colors[s.color] or U.panelHi, 3, true).Parent = row
-		local tag = ""
+		local tag, tagColor = nil, U.gold
 		if state.turn and state.turn.setter == s.key then
-			tag = "  SETTER"
+			tag, tagColor = "SETTER", U.pink
 		elseif locked[s.key] then
-			tag = "  LOCKED"
+			tag, tagColor = "LOCKED IN", U.green
+		end
+		if tag then
+			local chip = Kit.label({
+				Text = tag,
+				Size = UDim2.new(0, 78, 0, 16),
+				Position = UDim2.new(1, -8, 0, -9),
+				AnchorPoint = Vector2.new(1, 0),
+				BackgroundTransparency = 0,
+				BackgroundColor3 = tagColor,
+				TextColor3 = U.ink,
+				Stroke = 0,
+				ZIndex = 2,
+				Parent = row,
+			})
+			Kit.corner(6).Parent = chip
 		end
 		Kit.label({
-			Text = string.upper(s.name) .. (if s.key == myKey then " (YOU)" else "") .. tag,
+			Text = string.upper(s.name) .. (if s.key == myKey then " (YOU)" else ""),
+			TextWrapped = false,
 			Size = UDim2.new(0.74, 0, 0.7, 0),
 			Position = UDim2.new(0, 8, 0.15, 0),
 			TextXAlignment = Enum.TextXAlignment.Left,
@@ -1099,9 +1118,15 @@ local function renderResults(res: any)
 			ZIndex = 31,
 			Parent = resultsPanel,
 		})
-		row.Position = UDim2.new(0.5, 400, 0, 70 + (i - 1) * 40)
+		row.Position = UDim2.new(0.5, 60, 0, 70 + (i - 1) * 40)
+		row.TextTransparency = 1
 		task.delay(0.15 * i, function()
-			Kit.tween(row, 0.35, { Position = UDim2.new(0.5, 0, 0, 70 + (i - 1) * 40) }, Enum.EasingStyle.Back)
+			Kit.tween(
+				row,
+				0.35,
+				{ Position = UDim2.new(0.5, 0, 0, 70 + (i - 1) * 40), TextTransparency = 0 },
+				Enum.EasingStyle.Back
+			)
 		end)
 	end
 	local stats = {}
@@ -1193,7 +1218,7 @@ local function goalText(): string
 		return if isSetter() then "PICK ONE WORD FROM YOUR ENVELOPE" else nameOf(t.setter) .. " IS PICKING A WORD"
 	elseif p == "clue" then
 		if isSetter() then
-			return string.format("GET A CLUE TO 95%% WITHOUT GIVING YOUR WORD AWAY · CLUES LEFT: %d", t.cluesLeft)
+			return string.format("TYPE A CLUE THAT HITS 95%% · %d CLUES LEFT", t.cluesLeft)
 		end
 		return nameOf(t.setter) .. " IS GIVING CLUES. YOU CAN START TYPING YOUR ANSWER"
 	elseif p == "guess" then
@@ -1227,7 +1252,7 @@ function Hud.refresh()
 	local inGame = p ~= "lobby"
 	goal.Text = goalText()
 	timerLabel.Visible = inGame and state.timer ~= nil and state.timer > 0
-	scoreList.Visible = inGame
+	scoreList.Visible = inGame and p ~= "results"
 	clueList.Visible = inGame and (p == "clue" or p == "guess" or p == "reveal" or p == "turnEnd")
 	practiceBoard.Visible = p == "practice"
 	secretChip.Visible = inGame and isSetter() and mySecret ~= nil and (p == "clue" or p == "guess" or p == "reveal")
@@ -1386,6 +1411,95 @@ end
 
 -- Boot -------------------------------------------------------------------------------
 
+-- One layout for the whole HUD (handoff 8.1). Every piece is sized and placed
+-- here from the real screen size: k scales the pieces down on phones and up on
+-- big screens; the side columns end above the dock whenever they would reach
+-- it, and centred panels shrink to fit. tests/client_smoke checks no two
+-- pieces overlap at desktop, phone, tablet and ultrawide sizes.
+local function scaleOf(inst: GuiObject, k: number)
+	local s = inst:FindFirstChild("LayoutScale") :: UIScale?
+	if not s then
+		local n = Instance.new("UIScale")
+		n.Name = "LayoutScale"
+		n.Parent = inst
+		s = n
+	end
+	(s :: UIScale).Scale = k
+end
+
+Hud.MinScale = 0.5
+Hud.MaxScale = 1.25
+
+function Hud.layout(w: number, h: number)
+	local k = math.clamp(math.min(w / 1280, h / 720), Hud.MinScale, Hud.MaxScale)
+	local goalH = math.max(24, math.floor(34 * k))
+	goal.Size = UDim2.new(0.56, 0, 0, goalH)
+	timerLabel.Size = UDim2.new(0, math.floor(96 * k), 0, math.floor(44 * k))
+	local secretH = math.max(20, math.floor(30 * k))
+	secretChip.Position = UDim2.new(0.5, 0, 0, 8 + goalH + 6)
+	secretChip.Size = UDim2.new(0.26, 0, 0, secretH)
+	local topBottom = 8 + goalH + 6 + secretH + 8
+
+	-- The dock, bottom middle.
+	scaleOf(dock, k)
+	local dockW, dockH = 560 * k, 190 * k
+	local dockTop = h - 12 - dockH
+	local dockLeft, dockRight = w / 2 - dockW / 2, w / 2 + dockW / 2
+
+	-- Left column: the scoreboard (below the chat corner), above LEAVE.
+	scaleOf(lobbyBtn, k)
+	local leaveTop = h - 16 - 40 * k
+	local scoresW = 210 * k
+	local scoresTop = math.max(topBottom, math.floor(h * 0.3))
+	local scoresBottom = leaveTop - 8
+	if 10 + scoresW > dockLeft - 8 then
+		scoresBottom = math.min(scoresBottom, dockTop - 8)
+	end
+	scaleOf(scoreList, k)
+	scoreList.Position = UDim2.new(0, 10, 0, scoresTop)
+	scoreList.Size = UDim2.new(0, 210, 0, math.max(0, (scoresBottom - scoresTop) / k))
+
+	-- Right column: the clue list or the practice board, below the timer.
+	local rightTop = 8 + 44 * k + 8
+	local function rightColumn(widthBase: number): number
+		local left = w - 10 - widthBase * k
+		if left < dockRight + 8 then
+			return dockTop - 8
+		end
+		return h - 12
+	end
+	scaleOf(clueList, k)
+	clueList.Position = UDim2.new(1, -10, 0, rightTop)
+	clueList.Size = UDim2.new(0, 290, 0, math.max(0, (rightColumn(290) - rightTop) / k))
+	scaleOf(practiceBoard, k)
+	practiceBoard.Position = UDim2.new(1, -10, 0, rightTop)
+	practiceBoard.Size = UDim2.new(0, 260, 0, math.min(210, math.max(0, (rightColumn(260) - rightTop) / k)))
+
+	-- Lobby buttons: PLAY bottom middle, the host's choices either side,
+	-- LIVE GAMES and CORE LAB stacked bottom right.
+	scaleOf(playBtn, k)
+	scaleOf(modeBtn, k)
+	scaleOf(botsBtn, k)
+	scaleOf(liveBtn, k)
+	scaleOf(labBtn, k)
+	modeBtn.Position = UDim2.new(0.5, -(120 + 16) * k, 1, -22)
+	botsBtn.Position = UDim2.new(0.5, (120 + 16) * k, 1, -22)
+	labBtn.Position = UDim2.new(1, -12, 1, -16 - (46 + 8) * k)
+
+	-- Centred panels shrink to fit the screen.
+	local function fit(panel: GuiObject, bw: number, bh: number)
+		scaleOf(panel, math.min(k * 1.1, (w - 20) / bw, (h - 20) / bh, 1.25))
+	end
+	fit(envelopePanel, 420, 300)
+	fit(resultsPanel, 520, 420)
+	fit(livePanel, 460, 380)
+	fit(labPanel, 560, 420)
+	scaleOf(banner, k)
+	banner.Size = UDim2.new(0.62 / k, 0, 0, 110)
+	scaleOf(burst, k)
+	burst.Size = UDim2.new(0.5 / k, 0, 0, 80)
+end
+
 function Hud.init()
 	build()
 	Net.on("lobby", Hud.lobby)
@@ -1410,7 +1524,17 @@ function Hud.init()
 	Net.on("notice", function(p)
 		setMessage(p.text, U.gold)
 	end)
+	local lastSize = Vector2.new()
 	RunService.Heartbeat:Connect(function(dt)
+		local cam = workspace.CurrentCamera
+		if cam and cam.ViewportSize ~= lastSize then
+			lastSize = cam.ViewportSize
+			-- The HUD sits under Roblox's top bar (IgnoreGuiInset off).
+			local ok, inset = pcall(function()
+				return GuiService:GetGuiInset()
+			end)
+			Hud.layout(lastSize.X, lastSize.Y - (if ok and inset then inset.Y else 0))
+		end
 		if state.timer then
 			state.timer = math.max(0, state.timer - dt)
 			timerLabel.Text = tostring(math.ceil(state.timer))
@@ -1428,7 +1552,6 @@ function Hud.init()
 		end
 	end)
 	Hud.refresh()
-	local _ = GuiService
 end
 
 function Hud.state(): any

@@ -67,7 +67,7 @@ local function onPad(player: Player, pad: any): boolean
 	if not root then
 		return false
 	end
-	local rel = pad.cframe:PointToObjectSpace(root.Position)
+	local rel = pad.cframe:PointToObjectSpace(root.CFrame.Position)
 	return Vector2.new(rel.X, rel.Z).Magnitude <= pad.radius and rel.Y > -2 and rel.Y < 8
 end
 
@@ -269,7 +269,7 @@ function TableService.startMatch(t: Table)
 			return t.watchers
 		end,
 		onEnd = function()
-			task.defer(endMatch, t)
+			endMatch(t)
 		end,
 	})
 	-- Intercept broadcasts for the world (lifts and lamps).
@@ -280,7 +280,7 @@ function TableService.startMatch(t: Table)
 		syncWorld(t, event, data)
 	end
 	local chamberInfo =
-		{ podiums = {}, core = t.chamber.core.Position, origin = t.chamber.origin.Position, display = {} }
+		{ podiums = {}, core = t.chamber.core.CFrame.Position, origin = t.chamber.origin.Position, display = {} }
 	for i, pod in t.chamber.podiums do
 		chamberInfo.podiums[i] =
 			{ stand = pod.stand, plate = pod.plate, key = list[i].key, name = list[i].name, color = i }
@@ -495,7 +495,7 @@ function TableService.init(lobbyWorld: any)
 		placeCharacter(player, t.chamber.gallerySpawn, false)
 		local info = {
 			podiums = {},
-			core = t.chamber.core.Position,
+			core = t.chamber.core.CFrame.Position,
 			origin = t.chamber.origin.Position,
 			display = t.chamber.display,
 		}

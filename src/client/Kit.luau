@@ -52,7 +52,9 @@ end
 -- Outlined display text.
 function Kit.label(props: { [string]: any }): TextLabel
 	local stroke = props.Stroke
+	local maxText = props.MaxText
 	props.Stroke = nil
+	props.MaxText = nil
 	local l = Kit.new("TextLabel", {
 		BackgroundTransparency = 1,
 		FontFace = Kit.Display,
@@ -63,10 +65,10 @@ function Kit.label(props: { [string]: any }): TextLabel
 	for k, v in props do
 		(l :: any)[k] = v
 	end
-	if stroke ~= false then
+	if stroke ~= false and stroke ~= 0 then
 		Kit.stroke(U.ink, stroke or 3).Parent = l
 	end
-	Kit.new("UITextSizeConstraint", { MaxTextSize = props.MaxText or 64, MinTextSize = 8 }).Parent = l
+	Kit.new("UITextSizeConstraint", { MaxTextSize = maxText or 64, MinTextSize = 8 }).Parent = l
 	return l
 end
 

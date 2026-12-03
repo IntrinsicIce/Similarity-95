@@ -1,0 +1,179 @@
+-- Drives the real HUD (as in tests/client_smoke) into its main states and
+-- writes an HTML preview of each, at desktop and phone sizes, for
+-- tools/render_html.js to turn into PNGs. The UI only: the chamber behind it
+-- is a flat backdrop. A preview, not Roblox.
+--   lune run tools/ui_shots [out-folder]
+--   node tools/render_html.js build/ui_shots/<name>.html out.png <w> <h>
+local fs = require("@lune/fs")
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local task = require("@lune/task")
+local H = require("../tests/harness")
+local M = require("../tests/mock_client")
+local Preview = require("./ui_preview")
+
+local outDir = process.args[1] or "build/ui_shots"
+fs.writeDir(outDir)
+
+local replies: { [string]: any } = {
+	labWords = { words = {}, admin = false },
+	labStart = { ok = true, word = "CASTLE" },
+}
+local env = M.environment(H.node("src/shared"), function(action, payload)
+	local r = replies[action]
+	if type(r) == "function" then
+		return r(payload)
+	end
+	return r or { ok = true }
+end)
+H.setGlobals(env)
+H.alias("src/client/init.client/Hud", "src/client/Hud")
+H.alias("src/client/init.client/WorldArt", "src/client/WorldArt")
+H.alias("src/client/init.client/CameraRig", "src/client/CameraRig")
+H.load("src/client/init.client")
+local Hud = H.load("src/client/Hud")
+task.wait(0.05)
+M.step()
+local gui = M.playerGui:FindFirstChild("Hit95")
+
+local SIZES = { { "", 1280, 720 }, { "_phone", 844, 390 } }
+local BACK = "radial-gradient(circle at 50% 45%, #6b2fd6 0%, #2a0e66 55%, #12052e 100%)"
+local index = {}
+local function shot(name: string)
+	task.wait(0.05)
+	M.step()
+	for _, sz in SIZES do
+		Hud.layout(sz[2], sz[3])
+		local file = name .. sz[1]
+		fs.writeFile(outDir .. "/" .. file .. ".html", Preview.html(M.unwrap(gui), sz[2], sz[3], BACK))
+		table.insert(index, string.format("%s %d %d", file, sz[2], sz[3]))
+	end
+end
+local function push(e, d)
+	M.push("m", { e = e, d = d })
+	task.wait()
+	M.step()
+end
+
+local seats = {
+	{ key = 101, name = "Tester", color = 1, points = 7, connected = true },
+	{ key = 202, name = "Mia", color = 2, points = 12, connected = true },
+	{ key = 303, name = "Jay", color = 3, points = 4, connected = true },
+	{ key = 404, name = "Noor", color = 4, points = 9, connected = true },
+}
+local function state(phase, extra)
+	local s = {
+		phase = phase,
+		timer = 54,
+		round = 1,
+		rounds = 2,
+		quick = false,
+		seats = seats,
+		order = { 101, 202, 303, 404 },
+	}
+	for k, v in extra or {} do
+		s[k] = v
+	end
+	return s
+end
+local clueRows = {
+	{ word = "MOUNTAIN", score = 71.4, stage = 1, locked = false, core = false },
+	{ word = "ERUPT", score = 89.9, stage = 1, locked = false, core = false },
+	{ word = "MAGMA", score = 93.8, stage = 1, locked = false, core = false },
+	{ word = "LAVA", score = 96.2, stage = 1, locked = true, core = false },
+}
+local function turn(setter, extra)
+	local t = { setter = setter, stage = 1, cluesLeft = 4, clues = clueRows, locked = {}, wrong = {} }
+	for k, v in extra or {} do
+		t[k] = v
+	end
+	return t
+end
+
+-- The lobby, on a pad with a countdown.
+M.push("lobby", {
+	tables = {
+		{
+			index = 1,
+			mode = "FULL",
+			count = 3,
+			max = 6,
+			minutes = 20,
+			countdown = 9,
+			live = false,
+			host = "Tester",
+			bots = 0,
+		},
+	},
+})
+task.wait()
+Hud.setPad(1)
+shot("01_lobby")
+Hud.setPad(nil)
+
+M.push("chamber", {
+	info = { podiums = {}, core = roblox.Vector3.new(0, 16, 0), origin = roblox.Vector3.new(), display = {} },
+	you = 101,
+})
+task.wait()
+push("state", state("practice"))
+push(
+	"practice",
+	{ board = { { name = "Mia", score = 88.2 }, { name = "Tester", score = 71.5 }, { name = "Jay", score = 64.0 } } }
+)
+shot("02_practice")
+
+push("envelope", {
+	words = {
+		{ id = 1, word = "DOG", used = false },
+		{ id = 2, word = "VOLCANO", used = false },
+		{ id = 3, word = "PIZZA", used = true },
+		{ id = 4, word = "GUITAR", used = false },
+		{ id = 5, word = "LIGHTHOUSE", used = false },
+	},
+})
+push("state", state("pick", { turn = turn(101, { clues = {} }) }))
+shot("03_pick")
+
+push("secret", { word = "VOLCANO", id = 2 })
+push("state", state("clue", { turn = turn(101) }))
+push("suggest", { choices = { "ERUPTION", "ERUPTIONS" } })
+shot("04_setter_clue")
+
+push("state", state("guess", { turn = turn(202) }))
+push("tokenOpen", {})
+shot("05_guesser")
+
+push("reveal", {
+	results = { { key = 101, answers = { { word = "VOLCANO", correct = true, fixed = false } }, correct = true } },
+	anyCorrect = true,
+	setter = 202,
+	setterPoints = 3,
+	guessPoints = 3,
+	stage = 1,
+})
+shot("06_reveal")
+
+push("state", state("results", { timer = 20 }))
+push("results", {
+	rows = {
+		{ key = 202, name = "Mia", points = 16, place = 1 },
+		{ key = 404, name = "Noor", points = 12, place = 2 },
+		{ key = 101, name = "Tester", points = 10, place = 3 },
+		{ key = 303, name = "Jay", points = 4, place = 4 },
+	},
+	stats = {
+		bestClue = { name = "Mia", score = 97.3 },
+		fastest = { name = "Tester", time = 4.2 },
+		defence = { name = "Noor", points = 6 },
+	},
+})
+shot("07_results")
+
+Hud.toLobby()
+Hud.openLab()
+task.wait(0.05)
+shot("08_core_lab")
+
+fs.writeFile(outDir .. "/index.txt", table.concat(index, "\n") .. "\n")
+print("wrote " .. #index .. " previews to " .. outDir)

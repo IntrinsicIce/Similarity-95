@@ -39,6 +39,10 @@ jobs:
 
       - name: Full games and the secrets audit
         run: lune run tests/match
+      - name: Server smoke
+        run: lune run tests/server_smoke
+      - name: Client smoke
+        run: lune run tests/client_smoke
 
       - name: Lint
         run: selene src

@@ -1,0 +1,441 @@
+-- The client under Lune with real instances, against a scripted server
+-- (handoff 11.9): the real HUD driven through the lobby, practice, picking a
+-- word, giving clues with spelling help, guessing with a token, the reveal,
+-- the results and the Core Lab. A wrong property name or value type fails.
+-- Also: PLAY stays bottom middle, the goal line always says what to do, no
+-- button is covered, and the HUD pieces never overlap at any screen size.
+--   lune run tests/client_smoke
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local task = require("@lune/task")
+local H = require("./harness")
+local M = require("./mock_client")
+
+local calls = {}
+local replies: { [string]: any } = {}
+local function server(action, payload)
+	table.insert(calls, { action = action, payload = payload })
+	local r = replies[action]
+	if type(r) == "function" then
+		return r(payload)
+	end
+	if r ~= nil then
+		return r
+	end
+	return { ok = true }
+end
+
+local env = M.environment(H.node("src/shared"), server)
+H.setGlobals(env)
+H.alias("src/client/init.client/Hud", "src/client/Hud")
+H.alias("src/client/init.client/WorldArt", "src/client/WorldArt")
+H.alias("src/client/init.client/CameraRig", "src/client/CameraRig")
+
+H.load("src/client/init.client")
+local Hud = H.load("src/client/Hud")
+task.wait(0.05)
+M.step()
+
+local gui = M.playerGui:FindFirstChild("Hit95")
+local Enum = roblox.Enum
+
+local function find(name)
+	for _, d in gui:GetDescendants() do
+		if d.Name == name then
+			return d
+		end
+	end
+	return nil
+end
+local function button(text)
+	return M.findButtons(gui, text)[1]
+end
+local function visible(inst)
+	local i = inst
+	while i and i ~= gui do
+		if i.Visible == false then
+			return false
+		end
+		i = i.Parent
+	end
+	return true
+end
+local function lastAct(kind)
+	for i = #M.acts, 1, -1 do
+		local a = M.acts[i]
+		if a.action == "m" and a.payload.k == kind then
+			return a.payload
+		end
+	end
+	return nil
+end
+local function settle()
+	task.wait(0.05)
+	M.step()
+end
+local function click(b)
+	M.click(b)
+	settle()
+end
+local function typeInto(box, text)
+	box:CaptureFocus()
+	M.focused = box
+	box.Text = text
+	M.pressKey(Enum.KeyCode.Return)
+	settle()
+end
+local function push(e, d)
+	M.push("m", { e = e, d = d })
+	task.wait()
+	M.step()
+end
+
+local seats = {
+	{ key = 101, name = "Tester", color = 1, points = 0, connected = true },
+	{ key = 202, name = "Mia", color = 2, points = 0, connected = true },
+	{ key = 303, name = "Jay", color = 3, points = 0, connected = true },
+}
+local function state(phase, extra)
+	local s =
+		{ phase = phase, timer = 30, round = 1, rounds = 2, quick = false, seats = seats, order = { 101, 202, 303 } }
+	for k, v in extra or {} do
+		s[k] = v
+	end
+	return s
+end
+local function turn(setter, extra)
+	local t = { setter = setter, stage = 1, cluesLeft = 8, clues = {}, locked = {}, wrong = {} }
+	for k, v in extra or {} do
+		t[k] = v
+	end
+	return t
+end
+
+H.test("the lobby: PLAY bottom middle, the goal line says where to go", function()
+	H.truthy(gui, "no HUD")
+	local play = find("Play")
+	H.truthy(play and visible(play), "PLAY hidden")
+	H.eq(play.AnchorPoint, roblox.Vector2.new(0.5, 1))
+	H.truthy(string.find(find("Goal").Text, "PAD") ~= nil, "goal line doesn't say to stand on a pad")
+	H.truthy(button("LIVE GAMES") and button("CORE LAB"), "lobby buttons missing")
+end)
+
+H.test("PLAY alone says why (NEED 1 MORE PLAYER)", function()
+	replies.play = { ok = false, text = "NEED 1 MORE PLAYER", offerDaily = true }
+	click(find("Play"))
+	H.eq(find("Message").Text, "NEED 1 MORE PLAYER")
+	H.truthy(find("Message").Visible, "message not shown")
+end)
+
+H.test("door signs follow the server", function()
+	M.push("lobby", {
+		tables = {
+			{
+				index = 1,
+				mode = "FULL",
+				count = 3,
+				max = 6,
+				minutes = 20,
+				countdown = 9,
+				live = false,
+				host = "Tester",
+				bots = 0,
+			},
+		},
+	})
+	task.wait()
+	Hud.setPad(1)
+	H.truthy(
+		string.find(find("Play"):FindFirstChild("Label").Text, "STARTING 9") ~= nil,
+		"PLAY doesn't show the countdown"
+	)
+	H.truthy(find("Mode").Visible, "the host can't pick the mode")
+	Hud.setPad(nil)
+end)
+
+H.test("a chamber: practice box sends practice entries, READY works", function()
+	M.push("chamber", {
+		info = { podiums = {}, core = roblox.Vector3.new(0, 16, 0), origin = roblox.Vector3.new(), display = {} },
+		you = 101,
+	})
+	task.wait()
+	push("state", state("practice"))
+	local box = find("Box")
+	H.truthy(box.Visible, "no box in practice")
+	H.eq(box.PlaceholderText, "TYPE ANY WORD")
+	typeInto(box, "puppy")
+	local a = lastAct("practice")
+	H.truthy(a and a.d.text == "puppy", "practice entry not sent")
+	H.truthy(find("Ready").Visible, "no READY")
+	click(find("Ready"))
+	H.truthy(lastAct("ready"), "READY not sent")
+	push("practice", { board = { { name = "Mia", score = 88.2 }, { name = "Tester", score = 71.5 } } })
+	H.truthy(find("PracticeBoard").Visible, "no practice board")
+	H.eq(M.countText(find("PracticeBoard"), "PUPPY"), 0, "the practice board showed a word")
+end)
+
+H.test("the setter picks a word from the envelope", function()
+	push("envelope", {
+		words = {
+			{ id = 1, word = "DOG", used = false },
+			{ id = 2, word = "VOLCANO", used = false },
+			{ id = 3, word = "PIZZA", used = true },
+			{ id = 4, word = "GUITAR", used = false },
+			{ id = 5, word = "LIGHTHOUSE", used = false },
+		},
+	})
+	push("state", state("pick", { turn = turn(101) }))
+	local env_ = find("Envelope")
+	H.truthy(env_.Visible, "no envelope picker")
+	click(button("VOLCANO"))
+	local a = lastAct("pick")
+	H.truthy(a and a.d.id == 2, "pick not sent")
+	push("state", state("pick", { turn = turn(202) }))
+	H.truthy(not find("Envelope").Visible, "a guesser saw the picker")
+end)
+
+H.test("clues: TYPE A CLUE, spelling chips, rejections in plain words", function()
+	push("secret", { word = "VOLCANO", id = 2 })
+	push("state", state("clue", { turn = turn(101) }))
+	local box = find("Box")
+	H.truthy(box.Visible and box.PlaceholderText == "TYPE A CLUE", "no clue box")
+	H.truthy(
+		find("Secret").Visible and string.find(find("Secret").Text, "VOLCANO") ~= nil,
+		"the setter can't see their word"
+	)
+	H.truthy(string.find(find("Goal").Text, "95%%") ~= nil, "goal line doesn't say 95%")
+	typeInto(box, "lava")
+	H.eq(lastAct("clue").d.text, "lava")
+	push("suggest", { choices = { "ELEPHANT", "ELEPHANTS" } })
+	H.truthy(find("Chips").Visible, "no DID YOU MEAN chips")
+	click(button("ELEPHANT?"))
+	H.eq(lastAct("clue").d.text, "ELEPHANT")
+	push("reject", { code = "gives_away", text = "THAT GIVES YOUR WORD AWAY" })
+	H.eq(find("Message").Text, "THAT GIVES YOUR WORD AWAY")
+	push("clue", { word = "LAVA", score = 91.2, stage = 1, core = false, locked = false, cluesLeft = 7 })
+	push(
+		"state",
+		state("clue", {
+			turn = turn(101, {
+				clues = { { word = "LAVA", score = 91.2, stage = 1, locked = false, core = false } },
+				cluesLeft = 7,
+			}),
+		})
+	)
+	H.truthy(find("Clues").Visible, "no clue list")
+	H.truthy(M.countText(find("Clues"), "LAVA") >= 1, "the clue isn't listed")
+end)
+
+H.test("guessers: type early, LOCK IN, the Extra Guess opens a second box", function()
+	push("state", state("clue", { turn = turn(202) }))
+	local box = find("Box")
+	H.truthy(box.Visible and box.PlaceholderText == "YOUR ANSWER", "guessers can't type early")
+	H.truthy(string.find(find("Goal").Text, "START TYPING") ~= nil, "goal line for guessers")
+	box.Text = "dog"
+	settle()
+	click(find("Token"))
+	H.truthy(lastAct("token"), "token not sent")
+	push("tokenOpen", {})
+	push("state", state("guess", { turn = turn(202) }))
+	H.truthy(find("Box2").Visible, "no second answer box")
+	find("Box2").Text = "puppy"
+	settle()
+	click(find("Lock"))
+	local found1, found2 = false, false
+	for _, a in M.acts do
+		if a.action == "m" and a.payload.k == "guess" then
+			if a.payload.d.slot == 1 and a.payload.d.text == "dog" then
+				found1 = true
+			end
+			if a.payload.d.slot == 2 and a.payload.d.text == "puppy" and a.payload.d.lock then
+				found2 = true
+			end
+		end
+	end
+	H.truthy(found1 and found2, "both answers should be sent, slot 2 locking both")
+	push("state", state("guess", { turn = turn(202, { locked = { 101 } }) }))
+	H.truthy(string.find(find("Goal").Text, "LOCKED IN") ~= nil, "goal line after locking in")
+end)
+
+H.test("the reveal, a new stage, the turn end and the results", function()
+	push("reveal", {
+		results = { { key = 101, answers = { { word = "DOG", correct = false, fixed = false } }, correct = false } },
+		anyCorrect = false,
+		setter = 202,
+		setterPoints = 1,
+		guessPoints = 1,
+		stage = 1,
+	})
+	H.truthy(find("Banner").Visible, "no reveal banner")
+	push("stage", { stage = 2, setterPoints = 1 })
+	push(
+		"turnEnd",
+		{ word = "VOLCANO", setter = 202, correct = {}, best = { { word = "LAVA", score = 99.1 } }, setterLeft = false }
+	)
+	push("results", {
+		rows = {
+			{ key = 202, name = "Mia", points = 6, place = 1 },
+			{ key = 101, name = "Tester", points = 2, place = 2 },
+		},
+		stats = {
+			bestClue = { name = "Mia", score = 97.3 },
+			fastest = { name = "Tester", time = 4.2 },
+			defence = { name = "Mia", points = 6 },
+		},
+	})
+	H.truthy(find("Results").Visible, "no results")
+	H.truthy(button("PLAY AGAIN") and button("LOBBY"), "results buttons")
+	replies.again = true
+	click(button("PLAY AGAIN"))
+	local asked = false
+	for _, c in calls do
+		if c.action == "again" then
+			asked = true
+		end
+	end
+	H.truthy(asked, "PLAY AGAIN not sent")
+	replies.toLobby = true
+	click(button("LOBBY"))
+	H.eq(Hud.state().phase, "lobby")
+	H.truthy(find("Play").Visible, "PLAY not back in the lobby")
+end)
+
+H.test("the Core Lab: pick a word, type clues, see scores, the 95% list", function()
+	replies.labWords = { words = { "ANCHOR", "CASTLE" }, admin = false }
+	replies.labStart = { ok = true, word = "CASTLE", admin = false }
+	replies.labClue = function(p)
+		if p.text == "elefant" then
+			return { ok = false, code = "suggest", choices = { "ELEPHANT" } }
+		end
+		return {
+			ok = true,
+			word = string.upper(p.text),
+			score = 96.4,
+			band = "gold",
+			label = "LOCKED IN!",
+			clues = 1,
+			first95 = true,
+		}
+	end
+	replies.labList = { ok = true, list = { { word = "PALACE", score = 99 } } }
+	click(button("CORE LAB"))
+	local lab = find("CoreLab")
+	H.truthy(lab.Visible, "no Core Lab")
+	H.truthy(M.countText(lab, "CASTLE") >= 1, "the word isn't shown")
+	local input
+	for _, d in lab:GetDescendants() do
+		if d:IsA("TextBox") then
+			input = d
+		end
+	end
+	typeInto(input, "fortress")
+	H.truthy(M.countText(lab, "FORTRESS") >= 1, "the score row isn't shown")
+	H.truthy(M.countText(lab, "95% IN 1 CLUES") >= 1, "no first-95 line")
+	typeInto(input, "elefant")
+	H.truthy(M.countText(lab, "DID YOU MEAN") >= 1, "no spelling help in the lab")
+	click(M.findButtons(lab, "95% LIST")[1])
+	H.truthy(M.countText(lab, "PALACE") >= 1, "the 95% list isn't shown")
+	click(M.findButtons(lab, "CLOSE")[1])
+	H.truthy(not lab.Visible, "the lab didn't close")
+	H.truthy(find("Play").Visible, "PLAY not back after the lab")
+end)
+
+H.test("no button is covered by another piece of the HUD", function()
+	local covered = M.coveredButtons(gui)
+	H.eq(#covered, 0, "covered: " .. table.concat(covered, ", "))
+end)
+
+-- The layout check (handoff 8.1): every HUD piece forced on, in every
+-- phase that shows it, at desktop, phone, tablet and ultrawide sizes; no two
+-- pieces may overlap and none may leave the screen.
+local SIZES = {
+	{ "desktop", 1280, 720 },
+	{ "wide phone", 844, 390 },
+	{ "small phone", 667, 375 },
+	{ "tablet", 1024, 768 },
+	{ "ultrawide", 2560, 1080 },
+}
+local function rectOf(inst, w, h)
+	local abs = { x = 0, y = 0, w = w, h = h }
+	local chain = {}
+	local i = inst
+	while i and i ~= gui do
+		table.insert(chain, 1, i)
+		i = i.Parent
+	end
+	for _, g in chain do
+		local size, pos, anchor = g.Size, g.Position, g.AnchorPoint or roblox.Vector2.new()
+		local scale = 1
+		local s = g:FindFirstChildOfClass("UIScale")
+		if s then
+			scale = s.Scale
+		end
+		-- the size is worked out unscaled, then scaled about the anchor point
+		local cw = size.X.Scale * abs.w + size.X.Offset
+		local chh = size.Y.Scale * abs.h + size.Y.Offset
+		local px = abs.x + pos.X.Scale * abs.w + pos.X.Offset
+		local py = abs.y + pos.Y.Scale * abs.h + pos.Y.Offset
+		cw, chh = cw * scale, chh * scale
+		abs = { x = px - anchor.X * cw, y = py - anchor.Y * chh, w = cw, h = chh }
+	end
+	return abs
+end
+local function overlap(a, b)
+	return a.x < b.x + b.w - 1 and b.x < a.x + a.w - 1 and a.y < b.y + b.h - 1 and b.y < a.y + a.h - 1
+end
+
+H.test("HUD pieces never overlap or leave the screen, at every screen size", function()
+	local function check(label, names)
+		for _, sz in SIZES do
+			local w, h = sz[2], sz[3]
+			Hud.layout(w, h)
+			local rects = {}
+			for _, n in names do
+				local inst = find(n)
+				local r = rectOf(inst, w, h)
+				table.insert(rects, { name = n, r = r })
+				H.truthy(
+					r.x >= -1 and r.y >= -1 and r.x + r.w <= w + 1 and r.y + r.h <= h + 1,
+					string.format("%s: %s off screen at %s (%d,%d %dx%d)", label, n, sz[1], r.x, r.y, r.w, r.h)
+				)
+			end
+			for a = 1, #rects do
+				for b = a + 1, #rects do
+					H.truthy(
+						not overlap(rects[a].r, rects[b].r),
+						string.format("%s: %s overlaps %s at %s", label, rects[a].name, rects[b].name, sz[1])
+					)
+				end
+			end
+		end
+	end
+	-- a setter giving clues
+	check("clue phase", { "Goal", "Timer", "Scores", "Clues", "Dock", "Secret" })
+	-- a guesser in the guess phase
+	check("guess phase", { "Goal", "Timer", "Scores", "Clues", "Dock" })
+	-- practice
+	check("practice", { "Goal", "Timer", "Scores", "PracticeBoard", "Dock" })
+	-- the lobby
+	check("lobby", { "Goal", "Play", "Mode", "Bots", "Live", "Lab" })
+	-- centred panels fit inside every screen
+	check("results", { "Results" })
+	check("core lab", { "CoreLab" })
+	check("envelope", { "Envelope" })
+	Hud.layout(1280, 720)
+end)
+
+H.test("planted fault: a scoreboard as tall as the screen is caught", function()
+	Hud.layout(844, 390)
+	local scores = find("Scores")
+	local was = scores.Size
+	scores.Size = roblox.UDim2.new(0, 900, 0, 900)
+	local hit = false
+	local a, b = rectOf(scores, 844, 390), rectOf(find("Dock"), 844, 390)
+	hit = overlap(a, b)
+	scores.Size = was
+	H.truthy(hit, "the overlap check missed a planted overlap")
+end)
+
+if not H.summary() then
+	process.exit(1)
+end
