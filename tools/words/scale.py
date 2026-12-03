@@ -16,7 +16,7 @@ CACHE = os.path.join(ROOT, ".cache", "words")
 
 EVERYDAY = 50_000
 # (rank, score) anchors; rank 0 means similarity 0.
-ANCHORS = [(1, 99.0), (15, 95.0), (100, 85.0), (1000, 60.0), (5000, 30.0), (10000, 15.0)]
+ANCHORS = [(1, 99.9), (15, 95.0), (100, 85.0), (1000, 60.0), (5000, 30.0), (10000, 15.0)]
 K95 = 15
 TOP_CAP = 99.9
 
@@ -129,7 +129,7 @@ class Model:
             s1 = pts[0][0]
             if s1 >= 1:
                 return TOP_CAP
-            return min(TOP_CAP, 99.0 + (sim - s1) / (1 - s1) * 1.0)
+            return min(TOP_CAP, pts[0][1] + (sim - s1) / (1 - s1) * 1.0)
         if sim <= 0:
             return 0.0
         curve = pts + [(0.0, 0.0)]

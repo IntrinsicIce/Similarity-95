@@ -7,7 +7,7 @@ local Config = {}
 Config.Scale = {
 	-- (family rank, shown %) anchors. Similarity 0 is 0%.
 	Anchors = {
-		{ rank = 1, score = 99.0 },
+		{ rank = 1, score = 99.9 }, -- the closest word (owner, 3 Dec: option A)
 		{ rank = 15, score = 95.0 },
 		{ rank = 100, score = 85.0 },
 		{ rank = 1000, score = 60.0 },

@@ -12,7 +12,7 @@ return {
 	extra = 14,
 	family = { chunks = 5, rowsPerChunk = 47250, rowBytes = 3 },
 	rejected = { chunks = 2, rowsPerChunk = 28350, rowBytes = 5 },
-	secretChunks = 3,
+	secretChunks = 8,
 	daily = {
 		27979,
 		1159,
@@ -1180,6 +1180,7 @@ return {
 		38041,
 	},
 	anchorRanks = { 1, 15, 100, 1000, 5000, 10000 },
+	nearMin = 70.0,
 	source = {
 		zip = "glove.2024.dolma.300d.zip",
 		zip_sha256 = "ec37dd7a647566c88a604068b10b9067940051452a9ed3b0b253777eeb83d651",

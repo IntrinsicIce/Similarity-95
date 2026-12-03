@@ -3,31 +3,31 @@
 "secret": "stomach",
 "clue": "belly",
 "sim": 0.7421156911734209,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "stomach",
 "clue": "abdomen",
 "sim": 0.7389997038034627,
-"shown": 98.9
+"shown": 99.7
 },
 {
 "secret": "stomach",
 "clue": "intestines",
 "sim": 0.735040713346452,
-"shown": 98.7
+"shown": 99.5
 },
 {
 "secret": "stomach",
 "clue": "throat",
 "sim": 0.7249182471082191,
-"shown": 98.2
+"shown": 98.9
 },
 {
 "secret": "stomach",
 "clue": "digestive",
 "sim": 0.7182564029942532,
-"shown": 97.9
+"shown": 98.5
 },
 {
 "secret": "stomach",
@@ -120,34 +120,64 @@
 "shown": 0.0
 },
 {
+"secret": "stomach",
+"clue": "oesophagus",
+"sim": 0.4648625831835852,
+"shown": 84.7
+},
+{
+"secret": "stomach",
+"clue": "duodenum",
+"sim": 0.4206109527128086,
+"shown": 82.4
+},
+{
+"secret": "stomach",
+"clue": "distended",
+"sim": 0.44023283603733177,
+"shown": 81.3
+},
+{
+"secret": "stomach",
+"clue": "distention",
+"sim": 0.4062900489886089,
+"shown": 74.0
+},
+{
+"secret": "stomach",
+"clue": "distension",
+"sim": 0.4033148126826949,
+"shown": 73.5
+},
+{
 "secret": "cup",
 "clue": "bowl",
 "sim": 0.7008016257535813,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "cup",
 "clue": "championship",
 "sim": 0.6523640117211265,
-"shown": 97.7
+"shown": 98.3
 },
 {
 "secret": "cup",
 "clue": "round",
 "sim": 0.6129205344923078,
-"shown": 96.6
+"shown": 97.0
 },
 {
 "secret": "cup",
 "clue": "finals",
 "sim": 0.5949721639709483,
-"shown": 96.1
+"shown": 96.4
 },
 {
 "secret": "cup",
 "clue": "tournament",
 "sim": 0.5949111247122366,
-"shown": 96.1
+"shown": 96.3
 },
 {
 "secret": "cup",
@@ -240,34 +270,52 @@
 "shown": 0.0
 },
 {
+"secret": "cup",
+"clue": "carabao",
+"sim": 0.3593027320677974,
+"shown": 75.6
+},
+{
+"secret": "cup",
+"clue": "afcon",
+"sim": 0.34861771236003924,
+"shown": 74.8
+},
+{
+"secret": "cup",
+"clue": "confederations",
+"sim": 0.3329326815214521,
+"shown": 72.3
+},
+{
 "secret": "rake",
 "clue": "shovel",
 "sim": 0.5466033594677153,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "rake",
 "clue": "plow",
 "sim": 0.5061548058763174,
-"shown": 97.8
+"shown": 98.4
 },
 {
 "secret": "rake",
 "clue": "mow",
 "sim": 0.502655190449344,
-"shown": 97.6
+"shown": 98.2
 },
 {
 "secret": "rake",
 "clue": "mower",
 "sim": 0.45489703184098784,
-"shown": 96.2
+"shown": 96.4
 },
 {
 "secret": "rake",
 "clue": "mulch",
 "sim": 0.44171653096648705,
-"shown": 95.8
+"shown": 96.0
 },
 {
 "secret": "rake",
@@ -360,34 +408,64 @@
 "shown": 0.0
 },
 {
+"secret": "rake",
+"clue": "aerate",
+"sim": 0.3235023250584163,
+"shown": 89.7
+},
+{
+"secret": "rake",
+"clue": "tilling",
+"sim": 0.2988685687822456,
+"shown": 88.6
+},
+{
+"secret": "rake",
+"clue": "tined",
+"sim": 0.3020323899630157,
+"shown": 88.5
+},
+{
+"secret": "rake",
+"clue": "rakeback",
+"sim": 0.33207587376013614,
+"shown": 88.4
+},
+{
+"secret": "rake",
+"clue": "grubbing",
+"sim": 0.3520596259225632,
+"shown": 88.1
+},
+{
 "secret": "overalls",
 "clue": "trousers",
 "sim": 0.6766751017505066,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "overalls",
 "clue": "jumpsuit",
 "sim": 0.6737895638645166,
-"shown": 98.9
+"shown": 99.8
 },
 {
 "secret": "overalls",
 "clue": "jumpsuits",
 "sim": 0.6638848227018872,
-"shown": 98.6
+"shown": 99.4
 },
 {
 "secret": "overalls",
 "clue": "pants",
 "sim": 0.6310999547537287,
-"shown": 97.4
+"shown": 97.9
 },
 {
 "secret": "overalls",
 "clue": "jeans",
 "sim": 0.6007483341042759,
-"shown": 96.3
+"shown": 96.6
 },
 {
 "secret": "overalls",
@@ -480,34 +558,64 @@
 "shown": 0.0
 },
 {
+"secret": "overalls",
+"clue": "coveralls",
+"sim": 0.6507243772846321,
+"shown": 99.9
+},
+{
+"secret": "overalls",
+"clue": "dungarees",
+"sim": 0.643630896815208,
+"shown": 99.9
+},
+{
+"secret": "overalls",
+"clue": "rompers",
+"sim": 0.5813045976809001,
+"shown": 97.2
+},
+{
+"secret": "overalls",
+"clue": "dickies",
+"sim": 0.5450718250446464,
+"shown": 96.0
+},
+{
+"secret": "overalls",
+"clue": "playsuit",
+"sim": 0.5433227672023438,
+"shown": 95.2
+},
+{
 "secret": "hummingbird",
 "clue": "dragonfly",
 "sim": 0.5978633149395535,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "hummingbird",
 "clue": "butterfly",
 "sim": 0.5539476585126543,
-"shown": 97.8
+"shown": 98.4
 },
 {
 "secret": "hummingbird",
 "clue": "magpie",
 "sim": 0.5196492726980064,
-"shown": 96.8
+"shown": 97.3
 },
 {
 "secret": "hummingbird",
 "clue": "owl",
 "sim": 0.5169141530141849,
-"shown": 96.8
+"shown": 97.2
 },
 {
 "secret": "hummingbird",
 "clue": "warbler",
 "sim": 0.5097357470691629,
-"shown": 96.6
+"shown": 96.9
 },
 {
 "secret": "hummingbird",
@@ -600,34 +708,64 @@
 "shown": 0.0
 },
 {
+"secret": "hummingbird",
+"clue": "oriole",
+"sim": 0.433794875262227,
+"shown": 96.6
+},
+{
+"secret": "hummingbird",
+"clue": "rufous",
+"sim": 0.4544720344731297,
+"shown": 96.6
+},
+{
+"secret": "hummingbird",
+"clue": "toucan",
+"sim": 0.4493259811385077,
+"shown": 96.5
+},
+{
+"secret": "hummingbird",
+"clue": "flycatcher",
+"sim": 0.4243321253694023,
+"shown": 96.1
+},
+{
+"secret": "hummingbird",
+"clue": "passerine",
+"sim": 0.4165140397429707,
+"shown": 95.0
+},
+{
 "secret": "broccoli",
 "clue": "cauliflower",
 "sim": 0.869469958668512,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "broccoli",
 "clue": "spinach",
 "sim": 0.864082596998191,
-"shown": 98.8
+"shown": 99.7
 },
 {
 "secret": "broccoli",
 "clue": "kale",
 "sim": 0.8230196351061844,
-"shown": 97.6
+"shown": 98.2
 },
 {
 "secret": "broccoli",
 "clue": "carrots",
 "sim": 0.8195946572595293,
-"shown": 97.5
+"shown": 98.0
 },
 {
 "secret": "broccoli",
 "clue": "sprouts",
 "sim": 0.8056539633607606,
-"shown": 97.1
+"shown": 97.5
 },
 {
 "secret": "broccoli",
@@ -720,34 +858,64 @@
 "shown": 0.0
 },
 {
+"secret": "broccoli",
+"clue": "brocolli",
+"sim": 0.6104082276506413,
+"shown": 92.1
+},
+{
+"secret": "broccoli",
+"clue": "kohlrabi",
+"sim": 0.6026029372671288,
+"shown": 90.6
+},
+{
+"secret": "broccoli",
+"clue": "collards",
+"sim": 0.5948444424829645,
+"shown": 90.0
+},
+{
+"secret": "broccoli",
+"clue": "broccolini",
+"sim": 0.5715425401070188,
+"shown": 89.4
+},
+{
+"secret": "broccoli",
+"clue": "cruciferous",
+"sim": 0.569779266330467,
+"shown": 88.3
+},
+{
 "secret": "wallpaper",
 "clue": "decor",
 "sim": 0.629237669687128,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "wallpaper",
 "clue": "decal",
 "sim": 0.6044242975698555,
-"shown": 97.9
+"shown": 98.6
 },
 {
 "secret": "wallpaper",
 "clue": "decoration",
 "sim": 0.5906866754098764,
-"shown": 97.4
+"shown": 97.9
 },
 {
 "secret": "wallpaper",
 "clue": "artwork",
 "sim": 0.5872490030283027,
-"shown": 97.2
+"shown": 97.7
 },
 {
 "secret": "wallpaper",
 "clue": "photo",
 "sim": 0.5801048922088091,
-"shown": 96.9
+"shown": 97.3
 },
 {
 "secret": "wallpaper",
@@ -840,34 +1008,64 @@
 "shown": 0.0
 },
 {
+"secret": "wallpaper",
+"clue": "screensavers",
+"sim": 0.4920494412335223,
+"shown": 94.7
+},
+{
+"secret": "wallpaper",
+"clue": "lockscreen",
+"sim": 0.39416214231793434,
+"shown": 84.7
+},
+{
+"secret": "wallpaper",
+"clue": "homescreen",
+"sim": 0.37964317436285755,
+"shown": 82.4
+},
+{
+"secret": "wallpaper",
+"clue": "grasscloth",
+"sim": 0.3859148163004151,
+"shown": 82.2
+},
+{
+"secret": "wallpaper",
+"clue": "unsplash",
+"sim": 0.39468116333741055,
+"shown": 80.3
+},
+{
 "secret": "pie",
 "clue": "cake",
 "sim": 0.7269169691621185,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "pie",
 "clue": "baked",
 "sim": 0.7210131419725827,
-"shown": 98.7
+"shown": 99.6
 },
 {
 "secret": "pie",
 "clue": "pudding",
 "sim": 0.7075089613826605,
-"shown": 98.2
+"shown": 98.9
 },
 {
 "secret": "pie",
 "clue": "dessert",
 "sim": 0.7005931230661814,
-"shown": 97.9
+"shown": 98.5
 },
 {
 "secret": "pie",
 "clue": "recipe",
 "sim": 0.6910675245712109,
-"shown": 97.4
+"shown": 98.0
 },
 {
 "secret": "pie",
@@ -960,34 +1158,64 @@
 "shown": 0.0
 },
 {
+"secret": "pie",
+"clue": "cheesecakes",
+"sim": 0.4334298566780877,
+"shown": 84.8
+},
+{
+"secret": "pie",
+"clue": "strudel",
+"sim": 0.46068789487749473,
+"shown": 80.6
+},
+{
+"secret": "pie",
+"clue": "mincemeat",
+"sim": 0.4157908129786177,
+"shown": 79.9
+},
+{
+"secret": "pie",
+"clue": "streusel",
+"sim": 0.418650565009297,
+"shown": 78.5
+},
+{
+"secret": "pie",
+"clue": "banoffee",
+"sim": 0.4109289582467144,
+"shown": 76.3
+},
+{
 "secret": "song",
 "clue": "lyrics",
 "sim": 0.900443870322307,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "song",
 "clue": "album",
 "sim": 0.8423441210610383,
-"shown": 98.0
+"shown": 98.7
 },
 {
 "secret": "song",
 "clue": "music",
 "sim": 0.8038247377760441,
-"shown": 97.4
+"shown": 97.9
 },
 {
 "secret": "song",
 "clue": "sing",
 "sim": 0.7975314075133134,
-"shown": 97.3
+"shown": 97.8
 },
 {
 "secret": "song",
 "clue": "singer",
 "sim": 0.7374954905093707,
-"shown": 96.3
+"shown": 96.6
 },
 {
 "secret": "song",
@@ -1080,34 +1308,40 @@
 "shown": 0.0
 },
 {
+"secret": "song",
+"clue": "acapella",
+"sim": 0.4163008363926791,
+"shown": 72.7
+},
+{
 "secret": "buoy",
 "clue": "mooring",
 "sim": 0.6276816866762548,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "buoy",
 "clue": "moorings",
 "sim": 0.4898324294339958,
-"shown": 96.4
+"shown": 96.7
 },
 {
 "secret": "buoy",
 "clue": "dinghy",
 "sim": 0.4778497154954124,
-"shown": 96.1
+"shown": 96.4
 },
 {
 "secret": "buoy",
 "clue": "ashore",
 "sim": 0.4668735548600039,
-"shown": 95.9
+"shown": 96.1
 },
 {
 "secret": "buoy",
 "clue": "anchor",
 "sim": 0.46520678560545203,
-"shown": 95.9
+"shown": 96.1
 },
 {
 "secret": "buoy",
@@ -1200,34 +1434,64 @@
 "shown": 0.0
 },
 {
+"secret": "buoy",
+"clue": "astern",
+"sim": 0.4104266656913259,
+"shown": 95.7
+},
+{
+"secret": "buoy",
+"clue": "abeam",
+"sim": 0.3859513809525394,
+"shown": 94.0
+},
+{
+"secret": "buoy",
+"clue": "slipway",
+"sim": 0.3456828446326843,
+"shown": 93.8
+},
+{
+"secret": "buoy",
+"clue": "capsized",
+"sim": 0.35406668564162863,
+"shown": 92.8
+},
+{
+"secret": "buoy",
+"clue": "halyard",
+"sim": 0.359981141237999,
+"shown": 92.3
+},
+{
 "secret": "eel",
 "clue": "crab",
 "sim": 0.644889514886018,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "eel",
 "clue": "fish",
 "sim": 0.6172657182787885,
-"shown": 98.0
+"shown": 98.7
 },
 {
 "secret": "eel",
 "clue": "salmon",
 "sim": 0.6129137215506701,
-"shown": 97.9
+"shown": 98.5
 },
 {
 "secret": "eel",
 "clue": "squid",
 "sim": 0.6125323550915498,
-"shown": 97.9
+"shown": 98.5
 },
 {
 "secret": "eel",
 "clue": "octopus",
 "sim": 0.592318108227874,
-"shown": 97.2
+"shown": 97.6
 },
 {
 "secret": "eel",
@@ -1320,34 +1584,64 @@
 "shown": 7.3
 },
 {
+"secret": "eel",
+"clue": "lamprey",
+"sim": 0.5398042070094898,
+"shown": 96.5
+},
+{
+"secret": "eel",
+"clue": "unagi",
+"sim": 0.49558315902845995,
+"shown": 96.5
+},
+{
+"secret": "eel",
+"clue": "yellowtail",
+"sim": 0.5059624111896933,
+"shown": 95.4
+},
+{
+"secret": "eel",
+"clue": "tobiko",
+"sim": 0.4968165432784719,
+"shown": 95.0
+},
+{
+"secret": "eel",
+"clue": "cuttlefish",
+"sim": 0.4265364112305356,
+"shown": 91.5
+},
+{
 "secret": "orchid",
 "clue": "flower",
 "sim": 0.6235393512312059,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "orchid",
 "clue": "peony",
 "sim": 0.615306861987569,
-"shown": 98.7
+"shown": 99.5
 },
 {
 "secret": "orchid",
 "clue": "blossom",
 "sim": 0.6013374840935684,
-"shown": 98.1
+"shown": 98.8
 },
 {
 "secret": "orchid",
 "clue": "blooming",
 "sim": 0.5741681889827177,
-"shown": 97.0
+"shown": 97.4
 },
 {
 "secret": "orchid",
 "clue": "gardenia",
 "sim": 0.5668260540012151,
-"shown": 96.7
+"shown": 97.1
 },
 {
 "secret": "orchid",
@@ -1440,34 +1734,64 @@
 "shown": 0.0
 },
 {
+"secret": "orchid",
+"clue": "phalaenopsis",
+"sim": 0.5497148943272805,
+"shown": 99.9
+},
+{
+"secret": "orchid",
+"clue": "dendrobium",
+"sim": 0.4678804851679633,
+"shown": 96.9
+},
+{
+"secret": "orchid",
+"clue": "cymbidium",
+"sim": 0.5073957704185635,
+"shown": 96.8
+},
+{
+"secret": "orchid",
+"clue": "plumeria",
+"sim": 0.43093231199850573,
+"shown": 92.8
+},
+{
+"secret": "orchid",
+"clue": "cattleya",
+"sim": 0.44957473902921813,
+"shown": 92.4
+},
+{
 "secret": "collar",
 "clue": "cuffs",
 "sim": 0.6814852993663034,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "collar",
 "clue": "sleeves",
 "sim": 0.6500134175010529,
-"shown": 98.0
+"shown": 98.6
 },
 {
 "secret": "collar",
 "clue": "neck",
 "sim": 0.6050500103964076,
-"shown": 96.5
+"shown": 96.8
 },
 {
 "secret": "collar",
 "clue": "pockets",
 "sim": 0.6040111721094132,
-"shown": 96.5
+"shown": 96.8
 },
 {
 "secret": "collar",
 "clue": "strap",
 "sim": 0.5979072826919859,
-"shown": 96.3
+"shown": 96.5
 },
 {
 "secret": "collar",
@@ -1560,34 +1884,64 @@
 "shown": 0.0
 },
 {
+"secret": "collar",
+"clue": "lapels",
+"sim": 0.4550501724445915,
+"shown": 88.6
+},
+{
+"secret": "collar",
+"clue": "fastens",
+"sim": 0.3746859025504092,
+"shown": 82.0
+},
+{
+"secret": "collar",
+"clue": "crewneck",
+"sim": 0.381099168811397,
+"shown": 78.6
+},
+{
+"secret": "collar",
+"clue": "cinched",
+"sim": 0.39174812309603135,
+"shown": 75.8
+},
+{
+"secret": "collar",
+"clue": "unbuttoned",
+"sim": 0.36084114930042016,
+"shown": 75.6
+},
+{
 "secret": "wasp",
 "clue": "ant",
 "sim": 0.6311987806006194,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "wasp",
 "clue": "insect",
 "sim": 0.5822118215703,
-"shown": 97.7
+"shown": 98.4
 },
 {
 "secret": "wasp",
 "clue": "hornet",
 "sim": 0.5535839484724842,
-"shown": 97.0
+"shown": 97.5
 },
 {
 "secret": "wasp",
 "clue": "cockroach",
 "sim": 0.52904102836136,
-"shown": 96.4
+"shown": 96.7
 },
 {
 "secret": "wasp",
 "clue": "moth",
 "sim": 0.5269529719108768,
-"shown": 96.3
+"shown": 96.6
 },
 {
 "secret": "wasp",
@@ -1680,34 +2034,64 @@
 "shown": 0.9
 },
 {
+"secret": "wasp",
+"clue": "parasitoid",
+"sim": 0.472122851290085,
+"shown": 96.9
+},
+{
+"secret": "wasp",
+"clue": "hymenoptera",
+"sim": 0.5135653331217104,
+"shown": 96.1
+},
+{
+"secret": "wasp",
+"clue": "pupae",
+"sim": 0.3632356817327042,
+"shown": 92.1
+},
+{
+"secret": "wasp",
+"clue": "arachnid",
+"sim": 0.38475382850159445,
+"shown": 91.8
+},
+{
+"secret": "wasp",
+"clue": "antman",
+"sim": 0.38813413908064515,
+"shown": 91.1
+},
+{
 "secret": "egg",
 "clue": "chicken",
 "sim": 0.6951048024033035,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "egg",
 "clue": "yolk",
 "sim": 0.6857846762165457,
-"shown": 98.7
+"shown": 99.5
 },
 {
 "secret": "egg",
 "clue": "cheese",
 "sim": 0.6513280275743367,
-"shown": 97.4
+"shown": 97.9
 },
 {
 "secret": "egg",
 "clue": "milk",
 "sim": 0.6441545444012629,
-"shown": 97.1
+"shown": 97.6
 },
 {
 "secret": "egg",
 "clue": "meat",
 "sim": 0.6360646521541993,
-"shown": 96.8
+"shown": 97.3
 },
 {
 "secret": "egg",
@@ -1803,31 +2187,31 @@
 "secret": "rooster",
 "clue": "hen",
 "sim": 0.6125296142692646,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "rooster",
 "clue": "chickens",
 "sim": 0.5848634183144739,
-"shown": 98.3
+"shown": 99.0
 },
 {
 "secret": "rooster",
 "clue": "duck",
 "sim": 0.5443225735483783,
-"shown": 97.2
+"shown": 97.7
 },
 {
 "secret": "rooster",
 "clue": "pheasant",
 "sim": 0.5246798327937594,
-"shown": 96.7
+"shown": 97.1
 },
 {
 "secret": "rooster",
 "clue": "bird",
 "sim": 0.517944377796145,
-"shown": 96.5
+"shown": 96.9
 },
 {
 "secret": "rooster",
@@ -1920,34 +2304,64 @@
 "shown": 0.0
 },
 {
+"secret": "rooster",
+"clue": "cockerel",
+"sim": 0.5414350004547123,
+"shown": 99.9
+},
+{
+"secret": "rooster",
+"clue": "crowing",
+"sim": 0.41982918955094717,
+"shown": 96.1
+},
+{
+"secret": "rooster",
+"clue": "silkie",
+"sim": 0.43536623295214927,
+"shown": 95.6
+},
+{
+"secret": "rooster",
+"clue": "leghorn",
+"sim": 0.43301339397154276,
+"shown": 95.4
+},
+{
+"secret": "rooster",
+"clue": "crowed",
+"sim": 0.39260511152755934,
+"shown": 92.4
+},
+{
 "secret": "windmill",
 "clue": "turbines",
 "sim": 0.4501788101393441,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "windmill",
 "clue": "manor",
 "sim": 0.4074576069168449,
-"shown": 97.1
+"shown": 97.5
 },
 {
 "secret": "windmill",
 "clue": "tower",
 "sim": 0.40592612341596956,
-"shown": 97.0
+"shown": 97.4
 },
 {
 "secret": "windmill",
 "clue": "lighthouse",
 "sim": 0.4052674294414541,
-"shown": 97.0
+"shown": 97.4
 },
 {
 "secret": "windmill",
 "clue": "farm",
 "sim": 0.40225396666078056,
-"shown": 96.8
+"shown": 97.2
 },
 {
 "secret": "windmill",
@@ -2040,34 +2454,64 @@
 "shown": 0.0
 },
 {
+"secret": "windmill",
+"clue": "watermill",
+"sim": 0.4685559479910315,
+"shown": 99.9
+},
+{
+"secret": "windmill",
+"clue": "waterwheel",
+"sim": 0.4405739569558456,
+"shown": 99.9
+},
+{
+"secret": "windmill",
+"clue": "maypole",
+"sim": 0.3395329342364221,
+"shown": 95.4
+},
+{
+"secret": "windmill",
+"clue": "pinwheel",
+"sim": 0.3168593786252486,
+"shown": 93.8
+},
+{
+"secret": "windmill",
+"clue": "windfarm",
+"sim": 0.3018646795039929,
+"shown": 93.0
+},
+{
 "secret": "garlic",
 "clue": "onions",
 "sim": 0.8789482203280056,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "garlic",
 "clue": "pepper",
 "sim": 0.8040628736494614,
-"shown": 96.8
+"shown": 97.2
 },
 {
 "secret": "garlic",
 "clue": "parsley",
 "sim": 0.8018553614726912,
-"shown": 96.7
+"shown": 97.1
 },
 {
 "secret": "garlic",
 "clue": "tomato",
 "sim": 0.7992537732124962,
-"shown": 96.6
+"shown": 97.0
 },
 {
 "secret": "garlic",
 "clue": "sauce",
 "sim": 0.7842690329823052,
-"shown": 96.2
+"shown": 96.5
 },
 {
 "secret": "garlic",
@@ -2160,34 +2604,64 @@
 "shown": 0.1
 },
 {
+"secret": "garlic",
+"clue": "garlicky",
+"sim": 0.5869883707426649,
+"shown": 82.7
+},
+{
+"secret": "garlic",
+"clue": "scallion",
+"sim": 0.5223120063112032,
+"shown": 82.5
+},
+{
+"secret": "garlic",
+"clue": "anchovy",
+"sim": 0.5512433296066066,
+"shown": 81.7
+},
+{
+"secret": "garlic",
+"clue": "marjoram",
+"sim": 0.5212742445219987,
+"shown": 80.1
+},
+{
+"secret": "garlic",
+"clue": "herbed",
+"sim": 0.522815625182972,
+"shown": 80.1
+},
+{
 "secret": "puddle",
 "clue": "splattered",
 "sim": 0.5534785459339576,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "puddle",
 "clue": "dripping",
 "sim": 0.5528392309365798,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "puddle",
 "clue": "mud",
 "sim": 0.5463787447251481,
-"shown": 98.7
+"shown": 99.5
 },
 {
 "secret": "puddle",
 "clue": "splashing",
 "sim": 0.5319407089126093,
-"shown": 98.1
+"shown": 98.7
 },
 {
 "secret": "puddle",
 "clue": "muddy",
 "sim": 0.523853411619238,
-"shown": 97.7
+"shown": 98.3
 },
 {
 "secret": "puddle",
@@ -2280,34 +2754,64 @@
 "shown": 0.0
 },
 {
+"secret": "puddle",
+"clue": "spattered",
+"sim": 0.4442538580691444,
+"shown": 95.3
+},
+{
+"secret": "puddle",
+"clue": "congealed",
+"sim": 0.426952997657409,
+"shown": 94.4
+},
+{
+"secret": "puddle",
+"clue": "splattering",
+"sim": 0.389841070253445,
+"shown": 94.0
+},
+{
+"secret": "puddle",
+"clue": "sloshing",
+"sim": 0.3973304269540672,
+"shown": 92.3
+},
+{
+"secret": "puddle",
+"clue": "globs",
+"sim": 0.4038504830101602,
+"shown": 91.3
+},
+{
 "secret": "waffle",
 "clue": "pancakes",
 "sim": 0.6502594336882577,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "waffle",
 "clue": "donut",
 "sim": 0.6103522902579446,
-"shown": 97.8
+"shown": 98.5
 },
 {
 "secret": "waffle",
 "clue": "crepes",
 "sim": 0.5623498947081709,
-"shown": 96.4
+"shown": 96.7
 },
 {
 "secret": "waffle",
 "clue": "sandwich",
 "sim": 0.5605708127801511,
-"shown": 96.4
+"shown": 96.7
 },
 {
 "secret": "waffle",
 "clue": "doughnuts",
 "sim": 0.5589376031136167,
-"shown": 96.3
+"shown": 96.6
 },
 {
 "secret": "waffle",
@@ -2400,34 +2904,64 @@
 "shown": 0.0
 },
 {
+"secret": "waffle",
+"clue": "churro",
+"sim": 0.441433058741591,
+"shown": 93.5
+},
+{
+"secret": "waffle",
+"clue": "churros",
+"sim": 0.42359760217362497,
+"shown": 89.7
+},
+{
+"secret": "waffle",
+"clue": "sundaes",
+"sim": 0.4381890370917651,
+"shown": 89.2
+},
+{
+"secret": "waffle",
+"clue": "omelets",
+"sim": 0.43603727338570525,
+"shown": 87.5
+},
+{
+"secret": "waffle",
+"clue": "hashbrowns",
+"sim": 0.3585509205691905,
+"shown": 86.1
+},
+{
 "secret": "seashell",
 "clue": "starfish",
 "sim": 0.612358844404989,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "seashell",
 "clue": "seahorse",
 "sim": 0.5233803853641815,
-"shown": 97.1
+"shown": 97.6
 },
 {
 "secret": "seashell",
 "clue": "mermaid",
 "sim": 0.4768569791311073,
-"shown": 96.1
+"shown": 96.4
 },
 {
 "secret": "seashell",
 "clue": "turquoise",
 "sim": 0.4762314059917974,
-"shown": 96.1
+"shown": 96.4
 },
 {
 "secret": "seashell",
 "clue": "conch",
 "sim": 0.46399493990322216,
-"shown": 95.9
+"shown": 96.1
 },
 {
 "secret": "seashell",
@@ -2520,34 +3054,64 @@
 "shown": 5.9
 },
 {
+"secret": "seashell",
+"clue": "capiz",
+"sim": 0.41045304622367235,
+"shown": 96.1
+},
+{
+"secret": "seashell",
+"clue": "cowrie",
+"sim": 0.4242987717909689,
+"shown": 95.7
+},
+{
+"secret": "seashell",
+"clue": "seaglass",
+"sim": 0.4131864845654624,
+"shown": 95.3
+},
+{
+"secret": "seashell",
+"clue": "quatrefoil",
+"sim": 0.35395692550115243,
+"shown": 93.5
+},
+{
+"secret": "seashell",
+"clue": "anklet",
+"sim": 0.40794875837196753,
+"shown": 92.3
+},
+{
 "secret": "lantern",
 "clue": "lamp",
 "sim": 0.6339988553932866,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "lantern",
 "clue": "torch",
 "sim": 0.5805687662220392,
-"shown": 97.8
+"shown": 98.4
 },
 {
 "secret": "lantern",
 "clue": "lights",
 "sim": 0.5643059246232692,
-"shown": 97.4
+"shown": 98.0
 },
 {
 "secret": "lantern",
 "clue": "candle",
 "sim": 0.5417424453885461,
-"shown": 96.9
+"shown": 97.3
 },
 {
 "secret": "lantern",
 "clue": "flashlight",
 "sim": 0.5163230929860256,
-"shown": 96.3
+"shown": 96.6
 },
 {
 "secret": "lantern",
@@ -2640,34 +3204,64 @@
 "shown": 0.0
 },
 {
+"secret": "lantern",
+"clue": "sinestro",
+"sim": 0.3922397327347075,
+"shown": 92.0
+},
+{
+"secret": "lantern",
+"clue": "tealight",
+"sim": 0.34335232042959457,
+"shown": 87.3
+},
+{
+"secret": "lantern",
+"clue": "nightlight",
+"sim": 0.3122753929451057,
+"shown": 81.1
+},
+{
+"secret": "lantern",
+"clue": "flameless",
+"sim": 0.28545472100305114,
+"shown": 79.7
+},
+{
+"secret": "lantern",
+"clue": "manhunter",
+"sim": 0.3377791478650427,
+"shown": 78.1
+},
+{
 "secret": "grape",
 "clue": "fruit",
 "sim": 0.7507860835445473,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "grape",
 "clue": "varietal",
 "sim": 0.697336977483238,
-"shown": 97.2
+"shown": 97.7
 },
 {
 "secret": "grape",
 "clue": "varieties",
 "sim": 0.6718248692287737,
-"shown": 96.4
+"shown": 96.7
 },
 {
 "secret": "grape",
 "clue": "varietals",
 "sim": 0.6694301299958562,
-"shown": 96.3
+"shown": 96.6
 },
 {
 "secret": "grape",
 "clue": "chardonnay",
 "sim": 0.6664367319107282,
-"shown": 96.2
+"shown": 96.5
 },
 {
 "secret": "grape",
@@ -2760,34 +3354,64 @@
 "shown": 0.0
 },
 {
+"secret": "grape",
+"clue": "vinifera",
+"sim": 0.5420335550345684,
+"shown": 94.5
+},
+{
+"secret": "grape",
+"clue": "sangiovese",
+"sim": 0.5346794392942625,
+"shown": 92.0
+},
+{
+"secret": "grape",
+"clue": "tempranillo",
+"sim": 0.5376698482091349,
+"shown": 91.3
+},
+{
+"secret": "grape",
+"clue": "vitis",
+"sim": 0.4877279520878661,
+"shown": 90.0
+},
+{
+"secret": "grape",
+"clue": "grapevines",
+"sim": 0.50336489035892,
+"shown": 89.7
+},
+{
 "secret": "runway",
 "clue": "catwalk",
 "sim": 0.6189175124273052,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "runway",
 "clue": "takeoff",
 "sim": 0.5777897282328991,
-"shown": 98.1
+"shown": 98.9
 },
 {
 "secret": "runway",
 "clue": "aircraft",
 "sim": 0.4878187430422584,
-"shown": 96.3
+"shown": 96.6
 },
 {
 "secret": "runway",
 "clue": "airplane",
 "sim": 0.4813164100596012,
-"shown": 96.2
+"shown": 96.4
 },
 {
 "secret": "runway",
 "clue": "landing",
 "sim": 0.47584705195188803,
-"shown": 96.0
+"shown": 96.3
 },
 {
 "secret": "runway",
@@ -2880,34 +3504,64 @@
 "shown": 0.0
 },
 {
+"secret": "runway",
+"clue": "taxiway",
+"sim": 0.4563279419050952,
+"shown": 97.6
+},
+{
+"secret": "runway",
+"clue": "taxiing",
+"sim": 0.42329819385759987,
+"shown": 96.9
+},
+{
+"secret": "runway",
+"clue": "taxiways",
+"sim": 0.4345448681764791,
+"shown": 96.2
+},
+{
+"secret": "runway",
+"clue": "nyfw",
+"sim": 0.38769717482985655,
+"shown": 95.9
+},
+{
+"secret": "runway",
+"clue": "catwalks",
+"sim": 0.398541298772364,
+"shown": 95.6
+},
+{
 "secret": "window",
 "clue": "door",
 "sim": 0.7793348620722095,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "window",
 "clue": "front",
 "sim": 0.708554239937878,
-"shown": 96.8
+"shown": 97.2
 },
 {
 "secret": "window",
 "clue": "wall",
 "sim": 0.7049812558912868,
-"shown": 96.7
+"shown": 97.1
 },
 {
 "secret": "window",
 "clue": "room",
 "sim": 0.7028114997281016,
-"shown": 96.6
+"shown": 97.0
 },
 {
 "secret": "window",
 "clue": "corner",
 "sim": 0.7008061691575523,
-"shown": 96.5
+"shown": 96.9
 },
 {
 "secret": "window",
@@ -3003,31 +3657,31 @@
 "secret": "cave",
 "clue": "cavern",
 "sim": 0.7157658526514372,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "cave",
 "clue": "ruins",
 "sim": 0.6223639100117327,
-"shown": 96.8
+"shown": 97.2
 },
 {
 "secret": "cave",
 "clue": "mountain",
 "sim": 0.6071697475352673,
-"shown": 96.5
+"shown": 96.8
 },
 {
 "secret": "cave",
 "clue": "cliff",
 "sim": 0.6071256499697544,
-"shown": 96.5
+"shown": 96.8
 },
 {
 "secret": "cave",
 "clue": "tomb",
 "sim": 0.5870424099689778,
-"shown": 96.0
+"shown": 96.2
 },
 {
 "secret": "cave",
@@ -3120,34 +3774,64 @@
 "shown": 0.0
 },
 {
+"secret": "cave",
+"clue": "stalagmites",
+"sim": 0.43606745031374455,
+"shown": 85.4
+},
+{
+"secret": "cave",
+"clue": "stalactites",
+"sim": 0.3981859538694872,
+"shown": 84.7
+},
+{
+"secret": "cave",
+"clue": "spelunking",
+"sim": 0.3707404269432363,
+"shown": 76.0
+},
+{
+"secret": "cave",
+"clue": "grottoes",
+"sim": 0.36445157747165885,
+"shown": 72.4
+},
+{
+"secret": "cave",
+"clue": "stalactite",
+"sim": 0.3587080429350176,
+"shown": 71.7
+},
+{
 "secret": "metronome",
 "clue": "rhythm",
 "sim": 0.5361365729955362,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "metronome",
 "clue": "bpm",
 "sim": 0.5242995340462551,
-"shown": 98.6
+"shown": 99.4
 },
 {
 "secret": "metronome",
 "clue": "tempo",
 "sim": 0.48463315838033605,
-"shown": 97.3
+"shown": 97.8
 },
 {
 "secret": "metronome",
 "clue": "arpeggios",
 "sim": 0.47321856957902436,
-"shown": 96.9
+"shown": 97.3
 },
 {
 "secret": "metronome",
 "clue": "rhythmic",
 "sim": 0.4582473825849344,
-"shown": 96.4
+"shown": 96.7
 },
 {
 "secret": "metronome",
@@ -3240,34 +3924,64 @@
 "shown": 0.0
 },
 {
+"secret": "metronome",
+"clue": "metronomes",
+"sim": 0.5177908200935721,
+"shown": 99.9
+},
+{
+"secret": "metronome",
+"clue": "syncopation",
+"sim": 0.4528718134901468,
+"shown": 98.3
+},
+{
+"secret": "metronome",
+"clue": "syncopated",
+"sim": 0.42567285908259805,
+"shown": 97.5
+},
+{
+"secret": "metronome",
+"clue": "rythm",
+"sim": 0.38399797560261867,
+"shown": 96.5
+},
+{
+"secret": "metronome",
+"clue": "fingerings",
+"sim": 0.4040580700540532,
+"shown": 95.5
+},
+{
 "secret": "paella",
 "clue": "tapas",
 "sim": 0.663420233430076,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "paella",
 "clue": "chorizo",
 "sim": 0.6488471088266756,
-"shown": 98.6
+"shown": 99.4
 },
 {
 "secret": "paella",
 "clue": "risotto",
 "sim": 0.6018176673901637,
-"shown": 97.2
+"shown": 97.7
 },
 {
 "secret": "paella",
 "clue": "ceviche",
 "sim": 0.5590075393542795,
-"shown": 96.0
+"shown": 96.2
 },
 {
 "secret": "paella",
 "clue": "dishes",
 "sim": 0.556569945580668,
-"shown": 95.9
+"shown": 96.1
 },
 {
 "secret": "paella",
@@ -3360,34 +4074,64 @@
 "shown": 0.0
 },
 {
+"secret": "paella",
+"clue": "paellas",
+"sim": 0.6219086409797067,
+"shown": 99.9
+},
+{
+"secret": "paella",
+"clue": "jambalaya",
+"sim": 0.5306468789710552,
+"shown": 97.1
+},
+{
+"secret": "paella",
+"clue": "arroz",
+"sim": 0.5406691995401793,
+"shown": 97.0
+},
+{
+"secret": "paella",
+"clue": "bouillabaisse",
+"sim": 0.5317306179535861,
+"shown": 96.9
+},
+{
+"secret": "paella",
+"clue": "empanadas",
+"sim": 0.5321454563718739,
+"shown": 96.8
+},
+{
 "secret": "strawberry",
 "clue": "blueberry",
 "sim": 0.857313869613005,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "strawberry",
 "clue": "peach",
 "sim": 0.7843604285623472,
-"shown": 97.4
+"shown": 97.9
 },
 {
 "secret": "strawberry",
 "clue": "pineapple",
 "sim": 0.7601891393508712,
-"shown": 96.8
+"shown": 97.2
 },
 {
 "secret": "strawberry",
 "clue": "lemon",
 "sim": 0.7463747563474271,
-"shown": 96.5
+"shown": 96.8
 },
 {
 "secret": "strawberry",
 "clue": "mango",
 "sim": 0.7394305301933357,
-"shown": 96.3
+"shown": 96.7
 },
 {
 "secret": "strawberry",
@@ -3480,34 +4224,64 @@
 "shown": 0.0
 },
 {
+"secret": "strawberry",
+"clue": "passionfruit",
+"sim": 0.5564385800956215,
+"shown": 92.0
+},
+{
+"secret": "strawberry",
+"clue": "sherbet",
+"sim": 0.5487351878293961,
+"shown": 88.1
+},
+{
+"secret": "strawberry",
+"clue": "colada",
+"sim": 0.4527849300533739,
+"shown": 85.1
+},
+{
+"secret": "strawberry",
+"clue": "nectarine",
+"sim": 0.4951233959147328,
+"shown": 83.1
+},
+{
+"secret": "strawberry",
+"clue": "elderflower",
+"sim": 0.4725295076193771,
+"shown": 80.8
+},
+{
 "secret": "igloo",
 "clue": "coolers",
 "sim": 0.47347619033229954,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "igloo",
 "clue": "yeti",
 "sim": 0.44456553409578553,
-"shown": 97.8
+"shown": 98.5
 },
 {
 "secret": "igloo",
 "clue": "insulated",
 "sim": 0.42210302306823594,
-"shown": 96.9
+"shown": 97.4
 },
 {
 "secret": "igloo",
 "clue": "snowman",
 "sim": 0.4213379493582123,
-"shown": 96.9
+"shown": 97.3
 },
 {
 "secret": "igloo",
 "clue": "thermos",
 "sim": 0.41929211092307783,
-"shown": 96.8
+"shown": 97.2
 },
 {
 "secret": "igloo",
@@ -3600,34 +4374,64 @@
 "shown": 0.9
 },
 {
+"secret": "igloo",
+"clue": "doghouse",
+"sim": 0.40862304809205546,
+"shown": 99.9
+},
+{
+"secret": "igloo",
+"clue": "igloos",
+"sim": 0.5262721224111045,
+"shown": 99.9
+},
+{
+"secret": "igloo",
+"clue": "undercounter",
+"sim": 0.4082766371239985,
+"shown": 98.7
+},
+{
+"secret": "igloo",
+"clue": "teepee",
+"sim": 0.38873705306551326,
+"shown": 97.8
+},
+{
+"secret": "igloo",
+"clue": "esky",
+"sim": 0.38007081614131016,
+"shown": 96.9
+},
+{
 "secret": "armor",
 "clue": "armors",
 "sim": 0.8211540427980124,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "armor",
 "clue": "weapon",
 "sim": 0.8046741611370588,
-"shown": 98.7
+"shown": 99.5
 },
 {
 "secret": "armor",
 "clue": "shield",
 "sim": 0.7324382927511203,
-"shown": 97.3
+"shown": 97.8
 },
 {
 "secret": "armor",
 "clue": "melee",
 "sim": 0.7025688676165518,
-"shown": 96.7
+"shown": 97.1
 },
 {
 "secret": "armor",
 "clue": "buff",
 "sim": 0.6928052698615764,
-"shown": 96.5
+"shown": 96.9
 },
 {
 "secret": "armor",
@@ -3720,34 +4524,64 @@
 "shown": 0.0
 },
 {
+"secret": "armor",
+"clue": "armours",
+"sim": 0.5385209445547717,
+"shown": 95.0
+},
+{
+"secret": "armor",
+"clue": "bracers",
+"sim": 0.4628784214488565,
+"shown": 86.1
+},
+{
+"secret": "armor",
+"clue": "chainmail",
+"sim": 0.4719760481202897,
+"shown": 82.9
+},
+{
+"secret": "armor",
+"clue": "unarmored",
+"sim": 0.4260848057099349,
+"shown": 81.6
+},
+{
+"secret": "armor",
+"clue": "craftable",
+"sim": 0.4219415787149556,
+"shown": 79.6
+},
+{
 "secret": "needle",
 "clue": "syringe",
 "sim": 0.605424063659475,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "needle",
 "clue": "stitches",
 "sim": 0.5676430716432858,
-"shown": 97.7
+"shown": 98.3
 },
 {
 "secret": "needle",
 "clue": "tip",
 "sim": 0.544344609237403,
-"shown": 96.9
+"shown": 97.3
 },
 {
 "secret": "needle",
 "clue": "tapered",
 "sim": 0.53484140429282,
-"shown": 96.5
+"shown": 96.9
 },
 {
 "secret": "needle",
 "clue": "hole",
 "sim": 0.5316713759769742,
-"shown": 96.4
+"shown": 96.8
 },
 {
 "secret": "needle",
@@ -3840,34 +4674,64 @@
 "shown": 2.0
 },
 {
+"secret": "needle",
+"clue": "hypodermic",
+"sim": 0.4861780594567561,
+"shown": 96.8
+},
+{
+"secret": "needle",
+"clue": "darning",
+"sim": 0.36277818164414966,
+"shown": 85.2
+},
+{
+"secret": "needle",
+"clue": "awl",
+"sim": 0.34727666705886295,
+"shown": 81.1
+},
+{
+"secret": "needle",
+"clue": "pricked",
+"sim": 0.3371422238008774,
+"shown": 77.1
+},
+{
+"secret": "needle",
+"clue": "threader",
+"sim": 0.33903103375106236,
+"shown": 76.9
+},
+{
 "secret": "kitten",
 "clue": "puppy",
 "sim": 0.7863332163312695,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "kitten",
 "clue": "cat",
 "sim": 0.7858915494981145,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "kitten",
 "clue": "kitty",
 "sim": 0.7756819157630263,
-"shown": 98.8
+"shown": 99.7
 },
 {
 "secret": "kitten",
 "clue": "pup",
 "sim": 0.7450517803787173,
-"shown": 98.2
+"shown": 99.0
 },
 {
 "secret": "kitten",
 "clue": "dog",
 "sim": 0.7071667939934493,
-"shown": 97.5
+"shown": 98.1
 },
 {
 "secret": "kitten",
@@ -3960,34 +4824,64 @@
 "shown": 0.0
 },
 {
+"secret": "kitten",
+"clue": "shorthair",
+"sim": 0.49561683685237495,
+"shown": 93.0
+},
+{
+"secret": "kitten",
+"clue": "sphynx",
+"sim": 0.4432325541846548,
+"shown": 91.2
+},
+{
+"secret": "kitten",
+"clue": "rehomed",
+"sim": 0.470333765358218,
+"shown": 88.7
+},
+{
+"secret": "kitten",
+"clue": "cockatiel",
+"sim": 0.3915346302763394,
+"shown": 86.7
+},
+{
+"secret": "kitten",
+"clue": "tortie",
+"sim": 0.3788317956443076,
+"shown": 86.7
+},
+{
 "secret": "desert",
 "clue": "mountains",
 "sim": 0.7050044755492667,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "desert",
 "clue": "arid",
 "sim": 0.7011801221652806,
-"shown": 98.9
+"shown": 99.8
 },
 {
 "secret": "desert",
 "clue": "wilderness",
 "sim": 0.6606421176653164,
-"shown": 97.6
+"shown": 98.2
 },
 {
 "secret": "desert",
 "clue": "plains",
 "sim": 0.657249439714584,
-"shown": 97.5
+"shown": 98.0
 },
 {
 "secret": "desert",
 "clue": "dunes",
 "sim": 0.6308807628750961,
-"shown": 96.7
+"shown": 97.0
 },
 {
 "secret": "desert",
@@ -4080,34 +4974,64 @@
 "shown": 0.0
 },
 {
+"secret": "desert",
+"clue": "oases",
+"sim": 0.4265217501071303,
+"shown": 86.0
+},
+{
+"secret": "desert",
+"clue": "kalahari",
+"sim": 0.3889670772292208,
+"shown": 81.4
+},
+{
+"secret": "desert",
+"clue": "negev",
+"sim": 0.3912844568162231,
+"shown": 80.0
+},
+{
+"secret": "desert",
+"clue": "wastelands",
+"sim": 0.3962460267924244,
+"shown": 79.5
+},
+{
+"secret": "desert",
+"clue": "atacama",
+"sim": 0.39069100980709814,
+"shown": 78.8
+},
+{
 "secret": "ostrich",
 "clue": "crocodile",
 "sim": 0.5712488714934237,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "ostrich",
 "clue": "feathers",
 "sim": 0.5711034107200352,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "ostrich",
 "clue": "giraffe",
 "sim": 0.5384083564550685,
-"shown": 98.0
+"shown": 98.7
 },
 {
 "secret": "ostrich",
 "clue": "zebra",
 "sim": 0.5132298814001736,
-"shown": 97.2
+"shown": 97.7
 },
 {
 "secret": "ostrich",
 "clue": "camel",
 "sim": 0.48713130619238537,
-"shown": 96.4
+"shown": 96.7
 },
 {
 "secret": "ostrich",
@@ -4200,34 +5124,64 @@
 "shown": 19.7
 },
 {
+"secret": "ostrich",
+"clue": "ostriches",
+"sim": 0.5702718815192951,
+"shown": 99.9
+},
+{
+"secret": "ostrich",
+"clue": "kudu",
+"sim": 0.42712803331042903,
+"shown": 95.9
+},
+{
+"secret": "ostrich",
+"clue": "hippopotamus",
+"sim": 0.4108884839216089,
+"shown": 95.3
+},
+{
+"secret": "ostrich",
+"clue": "camelus",
+"sim": 0.4157827863643858,
+"shown": 94.6
+},
+{
+"secret": "ostrich",
+"clue": "snakeskin",
+"sim": 0.39906255733395946,
+"shown": 94.4
+},
+{
 "secret": "sharpener",
 "clue": "sharpening",
 "sim": 0.7146324415652106,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "sharpener",
 "clue": "grinder",
 "sim": 0.5585739698548117,
-"shown": 96.2
+"shown": 96.5
 },
 {
 "secret": "sharpener",
 "clue": "knife",
 "sim": 0.5562729442383457,
-"shown": 96.2
+"shown": 96.5
 },
 {
 "secret": "sharpener",
 "clue": "chisel",
 "sim": 0.5495759103255726,
-"shown": 96.1
+"shown": 96.3
 },
 {
 "secret": "sharpener",
 "clue": "dremel",
 "sim": 0.5334858667561367,
-"shown": 95.8
+"shown": 96.0
 },
 {
 "secret": "sharpener",
@@ -4320,34 +5274,64 @@
 "shown": 0.0
 },
 {
+"secret": "sharpener",
+"clue": "sharpeners",
+"sim": 0.6712792178520389,
+"shown": 99.9
+},
+{
+"secret": "sharpener",
+"clue": "whetstone",
+"sim": 0.5032814194514362,
+"shown": 95.9
+},
+{
+"secret": "sharpener",
+"clue": "knifes",
+"sim": 0.4453803643192724,
+"shown": 94.6
+},
+{
+"secret": "sharpener",
+"clue": "plier",
+"sim": 0.4033063841946791,
+"shown": 93.5
+},
+{
+"secret": "sharpener",
+"clue": "multitool",
+"sim": 0.4071827334105144,
+"shown": 93.4
+},
+{
 "secret": "couch",
 "clue": "sofa",
 "sim": 0.8372828782371755,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "couch",
 "clue": "bed",
 "sim": 0.7514089273884428,
-"shown": 97.7
+"shown": 98.3
 },
 {
 "secret": "couch",
 "clue": "sitting",
 "sim": 0.6641670054116553,
-"shown": 96.4
+"shown": 96.7
 },
 {
 "secret": "couch",
 "clue": "recliner",
 "sim": 0.6491622222035076,
-"shown": 96.2
+"shown": 96.5
 },
 {
 "secret": "couch",
 "clue": "sleeping",
 "sim": 0.6451575366502826,
-"shown": 96.1
+"shown": 96.4
 },
 {
 "secret": "couch",
@@ -4440,34 +5424,64 @@
 "shown": 0.0
 },
 {
+"secret": "couch",
+"clue": "cross-legged",
+"sim": 0.38077834486359796,
+"shown": 75.8
+},
+{
+"secret": "couch",
+"clue": "beanbag",
+"sim": 0.3550017496949932,
+"shown": 74.4
+},
+{
+"secret": "couch",
+"clue": "futons",
+"sim": 0.3228730548596096,
+"shown": 73.2
+},
+{
+"secret": "couch",
+"clue": "dozed",
+"sim": 0.35379575259369267,
+"shown": 72.0
+},
+{
+"secret": "couch",
+"clue": "bedsheets",
+"sim": 0.3075145637124851,
+"shown": 71.0
+},
+{
 "secret": "jet",
 "clue": "aircraft",
 "sim": 0.7136774434318243,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "jet",
 "clue": "air",
 "sim": 0.6980744288728806,
-"shown": 98.7
+"shown": 99.5
 },
 {
 "secret": "jet",
 "clue": "plane",
 "sim": 0.6858334259871873,
-"shown": 98.4
+"shown": 99.1
 },
 {
 "secret": "jet",
 "clue": "flying",
 "sim": 0.6551389262761319,
-"shown": 97.7
+"shown": 98.3
 },
 {
 "secret": "jet",
 "clue": "airplane",
 "sim": 0.6529519866371996,
-"shown": 97.7
+"shown": 98.3
 },
 {
 "secret": "jet",
@@ -4560,34 +5574,64 @@
 "shown": 0.0
 },
 {
+"secret": "jet",
+"clue": "turboprop",
+"sim": 0.4295200425133101,
+"shown": 89.5
+},
+{
+"secret": "jet",
+"clue": "vtol",
+"sim": 0.29935328510410714,
+"shown": 78.0
+},
+{
+"secret": "jet",
+"clue": "speedboat",
+"sim": 0.36094241184740666,
+"shown": 76.2
+},
+{
+"secret": "jet",
+"clue": "dreamliner",
+"sim": 0.3610595934105926,
+"shown": 74.6
+},
+{
+"secret": "jet",
+"clue": "turbojet",
+"sim": 0.35047227864860064,
+"shown": 73.1
+},
+{
 "secret": "birdhouse",
 "clue": "diy",
 "sim": 0.44546969107538303,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "birdhouse",
 "clue": "hummingbird",
 "sim": 0.4447399551574963,
-"shown": 99.0
+"shown": 99.8
 },
 {
 "secret": "birdhouse",
 "clue": "wooden",
 "sim": 0.4289405934480395,
-"shown": 97.9
+"shown": 98.6
 },
 {
 "secret": "birdhouse",
 "clue": "planter",
 "sim": 0.42579551124528964,
-"shown": 97.7
+"shown": 98.4
 },
 {
 "secret": "birdhouse",
 "clue": "gourds",
 "sim": 0.42568391916396986,
-"shown": 97.7
+"shown": 98.3
 },
 {
 "secret": "birdhouse",
@@ -4680,34 +5724,64 @@
 "shown": 0.0
 },
 {
+"secret": "birdhouse",
+"clue": "pinecone",
+"sim": 0.4187085006912719,
+"shown": 99.9
+},
+{
+"secret": "birdhouse",
+"clue": "birdhouses",
+"sim": 0.6115106873709094,
+"shown": 99.9
+},
+{
+"secret": "birdhouse",
+"clue": "birdbath",
+"sim": 0.36680758844195815,
+"shown": 99.9
+},
+{
+"secret": "birdhouse",
+"clue": "birdfeeder",
+"sim": 0.45908763586424195,
+"shown": 99.9
+},
+{
+"secret": "birdhouse",
+"clue": "chickadee",
+"sim": 0.39128373796215304,
+"shown": 99.5
+},
+{
 "secret": "sink",
 "clue": "toilet",
 "sim": 0.7201848266129706,
-"shown": 99.0
+"shown": 99.9
 },
 {
 "secret": "sink",
 "clue": "bathroom",
 "sim": 0.7172395684293247,
-"shown": 98.9
+"shown": 99.8
 },
 {
 "secret": "sink",
 "clue": "bathtub",
 "sim": 0.7043365490460505,
-"shown": 98.5
+"shown": 99.3
 },
 {
 "secret": "sink",
 "clue": "shower",
 "sim": 0.7017928602274569,
-"shown": 98.4
+"shown": 99.2
 },
 {
 "secret": "sink",
 "clue": "tub",
 "sim": 0.6981875129693423,
-"shown": 98.3
+"shown": 99.0
 },
 {
 "secret": "sink",
@@ -4798,5 +5872,11 @@
 "clue": "perfil",
 "sim": -0.14223701966742225,
 "shown": 0.0
+},
+{
+"secret": "sink",
+"clue": "washbasin",
+"sim": 0.47995118225559613,
+"shown": 88.1
 }
 ]

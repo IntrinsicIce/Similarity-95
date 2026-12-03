@@ -14,6 +14,8 @@ export type Secret = {
 	top: { number }, -- the K95 legal everyday words at 95%+ (ids, best first)
 	banned: { [number]: boolean },
 	accepted: { [number]: boolean },
+	nearRaw: string?, -- base64: rare words scoring nearMin+, exact (decoded on first use)
+	near: { [number]: number }?, -- rare word id -> exact shown score
 }
 
 local WordData = {}
@@ -97,7 +99,29 @@ local function parseSecret(line: string): Secret
 		top = splitNumbers(f[5]),
 		banned = banned,
 		accepted = accepted,
+		nearRaw = f[8] or "",
 	}
+end
+
+-- The exact scores of the rare words near a secret word (export_luau's near
+-- list): uint24 id + uint16 shown x 10 per entry.
+function WordData.near(s: Secret): { [number]: number }
+	if s.near then
+		return s.near
+	end
+	local map = {}
+	local raw = s.nearRaw or ""
+	if raw ~= "" then
+		local b = Base64.decode(raw)
+		for k = 0, buffer.len(b) // 5 - 1 do
+			local o = k * 5
+			local id = buffer.readu16(b, o) + buffer.readu8(b, o + 2) * 65536
+			map[id] = buffer.readu16(b, o + 3) / 10
+		end
+	end
+	s.near = map
+	s.nearRaw = nil
+	return map
 end
 
 function WordData.init(load_: (string) -> any)

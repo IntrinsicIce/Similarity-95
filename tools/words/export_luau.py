@@ -16,7 +16,11 @@ Layout (see src/server/Core/WordData.luau):
   Family_N    word family id per word (uint24), base64
   Rejected    real words the game knows but never shows: (fnv32, reason) pairs
   Secrets_N   one line per secret word: anchors, 95% list, banned forms,
-              accepted answers
+              accepted answers, and the near list: every rare word scoring
+              NEAR_MIN or more, with its exact shown score (base64 of
+              uint24 id + uint16 shown x 10, sorted by id). A rare word not on
+              the list is held below NEAR_MIN, so product-quantisation error
+              can never push a far word toward 95%.
 Also writes tests/data/core_reference.json: scores computed here with the
 game's exact arithmetic, which the Lune tests must reproduce.
 """
@@ -36,11 +40,12 @@ from check_lists import MODEL  # noqa: E402
 from compress import pq_encode, pq_train  # noqa: E402
 from feel import dictionary  # noqa: E402
 from forms import Forms  # noqa: E402
-from scale import ANCHORS, CACHE, EVERYDAY, K95, ROOT, Model  # noqa: E402
+from scale import ANCHORS, CACHE, EVERYDAY, K95, ROOT, TOP_CAP, Model  # noqa: E402
 
 OUT = os.path.join(ROOT, "src", "serverdata", "WordData")
 MAX_CHARS = 189_000
 DIMS = 300
+NEAR_MIN = 70.0  # rare words scoring at least this are stored exactly per secret
 REASONS = {"unsafe": 1, "chat": 2, "number": 3, "contact": 4, "personal_name": 5, "two_letters": 6}
 
 
@@ -85,6 +90,22 @@ def quantise_rows(mat):
     q = np.round(mat / peak * 127).astype(np.int8)
     s16 = np.clip(np.round(peak[:, 0] * 65536), 1, 65535).astype(np.uint16)
     return q, s16
+
+
+def shown_array(sims, pts):
+    """m.shown(m.score(sim, pts)) for an array of similarities."""
+    s1, v1 = pts[0]
+    out = np.zeros_like(sims, dtype=np.float64)
+    xp = np.array([0.0] + [p[0] for p in reversed(pts)])  # increasing similarity
+    fp = np.array([0.0] + [p[1] for p in reversed(pts)])
+    mid = (sims > 0) & (sims < s1)
+    out[mid] = np.interp(sims[mid], xp, fp)
+    top = sims >= s1
+    if s1 >= 1:
+        out[top] = TOP_CAP
+    else:
+        out[top] = np.minimum(TOP_CAP, v1 + (sims[top] - s1) / (1 - s1) * 1.0)
+    return np.floor(out * 10 + 0.5 + 1e-7) / 10
 
 
 def read_kept(name):
@@ -172,9 +193,21 @@ def main():
     gm = GameMath(m, q_all, s16_all, codes, books)
     lines = []
     cats = {w: c for w, c in env}
+    rare_unit = full[EVERYDAY:] / (np.linalg.norm(full[EVERYDAY:], axis=1, keepdims=True) + 1e-12)
+    near_total = 0
     for w in secrets:
         banned = forms.banned(w)
         pts, top = gm.anchors(w, banned)
+        # Exact scores of the rare words near this secret (full vectors).
+        i = m.index[w]
+        v = full[i] / (np.linalg.norm(full[i]) + 1e-12)
+        shown = shown_array((rare_unit @ v).astype(np.float64), pts)
+        hits = np.where(shown >= NEAR_MIN)[0]
+        nb = bytearray()
+        for k in hits:
+            nb += int(k + EVERYDAY).to_bytes(3, "little") + int(round(shown[k] * 10)).to_bytes(2, "little")
+        near_total += len(hits)
+        gm.near[i] = {int(k + EVERYDAY): float(shown[k]) for k in hits}
         ban_idx = sorted(m.index[b] for b in banned if b in m.index)
         acc_idx = sorted(m.index[a] for a in forms.accepted(w) if a in m.index)
         kind = "E" if w in cats else "P"
@@ -189,6 +222,7 @@ def main():
                     ",".join(str(m.index[t]) for t, _ in top),
                     ",".join(map(str, ban_idx)),
                     ",".join(map(str, acc_idx)),
+                    base64.b64encode(bytes(nb)).decode(),
                 ]
             )
         )
@@ -210,10 +244,13 @@ def main():
     rng.shuffle(daily)
     meta["daily"] = [m.index[w] for w in daily]
     meta["anchorRanks"] = [r for r, _ in ANCHORS]
+    meta["nearMin"] = NEAR_MIN
+    print(f"near lists: {near_total} entries ({near_total / max(1, len(secrets)):.0f} per secret)")
     meta["source"] = json.load(open(os.path.join(CACHE, "glove_" + MODEL[0], "source.json")))
     write_module("Meta", lua_meta(meta))
 
     reference(m, gm, secrets, forms)
+    fidelity_report(m, gm, secrets, forms, full)
     total = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT))
     print(f"wrote {len(os.listdir(OUT))} modules, {total / 1e6:.1f} MB; {len(secrets)} secrets ({len(extra)} extra)")
 
@@ -247,6 +284,16 @@ class GameMath:
         self.codes = codes
         self.books = [b.astype(np.float64) for b in books]
         self.last_ranks = []
+        self.near = {}
+
+    def shown(self, i, j, pts):
+        """The score the game shows for clue j against secret i (Engine.scoreClue)."""
+        near = self.near.get(i)
+        if near is not None and j >= EVERYDAY:
+            if j in near:
+                return near[j]
+            return min(self.m.shown(self.m.score(self.sim(i, j), pts)), NEAR_MIN - 0.1)
+        return self.m.shown(self.m.score(self.sim(i, j), pts))
 
     def scale(self, i):
         return self.s16[i] / 65536 / 127
@@ -306,17 +353,49 @@ class GameMath:
         return pts, top
 
 
+def fidelity_report(m, gm, secrets, forms, full):
+    """Shown score in the game vs the full vectors (build prompt 5.4)."""
+    rng = np.random.default_rng(11)
+    unit = full / (np.linalg.norm(full, axis=1, keepdims=True) + 1e-12)
+    groups = {"everyday near": [], "everyday random": [], "rare near": [], "rare random": []}
+    for w in rng.choice(secrets, 100, replace=False):
+        pts, _ = gm.anchors(w, forms.banned(w))
+        i = m.index[w]
+        exact = shown_array((unit @ unit[i]).astype(np.float64), pts)
+        ev, ra = exact[:EVERYDAY], exact[EVERYDAY:]
+        picks = {
+            "everyday near": np.argsort(-ev)[1:301],
+            "everyday random": rng.integers(0, EVERYDAY, 200),
+            "rare near": EVERYDAY + np.argsort(-ra)[:200],
+            "rare random": EVERYDAY + rng.integers(0, len(ra), 200),
+        }
+        for g, idx in picks.items():
+            for j in idx:
+                groups[g].append(abs(gm.shown(i, int(j), pts) - exact[j]))
+    allv = []
+    for g, d in groups.items():
+        allv += d
+        print(f"fidelity {g}: mean {np.mean(d):.2f} p99 {np.percentile(d, 99):.2f} max {np.max(d):.1f}")
+    print(f"fidelity all: mean {np.mean(allv):.2f}")
+
+
 def reference(m, gm, secrets, forms):
     rng = random.Random(7)
     cases = []
     for w in rng.sample(secrets, 40):
         pts, top = gm.anchors(w, forms.banned(w))
         i = m.index[w]
-        picks = [t for t, _ in top[:5]] + rng.sample(m.display[:EVERYDAY], 10) + rng.sample(m.display[EVERYDAY:], 5)
+        near_rare = sorted(gm.near.get(i, {}).items(), key=lambda kv: -kv[1])[:5]
+        picks = (
+            [t for t, _ in top[:5]]
+            + rng.sample(m.display[:EVERYDAY], 10)
+            + rng.sample(m.display[EVERYDAY:], 5)
+            + [m.display[j] for j, _ in near_rare]
+        )
         for c in picks:
             j = m.index[c]
             sim = gm.sim(i, j)
-            cases.append({"secret": w, "clue": c, "sim": sim, "shown": m.shown(m.score(sim, pts))})
+            cases.append({"secret": w, "clue": c, "sim": sim, "shown": gm.shown(i, j, pts)})
     os.makedirs(os.path.join(ROOT, "tests", "data"), exist_ok=True)
     with open(os.path.join(ROOT, "tests", "data", "core_reference.json"), "w") as fh:
         json.dump(cases, fh, indent=0)

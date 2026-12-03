@@ -178,8 +178,23 @@ function Engine.shown(score: number): number
 	return math.floor(score * 10 + 0.5 + 1e-7) / 10
 end
 
+-- The score shown for a clue. Rare words near a secret word have exact scores
+-- stored with it; any other rare word is held just below the near list's
+-- floor, so compression error never lifts a far word toward 95%.
 function Engine.scoreClue(secret: Secret, clueId: number): number
-	return Engine.shown(Engine.score(Engine.similarity(secret.id, clueId), secret.anchors))
+	local shown = Engine.shown(Engine.score(Engine.similarity(secret.id, clueId), secret.anchors))
+	if clueId >= WordData.everyday() and (secret.nearRaw ~= nil or secret.near ~= nil) then
+		local near = WordData.near(secret)
+		local exact = near[clueId]
+		if exact then
+			return exact
+		end
+		local floor = WordData.meta().nearMin or 0
+		if floor > 0 then
+			return math.min(shown, Engine.shown(floor - 0.1))
+		end
+	end
+	return shown
 end
 
 function Engine.passes(shown: number): boolean

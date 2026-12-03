@@ -68,10 +68,34 @@ H.test("scores match the pipeline's reference exactly", function()
 		H.truthy(id, "clue missing: " .. c.clue)
 		local sim = Engine.similarity((s :: any).id, id :: number)
 		worst = math.max(worst, math.abs(sim - c.sim))
-		local shown = Engine.shown(Engine.score(sim, (s :: any).anchors))
-		H.eq(shown, c.shown, c.secret .. "/" .. c.clue)
+		H.eq(Engine.scoreClue(s :: any, id :: number), c.shown, c.secret .. "/" .. c.clue)
 	end
 	H.truthy(worst < 1e-9, "similarity drift " .. worst)
+end)
+
+H.test("rare words near a secret score exactly; far ones stay below the near floor", function()
+	local floor = WordData.meta().nearMin
+	H.truthy(floor and floor > 0, "no near floor in Meta")
+	local withNear = 0
+	for _, s in WordData.envelope() do
+		local near = WordData.near(s)
+		for id, shown in near do
+			H.truthy(id >= WordData.everyday(), "near list holds an everyday word")
+			H.truthy(shown >= floor, "near entry under the floor")
+			H.eq(Engine.scoreClue(s, id), shown)
+			withNear += 1
+		end
+	end
+	H.truthy(withNear > 0, "no near entries at all")
+	-- a rare word missing from a secret's near list never shows the floor or more
+	local s = WordData.secret("dog") :: any
+	local near = WordData.near(s)
+	for k = 0, 400 do
+		local id = WordData.everyday() + (k * 389) % (WordData.count() - WordData.everyday())
+		if not near[id] then
+			H.truthy(Engine.scoreClue(s, id) < floor, "far rare word at or over the floor")
+		end
+	end
 end)
 
 H.test("every word in every secret word's 95% list scores 95.0% or more", function()
