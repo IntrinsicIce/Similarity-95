@@ -1,11 +1,403 @@
 {
+ "abc_d": {
+  "hash": "f5bdc4a4bd3bd0a8a881d21c634e628ad2fe6dc624c9b89f01ab9a433666b3b7",
+  "id": 120000701033123
+ },
+ "abc_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 130262868162950
+ },
+ "abc_ground": {
+  "hash": "2106d12c54a441a8a217f436089f49e6ff00fd63761936317f5530fbaaeae2f0",
+  "id": 104303515041752
+ },
+ "abc_mote": {
+  "hash": "644641f353584aeb649264648d24192f2264955116c4d1476c67430375f1063b",
+  "id": 96061861675448
+ },
+ "abc_o": {
+  "hash": "4d128d54949d2095a27960b0b2fc4a2110fbc02cff0bed77dcf203604a17ef09",
+  "id": 130700293658663
+ },
+ "abc_pool": {
+  "hash": "40d18fa1fe87f6a98b2523ca9798caa6e7ea9c1eef8661abc11cc535b05e2389",
+  "id": 92566568880386
+ },
+ "abc_r": {
+  "hash": "0b868ffc274654ee4fbfa8cf5358a9c5e2e76ce085f9fc1d784a854e68248319",
+  "id": 97178419196480
+ },
+ "abc_w": {
+  "hash": "31045d55d8387066fa7e0e754caa1f07172ba7fdb02fe60a54937c0878963ca1",
+  "id": 70409335626614
+ },
  "atrium_plaza": {
   "hash": "9dd82be130de77ab6bea94e64e46232e3057cfd12a21c46881223ddb39b841e8",
   "id": 128511884405512
  },
+ "bub_bubble": {
+  "hash": "0841677dae790e41ea6f90787ac17d1d95e7c369f07dc44a5c91a000ff299d46",
+  "id": 70850427179033
+ },
+ "bub_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 104740300077711
+ },
+ "bub_ground": {
+  "hash": "6e8a16476b5ad8f335a8359838f8d797954bd9152115223c606698d7ec6b585e",
+  "id": 91830575771529
+ },
+ "bub_mote": {
+  "hash": "d22a10a17e0ee785c2bf1b3dd5d539fba30dd348631969d72cca43f47045e337",
+  "id": 106384146648573
+ },
+ "bub_pool": {
+  "hash": "48e57930b85dedb91f093c043c1b04f7ff27407d28ed8fab2414d49b91b97c5f",
+  "id": 97668910724108
+ },
+ "cft_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 99543507778878
+ },
+ "cft_ground": {
+  "hash": "f0b425b8785fbd6b8cbc1c54b5f54cc367fd97d02b49abb6d48681b85cd8380c",
+  "id": 75658945701919
+ },
+ "cft_mote": {
+  "hash": "90d384544e86d3c3aed1924c73cc2bcc03b10dd522455e4df7a4b30ece7d28bd",
+  "id": 88303168545256
+ },
+ "cft_piece": {
+  "hash": "d2d2a5760dda4b42e04078090a182851f0588ad615b51888f3395be407590a10",
+  "id": 130305809039168
+ },
+ "cft_pool": {
+  "hash": "1263b5971628820a719bd10c581c75267584f9f1066d3a761a5fe322fbaf694d",
+  "id": 127351270821901
+ },
  "chamber_floor": {
   "hash": "ac6feffcb1f358abc4b7cf8a64cf5822baa4b5b4cdcc297fbc79d4e718ba431a",
   "id": 106918053386737
+ },
+ "clk_gear": {
+  "hash": "12c12578fa8b469606d543ccdb51c7b53225619e6668fb383c823a283b6ca3bf",
+  "id": 78461684566929
+ },
+ "clk_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 82855526061602
+ },
+ "clk_ground": {
+  "hash": "53b9304f0239db3ed635a9f6b455e7c553cde52d0260abf09d7e25150222de84",
+  "id": 139267509228581
+ },
+ "clk_hand": {
+  "hash": "80d4985d833f2bb17e48f63f64027d9b14e1768b07c7600aab3710822302318d",
+  "id": 121031449708736
+ },
+ "clk_mote": {
+  "hash": "0f791b54e7cf43b66f4c7545cc627afc53a1ef01bf9863211326dbec7f2b0513",
+  "id": 127356574167254
+ },
+ "clk_pool": {
+  "hash": "40d18fa1fe87f6a98b2523ca9798caa6e7ea9c1eef8661abc11cc535b05e2389",
+  "id": 106656027847506
+ },
+ "cry_crystal": {
+  "hash": "4c80ef3943113d0654e56b42fab66abff91eea6068b7bbe78023a48dbb52d965",
+  "id": 115524576292499
+ },
+ "cry_glow": {
+  "hash": "04f01c7ef2b9578ca42b5fb43905bb56e67be32ec5e1e37145f15204e1ea02f0",
+  "id": 75421029333181
+ },
+ "cry_ground": {
+  "hash": "f530641662af2027dbc27dd03502fb23ca884f2ef4b8d18d2571b2bf0b9c4d39",
+  "id": 79918269058839
+ },
+ "cry_mote": {
+  "hash": "98772c692d3dfeaae5eff903e829e3ffce75e6640b5522cb829444646bbce73e",
+  "id": 93264106759568
+ },
+ "cry_pool": {
+  "hash": "e7b44e8350538d5ae53dd330c5975cd84cb0e2af71d71af02897afeb13def68c",
+  "id": 115793492250640
+ },
+ "fwk_burst": {
+  "hash": "42709c7c358ad35c55f95d691f2021789c5641e4e6b0c108b06b7027cd290001",
+  "id": 83046696321280
+ },
+ "fwk_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 106151565153118
+ },
+ "fwk_ground": {
+  "hash": "3b4ea685a56526f04cc54c29005b5390c128d2ee1f56f065009d9854181fc480",
+  "id": 109364954017720
+ },
+ "fwk_mote": {
+  "hash": "d37cb41fd2a993e7e3e47942d9100c34c801af1b9d65e361fd036415c956081d",
+  "id": 106367322832883
+ },
+ "fwk_pool": {
+  "hash": "24598577c7e1f8eee23ef4b3e09c27ee201ee77c9b7b8ea313e5190c4ef4f320",
+  "id": 83904616892066
+ },
+ "hlg_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 125259839693019
+ },
+ "hlg_grid": {
+  "hash": "97147048adf720d325ad0ab7926d6a2801b6f822d62f1b78628514ddaf8de38b",
+  "id": 114675404664839
+ },
+ "hlg_ground": {
+  "hash": "bbfff39fd7c8e9cbcfab5eb02c792ab5c229d12a5b83ea792099c6a057452d21",
+  "id": 98174451278658
+ },
+ "hlg_mote": {
+  "hash": "3b8e9060b0a614723681c72a712f7b622459e145852c9c3d9faef14940625a58",
+  "id": 82686648925337
+ },
+ "hlg_pool": {
+  "hash": "40d18fa1fe87f6a98b2523ca9798caa6e7ea9c1eef8661abc11cc535b05e2389",
+  "id": 112694900377026
+ },
+ "hlg_scan": {
+  "hash": "d66a46297956a884dfb901cb1ca7d1b9657a3c279aee9f4d794de7a673e18243",
+  "id": 84706542419917
+ },
+ "jkp_coin": {
+  "hash": "6070eb4c65aac54353fcd503762c73ef03237f7d3633285a049f77412ff25375",
+  "id": 119169729705059
+ },
+ "jkp_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 71770413365087
+ },
+ "jkp_ground": {
+  "hash": "d4d648e92daba32bb5f518bb6b08ff97d44833f840318bb4dfa49ccf5bb7b36c",
+  "id": 135220128983454
+ },
+ "jkp_mote": {
+  "hash": "37447d4d4f8d56dde6d5210dcddd34481e5f10f7a585bf93d89fd8b5f3e2927b",
+  "id": 80110697656597
+ },
+ "jkp_pool": {
+  "hash": "e8dd5507d485d175c4930a64b999e7f01c7d2350a33ee0b768981a6b11c5557f",
+  "id": 83725265417742
+ },
+ "jkp_reel": {
+  "hash": "7bf898bad24274601d7c4e2517e4a85ec2d2d85df58ba1815a240ebb8c6e1dc8",
+  "id": 123123827071039
+ },
+ "mrq_bulb": {
+  "hash": "29dd3697c51dc924fdfab3430d536436b1b74864594f7420fa467ebb795bb7c1",
+  "id": 132641151177372
+ },
+ "mrq_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 114973763679487
+ },
+ "mrq_ground": {
+  "hash": "b483e54a6172dd899f0d461460ef6b6ba96347ec09bc220dcfc09514fb6babf9",
+  "id": 110748381438269
+ },
+ "mrq_mote": {
+  "hash": "d8e4fc6de9f126d6fd41fd2b164fc6956584f38f9637640b3ddf10297c2a9d42",
+  "id": 131313247190872
+ },
+ "mrq_pool": {
+  "hash": "40d18fa1fe87f6a98b2523ca9798caa6e7ea9c1eef8661abc11cc535b05e2389",
+  "id": 139977109458417
+ },
+ "nbc_cloud": {
+  "hash": "0bd15092b1198800e516b7155e126a2f1bdeb84fc197ca2041f5f7bb92ee736f",
+  "id": 140077906531631
+ },
+ "nbc_crown": {
+  "hash": "236b4f42624f31ccfa2a9e81b99f7cd1e8cf7b02e00680bdb03b152c0e138013",
+  "id": 113737895907533
+ },
+ "nbc_glow": {
+  "hash": "32112f6e615142e06c6e766cd6dfe3cac894294163ae476c139c1ca6aa464637",
+  "id": 100882878873504
+ },
+ "nbc_ground": {
+  "hash": "5890894a90e93a7323807d314ecfd0be6f22f7eaf2238ccd4399c1789ad64c85",
+  "id": 79895661936663
+ },
+ "nbc_mote": {
+  "hash": "d37cb41fd2a993e7e3e47942d9100c34c801af1b9d65e361fd036415c956081d",
+  "id": 81145361364694
+ },
+ "nbc_pool": {
+  "hash": "2ea0286a77582ba6ef1895f43448530a3d414be1f68d92a2b94290af8248c62c",
+  "id": 128326123394117
+ },
+ "neo_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 71844608040191
+ },
+ "neo_ground": {
+  "hash": "f999f861b0a0e334ee2070586e39636b4e36ec14be56c6be991d533831e07268",
+  "id": 122009230481809
+ },
+ "neo_mote": {
+  "hash": "700700e97dc52ee5f36a2b5f2626c0ec422f8f885df605eeac68337245748bae",
+  "id": 118047996699972
+ },
+ "neo_pool": {
+  "hash": "40d18fa1fe87f6a98b2523ca9798caa6e7ea9c1eef8661abc11cc535b05e2389",
+  "id": 127878168137736
+ },
+ "neo_tube": {
+  "hash": "f7a8a6d931b65402e23855c351760a9538050378a066f3b619b602e9fea87f75",
+  "id": 73737601285557
+ },
+ "phx_flame": {
+  "hash": "e06123e586b345d0d002d4cf0d293f1923e7d931a7b0cc03c3c5b1516880e16d",
+  "id": 113288606202516
+ },
+ "phx_glow": {
+  "hash": "666af4b37321a88675b4dc4a85b895a30d2e18a6dd6f7a2d61e1a0f8cdf2698f",
+  "id": 91943858569091
+ },
+ "phx_ground": {
+  "hash": "f605ef00a73321ed4dbc511b86c05d720af99427ed3e495c2eb59b0415d705bc",
+  "id": 106848231354454
+ },
+ "phx_mote": {
+  "hash": "c50b2a86e9ff8562c18749ae625e1465f3323d85c13b45df9052a5200bad8ebd",
+  "id": 131336681569705
+ },
+ "phx_pool": {
+  "hash": "24598577c7e1f8eee23ef4b3e09c27ee201ee77c9b7b8ea313e5190c4ef4f320",
+  "id": 93959647950098
+ },
+ "phx_wing": {
+  "hash": "6e5ee844fb2d8baaef75779f3e67d85445d4e83a614f2efb48a1615872150f80",
+  "id": 109606514009109
+ },
+ "phx_wingl": {
+  "hash": "0eed396ca0920e690beb8420f4c44f88740e3b79e852b7b9735cda03c35253d4",
+  "id": 99897183041640
+ },
+ "snd_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 125876218574866
+ },
+ "snd_ground": {
+  "hash": "fe48adb30ecf7c4ba788d168100221224a39da664474654abaadb4b5f35f1d69",
+  "id": 82589991337290
+ },
+ "snd_mote": {
+  "hash": "e2e20961491996b38cb4e348bed682ad26f0fd23eb68a4aa739fbf6fb28d575c",
+  "id": 102230060054074
+ },
+ "snd_pool": {
+  "hash": "40d18fa1fe87f6a98b2523ca9798caa6e7ea9c1eef8661abc11cc535b05e2389",
+  "id": 107121659094350
+ },
+ "snd_ring": {
+  "hash": "31d41bd927116274104d6fddd5e333f3c25705b16e866f67a9eb070a967fa902",
+  "id": 100426301099949
+ },
+ "snv_flare": {
+  "hash": "a43de84da71412019a265d6d5e1ba9186321ffc66038cb94f98551b902c40b43",
+  "id": 119600274490826
+ },
+ "snv_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 122768922654729
+ },
+ "snv_ground": {
+  "hash": "226525c751202e713e6e32f79a204eaf4ecd5cd4717787fda1e31009bb0f1228",
+  "id": 132490870116191
+ },
+ "snv_mote": {
+  "hash": "cb56302e04e439dd989157aa509df6a0a8a8f6c350c76712cb4f20b4ec7f181e",
+  "id": 108193940049091
+ },
+ "snv_plasma": {
+  "hash": "e499253635a03a8aaa96bce04a6d66c203b625930a10c14547745f89e191d716",
+  "id": 84658056585395
+ },
+ "snv_pool": {
+  "hash": "24598577c7e1f8eee23ef4b3e09c27ee201ee77c9b7b8ea313e5190c4ef4f320",
+  "id": 123632056385058
+ },
+ "snv_star": {
+  "hash": "e928bbb1500b1e304bd24d3ab69391c04276cac2649f7710bee755cc97039918",
+  "id": 115125993685958
+ },
+ "spt_cone": {
+  "hash": "c236d06c7c4c3c03738c7b8fc3448b9988404621e197b29524c4e9f8498abfd7",
+  "id": 130841770212651
+ },
+ "spt_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 101683745554405
+ },
+ "spt_ground": {
+  "hash": "6ace6f9fea1a4c0f821dcc437d1446ba8073e46bdc23e84ecb3fe69051075aee",
+  "id": 71222648653372
+ },
+ "spt_mote": {
+  "hash": "d8e4fc6de9f126d6fd41fd2b164fc6956584f38f9637640b3ddf10297c2a9d42",
+  "id": 85561628454599
+ },
+ "spt_pool": {
+  "hash": "40d18fa1fe87f6a98b2523ca9798caa6e7ea9c1eef8661abc11cc535b05e2389",
+  "id": 103002976817690
+ },
+ "stb_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 136469567551647
+ },
+ "stb_ground": {
+  "hash": "c9cb005d57f3efb26594994ca2897698e5bcce29db4209426f14c40996dc7287",
+  "id": 83130551253488
+ },
+ "stb_mote": {
+  "hash": "cb56302e04e439dd989157aa509df6a0a8a8f6c350c76712cb4f20b4ec7f181e",
+  "id": 92895657036883
+ },
+ "stb_pool": {
+  "hash": "24598577c7e1f8eee23ef4b3e09c27ee201ee77c9b7b8ea313e5190c4ef4f320",
+  "id": 89093409887815
+ },
+ "stb_ray": {
+  "hash": "2e760a911502f8c6b8c21c048bd570d893aedc08005669aff841416e16dc4ab8",
+  "id": 112601206393027
+ },
+ "stb_star": {
+  "hash": "a2e85bd8497d012bc9cb8ff418c0c48c688042327cae2c3b48bb63aaa8a2d586",
+  "id": 119588935571842
+ },
+ "stc_bolt": {
+  "hash": "b67e41dfa191cebf1beda053f9f9b0cab7ae760fa2c79c0303c309295c17133a",
+  "id": 76226215810599
+ },
+ "stc_cloud": {
+  "hash": "103bd97c7678f5d1c8d6e1688e930405dafbd6f37e6ea0137856492bae2aa064",
+  "id": 81106349820326
+ },
+ "stc_glow": {
+  "hash": "9965cce49ce5b7a4158d2957370e51b55ab79d2b09ecce0114419899e1638a67",
+  "id": 119031767097057
+ },
+ "stc_ground": {
+  "hash": "af4ac5624c5fecfb55f066900ba16e5fca6f8805c08a19410be5361247f65e3e",
+  "id": 103869827246779
+ },
+ "stc_mote": {
+  "hash": "d8e4fc6de9f126d6fd41fd2b164fc6956584f38f9637640b3ddf10297c2a9d42",
+  "id": 125870351371216
+ },
+ "stc_pool": {
+  "hash": "e5186994fd32532e7c0a148d48bc7baac008d47521e65fb815d1c8bf366dd47b",
+  "id": 140162632840110
  },
  "t95_glow": {
   "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
@@ -18,6 +410,10 @@
  "t95a_beam": {
   "hash": "07497165c8e8a84c07e8777748af79bfaac8914d5455d40e419390309fb3f6bb",
   "id": 121930316909726
+ },
+ "t95a_belt": {
+  "hash": "32f9e31ecc25575a0a69fb9147dd322c0b7ff4a9010e35b35e77644be2f99f07",
+  "id": 90171762632224
  },
  "t95a_core": {
   "hash": "a010ae9856663c8c124d6bfc84d48fb9ec0a30b310d3e599017c81c601ce9b4f",
@@ -50,6 +446,14 @@
  "t95a_pool": {
   "hash": "d7adbf4eec52a6507a06a192663b8562dcd7611c8d3402e2bff3c513cec9bb66",
   "id": 90907064424026
+ },
+ "t95a_rays": {
+  "hash": "b3c4cfbaf7dd1700e6fabbeb6c4020cea00facdb391726bbdc6ab891f9b6f913",
+  "id": 130345035693285
+ },
+ "t95a_runes": {
+  "hash": "9d336b9972b93b246e01571dca339a58a8f252d376dc6f23cef3b8a12e2b8b38",
+  "id": 124715931698984
  },
  "t95a_segring": {
   "hash": "89a0ac61a07430e82a8c9b332dd4b38f2c5ff563988be448219abbaf8b69fd58",
@@ -167,6 +571,10 @@
   "hash": "45fe21339c0a6240d828ddadfad4c13f8bfe76cd1a6aa2e8c5743b409cb9290b",
   "id": 74489265913844
  },
+ "t95d_gate": {
+  "hash": "a8e2def0a4dcc2364e43cbd4954fc19b630032d51ece3ece99d1b1bc33d28bf1",
+  "id": 81027700841773
+ },
  "t95d_glow": {
   "hash": "80a80cc0003c28497c60b9768addc7103df7675cd50d68dd6c97271d5606c6b4",
   "id": 80601535692180
@@ -187,6 +595,10 @@
   "hash": "65af5db42b3241e243bac743ac322dc3b3422140e2a8c1307082fd034f79189d",
   "id": 122583817494429
  },
+ "t95d_orb": {
+  "hash": "d3524eea6f236f9fd64d80a202f01948fdac6ad800cc6eddbde2c6bf515e33eb",
+  "id": 112424603180471
+ },
  "t95d_pillar": {
   "hash": "3c18b68f7ec8daffc235e02a36d7b94f956e12af6d909f7f748a9bdc1cc6b7f3",
   "id": 112026766808193
@@ -195,9 +607,17 @@
   "hash": "f52ec6865b098aba3592ff2a7c650cd06002e99fdb4198a7d4ad03600e1bb65a",
   "id": 91264959080954
  },
+ "t95d_ribbon": {
+  "hash": "9cb26ed64c475951e80f72081cf03956481536cc80f7b0ffd4f759810f1d96ca",
+  "id": 86081456330880
+ },
  "t95d_ring": {
   "hash": "a069f04e6f9f55efcbdf6bfa3423b3721d75192b0f7c29b832ecbba965e27b76",
   "id": 97448208255485
+ },
+ "t95d_runes": {
+  "hash": "01ef81c1359960fe6b45a382a3956b607cd4498bcbdd6e78510fa3c97df7329b",
+  "id": 121931018341002
  },
  "t95d_shaft": {
   "hash": "c11e8f17b43aa22942b2ecb7f1d95e31f5c6b815bcd88f93aa8d3ada8ed0c1bc",
@@ -274,5 +694,25 @@
  "t95e_trail": {
   "hash": "c4ed02d35c18ca73d0eb4a6a5903cf028151205487a3581366c1cded2c3be5a3",
   "id": 80525949493827
+ },
+ "tkt_glow": {
+  "hash": "a3cefd34bac0896f3593a0ca62429da3ea309a957cd3c28a0fc6b1f668f6edbd",
+  "id": 132918171101546
+ },
+ "tkt_ground": {
+  "hash": "423f21ae2c78c1712a4aded4d3f7a7d1bdc9d80736110dddb0c4f51e850624d9",
+  "id": 126792041234023
+ },
+ "tkt_mote": {
+  "hash": "90d384544e86d3c3aed1924c73cc2bcc03b10dd522455e4df7a4b30ece7d28bd",
+  "id": 121002730049693
+ },
+ "tkt_pool": {
+  "hash": "2ea0286a77582ba6ef1895f43448530a3d414be1f68d92a2b94290af8248c62c",
+  "id": 118390043319773
+ },
+ "tkt_tape": {
+  "hash": "5c30401c5267e2925dac64677ba21395e22a679294141a945fd5bfdcf518593b",
+  "id": 100103981107265
  }
 }

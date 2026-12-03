@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Palette = require(Shared:WaitForChild("Palette") :: any)
 local Meshes = require(Shared:WaitForChild("Meshes") :: any)
 local TexIds = require(Shared:WaitForChild("TexIds") :: any)
+local Collectibles = require(Shared:WaitForChild("Collectibles") :: any)
 
 local LobbyBuilder = {}
 
@@ -78,7 +79,10 @@ function LobbyBuilder.build(parent: Instance): Lobby
 	model.Name = "Atrium"
 
 	-- Ground: grass to the horizon; the plaza a cream disc with its paving
-	-- art on a see-through sheet above it (a decal draws on an invisible part).
+	-- art on a thin opaque slab on top. (It was a decal on an invisible
+	-- sheet: Roblox sorts a see-through part with the effects, and a sheet
+	-- this big was drawn last, over every glow on the floor. A decal on an
+	-- opaque part is drawn before any effect.)
 	part(model, {
 		Name = "Grass",
 		Size = Vector3.new(1600, 2, 1600),
@@ -87,16 +91,11 @@ function LobbyBuilder.build(parent: Instance): Lobby
 		Material = Enum.Material.Grass,
 	})
 	disc(model, "Plaza", CFrame.new(0, -0.45, 0), LobbyBuilder.PlazaRadius, 1, P.stone)
-	local art = part(model, {
-		Name = "PlazaArt",
-		Size = Vector3.new(LobbyBuilder.PlazaRadius * 2, 0.05, LobbyBuilder.PlazaRadius * 2),
-		CFrame = CFrame.new(0, 0.08, 0),
-		Transparency = 1,
-		CanCollide = false,
-		CanQuery = false,
-	})
+	local art = disc(model, "PlazaArt", CFrame.new(0, 0.005, 0), LobbyBuilder.PlazaRadius - 0.3, 0.17, P.stone)
+	art.CanCollide = false
+	art.CanQuery = false
 	local decal = Instance.new("Decal")
-	decal.Face = Enum.NormalId.Top
+	decal.Face = Enum.NormalId.Right -- (the cylinder's top end)
 	decal.Texture = "rbxassetid://" .. TexIds.atrium_plaza
 	decal.Parent = art
 	local edge = Meshes.ring(LobbyBuilder.PlazaRadius, 0.5)
@@ -255,8 +254,8 @@ function LobbyBuilder.build(parent: Instance): Lobby
 		kiosks[k.name] = base
 	end
 
-	-- The aura gallery: labelled stands near the CRATES kiosk, each a
-	-- mannequin wearing one aura (more join as each aura is built).
+	-- The aura gallery: a labelled stand for every aura, in two arcs round
+	-- the plaza either side of the spawn's view of the hall.
 	local stands = LobbyBuilder.auraStands(model, LobbyBuilder.Gallery)
 
 	-- Topiary trees in white pots round the edge (not in front of the hall).
@@ -344,13 +343,45 @@ function LobbyBuilder.build(parent: Instance): Lobby
 	return { model = model, spawn = spawn, pads = pads, kiosks = kiosks, stands = stands }
 end
 
-LobbyBuilder.StandRadius = 54
-LobbyBuilder.StandAngles = { 284, 298, 312, 326, 340 } -- (13 studs apart: the auras' grounds are wide)
--- The gallery: { aura id, sign } in stand order (the best in the middle).
-LobbyBuilder.Gallery = {
-	{ "core_crown", "CORE CROWN · DIVINE" },
-	{ "the_95", "THE 95 · SOVEREIGN" },
-}
+LobbyBuilder.StandRadius = 56
+LobbyBuilder.StandStep = 10.2 -- degrees between stands (10 studs: the grounds are wide)
+-- Two arcs either side of the spawn's view of the hall: the east arc from
+-- the CRATES kiosk's side round to the STORE, the west arc from the spawn's
+-- left round to HOW TO PLAY. The best auras start beside the crates.
+LobbyBuilder.StandArcs = { { from = 298, dir = 1 }, { from = 242, dir = -1 } }
+LobbyBuilder.StandsPerArc = 10
+
+-- The gallery: { aura id, sign } for every aura, best first.
+LobbyBuilder.Gallery = {}
+do
+	local rank = {}
+	for i, t in Collectibles.Tiers do
+		rank[t] = i
+	end
+	local list = {}
+	for _, item in Collectibles.List do
+		if item.category == "Aura" then
+			table.insert(list, item)
+		end
+	end
+	table.sort(list, function(a, b)
+		if rank[a.rarity] ~= rank[b.rarity] then
+			return rank[a.rarity] > rank[b.rarity]
+		end
+		return a.id < b.id
+	end)
+	for _, item in list do
+		table.insert(LobbyBuilder.Gallery, { item.id, string.upper(item.name) .. " · " .. string.upper(item.rarity) })
+	end
+end
+
+-- The angle of stand `i` (1-based) on the arcs.
+function LobbyBuilder.standAngle(i: number): number
+	local arc = LobbyBuilder.StandArcs[math.floor((i - 1) / LobbyBuilder.StandsPerArc) + 1]
+		or LobbyBuilder.StandArcs[#LobbyBuilder.StandArcs]
+	local k = (i - 1) % LobbyBuilder.StandsPerArc
+	return arc.from + arc.dir * k * LobbyBuilder.StandStep
+end
 
 -- A mannequin: a real R15 rig where Roblox can build one (Studio and live),
 -- silver and anchored; blocks with the same part names elsewhere (tests).
@@ -411,10 +442,8 @@ function LobbyBuilder.auraStands(parent: Instance, gallery: { { string } }): { M
 	folder.Name = "AuraStands"
 	folder.Parent = parent
 	local out = {}
-	-- spread them over the arc, keeping the CRATES kiosk's own line (312) clear
-	local slots = if #gallery == 2 then { 298, 326 } else LobbyBuilder.StandAngles
 	for i, entry in gallery do
-		local angle = slots[i] or (LobbyBuilder.StandAngles[1] - (i - #slots) * 14)
+		local angle = LobbyBuilder.standAngle(i)
 		local cf = facing(polar(angle, LobbyBuilder.StandRadius, 0), Vector3.zero)
 		local plinth = Meshes.round(Vector3.new(6, 0.6, 6), true)
 		plinth.Name = "StandPlinth"

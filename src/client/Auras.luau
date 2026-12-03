@@ -631,6 +631,15 @@ Designs.core_crown = function(rig: any)
 		shape = SPHERE,
 		volume = true,
 	}, true)
+	-- a crown of light rays turning behind the Core, an orbit belt of light
+	-- round the crown, a rune circle turning round the well on the ground
+	local rays, raysImg = sprite(rig, "CrownRays", "t95a_rays", Vector2.new(9, 9), true)
+	rays:SetAttribute("Glow", true) -- (energy, tinted)
+	if raysImg then
+		raysImg.ImageColor3 = GOLD
+	end
+	local belt, beltImgs = disc(rig, "OrbitBelt", 8.6, "t95a_belt", GOLD_HOT, 0.1)
+	local runeRing, runeImgs = disc(rig, "RuneCircle", 13, "t95a_runes", GOLD, 0.15)
 	local swell = 0
 	rig.step = function(t: number, dt: number, cf: CFrame)
 		local head = cf * CFrame.new(0, 4.6 + math.sin(t * 1.6) * 0.15, 0)
@@ -657,6 +666,22 @@ Designs.core_crown = function(rig: any)
 			local sp = r.spec
 			local centre = if sp.y > 3 then head else cf * CFrame.new(0, sp.y, 0)
 			r.part.CFrame = centre * CFrame.Angles(0, t * sp.speed, 0) * CFrame.Angles(sp.tilt, 0, 0)
+		end
+		rays.CFrame = head * CFrame.new(0, 0, 0.6)
+		if raysImg then
+			raysImg.Rotation = (t * 12) % 360
+			raysImg.ImageTransparency = 0.3 + 0.2 * math.sin(t * 2) - swell * 0.3
+			local bb = rays:FindFirstChild("Sprite") :: BillboardGui
+			local s = 9 * (1 + swell * 0.8)
+			bb.Size = UDim2.new(s, 0, s, 0)
+		end
+		belt.CFrame = head * CFrame.Angles(0.35 + math.sin(t * 0.8) * 0.12, t * 1.1, 0)
+		for _, img in beltImgs do
+			img.ImageColor3 = GOLD_HOT:Lerp(PINK, 0.5 + 0.5 * math.sin(t * 0.6))
+		end
+		runeRing.CFrame = cf * CFrame.new(0, -rig.feet + 0.18, 0) * CFrame.Angles(0, t * 0.2, 0)
+		for _, img in runeImgs do
+			img.ImageTransparency = 0.15 + 0.2 * math.abs(math.sin(t * 0.9))
 		end
 		swell = math.max(0, swell - dt * 0.8)
 	end
@@ -870,6 +895,21 @@ Designs.the_95 = function(rig: any)
 		direction = Enum.NormalId.Bottom,
 		shape = DISC,
 	}, true)
+	-- the sky gate the shaft falls from, turning; a rune band round the
+	-- waist; four light orbs in the scale's colours climbing and falling
+	-- round the pillar on a helix, each with a ribbon of light behind it
+	local gate, gateImgs = disc(rig, "SkyGate", 14, "t95d_gate", GOLD_HOT, 0.15)
+	local runes, runeImgs = disc(rig, "RuneBand", 6.4, "t95d_runes", GOLD, 0.1)
+	local orbs = {}
+	for i = 1, 4 do
+		local p, img = sprite(rig, "LightOrb" .. i, "t95d_orb", Vector2.new(2.2, 2.2), true)
+		p:SetAttribute("Glow", true) -- (energy, tinted)
+		if img then
+			img.ImageColor3 = BAND_ORDER[i]
+		end
+		trail(rig, p, "t95d_ribbon", BAND_ORDER[i], 0.7)
+		table.insert(orbs, { part = p, image = img, phase = (i - 1) / 4 * math.pi * 2 })
+	end
 	local boom = 0
 	rig.step = function(t: number, dt: number, cf: CFrame)
 		for i = 1, 3 do
@@ -915,6 +955,26 @@ Designs.the_95 = function(rig: any)
 		for _, img in haloImgs do
 			img.ImageTransparency = if full then 0 else 0.1
 		end
+		gate.Size = Vector3.new(14 + boom * 10, 0.02, 14 + boom * 10)
+		gate.CFrame = cf * CFrame.new(0, 26, 0) * CFrame.Angles(0, -t * 0.25, 0)
+		for _, img in gateImgs do
+			img.ImageTransparency = 0.15 + 0.15 * math.sin(t * 1.3) - boom * 0.15
+		end
+		runes.CFrame = cf
+			* CFrame.new(0, 0.2 + math.sin(t * 0.9) * 0.25, 0)
+			* CFrame.Angles(math.sin(t * 0.7) * 0.08, -t * 0.7, math.cos(t * 0.6) * 0.08)
+		for _, img in runeImgs do
+			img.ImageTransparency = 0.1 + 0.25 * math.abs(math.sin(t * 1.1))
+		end
+		for _, o in orbs do
+			local a = t * 1.5 + o.phase
+			local y = -rig.feet + 1 + 4.2 * (1 + math.sin(t * 0.8 + o.phase))
+			local r = 2.4 + boom * 3
+			o.part.CFrame = cf * CFrame.new(math.cos(a) * r, y, math.sin(a) * r)
+			if o.image then
+				o.image.ImageTransparency = 0.05 + 0.2 * math.abs(math.sin(t * 3 + o.phase))
+			end
+		end
 		boom = math.max(0, boom - dt * 0.7)
 	end
 	rig.flare = function()
@@ -928,6 +988,50 @@ Designs.the_95 = function(rig: any)
 				end
 			end
 		end)
+	end
+end
+
+---------------------------------------------------------------- the other auras
+-- The other 18 designs live in AuraDesigns, built with this toolkit; each
+-- draws only its own sheets (their prefixes join Auras.TexturePrefix).
+do
+	local T = {
+		holder = holder,
+		emitter = emitter,
+		sprite = sprite,
+		plate = plate,
+		disc = disc,
+		grounds = grounds,
+		light = light,
+		beam = beam,
+		trail = trail,
+		shell = shell,
+		pullIn = pullIn,
+		bodyEnergy = bodyEnergy,
+		blast = blast,
+		burst = burst,
+		span = span,
+		stagedFlare = stagedFlare,
+		seq = seq,
+		hot = hot,
+		url = Auras.url,
+		shake = function(rig: any, seconds: number, strength: number)
+			Auras.shake(rig, seconds, strength)
+		end,
+		SPHERE = SPHERE,
+		CYLINDER = CYLINDER,
+		DISC = DISC,
+		PARALLEL = PARALLEL,
+		TOP = TOP,
+		BOTTOM = BOTTOM,
+		GOLD = GOLD,
+		GOLD_HOT = GOLD_HOT,
+		PINK = PINK,
+		BAND = BAND,
+	}
+	local install = require(script.Parent:WaitForChild("AuraDesigns") :: any)
+	for id, prefix in install(Designs, T) do
+		Auras.TexturePrefix[id] = prefix
 	end
 end
 

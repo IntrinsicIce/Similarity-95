@@ -38,8 +38,9 @@ WordBook.onTitle = Inventory.dress
 CrateService.init()
 TableService.init(lobby)
 CoreLabService.init()
-DataService.start()
+-- (every start() hands its loop to its own thread and returns at once)
 TableService.start()
+DataService.start()
 
 Players.CharacterAutoLoads = true
 print("[Hit95] server ready")

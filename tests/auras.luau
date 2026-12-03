@@ -120,12 +120,19 @@ local function problems(rig: any, model: Instance): { string }
 	return out
 end
 
-local versions = { "the_95", "core_crown" } -- (the built auras)
+local Collectibles = H.shared("Collectibles")
+local versions = {} -- every aura in the game
+for _, item in Collectibles.List do
+	if item.category == "Aura" then
+		table.insert(versions, item.id)
+	end
+end
+H.truthy(#versions == 20, "expected 20 auras, got " .. #versions)
 local rigs = {}
 
 H.test("every built aura builds on a mannequin and keeps the rules", function()
 	for i, v in versions do
-		local m = mannequin(i * 14)
+		local m = mannequin(i * 30)
 		local rig = Auras.build(m, v)
 		H.truthy(rig, "no rig for " .. v .. ": " .. tostring(Auras.lastError))
 		local list = problems(rig, m)
@@ -185,6 +192,8 @@ H.test("a full cycle and a flare run without errors; the flare clears; layers fo
 	for _, v in versions do
 		local r = rigs[v]
 		local before = r.rig.parts[1].CFrame.Position
+		-- (watch from close by: a far aura switches off and stops stepping)
+		env.workspace.CurrentCamera.CFrame = CF.new(r.m.PrimaryPart.CFrame.Position + V3.new(0, 4, -14))
 		-- walk the mannequin 10 studs while the cycle runs
 		for step = 1, 12 * 30 do
 			clock += 1 / 30

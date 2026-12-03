@@ -83,6 +83,39 @@ local function steps(seconds, dt)
 	end
 end
 
+H.test(
+	"boot: every start() returns at once, in the order init.server calls them (the owner couldn't start a game)",
+	function()
+		-- DataService.start() was the autosave loop itself and never returned, so
+		-- TableService.start() (the lobby loop: pads, countdowns) never ran.
+		local fs = require("@lune/fs")
+		local DataService = H.load("src/server/Services/DataService")
+		local spawned = 0
+		DataService.spawn = function()
+			spawned += 1 -- (the loop itself isn't run: it would outlive the test)
+		end
+		local boot = fs.readFile("src/server/init.server.luau")
+		local order = {}
+		for name in string.gmatch(boot, "\n(%w+)%.start%(%)") do
+			table.insert(order, name)
+		end
+		H.truthy(table.find(order, "TableService") ~= nil, "init.server never starts the lobby loop")
+		local mods = { DataService = DataService, TableService = TableService }
+		for _, name in order do
+			local mod = mods[name]
+			H.truthy(mod ~= nil, "unknown start() in init.server: " .. name)
+			local returned = false
+			local thread = task.spawn(function()
+				mod.start()
+				returned = true
+			end)
+			H.truthy(returned, name .. ".start() never returned: everything after it in the boot never runs")
+			local _ = thread
+		end
+		H.truthy(spawned >= 1, "the autosave loop wasn't started")
+	end
+)
+
 H.test("the Atrium: six pads with signs, a spawn, the kiosks", function()
 	H.eq(#lobby.pads, 6)
 	H.truthy(lobby.spawn, "no spawn")

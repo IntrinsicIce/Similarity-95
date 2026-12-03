@@ -162,19 +162,15 @@ function ChamberBuilder.build(parent: Instance, origin: CFrame, players: number,
 	model.Name = name or "Chamber"
 	local P = Palette.Showtime
 
-	-- Floor: a solid disc, the painted floor on a see-through sheet above it
-	-- (a decal draws even when its part is invisible), four light rings.
+	-- Floor: a solid disc, the painted floor on a thin opaque slab on top
+	-- (a decal on a see-through sheet was sorted with the effects and drawn
+	-- over them), four light rings.
 	disc(model, "Floor", origin * CFrame.new(0, -0.5, 0), C.FloorRadius + 0.5, 1, P.floorBase)
-	local art = part(model, {
-		Name = "FloorArt",
-		Size = Vector3.new(C.FloorRadius * 2, 0.05, C.FloorRadius * 2),
-		CFrame = origin * CFrame.new(0, 0.03, 0),
-		Transparency = 1,
-		CanCollide = false,
-		CanQuery = false,
-	})
+	local art = disc(model, "FloorArt", origin * CFrame.new(0, 0.005, 0), C.FloorRadius, 0.1, P.floorBase)
+	art.CanCollide = false
+	art.CanQuery = false
 	local decal = Instance.new("Decal")
-	decal.Face = Enum.NormalId.Top
+	decal.Face = Enum.NormalId.Right -- (the cylinder's top end)
 	decal.Texture = "rbxassetid://" .. TexIds.chamber_floor
 	decal.Parent = art
 	for i, r in C.FloorRings do

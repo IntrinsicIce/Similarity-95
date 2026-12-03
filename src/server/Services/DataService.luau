@@ -388,15 +388,21 @@ function DataService.init()
 	end)
 end
 
+-- The autosave loop. Runs in its own thread and returns at once: boot calls
+-- every start() in a row, and a start() that never returned stopped the
+-- lobby loop from ever starting (the owner couldn't start a game, 3 Dec).
+DataService.spawn = task.spawn -- (tests swap it so no loop outlives them)
 function DataService.start()
-	while true do
-		task.wait(AUTOSAVE_SECONDS)
-		for player in profiles do
-			if not handedOff[player] then
-				task.spawn(saveAsync, player, false)
+	DataService.spawn(function()
+		while true do
+			task.wait(AUTOSAVE_SECONDS)
+			for player in profiles do
+				if not handedOff[player] then
+					task.spawn(saveAsync, player, false)
+				end
 			end
 		end
-	end
+	end)
 end
 
 return DataService

@@ -335,7 +335,7 @@ end)
 
 H.test("the lifts sit on top of the floor art, not under it", function()
 	local art = chamber.model:FindFirstChild("FloorArt")
-	local artTop = art.CFrame.Position.Y + art.Size.Y / 2
+	local artTop = art.CFrame.Position.Y + art.Size.X / 2 -- (a disc: its height is X)
 	for _, pod in chamber.podiums do
 		local top = pod.lift.CFrame.Position.Y + pod.lift.Size.X / 2
 		H.truthy(top > artTop + 0.05, "lift " .. pod.index .. " top " .. top .. " under the floor art " .. artTop)
@@ -406,7 +406,7 @@ H.test("a lift level with the floor art is caught", function()
 	local pod = chamber.podiums[1]
 	local art = chamber.model:FindFirstChild("FloorArt")
 	local was = pod.lift.CFrame
-	local artTop = art.CFrame.Position.Y + art.Size.Y / 2
+	local artTop = art.CFrame.Position.Y + art.Size.X / 2 -- (a disc: its height is X)
 	pod.lift.CFrame = was + V3.new(0, artTop - (was.Position.Y + pod.lift.Size.X / 2), 0)
 	local f = flicker(chamber.model)
 	pod.lift.CFrame = was

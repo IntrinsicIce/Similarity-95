@@ -250,3 +250,25 @@ SHEETS.t95a_segring = () => { const [c, x] = C2(512); x.translate(256, 256); rin
   around(x, 24, 200, () => { soft(x, 0, 0, 28, 0.6); x.fillStyle = "#fff"; x.beginPath(); x.roundRect(-11, -20, 22, 40, 8); x.fill(); }); return c; };
 SHEETS.t95a_orb = () => { const N = 256, c = canvas(N, N), g = c.getContext("2d"); glowDisc(g, 128, 128, 126, 0.45, "255,214,92"); sphere(g, 128, 128, 72, GOLD); return c; };
 SHEETS.t95a_trail = () => { const [c, x] = stream(); const r = rng(955); const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 512, 128); x.globalCompositeOperation = "lighter"; for (let k = 0; k < 20; k++) soft(x, r() * 512, 64 + (r() - 0.5) * 40, 4 + r() * 6, 1); return c; };
+// ---- extra layers (3 Dec, owner: "it still seems like its missing something")
+// The 95: a light orb (energy, tinted per band), a ribbon trail, the sky gate
+// the shaft falls from, a rune band round the waist.
+SHEETS.t95d_orb = () => { const [c, x] = C2(256); x.globalCompositeOperation = "lighter"; soft(x, 128, 128, 126, 0.7); soft(x, 128, 128, 52, 1); soft(x, 128, 128, 26, 1);
+  for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) spike(x, 128, 128, a, 124, 10, 1); for (const a of [Math.PI / 4, 3 * Math.PI / 4, -Math.PI / 4, -3 * Math.PI / 4]) spike(x, 128, 128, a, 70, 6, 0.7); return c; };
+SHEETS.t95d_ribbon = () => { const [c, x] = stream(); const r = rng(961); const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0.15, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,0.95)"); g.addColorStop(0.85, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 512, 128);
+  x.globalCompositeOperation = "lighter"; for (let k = 0; k < 26; k++) { const px = r() * 512; spike(x, px, 64 + (r() - 0.5) * 30, 0, 30 + r() * 60, 6, 0.7); soft(x, px, 64, 6 + r() * 6, 1); } return c; };
+SHEETS.t95d_gate = () => { const [c, x] = C2(1024); x.translate(512, 512); x.globalCompositeOperation = "lighter"; soft(x, 0, 0, 500, 0.5); soft(x, 0, 0, 200, 1);
+  ringAt(x, 300, 30, 1); ringAt(x, 360, 12, 0.8, [60, 30]); ringAt(x, 455, 26, 0.9);
+  for (let k = 0; k < 36; k++) { const a = k / 36 * Math.PI * 2; spike(x, Math.cos(a) * 310, Math.sin(a) * 310, a, k % 3 === 0 ? 190 : 110, k % 3 === 0 ? 34 : 18, 0.9); }
+  around(x, 12, 405, () => { x.fillStyle = "rgba(255,255,255,0.95)"; x.beginPath(); x.moveTo(0, -26); x.lineTo(18, 0); x.lineTo(0, 26); x.lineTo(-18, 0); x.closePath(); x.fill(); }); return c; };
+SHEETS.t95d_runes = () => { const [c, x] = C2(512); x.translate(256, 256); ringAt(x, 232, 10, 1); ringAt(x, 176, 8, 0.85); ringAt(x, 204, 44, 0.18);
+  around(x, 36, 204, (k) => { x.fillStyle = "rgba(255,255,255,0.95)"; if (k % 3 === 0) { x.beginPath(); x.moveTo(0, -20); x.lineTo(12, 0); x.lineTo(0, 20); x.lineTo(-12, 0); x.closePath(); x.fill(); } else { x.beginPath(); x.roundRect(-4, -14, 8, 28, 3); x.fill(); } }); return c; };
+// Core Crown: a crown of light rays behind the Core, a rune circle round the
+// well, an orbit belt of light round the crown.
+SHEETS.t95a_rays = () => { const [c, x] = C2(512); x.translate(256, 256); x.globalCompositeOperation = "lighter"; soft(x, 0, 0, 200, 0.6);
+  for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; spike(x, 0, 0, a, k % 2 ? 160 : 250, k % 2 ? 24 : 44, 0.95); } soft(x, 0, 0, 70, 1); return c; };
+SHEETS.t95a_runes = () => { const [c, x] = C2(1024); x.translate(512, 512); ringAt(x, 480, 22, 1); ringAt(x, 400, 14, 0.9); ringAt(x, 440, 70, 0.16);
+  around(x, 16, 440, (k) => { x.save(); x.rotate(Math.PI / 4); x.strokeStyle = "rgba(255,255,255,0.95)"; x.lineWidth = 12; x.strokeRect(-22, -22, 44, 44); x.restore(); soft(x, 0, 0, 16, 1); });
+  around(x, 48, 440, (k) => { if (k % 3) { x.fillStyle = "rgba(255,255,255,0.8)"; x.beginPath(); x.roundRect(-5, -14, 10, 28, 4); x.fill(); } }); return c; };
+SHEETS.t95a_belt = () => { const [c, x] = C2(512); x.translate(256, 256); x.globalCompositeOperation = "lighter"; ringAt(x, 226, 26, 0.35); ringAt(x, 226, 8, 1);
+  const r = rng(963); for (let k = 0; k < 60; k++) { const a = r() * Math.PI * 2, d = 226 + (r() - 0.5) * 30; soft(x, Math.cos(a) * d, Math.sin(a) * d, 4 + r() * 10, 1); } return c; };
