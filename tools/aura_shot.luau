@@ -179,8 +179,13 @@ end
 if only == "pads" then
 	local LobbyBuilder = H.load("src/server/World/LobbyBuilder")
 	local PadFx = H.load("src/client/PadFx")
+	local SculptureFx = H.load("src/client/SculptureFx")
 	local lobby = LobbyBuilder.build(M.unwrap(M.world))
 	PadFx.attach(lobby.model)
+	SculptureFx.attach(lobby.model)
+	for _ = 1, 40 do
+		SculptureFx.step(1 / 30)
+	end
 	PadFx.update({
 		{ index = 2, count = 1 },
 		{ index = 3, count = 3, countdown = 6 },
@@ -202,10 +207,24 @@ if only == "pads" then
 			dumpPart(d)
 		end
 	end
-	for _, d in lobby.model:FindFirstChild("PadEnergy"):GetDescendants() do
-		if d:IsA("BasePart") then
-			dumpPart(d)
+	for _, folder in { "PadEnergy", "SculptureEnergy" } do
+		for _, d in lobby.model:FindFirstChild(folder):GetDescendants() do
+			if d:IsA("BasePart") then
+				dumpPart(d)
+			end
 		end
+	end
+	-- the fountain's water and the plinth as plain slabs, the gem as a block
+	for _, spec in { { 26.6, 1.12, 0.1, { 120, 200, 240 } }, { 16.8, 2.8, 3.8, { 245, 240, 250 } } } do
+		local p = roblox.Instance.new("Part")
+		p.Size = V3.new(spec[1], spec[3], spec[1])
+		p.CFrame = CF.new(0, spec[2], 0)
+		p.Color = roblox.Color3.fromRGB(spec[4][1], spec[4][2], spec[4][3])
+		dumpPart(p)
+	end
+	local gem = lobby.model:FindFirstChild("Gem", true)
+	if gem then
+		dumpPart(gem)
 	end
 	local ground = roblox.Instance.new("Part")
 	ground.Size = V3.new(200, 0.2, 200)
@@ -219,6 +238,7 @@ if only == "pads" then
 	end
 	local mid = (lobby.pads[3].cframe.Position + lobby.pads[4].cframe.Position) / 2
 	writeScene("pads_all", "the pads from the fountain", V3.new(0, 10, 0) + mid * 0.1, mid + V3.new(0, 2, 0))
+	writeScene("sculpture", "the sculpture from the spawn side", V3.new(0, 9, -42), V3.new(0, 10, 0))
 	return
 end
 

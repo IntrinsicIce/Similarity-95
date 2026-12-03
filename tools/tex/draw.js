@@ -8,7 +8,7 @@ const fs = require("fs"), path = require("path");
   const out = path.resolve(__dirname, "..", "..", "build", "tex");
   fs.mkdirSync(out, { recursive: true });
   // sheets.js first (it defines SHEETS and the helpers), then auras.js
-  const code = ["sheets.js", "auras.js", "auras2.js", "podiums.js", "clues.js", "corefx.js", "pads.js"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n");
+  const code = ["sheets.js", "auras.js", "auras2.js", "podiums.js", "clues.js", "corefx.js", "pads.js", "sculpture.js"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n");
   const b = await chromium.launch();
   const page = await b.newPage();
   page.on("pageerror", (e) => console.error("page error:", e.message));

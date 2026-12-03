@@ -56,6 +56,7 @@ H.alias("src/client/init.client/DailyPanel", "src/client/DailyPanel")
 H.alias("src/client/init.client/TutorialCard", "src/client/TutorialCard")
 H.alias("src/client/init.client/AdminPanel", "src/client/AdminPanel")
 H.alias("src/client/init.client/PadFx", "src/client/PadFx")
+H.alias("src/client/init.client/SculptureFx", "src/client/SculptureFx")
 
 H.load("src/client/init.client")
 local Hud = H.load("src/client/Hud")
@@ -636,6 +637,70 @@ H.test(
 		H.eq(pad.rig.model:FindFirstChild("PadFlare"), nil, "the launch flare never cleared")
 		H.eq(PadFx.lastError, nil)
 		PadFx.detach()
+	end
+)
+
+H.test(
+	"the sculpture: water pool and ring, a ripple, the gem's shell, a sky shaft, wisps that climb into the gem",
+	function()
+		local SculptureFx = H.load("src/client/SculptureFx")
+		local LobbyBuilder = H.load("src/server/World/LobbyBuilder")
+		local holder = roblox.Instance.new("Folder")
+		local lobby = LobbyBuilder.build(holder)
+		SculptureFx.attach(lobby.model)
+		local s = SculptureFx.state()
+		H.truthy(s, "no sculpture energy: " .. tostring(SculptureFx.lastError))
+		for _, name in { "WaterPool", "WaterRing", "Ripple", "Shell", "SkyShaft", "Wisp1", "Wisp4" } do
+			H.truthy(s.rig.model:FindFirstChild(name, true), "the sculpture has no " .. name)
+		end
+		SculptureFx.step(0.1)
+		-- the grounds lie flat on the water, inside the basin, and turn opposite ways
+		H.truthy(
+			s.ring.CFrame.UpVector.Y > 0.99 and math.abs(s.ring.CFrame.Position.Y - SculptureFx.WaterY - 0.12) < 1e-3,
+			"the ring isn't on the water"
+		)
+		H.truthy(s.pool.Size.X <= 26.6 and s.ring.Size.X >= 11, "the water layers don't fit the basin")
+		local r0, p0 = s.ring.CFrame, s.pool.CFrame
+		SculptureFx.step(0.5)
+		local function turned(a, b)
+			local la, lb = a.LookVector, b.LookVector
+			return la.X * lb.Z - la.Z * lb.X
+		end
+		H.truthy(turned(r0, s.ring.CFrame) * turned(p0, s.pool.CFrame) < 0, "pool and ring don't counter-rotate")
+		-- the shaft is a real sky shaft
+		local shaft = s.shaft
+		local h = shaft.Attachment0.Parent.CFrame.Position.Y - shaft.Attachment1.Parent.CFrame.Position.Y
+		H.truthy(h >= 25, "the sky shaft is too short")
+		-- wisps climb (and never pass through the plinth)
+		local lowest, highest = math.huge, -math.huge
+		for _ = 1, 300 do
+			SculptureFx.step(1 / 30)
+			for _, w in s.wisps do
+				local p = w.part.CFrame.Position
+				local flat = roblox.Vector3.new(p.X - s.centre.X, 0, p.Z - s.centre.Z).Magnitude
+				H.truthy(not (flat < 8.4 and p.Y < 4.75), "a wisp went through the plinth")
+				lowest, highest = math.min(lowest, p.Y), math.max(highest, p.Y)
+			end
+		end
+		H.truthy(lowest < 3 and highest > s.centre.Y - 2, "the wisps don't climb from the water to the gem")
+		-- every texture is the sculpture's own
+		local own = {}
+		for name, id in H.shared("TexIds") do
+			own["rbxassetid://" .. tostring(id)] = string.sub(name, 1, #SculptureFx.Prefix) == SculptureFx.Prefix
+		end
+		for _, d in s.rig.model:GetDescendants() do
+			local tex = if d:IsA("ParticleEmitter")
+					or d:IsA("Beam")
+					or d:IsA("Trail")
+				then d.Texture
+				elseif d:IsA("ImageLabel") then d.Image
+				else nil
+			if tex and tex ~= "" then
+				H.truthy(own[tex] == true, d:GetFullName() .. " uses a texture that isn't the sculpture's own")
+			end
+		end
+		H.eq(SculptureFx.lastError, nil)
+		SculptureFx.detach()
 	end
 )
 
