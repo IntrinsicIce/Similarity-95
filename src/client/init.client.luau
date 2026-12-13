@@ -125,7 +125,7 @@ Net.on("aura.flare", function(d)
 	end
 end)
 -- the lobby's leaderboards (all-time wins)
--- answers to admin chat commands (";skip me")
+-- short server messages ("toast")
 Net.on("toast", function(d)
 	if type(d) == "table" and type(d.text) == "string" then
 		Hud.message(string.upper(d.text))

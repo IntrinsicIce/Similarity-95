@@ -355,6 +355,84 @@ H.test("the chamber matches the layout (10.1): podiums at radius 25, the Core 16
 	c.model:Destroy()
 end)
 
+H.test(
+	"the filter pre-check: hidden words banned everywhere, context-only hits kept, saved and resumed, never in Studio",
+	function()
+		local FilterAudit = H.load("src/server/Services/FilterAudit")
+		local WordRules = H.load("src/server/Core/WordRules")
+		FilterAudit.reset()
+		local saved = {}
+		FilterAudit.store = {
+			GetAsync = function(_, k)
+				return saved[k]
+			end,
+			SetAsync = function(_, k, v)
+				saved[k] = v
+			end,
+		}
+		FilterAudit.wait = function() end
+		-- the mock filter hides two words always, and a third only next to others
+		local bad1, bad2, context = WordData.word(7), WordData.word(4321), WordData.word(90)
+		local calls = 0
+		FilterAudit.filter = function(text)
+			calls += 1
+			local out = {}
+			local parts = string.split(text, " ")
+			for _, w in parts do
+				local hide = w == bad1 or w == bad2 or (w == context and #parts > 1)
+				table.insert(out, if hide then string.rep("#", #w) else w)
+			end
+			return table.concat(out, " ")
+		end
+		-- Studio doesn't filter: refused there
+		FilterAudit.isStudio = function()
+			return true
+		end
+		local fake = { UserId = 1, Parent = game }
+		local msg, ok = FilterAudit.command(fake :: any, "start")
+		H.eq(ok, false, "ran in Studio")
+		H.truthy(string.find(msg, "live server", 1, true), msg)
+		FilterAudit.isStudio = function()
+			return false
+		end
+		-- a few batches, then stop: progress saved
+		for _ = 1, 5 do
+			H.truthy(FilterAudit.step(1), "a step failed: " .. tostring(FilterAudit.lastError))
+		end
+		H.truthy(saved.progress == nil or saved.progress.nextId == 0, "saved too early")
+		FilterAudit.command(fake :: any, "stop")
+		H.truthy(saved.progress and saved.progress.nextId > 100, "progress not saved")
+		H.truthy(WordRules.isBanned(7), "a hidden word wasn't banned")
+		H.truthy(not WordRules.isBanned(90), "a word hidden only in context was banned")
+		-- a new server picks up where it stopped
+		local at = saved.progress.nextId
+		FilterAudit.reset()
+		FilterAudit.store = {
+			GetAsync = function(_, k)
+				return saved[k]
+			end,
+			SetAsync = function(_, k, v)
+				saved[k] = v
+			end,
+		}
+		H.truthy(FilterAudit.step(1))
+		H.truthy(saved.progress.nextId == at, "the saved copy moved without a save")
+		local guard = 0
+		while FilterAudit.step(1) do
+			guard += 1
+			assert(guard < 20000, "never finished")
+		end
+		H.truthy(string.find(FilterAudit.status(), "DONE", 1, true), FilterAudit.status())
+		H.truthy(WordRules.isBanned(4321), "the second hidden word wasn't banned")
+		H.truthy(calls < WordData.count() / 10, "not batched: " .. calls .. " calls")
+		-- clean up: lift the test bans
+		local ReportService = H.load("src/server/Services/ReportService")
+		ReportService.change({ kind = "unban", word = bad1 })
+		ReportService.change({ kind = "unban", word = bad2 })
+		FilterAudit.reset()
+	end
+)
+
 if not H.summary() then
 	process.exit(1)
 end

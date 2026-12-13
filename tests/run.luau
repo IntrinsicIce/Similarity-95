@@ -10,6 +10,69 @@ H.test("the test harness and the Roblox mock load", function()
 	H.truthy(Mock ~= nil, "mock_roblox did not load")
 end)
 
+-- Text rules (build prompt 8.1 / 20): the text filter is never run per clue
+-- or guess, and no code reads chat. The only filter call allowed is the
+-- owner's pre-check of the game's own word list (Services/FilterAudit).
+local FilterAllowed = { ["src/server/Services/FilterAudit.luau"] = true }
+local function textRuleHits(files: { [string]: string }): { string }
+	local hits = {}
+	for path, text in files do
+		for _, pat in
+			{
+				"FilterStringAsync",
+				"GetNonChatString",
+				"GetChatForUser",
+				"MessageReceived",
+				"OnIncomingMessage",
+				"Chatted",
+			}
+		do
+			if
+				string.find(text, pat, 1, true)
+				and not (
+					FilterAllowed[path]
+					and pat ~= "Chatted"
+					and pat ~= "MessageReceived"
+					and pat ~= "OnIncomingMessage"
+				)
+			then
+				table.insert(hits, path .. ": " .. pat)
+			end
+		end
+	end
+	return hits
+end
+local function allSource(): { [string]: string }
+	local out = {}
+	local function walk(dir: string)
+		for _, f in fs.readDir(dir) do
+			local p = dir .. "/" .. f
+			if fs.isDir(p) then
+				if f ~= "serverdata" then
+					walk(p)
+				end
+			elseif string.match(f, "%.luau$") then
+				out[p] = fs.readFile(p)
+			end
+		end
+	end
+	walk("src")
+	return out
+end
+
+H.test(
+	"text rules: no filter call on clues or guesses, no code reads chat (only the owner's word-list check filters)",
+	function()
+		local files = allSource()
+		local hits = textRuleHits(files)
+		H.eq(#hits, 0, table.concat(hits, "; "))
+		-- planted: a filter call on the clue path is caught
+		files["src/server/Game/Match.luau"] = (files["src/server/Game/Match.luau"] or "")
+			.. "\nTextService:FilterStringAsync(clue, id)"
+		H.truthy(#textRuleHits(files) == 1, "a filter call in Match wasn't caught")
+	end
+)
+
 -- Every sound name in a play call anywhere in the client.
 local function soundNames(): { [string]: string }
 	local found = {}

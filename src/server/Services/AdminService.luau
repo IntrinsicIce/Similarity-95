@@ -1,6 +1,6 @@
 -- Admin powers for the game owner (handoff 4.8, build prompt 18), through
--- the Admin panel (ADMIN button or the P key) and chat commands starting with
--- ";". (From Delivery Chaos's AdminService; Hit 95's game commands are added
+-- the Admin panel (ADMIN button or the P key). No chat commands: no code
+-- reads chat (build prompt 8.1). (From Delivery Chaos's AdminService; Hit 95's game commands are added
 -- with AdminService.add in GameAdmin.) No free-text commands: nothing an
 -- admin types is shown to other players (build prompt 8.2), so there's no
 -- announce or rename. Trolls work in the lobby only (AdminService.inGame).
@@ -784,34 +784,10 @@ function AdminService.run(admin: Player, name: string, args: { string }): (boole
 	return true, tostring(result)
 end
 
-local function hookChat(player: Player)
-	player.Chatted:Connect(function(message)
-		if not admins[player] then
-			return
-		end
-		local prefix = string.sub(message, 1, 1)
-		if prefix ~= ";" then
-			return
-		end
-		local cleaned = {}
-		for _, part in string.split(string.sub(message, 2), " ") do
-			if part ~= "" then
-				table.insert(cleaned, part)
-			end
-		end
-		local name = table.remove(cleaned, 1)
-		if not name then
-			return
-		end
-		local ok, msg = AdminService.run(player, name, cleaned)
-		Net.push(player, "toast", { text = msg, kind = if ok then "success" else "error" })
-	end)
-end
 function AdminService.init()
 	task.spawn(loadGrants)
 	task.spawn(listenForGrants)
 	local function onJoin(player: Player)
-		hookChat(player)
 		owners[player] = computeOwner(player)
 		admins[player] = owners[player]
 		if admins[player] then

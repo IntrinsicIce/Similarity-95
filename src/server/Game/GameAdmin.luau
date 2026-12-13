@@ -1,7 +1,7 @@
 --!strict
 -- Hit 95's own admin commands (build prompt 18), added to AdminService:
 --   Game:  endgame, skip, timescale, tokens, overlay
---   Words: score (any pair), ban / unban, pull / restore
+--   Words: score (any pair), ban / unban, pull / restore, filteraudit
 -- The review of score reports is the admin panel's Reports tab
 -- (ReportService). No peeking: an admin seated at a table can't score pairs
 -- or see the pacing overlay's words (there are none in it anyway).
@@ -15,6 +15,7 @@ local Services = script.Parent.Parent:WaitForChild("Services")
 local Core = script.Parent.Parent:WaitForChild("Core")
 local AdminService = require(Services:WaitForChild("AdminService") :: any)
 local ReportService = require(Services:WaitForChild("ReportService") :: any)
+local FilterAudit = require(Services:WaitForChild("FilterAudit") :: any)
 local Engine = require(Core:WaitForChild("Engine") :: any)
 local WordData = require(Core:WaitForChild("WordData") :: any)
 local TableService = require(script.Parent:WaitForChild("TableService") :: any)
@@ -165,6 +166,18 @@ rule("ban", "BAN", "Ban a word live on every server: never accepted again.")
 rule("unban", "UNBAN", "Lift a ban.")
 rule("pull", "PULL", "Take a secret word out of envelopes on every server.")
 rule("restore", "RESTORE", "Put a pulled secret word back in envelopes.")
+
+-- The word list's filter pre-check (Services/FilterAudit): live servers only.
+add(
+	"filteraudit",
+	"Words",
+	"filteraudit start|stop|status",
+	"Run the whole word list through Roblox's filter (live server, about 2.5 h, resumes); bans any word it hides.",
+	function(admin, args)
+		return FilterAudit.command(admin, args[1])
+	end,
+	true
+)
 
 function GameAdmin.init()
 	Players.PlayerRemoving:Connect(function(p)

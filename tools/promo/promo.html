@@ -1,0 +1,221 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Rubik"; font-weight: 900; src: url("/.cache/fonts/Rubik-900.woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 900; src: url("/.cache/fonts/Nunito-900.woff2"); }
+html, body { margin: 0; background: #000; overflow: hidden; }
+canvas { display: block; position: absolute; left: 0; top: 0; }
+#gl { filter: saturate(1.25) contrast(1.05); }
+</style></head>
+<body>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+// Hit 95!'s promo art: the game icon and two thumbnails. Each is a 3D scene
+// (the real Core mesh in gold, blocky Roblox-style avatars with drawn faces,
+// confetti) on the Showtime look (a purple stage, a gold sunburst, marquee
+// bulbs), with clue cards in the game's own card style and big outlined
+// hook titles on top. Rage-bait ad style, the hook obvious at thumbnail size.
+// Every score on a card is the game's real score for that clue
+// (lune run tools/probe_scores dog paw leash , bee honey hive sting).
+//   node tools/promo/shoot.js   ->  build/promo/*.png
+// (The renderer and the avatar builder come from Delivery Chaos's promo
+// tool, code only; every scene, face and drawing here is this game's own.)
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const params = new URLSearchParams(location.search);
+const SHOT = params.get("shot") || "hit";
+const W = Number(params.get("w") || 1920), H = Number(params.get("h") || 1080);
+await document.fonts.load("900 100px Rubik"); await document.fonts.load("900 100px Nunito");
+
+const INK = "#1d0d4f", GOLD = "#ffc93a", PINK = "#ff4fa8", TEAL = "#2fe0c8", PURPLE = "#6a34e0";
+const rng = (() => { let s = 9595; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+const gloss = (c, o = {}) => new THREE.MeshPhysicalMaterial({ color: c, roughness: o.rough ?? 0.3, metalness: o.metal ?? 0, clearcoat: o.coat ?? 0.9, clearcoatRoughness: 0.15, envMapIntensity: o.env ?? 0.8, emissive: o.emissive ?? 0x000000, emissiveIntensity: o.ei ?? 1 });
+const glowMat = (c, k = 2) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k) });
+const rbox = (w, h, d, r, m) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 6, Math.min(r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01)), m);
+const put = (o, x, y, z, rx = 0, ry = 0, rz = 0) => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); return o; };
+function canvasTex(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+// ---------------------------------------------------------------- faces (drawn for this game)
+function face(kind) {
+  return canvasTex(256, 256, (x) => {
+    x.lineCap = "round"; x.lineJoin = "round"; const ink = "#1a1030"; x.fillStyle = ink; x.strokeStyle = ink;
+    const eye = (cx, cy, r, look = [0, 0]) => { x.fillStyle = "#fff"; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.lineWidth = 6; x.strokeStyle = ink; x.stroke(); x.fillStyle = ink; x.beginPath(); x.arc(cx + look[0], cy + look[1], r * 0.45, 0, 7); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(cx + look[0] - r * 0.15, cy + look[1] - r * 0.18, r * 0.14, 0, 7); x.fill(); };
+    const line = (pts, w = 9) => { x.lineWidth = w; x.strokeStyle = ink; x.beginPath(); pts.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.stroke(); };
+    if (kind === "shock") { // eyes wide, a big round O, brows shot up
+      eye(84, 96, 34); eye(172, 96, 34); line([[50, 40], [104, 34]], 10); line([[152, 34], [206, 40]], 10);
+      x.fillStyle = ink; x.beginPath(); x.ellipse(128, 188, 30, 40, 0, 0, 7); x.fill(); x.fillStyle = "#ff5a7a"; x.beginPath(); x.ellipse(128, 206, 18, 14, 0, 0, 7); x.fill();
+    } else if (kind === "hype") { // star eyes, a huge open grin
+      const star = (cx, cy, r) => { x.fillStyle = GOLD; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); x.lineWidth = 6; x.strokeStyle = ink; x.stroke(); };
+      star(86, 94, 36); star(170, 94, 36);
+      x.fillStyle = ink; x.beginPath(); x.moveTo(62, 148); x.quadraticCurveTo(128, 250, 194, 148); x.closePath(); x.fill();
+      x.fillStyle = "#ff5a7a"; x.beginPath(); x.ellipse(128, 200, 34, 18, 0, 0, 7); x.fill();
+    } else if (kind === "think") { // one brow up, eyes to the side, a crooked mouth
+      eye(88, 100, 26, [8, -4]); eye(168, 100, 26, [8, -4]); line([[60, 56], [112, 62]], 10); line([[146, 48], [198, 36]], 10);
+      line([[96, 182], [150, 176], [176, 164]], 10);
+    } else if (kind === "cry") { // so close: tears, a wobbly frown
+      eye(86, 100, 28, [0, 6]); eye(170, 100, 28, [0, 6]); line([[56, 62], [108, 54]], 10); line([[148, 54], [200, 62]], 10);
+      line([[84, 196], [104, 184], [128, 190], [152, 184], [172, 196]], 10);
+      x.fillStyle = "#7fd8ff"; [[70, 140], [186, 140]].forEach(([tx, ty]) => { x.beginPath(); x.moveTo(tx, ty); x.quadraticCurveTo(tx + 16, ty + 30, tx, ty + 42); x.quadraticCurveTo(tx - 16, ty + 30, tx, ty); x.fill(); });
+    }
+  });
+}
+
+// ---------------------------------------------------------------- avatars (blocky, Roblox-style)
+function avatar(o) {
+  const g = new THREE.Group();
+  const skin = gloss(o.skin ?? 0xf5cd30, { rough: 0.45 }), shirt = gloss(o.shirt ?? 0x2f6fe0, { rough: 0.5 }), pants = gloss(o.pants ?? 0x3fae3f, { rough: 0.55 });
+  g.add(put(rbox(2, 2, 1, 0.12, shirt), 0, 3, 0));
+  if (o.stripe) g.add(put(rbox(2.04, 0.45, 1.04, 0.08, gloss(o.stripe)), 0, 3.2, 0));
+  [-0.5, 0.5].forEach((px) => g.add(put(rbox(0.98, 2, 0.98, 0.12, pants), px, 1, 0)));
+  const arm = (side, ang, fwd) => { const pivot = new THREE.Group(); put(pivot, side * 1.5, 3.85, 0); const a = rbox(0.98, 2, 0.98, 0.12, skin); a.position.y = -0.85; pivot.add(a); pivot.rotation.order = "XZY"; pivot.rotation.z = side * ang; pivot.rotation.x = fwd ?? 0; g.add(pivot); };
+  arm(-1, o.la ?? 0.15, o.lf); arm(1, o.ra ?? 0.15, o.rf);
+  const head = new THREE.Group(); put(head, 0, 4.75, 0); g.add(head);
+  head.add(rbox(1.25, 1.25, 1.25, 0.32, skin));
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshStandardMaterial({ map: face(o.face ?? "hype"), transparent: true, roughness: 0.6 })); f.position.z = 0.64; head.add(f);
+  if (o.hair === "puff") { const hair = gloss(o.hairColor ?? 0x2a1a10, { rough: 0.6, coat: 0.2 }); [[-0.4, 0.7, 0], [0.4, 0.7, 0], [0, 0.85, -0.1], [0, 0.55, -0.45]].forEach(([hx, hy, hz]) => head.add(put(new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), hair), hx, hy, hz))); }
+  else if (o.hair === "beanie") { const b = new THREE.Mesh(new THREE.SphereGeometry(0.72, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), gloss(o.hatColor ?? 0x2fe0c8)); put(b, 0, 0.35, 0); head.add(b); head.add(put(rbox(1.46, 0.3, 1.46, 0.12, gloss(0xffffff)), 0, 0.38, 0)); head.add(put(new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), gloss(0xffffff)), 0, 1.12, 0)); }
+  else if (o.hair === "headset") { head.add(put(new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.09, 12, 32, Math.PI), gloss(0x1d0d4f)), 0, 0.1, 0)); [-0.72, 0.72].forEach((hx) => head.add(put(rbox(0.2, 0.5, 0.5, 0.08, gloss(PINK)), hx, 0, 0))); }
+  head.rotation.set(o.headTilt ?? 0, o.headTurn ?? 0, o.headRoll ?? 0);
+  return g;
+}
+
+// ---------------------------------------------------------------- the Core (the real mesh)
+async function core(scale = 1) {
+  const gl = await new GLTFLoader().loadAsync("/build/mesh/core.glb"); gl.scene.rotation.y = Math.PI; gl.scene.updateMatrixWorld(true);
+  const g = new THREE.Group();
+  const mats = { Gem: gloss(0xffc93a, { metal: 0.35, rough: 0.12, coat: 1, emissive: 0x7a4a00, ei: 0.6, env: 1.3 }), Heart: glowMat(0xfff2c0, 2.4), Ring1: gloss(0xff4fa8, { metal: 0.3, rough: 0.2 }), Ring2: gloss(0x2fe0c8, { metal: 0.3, rough: 0.2 }), Ring3: gloss(0xffd75a, { metal: 0.4, rough: 0.18 }) };
+  const tilts = { Ring1: [1.2, 0, 0.2], Ring2: [0.2, 0, 1.1], Ring3: [0.5, 0.6, -0.4] };
+  gl.scene.traverse((m) => { if (!m.isMesh) return; const p = new THREE.Mesh(m.geometry, mats[m.name] ?? mats.Gem); p.applyMatrix4(m.matrixWorld); if (tilts[m.name]) { const r = new THREE.Group(); r.add(p); r.rotation.set(...tilts[m.name]); g.add(r); } else g.add(p); });
+  g.scale.setScalar(scale);
+  return g;
+}
+
+// ---------------------------------------------------------------- background (2D): the Showtime stage
+function background() {
+  return canvasTex(W, H, (x, w, h) => {
+    const g = x.createRadialGradient(w * 0.5, h * 0.5, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+    g.addColorStop(0, "#9a5cff"); g.addColorStop(0.45, "#6a34e0"); g.addColorStop(1, "#2a1070"); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    // the gold sunburst
+    x.save(); x.translate(w * 0.5, h * 0.52); for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2; x.fillStyle = k % 2 ? "rgba(255,210,90,0.16)" : "rgba(255,255,255,0.07)"; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, Math.max(w, h), a, a + Math.PI / 24); x.closePath(); x.fill(); } x.restore();
+    const glow = x.createRadialGradient(w * 0.5, h * 0.52, 0, w * 0.5, h * 0.52, h * 0.6); glow.addColorStop(0, "rgba(255,236,170,0.65)"); glow.addColorStop(1, "rgba(255,236,170,0)"); x.fillStyle = glow; x.fillRect(0, 0, w, h);
+    // marquee bulbs round the frame
+    const step = Math.round(Math.min(w, h) / 16), r = step * 0.22;
+    const bulb = (bx, by, k) => { const on = k % 2 === 0; const bg = x.createRadialGradient(bx, by, 0, bx, by, r * 2.4); bg.addColorStop(0, on ? "rgba(255,240,180,0.9)" : "rgba(255,170,90,0.4)"); bg.addColorStop(1, "rgba(255,200,100,0)"); x.fillStyle = bg; x.fillRect(bx - r * 3, by - r * 3, r * 6, r * 6); x.fillStyle = on ? "#fff6d0" : "#ffb04a"; x.beginPath(); x.arc(bx, by, r, 0, 7); x.fill(); };
+    x.fillStyle = INK; x.fillRect(0, 0, w, step * 0.9); x.fillRect(0, h - step * 0.9, w, step * 0.9); x.fillRect(0, 0, step * 0.9, h); x.fillRect(w - step * 0.9, 0, step * 0.9, h);
+    let k = 0; for (let px = step * 0.45; px < w; px += step) { bulb(px, step * 0.45, k); bulb(px, h - step * 0.45, k + 1); k++; }
+    for (let py = step * 1.45; py < h - step; py += step) { bulb(step * 0.45, py, k); bulb(w - step * 0.45, py, k + 1); k++; }
+  });
+}
+
+// ---------------------------------------------------------------- the scene
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.domElement.id = "gl"; document.body.appendChild(renderer.domElement);
+const world = new THREE.Scene();
+world.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+world.background = background();
+const camera = new THREE.PerspectiveCamera(36, W / H, 0.5, 2000);
+world.add(new THREE.HemisphereLight(0xfff0e0, 0x5a2a9a, 0.9));
+const key = new THREE.DirectionalLight(0xfff2dc, 2.0); key.position.set(-40, 80, 60); world.add(key);
+const rimA = new THREE.DirectionalLight(0xff4fa8, 1.5); rimA.position.set(70, 30, -60); world.add(rimA);
+const rimB = new THREE.DirectionalLight(0x2fe0c8, 1.3); rimB.position.set(-70, 20, -40); world.add(rimB);
+
+function confetti(n, box) {
+  const cols = [0xffc93a, 0xff4fa8, 0x2fe0c8, 0xffffff, 0x8a5cff];
+  for (let k = 0; k < n; k++) { const p = rbox(0.9, 0.5, 0.06, 0.05, gloss(cols[k % cols.length], { emissive: cols[k % cols.length], ei: 0.25 })); put(p, box[0] + rng() * (box[1] - box[0]), box[2] + rng() * (box[3] - box[2]), box[4] + rng() * (box[5] - box[4]), rng() * 6, rng() * 6, rng() * 6); world.add(p); }
+}
+// a soft gold halo behind the Core (normal blending keeps it gold)
+function halo(size) {
+  const t = canvasTex(512, 512, (x) => { const g = x.createRadialGradient(256, 256, 0, 256, 256, 256); g.addColorStop(0, "rgba(255,250,220,1)"); g.addColorStop(0.3, "rgba(255,214,90,0.8)"); g.addColorStop(1, "rgba(255,180,60,0)"); x.fillStyle = g; x.fillRect(0, 0, 512, 512); });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.setScalar(size); return s;
+}
+
+if (SHOT === "hit") {
+  const c = await core(2.6); world.add(put(c, 0, 9, -6)); world.add(put(halo(34), 0, 9, -12));
+  const a = avatar({ shirt: 0xff4fa8, pants: 0x2a1a5a, face: "shock", hair: "puff", la: -0.2, ra: -0.2, lf: -2.3, rf: -2.3, headTilt: -0.1 }); a.scale.setScalar(2.6); world.add(put(a, -22, -3, 8, 0, 0.35, 0));
+  const b = avatar({ shirt: 0x2fe0c8, pants: 0x1d0d4f, face: "hype", hair: "beanie", hatColor: 0xffc93a, la: 2.6, ra: 2.6 }); b.scale.setScalar(2.6); world.add(put(b, 22, -3, 8, 0, -0.35, 0));
+  confetti(70, [-40, 40, -4, 30, -20, 14]);
+  camera.position.set(0, 8, 64); camera.lookAt(0, 8, 0);
+} else if (SHOT === "guess") {
+  const c = await core(2.0); world.add(put(c, 9, 9, -8)); world.add(put(halo(24), 9, 9, -14));
+  const a = avatar({ shirt: 0x6a34e0, pants: 0x1d0d4f, face: "think", hair: "headset", la: 0.2, ra: 2.2, rf: -1.2, headTurn: 0.2, headRoll: 0.12 }); a.scale.setScalar(2.5); world.add(put(a, 21, -9, 12, 0, -0.45, 0));
+  confetti(36, [-40, 40, -4, 30, -20, 10]);
+  camera.position.set(0, 8, 64); camera.lookAt(0, 8, 0);
+} else if (SHOT === "icon") {
+  const c = await core(2.9); world.add(put(c, 0, 4, -6)); world.add(put(halo(36), 0, 4, -12));
+  // (no avatars: at icon size the 95%, the Core and the title read best alone)
+  confetti(40, [-26, 26, -10, 24, -16, 8]);
+  camera.position.set(0, 2, 58); camera.lookAt(0, 2, 0);
+}
+
+// ---------------------------------------------------------------- render
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(world, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.4, 0.4, 1.0));
+composer.addPass(new OutputPass());
+composer.addPass(new SMAAPass(W, H));
+composer.render();
+
+// ---------------------------------------------------------------- 2D on top: titles and clue cards
+const top = document.createElement("canvas"); top.width = W; top.height = H; document.body.appendChild(top);
+const x = top.getContext("2d");
+// big display text: a thick deep-indigo outline, a solid lip under it, a gradient fill, a shine
+function bigText(text, cx, cy, size, fill, rot = 0) {
+  x.save(); x.translate(cx, cy); x.rotate(rot); x.font = `900 ${size}px Rubik`; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
+  x.lineWidth = size * 0.3; x.strokeStyle = "#12073a"; x.strokeText(text, 0, size * 0.09); x.fillStyle = "#12073a"; x.fillText(text, 0, size * 0.09);
+  x.strokeStyle = INK; x.strokeText(text, 0, 0);
+  const g = x.createLinearGradient(0, -size * 0.5, 0, size * 0.5); fill.forEach((c, i) => g.addColorStop(i / (fill.length - 1), c)); x.fillStyle = g; x.fillText(text, 0, 0);
+  x.save(); x.beginPath(); x.rect(-size * 20, -size * 0.55, size * 40, size * 0.4); x.clip(); x.fillStyle = "rgba(255,255,255,0.3)"; x.fillText(text, 0, 0); x.restore();
+  x.restore();
+}
+// a clue card like the game's: indigo body, white edge, the word, the score, a bar, an optional tag
+function clueCard(cx, cy, s, word, score, colour, tag, tagCol, rot = 0) {
+  const w = 620 * s, h = 150 * s, r = 30 * s;
+  x.save(); x.translate(cx, cy); x.rotate(rot);
+  const rr = (ox, oy, ww, hh, rad) => { x.beginPath(); x.roundRect(ox, oy, ww, hh, rad); };
+  x.fillStyle = "#12073a"; rr(-w / 2 - 8 * s, -h / 2 - 8 * s + 12 * s, w + 16 * s, h + 16 * s, r + 8 * s); x.fill();
+  x.fillStyle = "#ffffff"; rr(-w / 2 - 8 * s, -h / 2 - 8 * s, w + 16 * s, h + 16 * s, r + 8 * s); x.fill();
+  x.fillStyle = "#3a1aa0"; rr(-w / 2, -h / 2, w, h, r); x.fill();
+  x.font = `900 ${62 * s}px Rubik`; x.textBaseline = "middle"; x.lineJoin = "round";
+  x.textAlign = "left"; x.lineWidth = 14 * s; x.strokeStyle = INK; x.strokeText(word, -w / 2 + 30 * s, -12 * s); x.fillStyle = "#ffffff"; x.fillText(word, -w / 2 + 30 * s, -12 * s);
+  x.textAlign = "right"; x.strokeText(score, w / 2 - 30 * s, -12 * s); x.fillStyle = colour; x.fillText(score, w / 2 - 30 * s, -12 * s);
+  const pct = parseFloat(score) / 100;
+  x.fillStyle = "rgba(255,255,255,0.18)"; rr(-w / 2 + 30 * s, 36 * s, w - 60 * s, 20 * s, 10 * s); x.fill();
+  x.fillStyle = colour; rr(-w / 2 + 30 * s, 36 * s, (w - 60 * s) * pct, 20 * s, 10 * s); x.fill();
+  if (tag) {
+    x.save(); x.translate(w / 2 - 70 * s, -h / 2 - 6 * s); x.rotate(0.08); x.font = `900 ${30 * s}px Rubik`; x.textAlign = "center";
+    const tw = x.measureText(tag).width + 36 * s; x.fillStyle = INK; rr(-tw / 2 - 5 * s, -24 * s, tw + 10 * s, 48 * s, 14 * s); x.fill(); x.fillStyle = tagCol; rr(-tw / 2, -19 * s, tw, 38 * s, 10 * s); x.fill();
+    x.fillStyle = INK; x.fillText(tag, 0, 1 * s); x.restore();
+  }
+  x.restore();
+}
+if (SHOT === "hit") {
+  bigText("CAN YOU HIT", W * 0.5, H * 0.13, 128, ["#ffffff", "#f0e6ff"], -0.02);
+  bigText("95%?", W * 0.5, H * 0.3, 210, ["#fff3a0", "#ffc93a", "#ff9a1e"], -0.02);
+  clueCard(W * 0.28, H * 0.75, 0.9, "PAW", "92.7%", "#ff7a2a", "SO CLOSE!", "#ff7a2a", -0.05);
+  clueCard(W * 0.72, H * 0.75, 0.9, "LEASH", "95.8%", GOLD, "LOCKED IN!", "#3df58e", 0.05);
+  bigText("SECRET WORD: ???", W * 0.5, H * 0.91, 64, ["#ffffff", "#d8ccff"], 0);
+} else if (SHOT === "guess") {
+  bigText("GUESS THE", W * 0.3, H * 0.13, 120, ["#ffffff", "#f0e6ff"], -0.03);
+  bigText("SECRET WORD!", W * 0.3, H * 0.28, 132, ["#fff3a0", "#ffc93a", "#ff9a1e"], -0.03);
+  clueCard(W * 0.27, H * 0.47, 0.8, "HONEY", "99.6%", GOLD, null, null, -0.03);
+  clueCard(W * 0.27, H * 0.63, 0.8, "HIVE", "96.9%", GOLD, null, null, 0.02);
+  clueCard(W * 0.27, H * 0.79, 0.8, "STING", "87.0%", "#ff7a2a", null, null, -0.02);
+  // the answer box: blanks
+  x.save(); x.translate(W * 0.6, H * 0.86); x.rotate(-0.04); x.fillStyle = "#12073a"; x.beginPath(); x.roundRect(-190, -62, 380, 136, 30); x.fill(); x.fillStyle = "#ffffff"; x.beginPath(); x.roundRect(-190, -74, 380, 136, 30); x.fill();
+  x.font = "900 96px Rubik"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = INK; x.fillText("_ _ _", 0, -14); x.restore();
+} else if (SHOT === "icon") {
+  bigText("95%", W * 0.5, H * 0.2, 250, ["#fff3a0", "#ffc93a", "#ff9a1e"], -0.04);
+  bigText("HIT 95!", W * 0.5, H * 0.86, 150, ["#ffffff", "#f0e6ff"], -0.03);
+}
+window.done = true;
+</script>
+</body></html>
