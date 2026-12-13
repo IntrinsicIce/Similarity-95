@@ -64,3 +64,28 @@ export function featherShape(T, w, h) {
   s.quadraticCurveTo(-w, -h * 0.1, 0, -h / 2);
   return s;
 }
+
+// Chunky 3D lettering (helvetiker bold from three's examples), centred.
+import { FontLoader } from "three/addons/loaders/FontLoader.js";
+import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
+let fontP = null;
+export async function text3d(T, str, size, depth, mat, bevel = 0.04) {
+  fontP = fontP || new FontLoader().loadAsync("/node_modules/three/examples/fonts/helvetiker_bold.typeface.json");
+  const font = await fontP;
+  const g = new TextGeometry(str, { font, size, depth, curveSegments: 10, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.8, bevelSegments: 3 });
+  g.center();
+  return new T.Mesh(g, mat);
+}
+// A lathe from [radius, y] pairs (bottles, flasks, lamps, domes).
+export function lathe(T, pts, mat, seg = 48) {
+  return new T.Mesh(new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y)), seg), mat);
+}
+// A torus ring lying in the XY plane.
+export function ring(T, r, tube, mat) { return new T.Mesh(new T.TorusGeometry(r, tube, 16, 64), mat); }
+// A faceted gem (the Core's shape): an octahedron squashed a little.
+export function gem(T, r, mat) { const m = new T.Mesh(new T.OctahedronGeometry(r, 0), mat); m.scale.set(0.82, 1.1, 0.82); return m; }
+// A tube along a list of points.
+export function tube(T, pts, r, mat, seg = 64) {
+  const c = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p)));
+  return new T.Mesh(new T.TubeGeometry(c, seg, r, 12, false), mat);
+}

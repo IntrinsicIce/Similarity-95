@@ -117,6 +117,27 @@ local function card(parent: Instance, x: number, y: number, w: number, h: number
 	return c
 end
 
+-- each item's icon (tools/icons3d/models/store.js), popping over a corner
+Store.Icons = {
+	VIP = "store_vip",
+	Luck = "store_luck",
+	Gems100 = "store_gems_s",
+	Gems550 = "store_gems_m",
+	Gems1200 = "store_gems_l",
+	Gems2600 = "store_gems_xl",
+	StarterPack = "store_starter",
+}
+local function cornerIcon(c: Frame, key: string, side: number, x: number, y: number, ax: number)
+	Kit.icon(Store.Icons[key], {
+		Name = "Icon",
+		Size = UDim2.new(0, side, 0, side),
+		Position = UDim2.new(ax, x, 0, y),
+		AnchorPoint = Vector2.new(ax, 0),
+		ZIndex = 6,
+		Parent = c,
+	})
+end
+
 local function price(n: number): string
 	return "R$ " .. tostring(n)
 end
@@ -126,6 +147,7 @@ local function passCard(p: Frame, key: string, x: number, w: number)
 	local accent = if key == "VIP" then U.gold else U.green
 	local c = card(p, x, 62, w, 196, accent)
 	c.Name = "Pass_" .. key
+	cornerIcon(c, key, 58, -8, 6, 1)
 	Kit.label({
 		Text = string.upper(def.name),
 		Size = UDim2.new(1, -32, 0, 34),
@@ -218,11 +240,12 @@ function Store.refresh()
 			local def = Products.DevProducts[key]
 			local c = card(p, 16 + (i - 1) * (gw + 12), 272, gw, 128, U.pink)
 			c.Name = "Gems_" .. key
+			cornerIcon(c, key, 54, 4, 4, 0)
 			Kit.label({
 				Text = string.upper(def.name),
-				Size = UDim2.new(1, -16, 0, 22),
-				Position = UDim2.new(0.5, 0, 0, 8),
-				AnchorPoint = Vector2.new(0.5, 0),
+				Size = UDim2.new(1, -66, 0, 22),
+				Position = UDim2.new(0, 60, 0, 8),
+				TextXAlignment = Enum.TextXAlignment.Left,
 				FontFace = Kit.BodyHeavy,
 				Stroke = 2,
 				MaxText = 15,
@@ -231,9 +254,9 @@ function Store.refresh()
 			})
 			Kit.label({
 				Text = tostring(def.gems) .. " GEMS",
-				Size = UDim2.new(1, -16, 0, 28),
-				Position = UDim2.new(0.5, 0, 0, 30),
-				AnchorPoint = Vector2.new(0.5, 0),
+				Size = UDim2.new(1, -66, 0, 28),
+				Position = UDim2.new(0, 60, 0, 30),
+				TextXAlignment = Enum.TextXAlignment.Left,
 				TextColor3 = U.pink,
 				ZIndex = 4,
 				Parent = c,
@@ -270,10 +293,11 @@ function Store.refresh()
 		local sp = Products.DevProducts.StarterPack
 		local c = card(p, 16, 414, W - 32, 82, U.gold)
 		c.Name = "Starter"
+		cornerIcon(c, "StarterPack", 62, -18, -18, 0)
 		Kit.label({
 			Text = "STARTER PACK",
-			Size = UDim2.new(0, 300, 0, 26),
-			Position = UDim2.new(0, 16, 0, 10),
+			Size = UDim2.new(0, 260, 0, 26),
+			Position = UDim2.new(0, 48, 0, 10),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = U.gold,
 			MaxText = 20,
@@ -282,8 +306,8 @@ function Store.refresh()
 		})
 		Kit.label({
 			Text = tostring(sp.gems) .. " GEMS + AN EPIC ITEM, ONCE",
-			Size = UDim2.new(0, 290, 0, 20),
-			Position = UDim2.new(0, 16, 0, 44),
+			Size = UDim2.new(0, 258, 0, 20),
+			Position = UDim2.new(0, 48, 0, 44),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			FontFace = Kit.BodyHeavy,
 			Stroke = 2,

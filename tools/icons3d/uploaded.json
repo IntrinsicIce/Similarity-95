@@ -1,0 +1,282 @@
+{
+ "aura_alphabet_orbit": {
+  "id": "71452609776936",
+  "sha": "798bd48d8475f86abc379b8134c4bf261c9acdc66e23bf180d2f74f9d1dc0cda"
+ },
+ "aura_bubble_pop": {
+  "id": "72256149480006",
+  "sha": "a975f30b5209ef803db0eacd9332c02fa511730aa8faf74ee3982717cd4630a3"
+ },
+ "aura_clockwork_halo": {
+  "id": "87164308071597",
+  "sha": "0ce39695c9012a4712422e2287feaa0d04b220cb06bb7ad55413ab9920dd4486"
+ },
+ "aura_confetti_drift": {
+  "id": "112048788792362",
+  "sha": "5498a16248adb8e2d93c0aa0bd30b573c5eca87cb5a377e78e48d5d920266b7c"
+ },
+ "aura_core_crown": {
+  "id": "80984960209487",
+  "sha": "d8052a8e93fdc21dfb43c864ef0fa2d8f204b43e01b44e1911d56628049a62f1"
+ },
+ "aura_crystal_facets": {
+  "id": "115753892640755",
+  "sha": "2bd51bb89f9cc5b8d450c416785daf3992be8925df077f4446268c940fab0474"
+ },
+ "aura_firework_fountain": {
+  "id": "80504894092039",
+  "sha": "d7918423cba75d86b5d046131bdf1bcf298c586c993808961a8303f44f86e1f3"
+ },
+ "aura_hologram": {
+  "id": "99009516854280",
+  "sha": "f3a91d9d4c0bd7560d89ce39a2c9fcd0286a37f2370a7a16ca4754eef608056d"
+ },
+ "aura_jackpot": {
+  "id": "139820369366111",
+  "sha": "4d0a5aa1bdcaf4f3bfb378a2c326df2fe5b2bd260dfe0610c08ca9de8f49de6b"
+ },
+ "aura_marquee": {
+  "id": "72865703036704",
+  "sha": "ce1ba57d7d2f3d5f3525314bd9428552c0b8588441172ce5ef0c3a6326ac9c72"
+ },
+ "aura_nebula_crown": {
+  "id": "137718534664248",
+  "sha": "58fbf45d1d88898b4d2630b6f8807e988910faa2fe79f0b951e65a560b85fdb5"
+ },
+ "aura_neon_outline": {
+  "id": "94744794991133",
+  "sha": "4ae92e8967facfee45d51e82ebf937fc057b2046a6c5c6dc56206b8a1db019d7"
+ },
+ "aura_phoenix_script": {
+  "id": "103808003524920",
+  "sha": "94bb6d3b0872d4af87d874d3e234f36308d5337f429c1d804aceab68f0465f0e"
+ },
+ "aura_soundwave": {
+  "id": "131828145099760",
+  "sha": "95d148538b4e8dc51c5a95fea78e33da556f4de8a8c6a3777e4e2263e57c7513"
+ },
+ "aura_spotlight": {
+  "id": "87443310543146",
+  "sha": "d56ef83370586c8042833590937a118edc3af98857d3d98015b25a894f5762b2"
+ },
+ "aura_starburst": {
+  "id": "123342287185720",
+  "sha": "8883c0b70da66ebefbb7b88d85083ec2590a9b5a3bbd30774a23bc02662d2fa1"
+ },
+ "aura_storm_cell": {
+  "id": "98022379132803",
+  "sha": "2c72c300a1b8442db2e1213815bd80edc7295ae439373ab62cf74e21991d2fb0"
+ },
+ "aura_supernova": {
+  "id": "108740773128404",
+  "sha": "14ad12d2ff66ca4f7c03b75702890bdfeb52024399ac95a641484510ae6d5179"
+ },
+ "aura_the_95": {
+  "id": "118402006653677",
+  "sha": "63b71d1347ff63f72ada45f3ce033e24d5c47950c6166338c2f746f84c0aefa3"
+ },
+ "aura_ticker_tape": {
+  "id": "134685573298851",
+  "sha": "a9ec5f091beca549fc328a4580604824040313d70742af3ae754114920423bde"
+ },
+ "clue_bubble": {
+  "id": "86021156785933",
+  "sha": "72d2bf2c747cfbb40c0ad307009062755311a922b39901d5d3449d68db6bef49"
+ },
+ "clue_butterfly": {
+  "id": "132862596320972",
+  "sha": "0db36a2b6b75be7642925ebba1e69fb5225d3de1f614a597a9abd3a61fc665d1"
+ },
+ "clue_classic_clue": {
+  "id": "107582740970755",
+  "sha": "e625b932cddd922de116181a6385737afb9debef5d2fc8f7f8f137ec78ec83be"
+ },
+ "clue_comet": {
+  "id": "97708191621782",
+  "sha": "2ca3f2b6b342d5ac3c3217f0a8f1865575a7efeb46aee29f7a3e6968e2e08b1d"
+ },
+ "clue_firework": {
+  "id": "100123583495978",
+  "sha": "716be95175e457b1852f9270f4dad145c591c390e0ddab2a429de1385be72200"
+ },
+ "clue_gold_coin": {
+  "id": "124356220252049",
+  "sha": "a497131a20e4581cbce9e8a1e3cdb0571f25b0a5f16cc5949dcd1578ef1020f1"
+ },
+ "clue_lightning": {
+  "id": "136203598395129",
+  "sha": "762e29302b25889da471ecdc94ad38c26d6c9698c7da9dbf5e073e12eec5f3e3"
+ },
+ "clue_neon_sign": {
+  "id": "136325599677833",
+  "sha": "b3f2e0423e6d243c3812c01df925cdefe14919dc7a59607273744cf960a7a9cc"
+ },
+ "clue_paper_plane": {
+  "id": "107982686869880",
+  "sha": "defc6a3cea4ca27bf9b18b0a57453c702d38d108cf9780b3530d8e4681cefab6"
+ },
+ "clue_rocket": {
+  "id": "133008252729370",
+  "sha": "9e195ef8baa569333c57ed4ccbf277f8ed75e433b9f3f8d0cd4dee3b02d05714"
+ },
+ "coin": {
+  "id": "108590162959358",
+  "sha": "786d5a4fd259d208844a789fd1174308d48af79508e3069ff6e52076281da906"
+ },
+ "crate_aura": {
+  "id": "118980237680652",
+  "sha": "1f84e16f35c198de7f92b63b7b5e6199625d0f3622fd7e55076b2e11339aef4d"
+ },
+ "crate_gem": {
+  "id": "118207099852406",
+  "sha": "2b1445441bd9feee18d2b6199ec2f7c72381c19a3020f30d3c7f97cdea889cd9"
+ },
+ "crate_style": {
+  "id": "120488658878699",
+  "sha": "231a412e1a66e1aeb781aa4069941840a6da1ce7d0f710cc73320e831eef2c33"
+ },
+ "gem": {
+  "id": "93865166200534",
+  "sha": "689bb0a97b65daec17152a69ac0c7ced7c2abeaf6a749a33e7bcbe8af3d734b7"
+ },
+ "hud_admin": {
+  "id": "92932948076843",
+  "sha": "be115783256ba50801f407cc634757e410f8a4283b1c5c23bd292525d0a29f2c"
+ },
+ "hud_book": {
+  "id": "112074898566978",
+  "sha": "72bad924a49d09695428debd416a33476e1e92d9d8f3287c16a16dd75dc2c723"
+ },
+ "hud_collection": {
+  "id": "111131298117510",
+  "sha": "a01893736f613a233af11c07c5feb7606908b2002bb38687f1666cec3aa8e25b"
+ },
+ "hud_daily": {
+  "id": "87438755300057",
+  "sha": "ffc1f8f7ed6fb493eb589c72b6c24fab8c4f6464c090e82d2348389c1067bb94"
+ },
+ "hud_findtable": {
+  "id": "120044512182781",
+  "sha": "87baf709aeff0aa08a2410797cd71cd892bbe2df0abcf2182e6fcb13f99d3d71"
+ },
+ "hud_flare": {
+  "id": "120316673190886",
+  "sha": "0a4c451ed6a95d1314ba9b716b11d10656e92c1e85cf80030d9186643a8f5127"
+ },
+ "hud_guide": {
+  "id": "140730052446440",
+  "sha": "5043038f66e81ef73ecc0db554b9c4e4ef963a5193d6f5237a5ca95917991548"
+ },
+ "hud_lab": {
+  "id": "132054230806769",
+  "sha": "1968681040215b5d5223c10af0a6b4f639585a0785bfa0ae49625bca69187082"
+ },
+ "hud_leave": {
+  "id": "123091245358974",
+  "sha": "af8da95bd1c79cb133b62c4edee7e9477008866fde49412999caf2bae66a5078"
+ },
+ "hud_live": {
+  "id": "97886437407119",
+  "sha": "f3782dec243a10894f76e60d781469a2c60ebec0c69cf5949b72978c6088b204"
+ },
+ "hud_lock": {
+  "id": "98089019215272",
+  "sha": "7b96ec743936984d0edd8b80b40760bb7e417215763b79f077df2e43ac9708a9"
+ },
+ "hud_play": {
+  "id": "94945934010794",
+  "sha": "4b678c3d65608126c84afc0437d9c48b3403e5dc248232b84a2802cf9d8a3e9a"
+ },
+ "hud_quests": {
+  "id": "89778576461341",
+  "sha": "6b057c4f352b60a08a5d1300a951651d719e3685549aca7d85314c049744e6df"
+ },
+ "hud_settings": {
+  "id": "138676259955889",
+  "sha": "368fc0334afdc01180237a4cbc6247dd870aa4db68191dcfa1c281b4e05c3b1b"
+ },
+ "hud_store": {
+  "id": "107309756583902",
+  "sha": "cfb0ef37027d1aacc5a095aef18b4cd21e5024eaea360bddbfd106c8887ca507"
+ },
+ "podium_bubblegum": {
+  "id": "127278271387804",
+  "sha": "0e106b61bd9b2cfaa55fc3813452f61c9289b5836754ab90c6c36976e71e1494"
+ },
+ "podium_candy_stripe": {
+  "id": "84983042231697",
+  "sha": "21ed17bfa7c3908976d57c20aa61a8b5307f9ae42c05ba778c497a1f7828265d"
+ },
+ "podium_classic_podium": {
+  "id": "74740396362233",
+  "sha": "d62cb6eaa2603afdc58c2c819bf096b531a45b70d284303594b24ca0417dff10"
+ },
+ "podium_frost": {
+  "id": "73110186863710",
+  "sha": "1479c3c85fd81411ae0452ccf75c99bfb896acf8b5179ff4bfcd7448c85c652c"
+ },
+ "podium_galaxy": {
+  "id": "139021655054355",
+  "sha": "add22627a5e8d63265863d8b45ff213dc3f092207bddb0285d6f3709f50d1eb7"
+ },
+ "podium_gold_rush": {
+  "id": "123741741243501",
+  "sha": "8a7e77840aee6650202fec640e278d162b991b5ef16e91999e620410c7592af4"
+ },
+ "podium_lava": {
+  "id": "133633373739269",
+  "sha": "03ba418726b9e4ba97efa9fd93ace19dc7890b1953aaa9fc3f16042153ec233a"
+ },
+ "podium_neon_grid": {
+  "id": "79093597344726",
+  "sha": "5280bc0b9b31d609f04c9653452cf5dc8cff5321b30c67d2360e0593fad283ea"
+ },
+ "podium_ocean": {
+  "id": "117898141488376",
+  "sha": "7863d810a9ffe562487e48e7d8056e7eaab9229d8e98f31a5cc1a5e61224b312"
+ },
+ "podium_retro_arcade": {
+  "id": "125212966429042",
+  "sha": "77f4a0fb939a30d112d46cfd5e2e26736c5f4021a4afeba4e1c8065c3082d9d7"
+ },
+ "podium_royal": {
+  "id": "74193334850755",
+  "sha": "e7703745d161d8e0165f43978a0539ad76d4782b19b390d1bf6d72d9af018c49"
+ },
+ "podium_vip_podium": {
+  "id": "115056560909887",
+  "sha": "451bfcae5ff84d69dba7ffd2e93c49b9581bc53f57c8709744633d47568d6cdd"
+ },
+ "store_gems_l": {
+  "id": "125780341441920",
+  "sha": "92d93cc1bec0f7aeb30564ec371d92a6342df35672ef3af816631f2f0ab560eb"
+ },
+ "store_gems_m": {
+  "id": "95946419502243",
+  "sha": "58de8e5a34eda82734cfb73428b7a4400b94268138432e10dd5ace808b0069c0"
+ },
+ "store_gems_s": {
+  "id": "115971694142652",
+  "sha": "9d1e80813bca9c9fe08aec5357392fd6b8de6fb8122872aa4bf3f23ddba17d0b"
+ },
+ "store_gems_xl": {
+  "id": "110463233324074",
+  "sha": "717bdc2ff91ef89dc59f29c056ffe047fd41965a8a15fc507b30c089aa560dfc"
+ },
+ "store_luck": {
+  "id": "102005238751615",
+  "sha": "e1bc38263966938f7bef7ce2588b7a8b63c746b9f07803bec5289c9ff39fac75"
+ },
+ "store_starter": {
+  "id": "127104606985507",
+  "sha": "b0c50820ee0688f0f1e6654b6d7e069ad5785cc0fc0a2f5e1f9d0382efc98db8"
+ },
+ "store_vip": {
+  "id": "98898435212053",
+  "sha": "28afb21c6684bf6f2a99832bc103c897e22d56b25dae6198f20de25911549a0b"
+ },
+ "token_extra": {
+  "id": "70786571450437",
+  "sha": "55c4d439e8310c91973c7ad8f15a625a6ebd07f644520c0ec389343ba178cd4d"
+ }
+}

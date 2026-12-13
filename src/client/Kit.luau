@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Palette = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Palette") :: any)
+local IconIds = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("IconIds") :: any)
 
 local Kit = {}
 
@@ -96,6 +97,31 @@ end
 -- Kit.sound("click") without needing the sound module.
 Kit.sound = function(_name: string, _opts: any?) end
 
+-- An icon (tools/icons3d, uploaded into IconIds): a square ImageLabel named
+-- "Icon" with its icon name in the Icon attribute. Locked items show grey.
+function Kit.icon(name: string, props: { [string]: any }?): ImageLabel
+	local img = Kit.new("ImageLabel", {
+		Name = "Icon",
+		BackgroundTransparency = 1,
+		Image = IconIds.url(name) or "",
+		ScaleType = Enum.ScaleType.Fit,
+	})
+	img:SetAttribute("Icon", name)
+	for k, v in props or {} do
+		(img :: any)[k] = v
+	end
+	return img
+end
+function Kit.setIconLocked(img: Instance?, locked: boolean)
+	if img and img:IsA("ImageLabel") then
+		img.ImageColor3 = if locked then Color3.fromRGB(120, 112, 150) else Color3.new(1, 1, 1)
+		img.ImageTransparency = if locked then 0.25 else 0
+	end
+end
+
+-- Buttons. props.Icon names an icon that pops out over the button's left
+-- edge (the label moves right to make room); with props.IconOnly the icon
+-- fills the button instead of text.
 function Kit.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 	local color = props.Color or U.button
 	local shadow = props.Shadow or U.buttonShadow
@@ -103,6 +129,10 @@ function Kit.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 	props.Shadow = nil
 	local text = props.Text or ""
 	props.Text = nil
+	local iconName = props.Icon
+	local iconOnly = props.IconOnly
+	props.Icon = nil
+	props.IconOnly = nil
 	local b = Kit.new("TextButton", {
 		BackgroundColor3 = color,
 		AutoButtonColor = false,
@@ -128,18 +158,44 @@ function Kit.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 		ZIndex = b.ZIndex + 1,
 	})
 	label.Parent = b
+	if iconName then
+		local h = if b.Size.Y.Offset > 0 then b.Size.Y.Offset else 44
+		if iconOnly then
+			Kit.icon(iconName, {
+				Size = UDim2.new(0, math.floor(h * 1.05), 0, math.floor(h * 1.05)),
+				Position = UDim2.new(0.5, 0, 0.5, 0),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				ZIndex = b.ZIndex + 2,
+			}).Parent =
+				b
+		else
+			local side = math.floor(h * 1.3)
+			Kit.icon(iconName, {
+				Size = UDim2.new(0, side, 0, side),
+				Position = UDim2.new(0, -math.floor(side * 0.42), 0.5, -2),
+				AnchorPoint = Vector2.new(0, 0.5),
+				ZIndex = b.ZIndex + 2,
+			}).Parent =
+				b
+			local room = math.floor(side * 0.5)
+			label.Size = UDim2.new(1, -16 - room, 0.7, 0)
+			label.Position = UDim2.new(0.5, math.floor(room / 2), 0.5, 0)
+			b:SetAttribute("LabelShift", math.floor(room / 2))
+		end
+	end
 	local enabled = true
 	b:SetAttribute("Enabled", true)
+	local shift = b:GetAttribute("LabelShift") or 0
 	b.MouseButton1Down:Connect(function()
 		if enabled then
-			label.Position = UDim2.new(0.5, 0, 0.5, 3)
+			label.Position = UDim2.new(0.5, shift, 0.5, 3)
 		end
 	end)
 	b.MouseButton1Up:Connect(function()
-		label.Position = UDim2.new(0.5, 0, 0.5, 0)
+		label.Position = UDim2.new(0.5, shift, 0.5, 0)
 	end)
 	b.MouseLeave:Connect(function()
-		label.Position = UDim2.new(0.5, 0, 0.5, 0)
+		label.Position = UDim2.new(0.5, shift, 0.5, 0)
 	end)
 	if onClick then
 		b.Activated:Connect(function()
@@ -190,6 +246,7 @@ function Kit.setEnabled(b: TextButton, on: boolean, color: Color3?)
 	b.BackgroundColor3 = face
 	local shadow = b:GetAttribute("ShadowColor")
 	Kit.depth(b, face, if on and typeof(shadow) == "Color3" then shadow else nil)
+	Kit.setIconLocked(b:FindFirstChild("Icon"), not on)
 end
 
 function Kit.setText(b: Instance, text: string)

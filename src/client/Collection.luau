@@ -158,10 +158,18 @@ local function drawList(stage: Frame)
 			selected = item.id
 			Collection.refresh()
 		end)
+		local small = Kit.icon(Collection.iconFor(item), {
+			Size = UDim2.new(0, 40, 0, 40),
+			Position = UDim2.new(0, 10, 0.5, 0),
+			AnchorPoint = Vector2.new(0, 0.5),
+			ZIndex = 4,
+			Parent = b,
+		})
+		Kit.setIconLocked(small, not have)
 		Kit.label({
 			Text = item.name,
-			Size = UDim2.new(0.68, 0, 0.62, 0),
-			Position = UDim2.new(0, 10, 0.19, 0),
+			Size = UDim2.new(0.68, -44, 0.62, 0),
+			Position = UDim2.new(0, 54, 0.19, 0),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = if have then U.text else Color3.fromRGB(160, 150, 190),
 			MaxText = 20,
@@ -203,6 +211,12 @@ local function drawList(stage: Frame)
 	end
 end
 
+-- Each item's own icon (tools/icons3d: auras.js, podiums.js, clues.js).
+Collection.IconPrefix = { Aura = "aura_", Podium = "podium_", ClueStyle = "clue_" }
+function Collection.iconFor(item: any): string
+	return (Collection.IconPrefix[item.category] or "") .. item.id
+end
+
 -- The middle: the selected item.
 local function drawItem(stage: Frame)
 	local item = Collectibles.get(selected)
@@ -235,8 +249,8 @@ local function drawItem(stage: Frame)
 		MaxText = 22,
 		Parent = box,
 	})
-	-- an emblem in the tier's colours until each item has its own icon and
-	-- the aura stage (later): a ring, the item's initials, a LOCKED tag
+	-- the item's emblem: its own icon in a ring of its tier's colour (grey
+	-- with a LOCKED tag until owned)
 	local emblem = Kit.new("Frame", {
 		Name = "Emblem",
 		Size = UDim2.new(0, 180, 0, 180),
@@ -247,20 +261,14 @@ local function drawItem(stage: Frame)
 	})
 	Kit.corner(90).Parent = emblem
 	Kit.stroke(tierColor(item.rarity), 8, true).Parent = emblem
-	local initials = ""
-	for word in string.gmatch(item.name, "%S+") do
-		initials ..= string.sub(word, 1, 1)
-	end
-	Kit.label({
-		Text = string.upper(string.sub(initials, 1, 3)),
-		Size = UDim2.new(0.7, 0, 0.5, 0),
+	local big = Kit.icon(Collection.iconFor(item), {
+		Size = UDim2.new(1.05, 0, 1.05, 0),
 		Position = UDim2.new(0.5, 0, 0.5, 0),
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		TextColor3 = tierColor(item.rarity),
-		MaxText = 90,
-		Stroke = 5,
+		ZIndex = 3,
 		Parent = emblem,
 	})
+	Kit.setIconLocked(big, not owned(item.id))
 	if not owned(item.id) then
 		local lock = Kit.label({
 			Text = "LOCKED",
@@ -484,6 +492,7 @@ local function drawBottom(stage: Frame)
 	for i, n in { 1, Crates.MultiOpenCount } do
 		Kit.button({
 			Name = "Roll" .. n,
+			Icon = "crate_" .. crateId,
 			Text = string.format("ROLL x%d · %d %s", n, Crates.cost(crateId, n), unit),
 			Color = if n == 1 then U.button else U.pink,
 			Size = UDim2.new(0, 280, 0, 58),

@@ -336,6 +336,7 @@ local function build()
 
 	lockBtn = Kit.button({
 		Name = "Lock",
+		Icon = "hud_lock",
 		Text = "LOCK IN",
 		Size = UDim2.new(0, 170, 0, 46),
 		Position = UDim2.new(0, 0, 0, 140),
@@ -346,6 +347,7 @@ local function build()
 	end)
 	tokenBtn = Kit.button({
 		Name = "Token",
+		Icon = "token_extra",
 		Text = "EXTRA GUESS",
 		Color = U.blue,
 		Shadow = U.blueShadow,
@@ -371,6 +373,7 @@ local function build()
 	-- Lobby buttons: PLAY bottom middle (handoff 4.6).
 	playBtn = Kit.button({
 		Name = "Play",
+		Icon = "hud_play",
 		Text = "PLAY",
 		Size = UDim2.new(0, 240, 0, 70),
 		Position = UDim2.new(0.5, 0, 1, -16),
@@ -411,6 +414,7 @@ local function build()
 	end)
 	liveBtn = Kit.button({
 		Name = "Live",
+		Icon = "hud_live",
 		Text = "LIVE GAMES",
 		Color = U.pink,
 		Shadow = Color3.fromRGB(176, 40, 110),
@@ -423,6 +427,7 @@ local function build()
 	end)
 	labBtn = Kit.button({
 		Name = "Lab",
+		Icon = "hud_lab",
 		Text = "CORE LAB",
 		Color = Color3.fromRGB(47, 224, 200),
 		Shadow = Color3.fromRGB(20, 150, 130),
@@ -435,11 +440,12 @@ local function build()
 	end)
 	lobbyBtn = Kit.button({
 		Name = "ToLobby",
+		Icon = "hud_leave",
 		Text = "LEAVE",
 		Color = U.disabled,
 		Shadow = Color3.fromRGB(90, 90, 110),
 		Size = UDim2.new(0, 120, 0, 40),
-		Position = UDim2.new(0, 12, 1, -16),
+		Position = UDim2.new(0, 40, 1, -16),
 		AnchorPoint = Vector2.new(0, 1),
 		Visible = false,
 		Parent = gui,
@@ -456,7 +462,7 @@ local function build()
 		Color = U.disabled,
 		Shadow = Color3.fromRGB(90, 90, 110),
 		Size = UDim2.new(0, 190, 0, 40),
-		Position = UDim2.new(0, 12, 1, -16),
+		Position = UDim2.new(0, 40, 1, -16),
 		AnchorPoint = Vector2.new(0, 1),
 		Visible = false,
 		Parent = gui,
@@ -618,11 +624,12 @@ local function build()
 	-- player's coins and gems, in the lobby.
 	collectBtn = Kit.button({
 		Name = "Collect",
+		Icon = "hud_collection",
 		Text = "COLLECTION",
 		Color = U.gold,
 		Shadow = Color3.fromRGB(190, 140, 20),
 		Size = UDim2.new(0, 190, 0, 50),
-		Position = UDim2.new(0, 12, 1, -16),
+		Position = UDim2.new(0, 40, 1, -16),
 		AnchorPoint = Vector2.new(0, 1),
 		Parent = gui,
 	}, function()
@@ -631,11 +638,12 @@ local function build()
 	-- Gifts and quests (the board is client/QuestBoard), with a "!" badge.
 	questsBtn = Kit.button({
 		Name = "QuestsBtn",
+		Icon = "hud_quests",
 		Text = "QUESTS",
 		Color = U.pink,
 		Shadow = Color3.fromRGB(190, 50, 120),
 		Size = UDim2.new(0, 190, 0, 50),
-		Position = UDim2.new(0, 12, 1, -16 - 58),
+		Position = UDim2.new(0, 40, 1, -16 - 58),
 		AnchorPoint = Vector2.new(0, 1),
 		Parent = gui,
 	}, function()
@@ -643,11 +651,12 @@ local function build()
 	end)
 	bookBtn = Kit.button({
 		Name = "BookBtn",
+		Icon = "hud_book",
 		Text = "WORD BOOK",
 		Color = U.blue,
 		Shadow = U.blueShadow,
 		Size = UDim2.new(0, 190, 0, 50),
-		Position = UDim2.new(0, 12, 1, -16 - 116),
+		Position = UDim2.new(0, 40, 1, -16 - 116),
 		AnchorPoint = Vector2.new(0, 1),
 		Parent = gui,
 	}, function()
@@ -665,6 +674,7 @@ local function build()
 	})
 	Kit.button({
 		Name = "DailyChoice",
+		Icon = "hud_daily",
 		Text = "DAILY WORD",
 		Color = Color3.fromRGB(255, 120, 110),
 		Shadow = Color3.fromRGB(190, 70, 60),
@@ -679,6 +689,7 @@ local function build()
 	end)
 	Kit.button({
 		Name = "FindChoice",
+		Icon = "hud_findtable",
 		Text = "FIND A TABLE",
 		Color = U.green,
 		Size = UDim2.new(0, 180, 0, 54),
@@ -706,11 +717,12 @@ local function build()
 	-- server keeps (CrateService.flare).
 	flareBtn = Kit.button({
 		Name = "FlareBtn",
+		Icon = "hud_flare",
 		Text = "FLARE",
 		Color = Color3.fromRGB(255, 106, 31),
 		Shadow = Color3.fromRGB(180, 60, 10),
 		Size = UDim2.new(0, 190, 0, 50),
-		Position = UDim2.new(0, 12, 1, -16 - 174),
+		Position = UDim2.new(0, 40, 1, -16 - 174),
 		AnchorPoint = Vector2.new(0, 1),
 		Parent = gui,
 	}, function()
@@ -719,6 +731,7 @@ local function build()
 	-- the store (client/Store)
 	storeBtn = Kit.button({
 		Name = "StoreBtn",
+		Icon = "hud_store",
 		Text = "STORE",
 		Color = U.gold,
 		Shadow = Color3.fromRGB(190, 140, 20),
@@ -756,14 +769,23 @@ local function build()
 		Parent = gui,
 	})
 	Kit.corner(10).Parent = wallet
+	Kit.icon("coin", {
+		Size = UDim2.new(0, 40, 0, 40),
+		Position = UDim2.new(0, -22, 0.5, 0),
+		AnchorPoint = Vector2.new(0, 0.5),
+		ZIndex = wallet.ZIndex + 1,
+		Parent = wallet,
+	})
 
 	-- Settings (handoff 8.4): music, sound effects and camera shake, saved.
 	settingsBtn = Kit.button({
 		Name = "SettingsBtn",
-		Text = "SETTINGS",
+		Icon = "hud_settings",
+		IconOnly = true,
+		Text = "",
 		Color = Color3.fromRGB(143, 99, 255),
 		Shadow = Color3.fromRGB(90, 56, 190),
-		Size = UDim2.new(0, 130, 0, 40),
+		Size = UDim2.new(0, 44, 0, 40),
 		Position = UDim2.new(1, -120, 0, 8),
 		AnchorPoint = Vector2.new(1, 0),
 		Parent = gui,
@@ -773,11 +795,13 @@ local function build()
 	-- "?": HOW SCORES WORK (client/ScoreGuide), always one tap away
 	guideBtn = Kit.button({
 		Name = "GuideBtn",
-		Text = "?",
+		Text = "",
+		Icon = "hud_guide",
+		IconOnly = true,
 		Color = Color3.fromRGB(61, 214, 255),
 		Shadow = Color3.fromRGB(20, 130, 190),
 		Size = UDim2.new(0, 44, 0, 40),
-		Position = UDim2.new(1, -258, 0, 8),
+		Position = UDim2.new(1, -172, 0, 8),
 		AnchorPoint = Vector2.new(1, 0),
 		Parent = gui,
 	}, function()
@@ -788,11 +812,12 @@ local function build()
 	-- ADMIN (admins only; P too): client/AdminPanel
 	adminBtn = Kit.button({
 		Name = "AdminBtn",
+		Icon = "hud_admin",
 		Text = "ADMIN",
 		Color = Color3.fromRGB(255, 92, 120),
 		Shadow = Color3.fromRGB(170, 40, 70),
 		Size = UDim2.new(0, 96, 0, 40),
-		Position = UDim2.new(1, -310, 0, 8),
+		Position = UDim2.new(1, -224, 0, 8),
 		AnchorPoint = Vector2.new(1, 0),
 		Visible = false,
 		Parent = gui,
@@ -2169,18 +2194,19 @@ function Hud.layout(w: number, h: number)
 	scaleOf(settingsBtn, k)
 	settingsBtn.Position = UDim2.new(1, -12 - 96 * k - 8, 0, 8)
 	scaleOf(guideBtn, k)
-	guideBtn.Position = UDim2.new(1, -12 - 96 * k - 8 - 130 * k - 8, 0, 8)
+	guideBtn.Position = UDim2.new(1, -12 - 96 * k - 8 - 44 * k - 8, 0, 8)
 	scaleOf(adminBtn, k)
-	adminBtn.Position = UDim2.new(1, -12 - 96 * k - 8 - 130 * k - 8 - 44 * k - 8, 0, 8)
+	adminBtn.Position = UDim2.new(1, -12 - 96 * k - 8 - 44 * k - 8 - 44 * k - 8, 0, 8)
 	scaleOf(collectBtn, k)
+	collectBtn.Position = UDim2.new(0, 12 + 28 * k, 1, -16)
 	scaleOf(questsBtn, k)
-	questsBtn.Position = UDim2.new(0, 12, 1, -16 - 58 * k)
+	questsBtn.Position = UDim2.new(0, 12 + 28 * k, 1, -16 - 58 * k)
 	scaleOf(bookBtn, k)
-	bookBtn.Position = UDim2.new(0, 12, 1, -16 - 116 * k)
+	bookBtn.Position = UDim2.new(0, 12 + 28 * k, 1, -16 - 116 * k)
 	scaleOf(choicePanel, k)
 	choicePanel.Position = UDim2.new(0.5, 0, 1, -16 - 70 * k - 10)
 	scaleOf(flareBtn, k)
-	flareBtn.Position = UDim2.new(0, 12, 1, -16 - 174 * k)
+	flareBtn.Position = UDim2.new(0, 12 + 28 * k, 1, -16 - 174 * k)
 	scaleOf(storeBtn, k)
 	storeBtn.Position = UDim2.new(1, -12, 1, -16 - (46 + 8) * 2 * k)
 	scaleOf(wallet, k)

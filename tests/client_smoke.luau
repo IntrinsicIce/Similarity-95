@@ -1094,7 +1094,18 @@ H.test(
 			H.truthy(board:FindFirstChild(n) ~= nil, "no " .. n)
 		end
 		H.eq(M.countText(sg, "COINS FOR"), 0)
+		-- the live items: BUY opens Roblox's own purchase prompt for the real id
+		local Products = H.shared("Products")
+		table.clear(M.prompts)
 		click(board.Pass_VIP.Buy)
+		click(board.Gems_Gems550.Buy)
+		H.eq(M.prompts[1], Products.GamePasses.VIP.id, "VIP's BUY didn't prompt its game pass")
+		H.eq(M.prompts[2], Products.DevProducts.Gems550.id, "the gem pack didn't prompt its product")
+		-- an item not created yet (id 0): Studio's free test buy on the server
+		local realVip = Products.GamePasses.VIP.id
+		Products.GamePasses.VIP.id = 0
+		click(board.Pass_VIP.Buy)
+		Products.GamePasses.VIP.id = realVip
 		local found = false
 		for i = #calls, 1, -1 do
 			local a = calls[i]
@@ -1536,6 +1547,66 @@ H.test("the score stamp: no copy of the Core's word and score, and nothing left 
 	H.truthy(not string.find(burst.Text, "ALLOY", 1, true), "the stamp repeats the word")
 	task.wait(2.4)
 	H.eq(burst.Visible, false, "the stamp (and its outline) stayed on screen")
+end)
+
+H.test("icons: every lobby button, item, crate and store item has its own uploaded icon, none shared", function()
+	local IconIds = H.shared("IconIds")
+	local Collectibles = H.shared("Collectibles")
+	local Crates = H.shared("Crates")
+	local Collection = H.load("src/client/Collection")
+	local Store = H.load("src/client/Store")
+	local function check(name, what)
+		H.truthy(IconIds.url(name) ~= nil, what .. " has no uploaded icon (" .. name .. ")")
+	end
+	-- every icon a lobby or game button asks for is uploaded
+	local buttons = {
+		"Play",
+		"Live",
+		"Lab",
+		"Collect",
+		"QuestsBtn",
+		"BookBtn",
+		"FlareBtn",
+		"StoreBtn",
+		"SettingsBtn",
+		"GuideBtn",
+		"AdminBtn",
+		"DailyChoice",
+		"FindChoice",
+		"ToLobby",
+		"Lock",
+		"Token",
+	}
+	for _, b in buttons do
+		local btn = find(b)
+		local icon = btn and btn:FindFirstChild("Icon")
+		H.truthy(icon ~= nil, b .. " has no icon")
+		if icon then
+			check(icon:GetAttribute("Icon"), b)
+			H.truthy(string.find(icon.Image, "rbxassetid://", 1, true) ~= nil, b .. "'s icon has no image")
+		end
+	end
+	for _, item in Collectibles.List do
+		check(Collection.iconFor(item), item.name)
+	end
+	for _, c in Crates.List do
+		check("crate_" .. c.id, c.name)
+	end
+	for key in Store.Icons do
+		check(Store.Icons[key], key)
+	end
+	check("coin", "the coin")
+	check("gem", "the gem")
+	-- no two icons share an image
+	local seen = {}
+	for name, id in IconIds do
+		if type(id) == "number" then
+			H.truthy(seen[id] == nil, name .. " shares an image with " .. tostring(seen[id]))
+			seen[id] = name
+		end
+	end
+	-- (planted: an item with no icon of its own is caught)
+	H.eq(IconIds.url(Collection.iconFor({ category = "Aura", id = "not_an_aura" })), nil)
 end)
 
 if not H.summary() then

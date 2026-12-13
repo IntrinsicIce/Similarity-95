@@ -145,6 +145,7 @@ H.test("gem packs pay their gems; the Starter Pack once, with the picked item", 
 end)
 
 H.test("a receipt that arrives twice pays once (planted fault: no receipt check)", function()
+	local realId = Products.DevProducts.Gems100.id
 	Products.DevProducts.Gems100.id = 9001
 	Products.ProductKeyById[9001] = "Gems100"
 	local before = d2.gems
@@ -156,8 +157,19 @@ H.test("a receipt that arrives twice pays once (planted fault: no receipt check)
 	table.clear(d2.receipts)
 	Monetization.processReceipt(receipt)
 	H.eq(d2.gems, before + 200, "the check isn't what stops a second payment")
-	Products.DevProducts.Gems100.id = 0
+	Products.DevProducts.Gems100.id = realId
 	Products.ProductKeyById[9001] = nil
+end)
+
+H.test("the live store: every item has its real id, and receipts and passes map back to it", function()
+	for key, def in Products.GamePasses do
+		H.truthy(def.id > 0, key .. " has no game pass id")
+		H.eq(Products.PassKeyById[def.id], key)
+	end
+	for key, def in Products.DevProducts do
+		H.truthy(def.id > 0, key .. " has no product id")
+		H.eq(Products.ProductKeyById[def.id], key)
+	end
 end)
 
 H.test("a live server refuses test purchases; random items are refused where they aren't allowed", function()

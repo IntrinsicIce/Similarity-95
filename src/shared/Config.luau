@@ -3,6 +3,11 @@
 -- starting values for simulations and playtests to tune, not promises.
 local Config = {}
 
+-- The live experience (created by the owner 13 Dec 2026; published with Open
+-- Cloud: README "Publishing").
+Config.UniverseId = 10786777048
+Config.PlaceId = 120015992370103
+
 -- The Core's scale (build prompt 5.3, tuned in Phase 1; see CLAUDE.md).
 Config.Scale = {
 	-- The owner's rule (3 Dec): any number of words can score 95%+ if they meet

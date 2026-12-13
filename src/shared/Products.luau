@@ -14,7 +14,7 @@ local Products = {}
 
 Products.GamePasses = {
 	VIP = {
-		id = 0,
+		id = 2120813794,
 		name = "VIP",
 		price = 299,
 		description = "A gold VIP tag, a bigger daily gift and the VIP podium skin.",
@@ -22,7 +22,7 @@ Products.GamePasses = {
 		random = false,
 	},
 	Luck = {
-		id = 0,
+		id = 2120795879,
 		name = "Lucky Pass",
 		price = 499,
 		description = "Legendary and rarer are twice as likely in every crate.",
@@ -35,12 +35,12 @@ Products.GamePasses = {
 Products.VipGiftBonus = 1.5
 
 Products.DevProducts = {
-	Gems100 = { id = 0, name = "Pouch of Gems", price = 99, gems = 100 },
-	Gems550 = { id = 0, name = "Bag of Gems", price = 449, gems = 550, bonus = "+10% EXTRA" },
-	Gems1200 = { id = 0, name = "Chest of Gems", price = 899, gems = 1200, bonus = "+20% EXTRA" },
-	Gems2600 = { id = 0, name = "Vault of Gems", price = 1799, gems = 2600, bonus = "+30% EXTRA" },
+	Gems100 = { id = 3744948604, name = "Pouch of Gems", price = 99, gems = 100 },
+	Gems550 = { id = 3744948621, name = "Bag of Gems", price = 449, gems = 550, bonus = "+10% EXTRA" },
+	Gems1200 = { id = 3744948641, name = "Chest of Gems", price = 899, gems = 1200, bonus = "+20% EXTRA" },
+	Gems2600 = { id = 3744948659, name = "Vault of Gems", price = 1799, gems = 2600, bonus = "+30% EXTRA" },
 	StarterPack = {
-		id = 0,
+		id = 3744948585,
 		name = "Starter Pack",
 		price = 199,
 		gems = 400,

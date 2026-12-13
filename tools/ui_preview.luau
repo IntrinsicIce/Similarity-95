@@ -245,7 +245,19 @@ function Preview.node(inst, x: number, y: number, w: number, h: number, out: { s
 				else 700
 		end
 		table.insert(style, string.format("font-weight:%d", weight))
-		local size = if inst.TextScaled then math.min(h * 0.8, w / math.max(1, #text) * 1.9) else inst.TextSize
+		local wraps = safe(inst, "TextWrapped") ~= false
+		local size = if inst.TextScaled
+			then math.min(h * 0.8, w / math.max(1, #text) * (if wraps then 1.9 else 1.45))
+			else inst.TextSize
+		-- Roblox's scaled text takes the biggest size that fits, so a short
+		-- label that fits on one line big enough stays on one line
+		if inst.TextScaled and wraps and not string.find(text, "\n") then
+			local oneLine = w / (math.max(1, #text) * 0.66)
+			if oneLine >= h * 0.4 then
+				size = math.min(h * 0.8, oneLine)
+				wraps = false
+			end
+		end
 		-- (scaled text never grows past its UITextSizeConstraint, as in Roblox)
 		local cap = inst:FindFirstChildOfClass("UITextSizeConstraint")
 		if inst.TextScaled and cap then
@@ -255,12 +267,13 @@ function Preview.node(inst, x: number, y: number, w: number, h: number, out: { s
 		table.insert(
 			style,
 			string.format(
-				"color:%s;font-family:%s;font-size:%.1fpx;display:flex;align-items:center;justify-content:%s;text-align:%s;white-space:pre-wrap;line-height:1.1",
+				"color:%s;font-family:%s;font-size:%.1fpx;display:flex;align-items:center;justify-content:%s;text-align:%s;white-space:%s;line-height:1.1",
 				c3(inst.TextColor3),
 				font,
 				size,
 				if align == "Left" then "flex-start" elseif align == "Right" then "flex-end" else "center",
-				string.lower(align)
+				string.lower(align),
+				if wraps then "pre-wrap" else "pre"
 			)
 		)
 		if inst.TextTransparency and inst.TextTransparency > 0 then
