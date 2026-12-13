@@ -6,3 +6,6 @@ build/
 node_modules/
 tools/concept/node_modules/
 tools/mesh/node_modules
+
+# /brag launch video output (deliverables go to the owner, not the repo)
+brag-output*/
