@@ -1,5 +1,5 @@
 --!strict
--- Everything players collect between games (build prompt 15): 20 auras, 12
+-- Everything players collect between games (build prompt 15): 22 auras, 12
 -- podium skins and 10 clue styles. Shared, so the server, the collection
 -- screens, the crates and the tests agree.
 --   * `rarity` is one of Collectibles.Tiers, or "Starter" for what everyone
@@ -93,8 +93,8 @@ local function clue(id, name, rarity, fly, burst, crate)
 	})
 end
 
--- Auras (20): 4 Common, 3 Uncommon, 3 Rare, 3 Epic, 2 Legendary,
--- 2 Mythical, 1 Divine, 1 Celestial, 1 Sovereign.
+-- Auras (22): 4 Common, 3 Uncommon, 3 Rare, 3 Epic, 2 Legendary,
+-- 2 Mythical, 1 Divine, 2 Celestial, 2 Sovereign.
 aura(
 	"spotlight",
 	"Spotlight",
@@ -217,11 +217,25 @@ aura(
 	"the star collapses, then explodes in a ring of light"
 )
 aura(
+	"eternal_eye",
+	"Eternal Eye",
+	"Celestial",
+	"a spinning crimson pinwheel eye over a spectral violet ribcage and eternal black flames",
+	"a blood moon rises as a colossal spectral warrior cleaves the air"
+)
+aura(
 	"the_95",
 	"The 95",
 	"Sovereign",
 	"a shaft of light falls on you; rings of colour climb it under a filling halo",
 	"the halo fills, the light floods wide and every ring blasts out"
+)
+aura(
+	"limitless",
+	"Limitless",
+	"Sovereign",
+	"an infinity barrier and blazing sapphire eyes; blue and red collide into an erasure beam",
+	"an infinite cosmic void opens across the whole room"
 )
 
 -- Podium skins (12).

@@ -60,16 +60,16 @@ function SculptureFx.attach(atrium: Instance)
 		local base = CFrame.new(centre.X, 0, centre.Z)
 		local water = base * CFrame.new(0, SculptureFx.WaterY, 0)
 		local size = SculptureFx.WaterSize
-		local pool, poolImgs = T.plate(rig, "WaterPool", Vector3.new(size, 0.04, size), "lsc_pool", { T.TOP })
+		local pool, poolImgs = T.plate(rig, "WaterPool", Vector3.new(size, 0.04, size), "lsc_pool", { T.TOP }, 1)
 		for _, img in poolImgs do
 			img.ImageColor3 = Color3.fromRGB(16, 40, 90)
 			img.ImageTransparency = 0.25
 		end
-		local ring, ringImgs = T.plate(rig, "WaterRing", Vector3.new(size - 1, 0.04, size - 1), "lsc_ring", { T.TOP })
+		local ring, ringImgs = T.plate(rig, "WaterRing", Vector3.new(size - 1, 0.04, size - 1), "lsc_ring", { T.TOP }, 1.9)
 		for _, img in ringImgs do
 			img.ImageColor3 = TEAL
 		end
-		local ripple, rippleImgs = T.disc(rig, "Ripple", 17, "lsc_ripple", TEAL, 1)
+		local ripple, rippleImgs = T.disc(rig, "Ripple", 17, "lsc_ripple", TEAL, 1, 1.95)
 		local shell = T.shell(rig, "lsc_star", "lsc_glow", GOLD, 9)
 		shell.CFrame = gem.CFrame
 		local pull = T.pullIn(rig, shell, "lsc_star", Color3.new(1, 1, 1), GOLD, 22)

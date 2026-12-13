@@ -140,7 +140,14 @@ end
 
 -- A camera-facing image drawn in colour (solid things: the Core, chips,
 -- tiles). Returns the part it sits on and the ImageLabel.
-local function sprite(rig: any, name: string, texture: string, size: Vector2, tall: boolean?): (Part, ImageLabel?)
+local function sprite(
+	rig: any,
+	name: string,
+	texture: string,
+	size: Vector2,
+	tall: boolean?,
+	brightness: number?
+): (Part, ImageLabel?)
 	local p = holder(rig, name)
 	local tex = Auras.url(texture)
 	if not tex then
@@ -150,7 +157,7 @@ local function sprite(rig: any, name: string, texture: string, size: Vector2, ta
 	g.Name = "Sprite"
 	g.Size = UDim2.new(size.X, 0, size.Y, 0)
 	g.LightInfluence = 0
-	g.Brightness = 1
+	g.Brightness = brightness or 1
 	g.AlwaysOnTop = false
 	g.MaxDistance = Auras.FarHide
 	g.Adornee = p
@@ -166,13 +173,16 @@ local function sprite(rig: any, name: string, texture: string, size: Vector2, ta
 end
 
 -- A flat part carrying an unlit image on its faces (rings, the gauge, the
--- halo). Returns the part and the images (one per face).
+-- halo). Uses FixedSize 512x512 so tiny gears stay razor-sharp and 46-stud
+-- domain floors never blow up SurfaceGui backing buffers.
 local function plate(
 	rig: any,
 	name: string,
 	size: Vector3,
 	texture: string,
-	faces: { Enum.NormalId }
+	faces: { Enum.NormalId },
+	brightness: number?,
+	tall: boolean?
 ): (Part, { ImageLabel })
 	local p = holder(rig, name, size)
 	local tex = Auras.url(texture)
@@ -183,9 +193,8 @@ local function plate(
 			g.Name = "Face" .. face.Name
 			g.Face = face
 			g.LightInfluence = 0
-			g.Brightness = 1
-			g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-			g.PixelsPerStud = 50
+			g.Brightness = brightness or 1.65
+			g.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 			g.CanvasSize = Vector2.new(512, 512)
 			g.AlwaysOnTop = false
 			local img = Instance.new("ImageLabel")
@@ -196,6 +205,9 @@ local function plate(
 			img.Parent = g
 			g.Parent = p
 			table.insert(images, img)
+			if rig.surfaces then
+				table.insert(rig.surfaces, { gui = g, tall = tall == true })
+			end
 		end
 	end
 	return p, images
@@ -278,9 +290,9 @@ local function trail(rig: any, parent: Part, texture: string, colour: Color3, wi
 	t.Color = ColorSequence.new(colour)
 	t.Transparency = seq({ { 0, 0.15 }, { 1, 1 } })
 	t.Lifetime = 0.45
-	t.LightEmission = 0.6
+	t.LightEmission = 0.7
 	t.LightInfluence = 0
-	t.Brightness = 1.2
+	t.Brightness = 1.6
 	t.FaceCamera = true
 	t.Parent = parent
 	table.insert(rig.trails, t)
@@ -317,8 +329,8 @@ local function envelope(rig: any, spec: any)
 				life = { 0.6, 1.1 },
 				speed = { 0.4, 1.2 },
 				accel = Vector3.new(0, 2.5, 0),
-				emission = 0.45,
-				brightness = 1,
+				emission = 0.62,
+				brightness = 1.35,
 				shape = Enum.ParticleEmitterShape.Box,
 			})
 			if e then
@@ -406,8 +418,16 @@ end
 local BAND_ORDER = { BAND.cold, BAND.warm, BAND.hot, GOLD }
 
 -- A flat disc (unlit image on both faces) a step can move and size.
-local function disc(rig: any, name: string, size: number, texture: string, colour: Color3, transparency: number)
-	local p, imgs = plate(rig, name, Vector3.new(size, 0.02, size), texture, { TOP, BOTTOM })
+local function disc(
+	rig: any,
+	name: string,
+	size: number,
+	texture: string,
+	colour: Color3,
+	transparency: number,
+	brightness: number?
+)
+	local p, imgs = plate(rig, name, Vector3.new(size, 0.02, size), texture, { TOP, BOTTOM }, brightness or 1.75)
 	for _, img in imgs do
 		img.ImageColor3 = colour
 		img.ImageTransparency = transparency
@@ -415,9 +435,8 @@ local function disc(rig: any, name: string, size: number, texture: string, colou
 	return p, imgs
 end
 
--- The two grounds: a dark one under a bright one, turning opposite ways.
--- (the dark layer is a filled, soft pool, not line art: thin lines on the
--- ground vanished at a normal camera distance in Roblox)
+-- The ground seal: a dark filled pool under a breathing core glow and a bright
+-- counter-rotating energy seal (blooms cleanly in Roblox without washing out).
 local function grounds(
 	rig: any,
 	pool: string,
@@ -425,20 +444,30 @@ local function grounds(
 	dark: Color3,
 	bright: Color3,
 	darkSize: number,
-	brightSize: number
+	brightSize: number,
+	glowTex: string?
 )
-	local d, dImgs = plate(rig, "GroundDark", Vector3.new(darkSize, 0.04, darkSize), pool, { TOP })
+	local d, dImgs = plate(rig, "GroundDark", Vector3.new(darkSize, 0.04, darkSize), pool, { TOP }, 1)
 	for _, img in dImgs do
 		img.ImageColor3 = dark
-		img.ImageTransparency = 0.15
-	end
-	local b, bImgs = plate(rig, "GroundBright", Vector3.new(brightSize, 0.04, brightSize), texture, { TOP })
-	for _, img in bImgs do
-		img.ImageColor3 = bright
-		img.ImageTransparency = 0.05
+		img.ImageTransparency = 0.12
 	end
 	rig.groundPart = d
 	table.insert(rig.grounds, { part = d, lift = 0.06, speed = 0.35 })
+	if glowTex then
+		local gSize = brightSize * 0.88
+		local c, cImgs = plate(rig, "GroundCore", Vector3.new(gSize, 0.04, gSize), glowTex, { TOP }, 1.75)
+		for _, img in cImgs do
+			img.ImageColor3 = bright
+			img.ImageTransparency = 0.38
+		end
+		table.insert(rig.grounds, { part = c, lift = 0.09, speed = 0.22, images = cImgs, breathe = 0.38 })
+	end
+	local b, bImgs = plate(rig, "GroundBright", Vector3.new(brightSize, 0.04, brightSize), texture, { TOP }, 1.8)
+	for _, img in bImgs do
+		img.ImageColor3 = bright
+		img.ImageTransparency = 0.04
+	end
 	table.insert(rig.grounds, { part = b, lift = 0.12, speed = -0.6, images = bImgs })
 	return bImgs
 end
@@ -446,7 +475,7 @@ end
 -- A pulse waving out from the feet every `period` seconds, in the band
 -- colours one after another.
 local function pulse(rig: any, texture: string, period: number, reach: number)
-	local w, imgs = disc(rig, "Pulse", 1, texture, GOLD, 0)
+	local w, imgs = disc(rig, "Pulse", 1, texture, GOLD, 0, 1.9)
 	table.insert(rig.steps, function(t: number, cf: CFrame)
 		local k = (t % period) / (period * 0.6)
 		local s = 2 + reach * math.clamp(k, 0, 1) ^ 0.6
@@ -461,31 +490,31 @@ local function pulse(rig: any, texture: string, period: number, reach: number)
 end
 
 -- The shimmer shell: motes on a sphere's surface round you, and a soft glow skin.
-local function shell(rig: any, mote: string, glow: string, colour: Color3, size: number)
+local function shell(rig: any, mote: string, glow: string, colour: Color3, size: number, accent: Color3?)
 	local h = holder(rig, "Shell", Vector3.new(size, size, size))
 	table.insert(rig.followers, { part = h, offset = CFrame.new(0, 0.6, 0) })
 	emitter(rig, h, "Shimmer", {
 		texture = mote,
 		color = hot(colour),
-		size = seq({ { 0, 0 }, { 0.5, 0.6 }, { 1, 0 } }),
-		transparency = seq({ { 0, 0.2 }, { 1, 0.6 } }),
-		rate = 50,
-		life = { 0.7, 1.1 },
-		speed = { 0.01, 0.02 },
-		emission = 0.8,
+		size = seq({ { 0, 0 }, { 0.45, 0.65 }, { 1, 0 } }),
+		transparency = seq({ { 0, 0.15 }, { 0.7, 0.35 }, { 1, 0.9 } }),
+		rate = 58,
+		life = { 0.75, 1.15 },
+		speed = { 0.02, 0.05 },
+		emission = 0.85,
 		brightness = 2.5,
 		shape = SPHERE,
 	}, true)
 	emitter(rig, h, "Skin", {
 		texture = glow,
-		color = colour,
-		size = seq({ { 0, size * 0.22 }, { 1, size * 0.3 } }),
-		transparency = seq({ { 0, 1 }, { 0.4, 0.75 }, { 1, 1 } }),
-		rate = 12,
-		life = { 1, 1.4 },
-		speed = { 0.01, 0.02 },
-		emission = 0.55,
-		brightness = 1.4,
+		color = if accent then ColorSequence.new(colour, accent) else colour,
+		size = seq({ { 0, size * 0.22 }, { 0.5, size * 0.28 }, { 1, size * 0.32 } }),
+		transparency = seq({ { 0, 1 }, { 0.35, 0.72 }, { 1, 1 } }),
+		rate = 14,
+		life = { 1, 1.45 },
+		speed = { 0.01, 0.03 },
+		emission = 0.65,
+		brightness = 1.65,
 		shape = SPHERE,
 	}, true)
 	return h
@@ -501,7 +530,7 @@ local function pullIn(rig: any, parent: Part, mote: string, from: Color3, to: Co
 		rate = rate,
 		life = { 0.6, 0.9 },
 		speed = { 5, 8 },
-		emission = 0.8,
+		emission = 0.85,
 		brightness = 2.5,
 		orient = PARALLEL,
 		shape = SPHERE,
@@ -510,7 +539,13 @@ local function pullIn(rig: any, parent: Part, mote: string, from: Color3, to: Co
 end
 
 local function bodyEnergy(rig: any, glow: string, colour: Color3)
-	envelope(rig, { texture = glow, color = colour, rate = 6, size = seq({ { 0, 0.9 }, { 1, 1.5 } }), clear = 0.6 })
+	envelope(rig, {
+		texture = glow,
+		color = hot(colour),
+		rate = 7,
+		size = seq({ { 0, 0.85 }, { 0.5, 1.25 }, { 1, 1.5 } }),
+		clear = 0.56,
+	})
 end
 
 -- A flare's burst of motes from `cf`.
@@ -553,50 +588,57 @@ end
 -- beam): the rings close in on the Core, light is dragged in, the Core swells,
 -- then a beam fires into the sky and a ring blasts out across the floor.
 Designs.core_crown = function(rig: any)
-	grounds(rig, "t95a_pool", "t95a_well", DEEP_VIOLET, GOLD, 15, 10)
+	grounds(rig, "t95a_pool", "t95a_well", DEEP_VIOLET, GOLD, 15.5, 10.6, "t95a_glow")
 	pulse(rig, "t95a_wave", 2.6, 22)
-	local core, coreImg = sprite(rig, "Core", "t95a_core", Vector2.new(3.6, 3.6), true)
-	local glowP = sprite(rig, "CoreGlow", "t95a_glow", Vector2.new(8, 8), true)
+	local core, coreImg = sprite(rig, "Core", "t95a_core", Vector2.new(3.8, 3.8), true, 1.15)
+	local glowP = sprite(rig, "CoreGlow", "t95a_glow", Vector2.new(9.2, 9.2), true, 1.9)
 	glowP:SetAttribute("Glow", true) -- (energy, tinted)
 	local glowGui = glowP:FindFirstChild("Sprite") :: BillboardGui
 	local glowImg = glowGui and glowGui:FindFirstChildOfClass("ImageLabel")
 	if glowImg then
 		glowImg.ImageColor3 = GOLD
-		glowImg.ImageTransparency = 0.45
+		glowImg.ImageTransparency = 0.35
 	end
-	light(rig, core, GOLD, 16, 1)
-	pullIn(rig, core, "t95a_mote", GOLD_HOT, GOLD, 26)
+	light(rig, core, GOLD, 16, 1.2)
+	pullIn(rig, core, "t95a_mote", GOLD_HOT, GOLD, 28)
 	emitter(rig, core, "CoinRain", {
 		texture = "t95a_mote",
 		color = hot(GOLD),
-		size = seq({ { 0, 0.5 }, { 1, 0.2 } }),
-		rate = 14,
+		size = seq({ { 0, 0.55 }, { 1, 0.2 } }),
+		rate = 16,
 		life = { 1.2, 1.8 },
 		speed = { 1.5, 3 },
 		spread = 70,
 		accel = Vector3.new(0, -7, 0),
-		emission = 0.7,
-		brightness = 2,
+		emission = 0.75,
+		brightness = 2.2,
 	}, true)
 	local rings = {}
 	for i, spec in
 		{
-			{ size = 7, tilt = 0.4, speed = 0.9, colour = GOLD_HOT, y = 4.6 },
-			{ size = 5.6, tilt = -0.6, speed = -1.3, colour = PINK, y = 4.6 },
-			{ size = 10, tilt = 0.18, speed = 0.5, colour = GOLD, y = 1.2 },
+			{ size = 7.4, tilt = 0.4, speed = 0.9, colour = GOLD_HOT, y = 4.6 },
+			{ size = 5.8, tilt = -0.6, speed = -1.3, colour = PINK, y = 4.6 },
+			{ size = 10.6, tilt = 0.18, speed = 0.5, colour = GOLD, y = 1.2 },
 		}
 	do
-		local r = disc(rig, "SegRing" .. i, spec.size, "t95a_segring", spec.colour, 0.1)
+		local r = disc(rig, "SegRing" .. i, spec.size, "t95a_segring", spec.colour, 0.08, 1.95)
 		table.insert(rings, { part = r, spec = spec })
 	end
-	shell(rig, "t95a_mote", "t95a_glow", GOLD, 10)
+	shell(rig, "t95a_mote", "t95a_glow", GOLD, 10.5, PINK)
 	bodyEnergy(rig, "t95a_glow", GOLD)
-	-- three small satellite cores orbit the crown on tilted paths, with trails
+	-- three small satellite cores orbit the crown on tilted paths, with glows and trails
 	local sats = {}
 	for i = 1, 3 do
-		local p = sprite(rig, "Satellite" .. i, "t95a_orb", Vector2.new(1.3, 1.3), true)
-		trail(rig, p, "t95a_trail", if i == 2 then PINK else GOLD, 0.5)
-		table.insert(sats, { part = p, tilt = (i - 2) * 0.7, speed = 1.6 + i * 0.3, phase = i * 2.1 })
+		local c = if i == 2 then PINK else GOLD
+		local p = sprite(rig, "Satellite" .. i, "t95a_orb", Vector2.new(1.4, 1.4), true, 1.15)
+		local sg, sgImg = sprite(rig, "SatGlow" .. i, "t95a_glow", Vector2.new(2.8, 2.8), true, 1.7)
+		sg:SetAttribute("Glow", true)
+		if sgImg then
+			sgImg.ImageColor3 = c
+			sgImg.ImageTransparency = 0.35
+		end
+		trail(rig, p, "t95a_trail", c, 0.55)
+		table.insert(sats, { part = p, glow = sg, tilt = (i - 2) * 0.7, speed = 1.6 + i * 0.3, phase = i * 2.1 })
 	end
 	-- light streaming down from the Core onto you
 	local streams = {}
@@ -604,62 +646,95 @@ Designs.core_crown = function(rig: any)
 	for i = 1, 4 do
 		streamFoot[i] = holder(rig, "StreamFoot" .. i)
 		local bm = beam(rig, "Stream" .. i, core, streamFoot[i], "t95a_beam", {
-			width = 0.6,
-			width1 = 0.15,
+			width = 0.7,
+			width1 = 0.2,
 			length = 4,
-			speed = -3,
+			speed = -3.2,
 			color = GOLD_HOT,
-			transparency = 0.35,
-			emission = 0.5,
-			brightness = 1.4,
+			transparency = 0.3,
+			emission = 0.65,
+			brightness = 1.75,
 		})
 		streams[i] = bm
 	end
+	-- four rising golden energy pillars from the outer rune circle
+	local pillarFoot, pillarTop, pillars = {}, {}, {}
+	for i = 1, 4 do
+		pillarFoot[i] = holder(rig, "PillarFoot" .. i)
+		pillarTop[i] = holder(rig, "PillarTop" .. i)
+		pillars[i] = beam(rig, "Pillar" .. i, pillarFoot[i], pillarTop[i], "t95a_beam", {
+			width = 0.65,
+			width1 = 0.15,
+			length = 5,
+			speed = 2.4,
+			color = if i % 2 == 0 then PINK:Lerp(GOLD_HOT, 0.55) else GOLD_HOT,
+			transparency = 0.4,
+			emission = 0.65,
+			brightness = 1.7,
+		})
+	end
 	-- sparkle flashes popping round you
-	local flashes = holder(rig, "Flashes", Vector3.new(7, 7, 7))
+	local flashes = holder(rig, "Flashes", Vector3.new(7.5, 7.5, 7.5))
 	table.insert(rig.followers, { part = flashes, offset = CFrame.new(0, 1.5, 0) })
 	emitter(rig, flashes, "Flash", {
 		texture = "t95a_mote",
 		color = hot(GOLD_HOT),
-		size = seq({ { 0, 0 }, { 0.3, 1.6 }, { 1, 0 } }),
+		size = seq({ { 0, 0 }, { 0.3, 1.7 }, { 1, 0 } }),
 		transparency = NumberSequence.new(0.1),
-		rate = 5,
+		rate = 6,
 		life = { 0.25, 0.4 },
 		speed = { 0.01, 0.02 },
-		emission = 0.8,
+		emission = 0.85,
 		brightness = 2.5,
 		shape = SPHERE,
 		volume = true,
 	}, true)
-	-- a crown of light rays turning behind the Core, an orbit belt of light
-	-- round the crown, a rune circle turning round the well on the ground
-	local rays, raysImg = sprite(rig, "CrownRays", "t95a_rays", Vector2.new(9, 9), true)
+	-- a double crown of light rays turning behind the Core, an orbit belt of
+	-- light round the crown, and a luminous rune circle round the well
+	local rays, raysImg = sprite(rig, "CrownRays", "t95a_rays", Vector2.new(10.2, 10.2), true, 1.85)
 	rays:SetAttribute("Glow", true) -- (energy, tinted)
 	if raysImg then
 		raysImg.ImageColor3 = GOLD
 	end
-	local belt, beltImgs = disc(rig, "OrbitBelt", 8.6, "t95a_belt", GOLD_HOT, 0.1)
-	local runeRing, runeImgs = disc(rig, "RuneCircle", 13, "t95a_runes", GOLD, 0.15)
+	local raysIn, raysInImg = sprite(rig, "CrownRaysInner", "t95a_rays", Vector2.new(6.8, 6.8), true, 1.95)
+	raysIn:SetAttribute("Glow", true)
+	if raysInImg then
+		raysInImg.ImageColor3 = PINK:Lerp(GOLD_HOT, 0.55)
+	end
+	local belt, beltImgs = disc(rig, "OrbitBelt", 9, "t95a_belt", GOLD_HOT, 0.08, 1.95)
+	local runeRing, runeImgs = disc(rig, "RuneCircle", 13.6, "t95a_runes", GOLD, 0.12, 1.9)
 	local swell = 0
 	rig.step = function(t: number, dt: number, cf: CFrame)
 		local head = cf * CFrame.new(0, 4.6 + math.sin(t * 1.6) * 0.15, 0)
 		core.CFrame = head
 		glowP.CFrame = head
 		if coreImg then
-			local s = 3.6 * (1 + swell * 0.7 + math.sin(t * 3) * 0.03)
+			local s = 3.8 * (1 + swell * 0.7 + math.sin(t * 3) * 0.03)
 			local bb = core:FindFirstChild("Sprite") :: BillboardGui
 			bb.Size = UDim2.new(s, 0, s, 0)
 		end
 		for _, st in sats do
 			local a = t * st.speed + st.phase
-			st.part.CFrame = head * CFrame.Angles(st.tilt, 0, 0) * CFrame.new(math.cos(a) * 3.6, 0, math.sin(a) * 3.6)
+			local pos = head * CFrame.Angles(st.tilt, 0, 0) * CFrame.new(math.cos(a) * 3.8, 0, math.sin(a) * 3.8)
+			st.part.CFrame = pos
+			st.glow.CFrame = pos
 		end
 		for i, f in streamFoot do
 			local a = (i - 1) / 4 * math.pi * 2 + t * 0.6
 			f.CFrame = cf * CFrame.new(math.cos(a) * 1.4, 0.4, math.sin(a) * 1.4)
 			local bm = streams[i]
 			if bm then
-				bm.Transparency = NumberSequence.new(0.3 + 0.3 * math.abs(math.sin(t * 2 + i)), 0.85)
+				bm.Transparency = NumberSequence.new(0.25 + 0.3 * math.abs(math.sin(t * 2 + i)), 0.85)
+			end
+		end
+		for i = 1, 4 do
+			local a = (i - 1) / 4 * math.pi * 2 - t * 0.35
+			local h = 3.2 + 1.4 * math.sin(t * 1.5 + i * 1.57) + swell * 4
+			pillarFoot[i].CFrame = cf * CFrame.new(math.cos(a) * 4.8, -rig.feet + 0.2, math.sin(a) * 4.8)
+			pillarTop[i].CFrame = cf * CFrame.new(math.cos(a) * 4.4, -rig.feet + 0.2 + h, math.sin(a) * 4.4)
+			local pm = pillars[i]
+			if pm then
+				pm.Transparency = NumberSequence.new(0.3 + 0.25 * math.abs(math.sin(t * 1.4 + i)), 0.95)
 			end
 		end
 		for _, r in rings do
@@ -668,11 +743,19 @@ Designs.core_crown = function(rig: any)
 			r.part.CFrame = centre * CFrame.Angles(0, t * sp.speed, 0) * CFrame.Angles(sp.tilt, 0, 0)
 		end
 		rays.CFrame = head * CFrame.new(0, 0, 0.6)
+		raysIn.CFrame = head * CFrame.new(0, 0, 0.5)
 		if raysImg then
 			raysImg.Rotation = (t * 12) % 360
-			raysImg.ImageTransparency = 0.3 + 0.2 * math.sin(t * 2) - swell * 0.3
+			raysImg.ImageTransparency = 0.22 + 0.18 * math.sin(t * 2) - swell * 0.25
 			local bb = rays:FindFirstChild("Sprite") :: BillboardGui
-			local s = 9 * (1 + swell * 0.8)
+			local s = 10.2 * (1 + swell * 0.8)
+			bb.Size = UDim2.new(s, 0, s, 0)
+		end
+		if raysInImg then
+			raysInImg.Rotation = (-t * 20) % 360
+			raysInImg.ImageTransparency = 0.28 + 0.2 * math.cos(t * 2.4) - swell * 0.25
+			local bb = raysIn:FindFirstChild("Sprite") :: BillboardGui
+			local s = 6.8 * (1 + swell * 0.7)
 			bb.Size = UDim2.new(s, 0, s, 0)
 		end
 		belt.CFrame = head * CFrame.Angles(0.35 + math.sin(t * 0.8) * 0.12, t * 1.1, 0)
@@ -681,7 +764,7 @@ Designs.core_crown = function(rig: any)
 		end
 		runeRing.CFrame = cf * CFrame.new(0, -rig.feet + 0.18, 0) * CFrame.Angles(0, t * 0.2, 0)
 		for _, img in runeImgs do
-			img.ImageTransparency = 0.15 + 0.2 * math.abs(math.sin(t * 0.9))
+			img.ImageTransparency = 0.1 + 0.18 * math.abs(math.sin(t * 0.9))
 		end
 		swell = math.max(0, swell - dt * 0.8)
 	end
@@ -751,7 +834,7 @@ end
 -- mandala turns under you. Flare: the halo fills at once, the shaft floods
 -- wide and every ring blasts out across the floor.
 Designs.the_95 = function(rig: any)
-	grounds(rig, "t95d_pool", "t95d_mandala", DEEP_GOLD, GOLD_HOT, 15, 10)
+	grounds(rig, "t95d_pool", "t95d_mandala", DEEP_GOLD, GOLD_HOT, 16, 11, "t95d_glow")
 	pulse(rig, "t95d_ring", 3.2, 18)
 	local shaftTop = {}
 	local shaftFoot = {}
@@ -760,46 +843,57 @@ Designs.the_95 = function(rig: any)
 		shaftTop[i] = holder(rig, "ShaftTop" .. i)
 		shaftFoot[i] = holder(rig, "ShaftFoot" .. i)
 		local bm = beam(rig, "Shaft" .. i, shaftTop[i], shaftFoot[i], "t95d_shaft", {
-			width = 3,
-			width1 = 5,
+			width = 3.2,
+			width1 = 5.4,
 			length = 12,
-			speed = -1.5,
+			speed = -1.6,
 			color = GOLD_HOT,
-			transparency = 0.6,
-			emission = 0.55,
-			brightness = 1.6,
+			transparency = 0.55,
+			emission = 0.65,
+			brightness = 1.9,
 		})
 		if bm then
-			bm.Transparency = NumberSequence.new(0.85, 0.5)
+			bm.Transparency = NumberSequence.new(0.85, 0.45)
 		end
 		shafts[i] = bm
 	end
 	local foot = holder(rig, "PillarFoot", Vector3.new(3, 0.2, 3))
 	table.insert(rig.followers, { part = foot, offset = CFrame.new(0, -rig.feet + 0.3, 0) })
-	light(rig, foot, GOLD_HOT, 16, 1)
+	light(rig, foot, GOLD_HOT, 18, 1.25)
 	emitter(rig, foot, "Motes", {
 		texture = "t95d_mote",
 		color = hot(GOLD),
-		size = seq({ { 0, 0 }, { 0.3, 0.7 }, { 1, 0 } }),
-		rate = 30,
+		size = seq({ { 0, 0 }, { 0.3, 0.75 }, { 1, 0 } }),
+		rate = 34,
 		life = { 1.6, 2.2 },
 		speed = { 3, 5 },
 		spread = 6,
-		emission = 0.8,
+		emission = 0.85,
 		brightness = 2.4,
 		shape = CYLINDER,
 	}, true)
 	local rings = {}
 	for i = 1, 4 do
-		local r, imgs = disc(rig, "Rise" .. i, 3, "t95d_ring", BAND_ORDER[i], 0.1)
+		local r, imgs = disc(rig, "Rise" .. i, 3, "t95d_ring", BAND_ORDER[i], 0.08, 2)
 		table.insert(rings, { part = r, images = imgs, phase = (i - 1) / 4 })
 	end
-	local burstP, burstImg = sprite(rig, "Sunburst", "t95d_sunburst", Vector2.new(7, 7), true)
+	local burstP, burstImg = sprite(rig, "Sunburst", "t95d_sunburst", Vector2.new(8.2, 8.2), true, 1.95)
 	burstP:SetAttribute("Glow", true) -- (energy, tinted)
 	if burstImg then
 		burstImg.ImageColor3 = GOLD
 	end
-	local halo, haloImgs = disc(rig, "Halo", 3.4, "t95d_halo", GOLD_HOT, 0.05)
+	local burstIn, burstInImg = sprite(rig, "SunburstInner", "t95d_sunburst", Vector2.new(5.4, 5.4), true, 2.1)
+	burstIn:SetAttribute("Glow", true)
+	if burstInImg then
+		burstInImg.ImageColor3 = GOLD_HOT
+	end
+	local pillarGlow, pillarGlowImg = sprite(rig, "PillarCore", "t95d_glow", Vector2.new(7.4, 7.4), true, 1.65)
+	pillarGlow:SetAttribute("Glow", true)
+	if pillarGlowImg then
+		pillarGlowImg.ImageColor3 = GOLD_HOT
+		pillarGlowImg.ImageTransparency = 0.52
+	end
+	local halo, haloImgs = disc(rig, "Halo", 3.6, "t95d_halo", GOLD_HOT, 0.04, 2)
 	local cells = {}
 	local cellTex = Auras.url("t95d_cell")
 	if cellTex then
@@ -808,7 +902,7 @@ Designs.the_95 = function(rig: any)
 			g.Name = "HaloCells" .. face.Name
 			g.Face = face
 			g.LightInfluence = 0
-			g.Brightness = 1.4
+			g.Brightness = 1.9
 			g.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 			g.CanvasSize = Vector2.new(512, 512)
 			for k = 1, 24 do
@@ -828,19 +922,19 @@ Designs.the_95 = function(rig: any)
 			g.Parent = halo
 		end
 	end
-	shell(rig, "t95d_mote", "t95d_glow", GOLD_HOT, 9)
+	shell(rig, "t95d_mote", "t95d_glow", GOLD_HOT, 10.5, BAND.hot)
 	bodyEnergy(rig, "t95d_glow", GOLD_HOT)
 	-- gold dust spiralling up round the column (a spinning ring of emitters)
-	local dust = holder(rig, "DustRing", Vector3.new(6, 0.2, 6))
+	local dust = holder(rig, "DustRing", Vector3.new(6.4, 0.2, 6.4))
 	emitter(rig, dust, "Dust", {
 		texture = "t95d_mote",
 		color = hot(GOLD),
-		size = seq({ { 0, 0 }, { 0.2, 0.45 }, { 1, 0 } }),
-		rate = 40,
+		size = seq({ { 0, 0 }, { 0.2, 0.48 }, { 1, 0 } }),
+		rate = 44,
 		life = { 1.6, 2.2 },
 		speed = { 3, 4.5 },
 		spread = 4,
-		emission = 0.8,
+		emission = 0.85,
 		brightness = 2.4,
 		shape = DISC,
 	}, true)
@@ -850,65 +944,71 @@ Designs.the_95 = function(rig: any)
 		spokeFoot[i] = holder(rig, "SpokeFoot" .. i)
 		spokeTop[i] = holder(rig, "SpokeTop" .. i)
 		spokes[i] = beam(rig, "Spoke" .. i, spokeFoot[i], spokeTop[i], "t95d_spoke", {
-			width = 0.7,
-			width1 = 0.1,
+			width = 0.8,
+			width1 = 0.12,
 			length = 5,
 			speed = 0,
 			color = GOLD_HOT,
-			transparency = 0.25,
-			emission = 0.5,
-			brightness = 1.6,
+			transparency = 0.2,
+			emission = 0.65,
+			brightness = 1.9,
 		})
 		if spokes[i] then
 			spokes[i].TextureMode = Enum.TextureMode.Stretch
 		end
 	end
 	-- sparkle flashes round you, and light falling softly down the shaft
-	local flashes = holder(rig, "Flashes", Vector3.new(7, 7, 7))
+	local flashes = holder(rig, "Flashes", Vector3.new(7.5, 7.5, 7.5))
 	table.insert(rig.followers, { part = flashes, offset = CFrame.new(0, 1.5, 0) })
 	emitter(rig, flashes, "Flash", {
 		texture = "t95d_mote",
 		color = hot(GOLD_HOT),
-		size = seq({ { 0, 0 }, { 0.3, 1.8 }, { 1, 0 } }),
+		size = seq({ { 0, 0 }, { 0.3, 1.9 }, { 1, 0 } }),
 		transparency = NumberSequence.new(0.1),
-		rate = 6,
+		rate = 7,
 		life = { 0.25, 0.4 },
 		speed = { 0.01, 0.02 },
-		emission = 0.8,
+		emission = 0.85,
 		brightness = 2.5,
 		shape = SPHERE,
 		volume = true,
 	}, true)
-	local sky = holder(rig, "FallingLight", Vector3.new(3, 0.2, 3))
+	local sky = holder(rig, "FallingLight", Vector3.new(3.2, 0.2, 3.2))
 	table.insert(rig.followers, { part = sky, offset = CFrame.new(0, 12, 0) })
 	emitter(rig, sky, "Falling", {
 		texture = "t95d_glow",
 		color = GOLD_HOT,
-		size = seq({ { 0, 0.4 }, { 1, 0.8 } }),
-		transparency = seq({ { 0, 1 }, { 0.2, 0.5 }, { 1, 1 } }),
-		rate = 10,
+		size = seq({ { 0, 0.45 }, { 1, 0.9 } }),
+		transparency = seq({ { 0, 1 }, { 0.2, 0.45 }, { 1, 1 } }),
+		rate = 12,
 		life = { 2.5, 3 },
 		speed = { 3, 4 },
 		spread = 5,
-		emission = 0.6,
-		brightness = 1.6,
+		emission = 0.7,
+		brightness = 1.8,
 		direction = Enum.NormalId.Bottom,
 		shape = DISC,
 	}, true)
-	-- the sky gate the shaft falls from, turning; a rune band round the
-	-- waist; four light orbs in the scale's colours climbing and falling
-	-- round the pillar on a helix, each with a ribbon of light behind it
-	local gate, gateImgs = disc(rig, "SkyGate", 14, "t95d_gate", GOLD_HOT, 0.15)
-	local runes, runeImgs = disc(rig, "RuneBand", 6.4, "t95d_runes", GOLD, 0.1)
+	-- the sky gate the shaft falls from, turning; twin rune bands (waist and
+	-- crown); four band-coloured light orbs with glows & ribbons on a helix
+	local gate, gateImgs = disc(rig, "SkyGate", 15, "t95d_gate", GOLD_HOT, 0.12, 2)
+	local runes, runeImgs = disc(rig, "RuneBand", 6.8, "t95d_runes", GOLD, 0.08, 1.95)
+	local upperRunes, upperRuneImgs = disc(rig, "UpperRunes", 5.2, "t95d_runes", GOLD_HOT, 0.14, 1.9)
 	local orbs = {}
 	for i = 1, 4 do
-		local p, img = sprite(rig, "LightOrb" .. i, "t95d_orb", Vector2.new(2.2, 2.2), true)
+		local p, img = sprite(rig, "LightOrb" .. i, "t95d_orb", Vector2.new(2.4, 2.4), true, 2)
 		p:SetAttribute("Glow", true) -- (energy, tinted)
 		if img then
 			img.ImageColor3 = BAND_ORDER[i]
 		end
-		trail(rig, p, "t95d_ribbon", BAND_ORDER[i], 0.7)
-		table.insert(orbs, { part = p, image = img, phase = (i - 1) / 4 * math.pi * 2 })
+		local og, ogImg = sprite(rig, "OrbGlow" .. i, "t95d_glow", Vector2.new(3.6, 3.6), true, 1.55)
+		og:SetAttribute("Glow", true)
+		if ogImg then
+			ogImg.ImageColor3 = BAND_ORDER[i]
+			ogImg.ImageTransparency = 0.45
+		end
+		trail(rig, p, "t95d_ribbon", BAND_ORDER[i], 0.8)
+		table.insert(orbs, { part = p, glow = og, image = img, phase = (i - 1) / 4 * math.pi * 2 })
 	end
 	local boom = 0
 	rig.step = function(t: number, dt: number, cf: CFrame)
@@ -918,61 +1018,78 @@ Designs.the_95 = function(rig: any)
 			shaftFoot[i].CFrame = cf * CFrame.new(math.cos(a) * 1.4, -rig.feet, math.sin(a) * 1.4)
 			local bm = shafts[i]
 			if bm then
-				bm.Width0 = 3 + boom * 5
-				bm.Width1 = 5 + boom * 7
+				bm.Width0 = 3.2 + boom * 5
+				bm.Width1 = 5.4 + boom * 7
 			end
 		end
 		for _, r in rings do
 			local u = (t * 0.4 + r.phase) % 1
-			local s = 3 + u * 4 + boom * 12
+			local s = 3 + u * 4.4 + boom * 12
 			r.part.Size = Vector3.new(s, 0.02, s)
-			r.part.CFrame = cf * CFrame.new(0, -rig.feet + 0.3 + u * (8 - boom * 7), 0)
+			r.part.CFrame = cf * CFrame.new(0, -rig.feet + 0.3 + u * (8.5 - boom * 7), 0)
 			for _, img in r.images do
-				img.ImageTransparency = if u < 0.1 then 1 - u / 0.1 else 0.1 + (u - 0.1) * 0.9
+				img.ImageTransparency = if u < 0.1 then 1 - u / 0.1 else 0.08 + (u - 0.1) * 0.92
 			end
 		end
 		dust.CFrame = cf * CFrame.new(0, -rig.feet + 0.4, 0) * CFrame.Angles(0, t * 2.4, 0)
 		for i = 1, 8 do
 			local a = (i - 1) / 8 * math.pi * 2 + t * 0.3
-			local h = 3 + 2 * math.abs(math.sin(t * 1.7 + i * 0.8)) + boom * 6
-			spokeFoot[i].CFrame = cf * CFrame.new(math.cos(a) * 2.8, -rig.feet + 0.2, math.sin(a) * 2.8)
-			spokeTop[i].CFrame = cf * CFrame.new(math.cos(a) * 2.8, -rig.feet + 0.2 + h, math.sin(a) * 2.8)
+			local h = 3.2 + 2.2 * math.abs(math.sin(t * 1.7 + i * 0.8)) + boom * 6
+			spokeFoot[i].CFrame = cf * CFrame.new(math.cos(a) * 2.9, -rig.feet + 0.2, math.sin(a) * 2.9)
+			spokeTop[i].CFrame = cf * CFrame.new(math.cos(a) * 2.9, -rig.feet + 0.2 + h, math.sin(a) * 2.9)
 		end
 		burstP.CFrame = cf * CFrame.new(0, 2.2, 0.9)
+		burstIn.CFrame = cf * CFrame.new(0, 2.2, 0.85)
+		pillarGlow.CFrame = cf * CFrame.new(0, 0.6, 0)
 		if burstImg then
 			burstImg.Rotation = (t * 8) % 360
-			burstImg.ImageTransparency = 0.35 - boom * 0.3
+			burstImg.ImageTransparency = math.max(0.05, 0.28 - boom * 0.25)
 		end
-		halo.CFrame = cf * CFrame.new(0, 3.9 + math.sin(t * 1.4) * 0.1, 0) * CFrame.Angles(0, t * 0.5, 0)
+		if burstInImg then
+			burstInImg.Rotation = (-t * 16) % 360
+			burstInImg.ImageTransparency = math.max(0.05, 0.32 + 0.15 * math.sin(t * 2.5) - boom * 0.28)
+		end
+		if pillarGlowImg then
+			pillarGlowImg.ImageTransparency = math.max(0.2, 0.52 + 0.12 * math.sin(t * 1.8) - boom * 0.3)
+		end
+		halo.CFrame = cf * CFrame.new(0, 4 + math.sin(t * 1.4) * 0.1, 0) * CFrame.Angles(0, t * 0.5, 0)
 		local cycle = t % 6
 		local lit = if boom > 0 then 24 else math.floor(math.min(cycle / 4.8, 1) * 24)
 		local full = lit >= 24
 		for _, c in cells do
 			c.image.ImageTransparency = if c.k <= lit
-				then (if full then math.abs(math.sin(t * 7)) * 0.3 else 0)
+				then (if full then math.abs(math.sin(t * 7)) * 0.25 else 0)
 				else 0.85
 		end
 		for _, img in haloImgs do
-			img.ImageTransparency = if full then 0 else 0.1
+			img.ImageTransparency = if full then 0 else 0.08
 		end
-		gate.Size = Vector3.new(14 + boom * 10, 0.02, 14 + boom * 10)
+		gate.Size = Vector3.new(15 + boom * 10, 0.02, 15 + boom * 10)
 		gate.CFrame = cf * CFrame.new(0, 26, 0) * CFrame.Angles(0, -t * 0.25, 0)
 		for _, img in gateImgs do
-			img.ImageTransparency = 0.15 + 0.15 * math.sin(t * 1.3) - boom * 0.15
+			img.ImageTransparency = math.max(0, 0.12 + 0.14 * math.sin(t * 1.3) - boom * 0.12)
 		end
 		runes.CFrame = cf
 			* CFrame.new(0, 0.2 + math.sin(t * 0.9) * 0.25, 0)
 			* CFrame.Angles(math.sin(t * 0.7) * 0.08, -t * 0.7, math.cos(t * 0.6) * 0.08)
 		for _, img in runeImgs do
-			img.ImageTransparency = 0.1 + 0.25 * math.abs(math.sin(t * 1.1))
+			img.ImageTransparency = 0.08 + 0.2 * math.abs(math.sin(t * 1.1))
+		end
+		upperRunes.CFrame = cf
+			* CFrame.new(0, 3.1 + math.cos(t * 1.1) * 0.15, 0)
+			* CFrame.Angles(math.cos(t * 0.5) * 0.06, t * 0.9, -math.sin(t * 0.6) * 0.06)
+		for _, img in upperRuneImgs do
+			img.ImageTransparency = 0.14 + 0.22 * math.abs(math.cos(t * 1.3))
 		end
 		for _, o in orbs do
 			local a = t * 1.5 + o.phase
-			local y = -rig.feet + 1 + 4.2 * (1 + math.sin(t * 0.8 + o.phase))
-			local r = 2.4 + boom * 3
-			o.part.CFrame = cf * CFrame.new(math.cos(a) * r, y, math.sin(a) * r)
+			local y = -rig.feet + 1 + 4.4 * (1 + math.sin(t * 0.8 + o.phase))
+			local r = 2.6 + boom * 3
+			local pos = cf * CFrame.new(math.cos(a) * r, y, math.sin(a) * r)
+			o.part.CFrame = pos
+			o.glow.CFrame = pos
 			if o.image then
-				o.image.ImageTransparency = 0.05 + 0.2 * math.abs(math.sin(t * 3 + o.phase))
+				o.image.ImageTransparency = 0.04 + 0.16 * math.abs(math.sin(t * 3 + o.phase))
 			end
 		end
 		boom = math.max(0, boom - dt * 0.7)
@@ -1015,6 +1132,10 @@ do
 		seq = seq,
 		hot = hot,
 		url = Auras.url,
+		rateScale = function(): number
+			return Auras.RateScale
+		end,
+		RateCap = Auras.RateCap,
 		shake = function(rig: any, seconds: number, strength: number)
 			Auras.shake(rig, seconds, strength)
 		end,
@@ -1074,6 +1195,15 @@ function Auras.remove(model: Instance)
 	local rig = Auras.live[model]
 	if rig then
 		Auras.live[model] = nil
+		-- Body energy emitters live on character body parts, not inside rig.model,
+		-- so destroy them explicitly to prevent leaks when switching/previewing auras.
+		if rig.envelope then
+			for _, e in rig.envelope do
+				if e and e.Parent then
+					e:Destroy()
+				end
+			end
+		end
 		if rig.model then
 			rig.model:Destroy()
 		end
@@ -1103,6 +1233,7 @@ function Auras.build(model: Instance, id: string, variant: string?): any
 		parts = {},
 		emitters = {},
 		sprites = {},
+		surfaces = {},
 		beams = {},
 		trails = {},
 		envelope = {},
@@ -1117,6 +1248,11 @@ function Auras.build(model: Instance, id: string, variant: string?): any
 	local ok, err = pcall(design, rig)
 	if not ok then
 		Auras.lastError = key .. ": " .. tostring(err)
+		for _, e in rig.envelope do
+			if e and e.Parent then
+				e:Destroy()
+			end
+		end
 		folder:Destroy()
 		return nil
 	end
@@ -1136,8 +1272,20 @@ local function setHidden(rig: any, hide: boolean, tallOnly: boolean)
 			s.gui.Enabled = not hide
 		end
 	end
+	if rig.surfaces then
+		for _, sf in rig.surfaces do
+			if not tallOnly or sf.tall then
+				sf.gui.Enabled = not hide
+			end
+		end
+	end
 	for _, b in rig.beams do
 		b.Enabled = not hide
+	end
+	if not tallOnly then
+		for _, tr in rig.trails do
+			tr.Enabled = not hide
+		end
 	end
 	if rig.light then
 		rig.light.Enabled = not hide
@@ -1176,6 +1324,12 @@ function Auras.follow(rig: any, dt: number)
 	local ok, err = pcall(function()
 		for _, g in rig.grounds do
 			g.part.CFrame = cf * CFrame.new(0, -rig.feet + g.lift, 0) * CFrame.Angles(0, t * g.speed, 0)
+			if g.breathe and g.images then
+				local alpha = math.clamp(g.breathe + 0.14 * math.sin(t * 1.8), 0.1, 0.9)
+				for _, img in g.images do
+					img.ImageTransparency = alpha
+				end
+			end
 		end
 		for _, f in rig.followers do
 			f.part.CFrame = cf * f.offset

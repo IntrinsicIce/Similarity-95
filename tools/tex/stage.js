@@ -32,15 +32,15 @@ SHEETS.stg_floor = () => {
   const base = g.createRadialGradient(C - 80, C - 80, 40, C, C, C);
   base.addColorStop(0, "#5a2fc4"); base.addColorStop(0.6, "#3a1890"); base.addColorStop(1, "#22105c");
   g.fillStyle = base; g.beginPath(); g.arc(C, C, C, 0, Math.PI * 2); g.fill();
-  // rays from the middle
+  // rays from the middle + crisp concentric stage rings
   g.globalCompositeOperation = "lighter";
-  for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; g.fillStyle = k % 2 ? "rgba(255,79,168,0.10)" : "rgba(143,99,255,0.12)"; g.beginPath(); g.moveTo(C, C); g.arc(C, C, C * 0.92, a, a + Math.PI / 24); g.closePath(); g.fill(); }
-  // the spotlight pool where you stand
-  const pool = g.createRadialGradient(C, C, 0, C, C, 200); pool.addColorStop(0, "rgba(255,236,190,0.55)"); pool.addColorStop(1, "rgba(255,236,190,0)"); g.fillStyle = pool; g.fillRect(C - 200, C - 200, 400, 400);
+  for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; g.fillStyle = k % 2 ? "rgba(255,79,168,0.13)" : "rgba(143,99,255,0.15)"; g.beginPath(); g.moveTo(C, C); g.arc(C, C, C * 0.92, a, a + Math.PI / 24); g.closePath(); g.fill(); }
+  // dramatic spotlight pool with concentric showtime facets where the avatar stands
+  const pool = g.createRadialGradient(C, C, 0, C, C, 240); pool.addColorStop(0, "rgba(255,244,210,0.68)"); pool.addColorStop(0.5, "rgba(255,215,140,0.22)"); pool.addColorStop(1, "rgba(255,236,190,0)"); g.fillStyle = pool; g.fillRect(C - 240, C - 240, 480, 480);
   g.globalCompositeOperation = "source-over";
-  // rings: a gold edge with a pinstripe, a teal inner ring
+  // rings: a gold edge with double pinstripes, a glowing teal inner track, and subtle diamond inlays
   const ringAt2 = (rad, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(C, C, rad, 0, Math.PI * 2); g.stroke(); };
-  ringAt2(C - 18, 26, "#ffc93a"); ringAt2(C - 18, 4, "#fff1b0"); ringAt2(C - 44, 6, "#e89a12"); ringAt2(250, 10, "#2fe0c8");
+  ringAt2(C - 18, 28, "#ffc93a"); ringAt2(C - 18, 5, "#fff5c4"); ringAt2(C - 44, 7, "#e89a12"); ringAt2(360, 4, "rgba(255,209,82,0.5)"); ringAt2(250, 12, "#2fe0c8"); ringAt2(250, 3, "#c4fff6");
   // marquee dots round the edge, lit
   for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2, x = C + Math.cos(a) * (C - 70), y = C + Math.sin(a) * (C - 70);
     const d = g.createRadialGradient(x - 3, y - 3, 0, x, y, 11); d.addColorStop(0, "#ffffff"); d.addColorStop(0.6, "#fff1b0"); d.addColorStop(1, "rgba(255,241,176,0)"); g.fillStyle = d; g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.fill(); }

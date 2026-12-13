@@ -194,47 +194,100 @@ function CoreFx.buildEnergy(s: any): any
 	local rig = newRig(s.model)
 	local C = Config.Chamber
 	local floor = s.coreCF * CFrame.new(0, -C.CoreHeight, 0)
-	local pool, poolImgs = T.plate(rig, "CorePool", Vector3.new(13.6, 0.04, 13.6), "cfx_pool", { T.TOP })
-	local well, wellImgs = T.plate(rig, "CoreWell", Vector3.new(11.6, 0.04, 11.6), "cfx_well", { T.TOP })
+	local pool, poolImgs = T.plate(rig, "CorePool", Vector3.new(13.6, 0.04, 13.6), "cfx_pool", { T.TOP }, 1)
+	local daisGlow, daisGlowImgs = T.plate(rig, "CoreDaisGlow", Vector3.new(10.8, 0.04, 10.8), "cfx_glow", { T.TOP }, 1.8)
+	local well, wellImgs = T.plate(rig, "CoreWell", Vector3.new(11.6, 0.04, 11.6), "cfx_well", { T.TOP }, 1.95)
 	for _, img in poolImgs do
-		img.ImageColor3 = Color3.fromRGB(40, 14, 90)
-		img.ImageTransparency = 0.2
+		img.ImageColor3 = Color3.fromRGB(36, 12, 86)
+		img.ImageTransparency = 0.16
 	end
-	local shell = T.shell(rig, "cfx_spark", "cfx_glow", s.color, 7)
+	for _, img in daisGlowImgs do
+		img.ImageColor3 = s.color
+		img.ImageTransparency = 0.42
+	end
+	local shell = T.shell(rig, "cfx_spark", "cfx_glow", s.color, 7.6)
 	shell.CFrame = s.coreCF
 	local pull = T.pullIn(rig, shell, "cfx_spark", Color3.new(1, 1, 1), s.color, CoreFx.PullIdle)
+	-- Radiant corona & glow behind the Core gem
+	local corona, coronaImg = T.sprite(rig, "CoreCorona", "cfx_flash", Vector2.new(9.2, 9.2), false, 1.85)
+	corona:SetAttribute("Glow", true)
+	corona.CFrame = s.coreCF
+	if coronaImg then
+		coronaImg.ImageColor3 = s.color
+		coronaImg.ImageTransparency = 0.48
+	end
+	-- Twin counter-tilted holographic containment halos round the Core
+	local halo1, halo1Imgs = T.disc(rig, "CoreHalo1", 11.8, "cfx_close", s.color, 0.35, 1.9)
+	local halo2, halo2Imgs = T.disc(rig, "CoreHalo2", 9.6, "cfx_close", s.color, 0.4, 1.85)
 	local foot = T.holder(rig, "ColumnFoot")
 	foot.CFrame = floor * CFrame.new(0, C.DaisHeight + 0.3, 0)
 	local head = T.holder(rig, "ColumnHead")
 	head.CFrame = s.coreCF * CFrame.new(0, -1.6, 0)
 	local column = T.beam(rig, "Column", foot, head, "cfx_column", {
-		width = 2.6,
-		width1 = 1.2,
+		width = 2.9,
+		width1 = 1.35,
 		length = 5,
-		speed = 1.6,
-		transparency = 0.35,
-		emission = 0.6,
+		speed = 1.8,
+		transparency = 0.28,
+		emission = 0.72,
+		brightness = 1.9,
 		color = s.color,
 	})
+	-- Four angled energy conduits feeding from the outer dais into the Core
+	local conduits = {}
+	for i = 1, 4 do
+		local a = (i - 1) / 4 * math.pi * 2
+		local cfFoot = T.holder(rig, "ConduitFoot" .. i)
+		cfFoot.CFrame = floor * CFrame.new(math.cos(a) * 5.2, C.DaisHeight + 0.25, math.sin(a) * 5.2)
+		local cfTop = T.holder(rig, "ConduitTop" .. i)
+		cfTop.CFrame = s.coreCF * CFrame.new(math.cos(a) * 1.4, -2.2, math.sin(a) * 1.4)
+		local bm = T.beam(rig, "Conduit" .. i, cfFoot, cfTop, "cfx_column", {
+			width = 0.85,
+			width1 = 0.25,
+			length = 4,
+			speed = 2.4,
+			transparency = 0.45,
+			emission = 0.7,
+			brightness = 1.75,
+			color = s.color,
+		})
+		table.insert(conduits, { foot = cfFoot, top = cfTop, beam = bm, a = a })
+	end
+	-- Six orbiting light orbs (3 inner + 3 wider outer) with luminous ribbons
 	local orbs = {}
-	for i = 1, 3 do
-		local p, img = T.sprite(rig, "Orb" .. i, "cfx_orb", Vector2.new(3.2, 3.2))
+	for i = 1, 6 do
+		local outer = i > 3
+		local sz = if outer then 2.4 else 3.4
+		local p, img = T.sprite(rig, "Orb" .. i, "cfx_orb", Vector2.new(sz, sz), false, 1.95)
 		p:SetAttribute("Glow", true)
-		local tr = T.trail(rig, p, "cfx_trail", s.color, 1.2)
-		table.insert(
-			orbs,
-			{ part = p, image = img, trail = tr, tilt = CFrame.Angles(math.rad(25 + i * 35), i * 2.1, 0) }
-		)
+		local tr = T.trail(rig, p, "cfx_trail", s.color, if outer then 0.85 else 1.3)
+		table.insert(orbs, {
+			part = p,
+			image = img,
+			trail = tr,
+			radius = if outer then 8.4 else 6.4,
+			speed = (if outer then -0.65 else 0.9) + (i % 3) * 0.22,
+			tilt = CFrame.Angles(math.rad(25 + i * 32), i * 1.35, 0),
+		})
 	end
 	return {
 		rig = rig,
 		floor = floor,
 		pool = pool,
+		daisGlow = daisGlow,
+		daisGlowImages = daisGlowImgs,
 		well = well,
 		wellImages = wellImgs,
 		shell = shell,
 		pull = pull,
+		corona = corona,
+		coronaImg = coronaImg,
+		halo1 = halo1,
+		halo1Images = halo1Imgs,
+		halo2 = halo2,
+		halo2Images = halo2Imgs,
 		column = column,
+		conduits = conduits,
 		orbs = orbs,
 		spin = 0,
 		tint = nil,
@@ -247,8 +300,21 @@ local function tint(fx: any, colour: Color3)
 		return
 	end
 	fx.tint = colour
+	local hotCol = colour:Lerp(Color3.new(1, 1, 1), 0.35)
 	for _, img in fx.wellImages do
 		img.ImageColor3 = colour
+	end
+	for _, img in fx.daisGlowImages do
+		img.ImageColor3 = colour
+	end
+	for _, img in fx.halo1Images do
+		img.ImageColor3 = hotCol
+	end
+	for _, img in fx.halo2Images do
+		img.ImageColor3 = colour
+	end
+	if fx.coronaImg then
+		fx.coronaImg.ImageColor3 = hotCol
 	end
 	for _, e in fx.shell:GetChildren() do
 		if e:IsA("ParticleEmitter") and e.Name ~= "Pull" then
@@ -261,9 +327,14 @@ local function tint(fx: any, colour: Color3)
 	if fx.column then
 		fx.column.Color = ColorSequence.new(colour)
 	end
+	for _, cd in fx.conduits do
+		if cd.beam then
+			cd.beam.Color = ColorSequence.new(colour, hotCol)
+		end
+	end
 	for _, o in fx.orbs do
 		if o.image then
-			o.image.ImageColor3 = colour:Lerp(Color3.new(1, 1, 1), 0.3)
+			o.image.ImageColor3 = hotCol
 		end
 		if o.trail then
 			o.trail.Color = ColorSequence.new(colour)
@@ -281,19 +352,48 @@ local function stepEnergy(s: any, dt: number, mult: number, now: number)
 	fx.spin += dt * mult
 	local top = C.DaisHeight + 0.12
 	fx.pool.CFrame = fx.floor * CFrame.new(0, top, 0) * CFrame.Angles(0, fx.spin * 0.3, 0)
+	fx.daisGlow.CFrame = fx.floor * CFrame.new(0, top + 0.03, 0) * CFrame.Angles(0, fx.spin * 0.2, 0)
 	fx.well.CFrame = fx.floor * CFrame.new(0, top + 0.06, 0) * CFrame.Angles(0, -fx.spin * 0.55, 0)
+	for _, img in fx.daisGlowImages do
+		img.ImageTransparency = math.clamp(0.42 + 0.14 * math.sin(now * 1.9) - s.boost * 0.25, 0.1, 0.85)
+	end
 	for _, img in fx.wellImages do
-		img.ImageTransparency = 0.12 + 0.1 * math.sin(now * 2.2)
+		img.ImageTransparency = math.clamp(0.1 + 0.08 * math.sin(now * 2.2) - s.boost * 0.08, 0.02, 0.5)
+	end
+	if fx.coronaImg then
+		fx.coronaImg.Rotation = (now * 18 + fx.spin * 12) % 360
+		fx.coronaImg.ImageTransparency = math.clamp(0.46 + 0.14 * math.sin(now * 2.6) - s.boost * 0.3, 0.08, 0.85)
+		local g = fx.corona:FindFirstChild("Sprite") :: BillboardGui?
+		if g then
+			local cs = 9.2 + s.boost * 4.5 + (if s.gold then 2.2 else 0)
+			g.Size = UDim2.new(cs, 0, cs, 0)
+		end
+	end
+	fx.halo1.CFrame = s.coreCF * CFrame.Angles(0.32 + math.sin(now * 0.7) * 0.12, fx.spin * 0.5, 0.15)
+	fx.halo2.CFrame = s.coreCF * CFrame.Angles(-0.42 + math.cos(now * 0.6) * 0.12, -fx.spin * 0.75, -0.2)
+	for _, img in fx.halo1Images do
+		img.ImageTransparency = math.clamp(0.35 - s.boost * 0.25 - (if s.gold then 0.15 else 0), 0.06, 0.7)
+	end
+	for _, img in fx.halo2Images do
+		img.ImageTransparency = math.clamp(0.4 - s.boost * 0.25 - (if s.gold then 0.15 else 0), 0.08, 0.7)
 	end
 	if fx.pull then
 		fx.pull.Rate = CoreFx.PullIdle + CoreFx.PullBoost * s.boost * s.boost
 	end
 	if fx.column then
-		fx.column.Transparency = NumberSequence.new(0.3 + 0.15 * math.sin(now * 3))
+		fx.column.Transparency = NumberSequence.new(math.max(0.08, 0.28 + 0.12 * math.sin(now * 3) - s.boost * 0.18))
+	end
+	for i, cd in fx.conduits do
+		local a = cd.a + fx.spin * 0.22
+		cd.foot.CFrame = fx.floor * CFrame.new(math.cos(a) * 5.2, C.DaisHeight + 0.25, math.sin(a) * 5.2)
+		cd.top.CFrame = s.coreCF * CFrame.new(math.cos(a) * 1.4, -2.2, math.sin(a) * 1.4)
+		if cd.beam then
+			cd.beam.Transparency = NumberSequence.new(math.clamp(0.45 + 0.18 * math.sin(now * 2.5 + i) - s.boost * 0.3, 0.1, 0.9))
+		end
 	end
 	for i, o in fx.orbs do
-		local a = now * (0.9 + i * 0.25) * (1 + 0.6 * s.boost) + i * 2.1
-		o.part.CFrame = s.coreCF * o.tilt * CFrame.new(math.cos(a) * 6.4, 0, math.sin(a) * 6.4)
+		local a = now * o.speed * (1 + 0.6 * s.boost) + i * 1.05
+		o.part.CFrame = s.coreCF * o.tilt * CFrame.new(math.cos(a) * o.radius, 0, math.sin(a) * o.radius)
 	end
 end
 
@@ -321,91 +421,125 @@ local function startFlare(s: any)
 		p.Parent = folder
 		return p
 	end
-	-- 1. a ring closes in on the Core
-	local close, closeImgs = T.disc(rig, "Close", 24, "cfx_close", GOLD, 0)
+	-- 1. twin rings close in on the Core
+	local close, closeImgs = T.disc(rig, "Close", 24, "cfx_close", GOLD, 0, 2.1)
 	own(close)
+	local close2, close2Imgs = T.disc(rig, "CloseTilt", 20, "cfx_close", Color3.new(1, 1, 1), 0, 2.1)
+	own(close2)
 	-- 2. the crushing flash
-	local flash, flashImg = T.sprite(rig, "Flash", "cfx_flash", Vector2.new(4, 4))
+	local flash, flashImg = T.sprite(rig, "Flash", "cfx_flash", Vector2.new(4, 4), false, 2.2)
+	flash:SetAttribute("Glow", true)
 	own(flash)
 	flash.CFrame = s.coreCF
-	-- 3. the shaft up the oculus
+	-- 3. dual-layered shaft up the oculus (golden sheath + white-hot core)
 	local a = own(T.holder(rig, "ShaftFoot")) :: Part
 	a.CFrame = s.coreCF
 	local b = own(T.holder(rig, "ShaftTop")) :: Part
 	b.CFrame = s.coreCF * CFrame.new(0, C.DomeHigh + 6 - C.CoreHeight, 0)
 	local shaft = T.beam(rig, "Shaft", a, b, "cfx_shaft", {
-		width = 2,
+		width = 2.4,
 		length = 8,
-		speed = 6,
+		speed = 6.5,
 		transparency = 1,
-		emission = 0.6,
-		brightness = 1.3,
+		emission = 0.75,
+		brightness = 1.9,
 		color = GOLD,
 	})
-	-- 4. the shockwave across the floor
-	local shock, shockImgs = T.disc(rig, "Shock", C.DaisRadius * 2, "cfx_shock", GOLD, 1)
+	local shaftCore = T.beam(rig, "ShaftCore", a, b, "cfx_shaft", {
+		width = 1.1,
+		length = 6,
+		speed = 11,
+		transparency = 1,
+		emission = 0.9,
+		brightness = 2.3,
+		color = Color3.new(1, 1, 1),
+	})
+	-- 4. twin staggered shockwaves across the floor
+	local shock, shockImgs = T.disc(rig, "Shock", C.DaisRadius * 2, "cfx_shock", GOLD, 1, 2.1)
 	own(shock)
 	shock.CFrame = fx.floor * CFrame.new(0, C.DaisHeight + 0.3, 0)
+	local shock2, shock2Imgs = T.disc(rig, "ShockInner", C.DaisRadius * 2, "cfx_well", Color3.fromRGB(255, 245, 210), 1, 2)
+	own(shock2)
+	shock2.CFrame = fx.floor * CFrame.new(0, C.DaisHeight + 0.36, 0)
 	-- 5. sparks falling down the shaft
-	local rain = own(T.holder(rig, "SparkRain", Vector3.new(7, 0.4, 7))) :: Part
+	local rain = own(T.holder(rig, "SparkRain", Vector3.new(7.5, 0.4, 7.5))) :: Part
 	rain.CFrame = s.coreCF * CFrame.new(0, 22, 0)
 	local fall = T.emitter(rig, rain, "Fall", {
 		texture = "cfx_fall",
 		color = T.hot(GOLD),
-		size = T.seq({ { 0, 0.5 }, { 1, 0.2 } }),
+		size = T.seq({ { 0, 0.55 }, { 1, 0.2 } }),
 		rate = 0,
 		life = { 1.0, 1.4 },
 		speed = { 6, 10 },
 		accel = Vector3.new(0, -24, 0),
 		direction = Enum.NormalId.Bottom,
-		emission = 0.8,
-		brightness = 2,
+		emission = 0.85,
+		brightness = 2.3,
 		orient = T.PARALLEL,
 		shape = T.DISC,
 	})
 	local burstDone = false
 	local function step(k: number)
-		-- 1. (0 - 0.3) the ring closes, light is dragged in hard
+		-- 1. (0 - 0.3) twin rings close, light is dragged in hard
 		local c = span(k, 0, 0.3)
 		local size = 24 - 21 * c ^ 1.6
 		close.Size = Vector3.new(size, 0.02, size)
 		close.CFrame = s.coreCF * CFrame.Angles(0, k * 8, 0)
+		local size2 = 20 - 17.5 * c ^ 1.5
+		close2.Size = Vector3.new(size2, 0.02, size2)
+		close2.CFrame = s.coreCF * CFrame.Angles(0.65, -k * 10, 0.4)
 		for _, img in closeImgs do
-			img.ImageTransparency = if k < 0.3 then 0.1 else 1
+			img.ImageTransparency = if k < 0.3 then 0.08 else 1
+		end
+		for _, img in close2Imgs do
+			img.ImageTransparency = if k < 0.3 then 0.18 else 1
 		end
 		if fx.pull then
-			fx.pull.Rate = if k < 0.3 then 220 else fx.pull.Rate
+			fx.pull.Rate = if k < 0.3 then 260 else fx.pull.Rate
 		end
 		-- 2. (0.3) the crush: a burst of sparks and a flash
 		if k >= 0.3 and not burstDone then
 			burstDone = true
-			T.blast(rig, folder, s.coreCF, "cfx_spark", GOLD, 60, 26)
+			T.blast(rig, folder, s.coreCF, "cfx_spark", GOLD, 75, 28)
 		end
 		local f = span(k, 0.3, 0.55)
 		if flashImg then
-			local fs = 4 + 22 * f ^ 0.5
+			local fs = 4 + 26 * f ^ 0.5
 			local g = flash:FindFirstChild("Sprite") :: BillboardGui?
 			if g then
 				g.Size = UDim2.new(fs, 0, fs, 0)
 			end
-			flashImg.ImageTransparency = if k < 0.3 then 1 else 0.05 + 0.95 * f
+			flashImg.Rotation = (k * 180) % 360
+			flashImg.ImageTransparency = if k < 0.3 then 1 else 0.04 + 0.96 * f
 		end
-		-- 3. (0.3 - 1) the shaft: widens fast, then fades
+		-- 3. (0.3 - 1) the dual shaft: widens fast, then fades
 		if shaft then
-			local w = 2 + 6 * span(k, 0.3, 0.42)
-			shaft.Width0, shaft.Width1 = w, w * 1.3
-			shaft.Transparency = NumberSequence.new(if k < 0.3 then 1 else 0.25 + 0.75 * span(k, 0.55, 1))
+			local w = 2.4 + 6.8 * span(k, 0.3, 0.42)
+			shaft.Width0, shaft.Width1 = w, w * 1.35
+			shaft.Transparency = NumberSequence.new(if k < 0.3 then 1 else 0.2 + 0.8 * span(k, 0.55, 1))
 		end
-		-- 4. (0.32 - 0.75) the shockwave
+		if shaftCore then
+			local wc = 1.1 + 2.8 * span(k, 0.3, 0.4)
+			shaftCore.Width0, shaftCore.Width1 = wc, wc * 1.2
+			shaftCore.Transparency = NumberSequence.new(if k < 0.3 then 1 else 0.08 + 0.92 * span(k, 0.5, 0.95))
+		end
+		-- 4. (0.32 - 0.8) twin staggered shockwaves
 		local w2 = span(k, 0.32, 0.75)
 		local r = C.DaisRadius * 2 + (C.FloorRadius * 2 - 8 - C.DaisRadius * 2) * (1 - (1 - w2) ^ 3)
 		shock.Size = Vector3.new(r, 0.02, r)
 		for _, img in shockImgs do
-			img.ImageTransparency = if k < 0.32 then 1 else 0.05 + 0.95 * w2
+			img.ImageTransparency = if k < 0.32 then 1 else 0.04 + 0.96 * w2
+		end
+		local w3 = span(k, 0.38, 0.84)
+		local r2 = C.DaisRadius * 2 + (C.FloorRadius * 2 - 14 - C.DaisRadius * 2) * (1 - (1 - w3) ^ 2.5)
+		shock2.Size = Vector3.new(r2, 0.02, r2)
+		shock2.CFrame = fx.floor * CFrame.new(0, C.DaisHeight + 0.36, 0) * CFrame.Angles(0, -k * 3, 0)
+		for _, img in shock2Imgs do
+			img.ImageTransparency = if k < 0.38 then 1 else 0.14 + 0.86 * w3
 		end
 		-- 5. (0.4 - 0.85) sparks rain down the shaft
 		if fall then
-			fall.Rate = if k > 0.4 and k < 0.85 then 45 else 0
+			fall.Rate = if k > 0.4 and k < 0.85 then 55 else 0
 		end
 	end
 	s.flare = { at = CoreFx.clock, folder = folder, step = step }

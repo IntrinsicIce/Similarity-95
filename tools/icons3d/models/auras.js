@@ -206,4 +206,31 @@ export const models = {
     spark(T, g, [[1.0, 1.0, 0.28], [-1.0, 0.4, 0.22], [0.85, -0.7, 0.18]]);
     return { object: g, view: [0.15, 0.15, 1] };
   },
+  aura_limitless(T) { // Hollow Purple orb forged between Lapse Blue and Reversal Red inside infinity rings
+    const g = new T.Group();
+    g.add(new T.Mesh(new T.SphereGeometry(0.68, 48, 32), gloss(T, 0x8f30ff, { emissive: 0xd088ff, ei: 0.55 })));
+    g.add(new T.Mesh(new T.SphereGeometry(0.32, 32, 24), glow(T, WHITE, 1.3)));
+    g.add(at(new T.Mesh(new T.SphereGeometry(0.42, 36, 24), gloss(T, BLUE, { emissive: CYAN, ei: 0.5 })), -0.95, 0.35, 0.2));
+    g.add(at(new T.Mesh(new T.SphereGeometry(0.42, 36, 24), gloss(T, RED, { emissive: 0xff6b7a, ei: 0.5 })), 0.95, -0.35, 0.2));
+    g.add(at(ring(T, 1.25, 0.06, glow(T, CYAN, 1.15)), 0, 0, 0, 1.15, 0.35, 0.3));
+    g.add(at(ring(T, 1.05, 0.05, glow(T, 0xd89cff, 1.2)), 0, 0, 0, -0.8, 0.7, -0.2));
+    spark(T, g, [[1.1, 0.95, 0.28], [-1.05, -0.85, 0.24], [0, 1.25, 0.2]], 0xd8eeff);
+    return { object: g, view: [0.2, 0.18, 1] };
+  },
+  aura_eternal_eye(T) { // Crimson pinwheel eye framed by three dark tomoe and violet spirit flames
+    const g = new T.Group();
+    g.add(new T.Mesh(new T.CylinderGeometry(1.02, 1.02, 0.22, 48), gloss(T, 0x160008)).rotateX(Math.PI / 2));
+    g.add(at(new T.Mesh(new T.CylinderGeometry(0.88, 0.88, 0.24, 48), gloss(T, RED, { emissive: 0xd80c24, ei: 0.45 })).rotateX(Math.PI / 2), 0, 0, 0.02));
+    g.add(at(ring(T, 0.56, 0.05, gloss(T, 0x120004)), 0, 0, 0.15));
+    for (let k = 0; k < 3; k++) {
+      const a = k * Math.PI * 2 / 3;
+      const blade = new T.Mesh(new T.ConeGeometry(0.18, 0.62, 12), gloss(T, 0x120004));
+      blade.position.set(Math.cos(a) * 0.46, Math.sin(a) * 0.46, 0.16); blade.rotation.z = a - Math.PI / 2 + 0.5; g.add(blade);
+      g.add(at(new T.Mesh(new T.SphereGeometry(0.16, 20, 14), gloss(T, 0x1a0006)), Math.cos(a + 0.5) * 1.18, Math.sin(a + 0.5) * 1.18, 0.18));
+    }
+    g.add(at(new T.Mesh(new T.SphereGeometry(0.18, 24, 16), glow(T, 0xff4055, 1.2)), 0, 0, 0.16));
+    g.add(at(ring(T, 1.22, 0.06, glow(T, VIOLET, 1.15)), 0, 0, -0.1, 0.25, 0.2, 0));
+    spark(T, g, [[1.15, 0.9, 0.24], [-1.1, -0.85, 0.22]], 0xd49eff);
+    return { object: g, view: [0.18, 0.15, 1] };
+  },
 };

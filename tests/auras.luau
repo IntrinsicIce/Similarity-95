@@ -127,7 +127,7 @@ for _, item in Collectibles.List do
 		table.insert(versions, item.id)
 	end
 end
-H.truthy(#versions == 20, "expected 20 auras, got " .. #versions)
+H.truthy(#versions == 22, "expected 22 auras, got " .. #versions)
 local rigs = {}
 
 H.test("every built aura builds on a mannequin and keeps the rules", function()

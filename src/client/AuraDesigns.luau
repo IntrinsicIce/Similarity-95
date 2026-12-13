@@ -22,21 +22,30 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ shared builders
-	-- The layers every aura has: the dark pool and bright ground, the
-	-- shimmer shell and glow skin, body energy, a light at the feet.
+	-- The layers every aura has: the dark pool, breathing glow core and bright
+	-- blooming ground, shimmer shell and glow skin, body energy, and a light.
 	local function base(rig, p: string, o)
-		T.grounds(rig, p .. "_pool", p .. "_ground", o.dark, o.bright, o.darkSize or 14, o.brightSize or 10)
-		T.shell(rig, p .. "_mote", p .. "_glow", o.colour, o.shell or 9)
+		T.grounds(
+			rig,
+			p .. "_pool",
+			p .. "_ground",
+			o.dark,
+			o.bright,
+			o.darkSize or 14.5,
+			o.brightSize or 10.5,
+			p .. "_glow"
+		)
+		T.shell(rig, p .. "_mote", p .. "_glow", o.colour, o.shell or 9.2, o.accent)
 		T.bodyEnergy(rig, p .. "_glow", o.colour)
 		local foot = holder(rig, "Foot", Vector3.new(3, 0.2, 3))
 		table.insert(rig.followers, { part = foot, offset = CFrame.new(0, -rig.feet + 0.3, 0) })
-		T.light(rig, foot, o.light or o.colour, o.range or 15, 1)
+		T.light(rig, foot, o.light or o.colour, o.range or 16, o.lightBright or 1.15)
 		return foot
 	end
 
 	-- A ring waving out from the feet every `period` seconds.
 	local function wave(rig, tex: string, period: number, reach: number, colours: { Color3 }, lift: number?)
-		local w, imgs = disc(rig, "Wave", 1, tex, colours[1], 1)
+		local w, imgs = disc(rig, "Wave", 1, tex, colours[1], 1, 1.9)
 		table.insert(rig.steps, function(t: number, cf: CFrame)
 			local k = (t % period) / (period * 0.6)
 			local s = 2 + reach * math.clamp(k, 0, 1) ^ 0.6
@@ -45,15 +54,15 @@ return function(Designs: any, T: any): { [string]: string }
 			local c = colours[math.floor(t / period) % #colours + 1]
 			for _, img in imgs do
 				img.ImageColor3 = c
-				img.ImageTransparency = if k > 1 then 1 else 0.1 + 0.9 * k
+				img.ImageTransparency = if k > 1 then 1 else 0.08 + 0.92 * k
 			end
 		end)
 		return w
 	end
 
 	-- Energy drawn as a tinted camera-facing image (marked Glow).
-	local function glow(rig, name: string, tex: string, size: number, colour: Color3, tr: number?)
-		local p, img = sprite(rig, name, tex, Vector2.new(size, size), true)
+	local function glow(rig, name: string, tex: string, size: number, colour: Color3, tr: number?, brightness: number?)
+		local p, img = sprite(rig, name, tex, Vector2.new(size, size), true, brightness or 1.85)
 		p:SetAttribute("Glow", true)
 		if img then
 			img.ImageColor3 = colour
@@ -63,8 +72,8 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	-- A real object drawn in colour (white tint).
-	local function solid(rig, name: string, tex: string, w: number, h: number?)
-		return sprite(rig, name, tex, Vector2.new(w, h or w), true)
+	local function solid(rig, name: string, tex: string, w: number, h: number?, brightness: number?)
+		return sprite(rig, name, tex, Vector2.new(w, h or w), true, brightness or 1.15)
 	end
 
 	local function resize(p: Instance, w: number, h: number?)
@@ -123,6 +132,7 @@ return function(Designs: any, T: any): { [string]: string }
 		local n = {
 			parts = #rig.parts,
 			sprites = #rig.sprites,
+			surfaces = if rig.surfaces then #rig.surfaces else 0,
 			beams = #rig.beams,
 			trails = #rig.trails,
 			emitters = #rig.emitters,
@@ -132,9 +142,11 @@ return function(Designs: any, T: any): { [string]: string }
 			rig.parts[i].Parent = f
 			table.remove(rig.parts, i)
 		end
-		for _, k in { "sprites", "beams", "trails", "emitters" } do
-			while #rig[k] > n[k] do
-				table.remove(rig[k])
+		for _, k in { "sprites", "surfaces", "beams", "trails", "emitters" } do
+			if rig[k] then
+				while #rig[k] > n[k] do
+					table.remove(rig[k])
+				end
 			end
 		end
 		return table.unpack(out, 1, out.n)
@@ -173,68 +185,122 @@ return function(Designs: any, T: any): { [string]: string }
 		return Vector3.new(1, 0, 0)
 	end
 
+	-- Pushes a billboard `dist` studs away from the camera along the look ray
+	-- (positive = behind, negative = in front), preventing Z-fighting from
+	-- every 360-degree camera angle.
+	local function camPush(pos: Vector3, dist: number): CFrame
+		local cam = workspace.CurrentCamera
+		if cam then
+			local dir = pos - cam.CFrame.Position
+			if dir.Magnitude > 0.01 then
+				return CFrame.new(pos + dir.Unit * dist)
+			end
+		end
+		return CFrame.new(pos + Vector3.new(0, 0, dist))
+	end
+
+	-- Avatar head CFrame (tracks real R15/R6 Head proportions for eye glints).
+	local function headCFrame(rig, cf: CFrame): CFrame
+		local head = rig.body and rig.body:FindFirstChild("Head")
+		if head and head:IsA("BasePart") then
+			return head.CFrame
+		end
+		return cf * CFrame.new(0, 1.5, 0)
+	end
+
+	local function ease(x: number): number
+		local c = math.clamp(x, 0, 1)
+		return c * c * (3 - 2 * c)
+	end
+
 	------------------------------------------------------------ Spotlight (Common)
-	-- A warm stage light pours down on you from a lamp overhead, dust drifting
-	-- in the beam. Flare: the light snaps bright, sweeps round, a ring rolls out.
+	-- A warm stage light pours down on you from a lamp overhead with a dual
+	-- volumetric cone, a tracking floor spotlight pool and drifting dust.
+	-- Flare: the light snaps bright, sweeps round, a ring rolls out.
 	P.spotlight = "spt_"
 	Designs.spotlight = function(rig)
-		local WARM = C(255, 226, 160)
-		base(
-			rig,
-			"spt",
-			{ dark = C(55, 30, 8), bright = WARM, colour = WARM, darkSize = 13, brightSize = 9, shell = 8 }
-		)
+		local WARM, GOLDW = C(255, 228, 165), C(255, 195, 95)
+		local foot = base(rig, "spt", {
+			dark = C(55, 30, 8),
+			bright = WARM,
+			colour = WARM,
+			accent = GOLDW,
+			darkSize = 13.5,
+			brightSize = 9.5,
+			shell = 8.4,
+		})
 		local top = holder(rig, "LampTop")
 		local bottom = holder(rig, "LampFoot")
 		local cone = T.beam(rig, "Cone", top, bottom, "spt_cone", {
-			width = 1.2,
-			width1 = 8,
+			width = 1.4,
+			width1 = 7.6,
 			length = 14,
-			speed = -0.4,
+			speed = -0.5,
 			color = WARM,
-			transparency = 0.55,
-			emission = 0.5,
-			brightness = 1.4,
+			transparency = 0.45,
+			emission = 0.65,
+			brightness = 1.85,
 		})
 		if cone then
-			cone.Transparency = NumberSequence.new(0.8, 0.45)
+			cone.Transparency = NumberSequence.new(0.75, 0.38)
 		end
-		local dust = follower(rig, "Dust", CFrame.new(0, 6, 0), Vector3.new(4, 0.2, 4))
+		local coneOut = T.beam(rig, "ConeOuter", top, bottom, "spt_cone", {
+			width = 2.2,
+			width1 = 10.8,
+			length = 16,
+			speed = -0.25,
+			color = GOLDW,
+			transparency = 0.72,
+			emission = 0.55,
+			brightness = 1.4,
+		})
+		if coneOut then
+			coneOut.Transparency = NumberSequence.new(0.9, 0.68)
+		end
+		local floorSpot, spotImgs = disc(rig, "FloorSpot", 6.2, "spt_glow", WARM, 0.25, 1.95)
+		local dust = follower(rig, "Dust", CFrame.new(0, 6.5, 0), Vector3.new(4.4, 0.2, 4.4))
 		emitter(rig, dust, "Dust", {
 			texture = "spt_mote",
-			color = WARM,
-			size = seq({ { 0, 0 }, { 0.5, 0.35 }, { 1, 0 } }),
-			transparency = seq({ { 0, 1 }, { 0.3, 0.3 }, { 1, 1 } }),
-			rate = 14,
+			color = hot(WARM),
+			size = seq({ { 0, 0 }, { 0.5, 0.38 }, { 1, 0 } }),
+			transparency = seq({ { 0, 1 }, { 0.3, 0.25 }, { 1, 1 } }),
+			rate = 18,
 			life = { 2.5, 3.5 },
 			speed = { 0.6, 1.2 },
 			spread = 25,
 			direction = BOTTOM,
-			emission = 0.8,
-			brightness = 2,
+			emission = 0.85,
+			brightness = 2.2,
 			shape = DISC,
 			volume = true,
 		}, true)
-		local lamp, lampImg = glow(rig, "Lamp", "spt_glow", 3.2, WARM, 0.2)
-		sparkle(rig, "spt_mote", WARM, 3, 1.1)
-		wave(rig, "spt_ground", 3.4, 10, { WARM }, 0.25)
+		rising(rig, foot, "WarmMotes", "spt_mote", GOLDW, 7, 0.4)
+		local lamp, lampImg = glow(rig, "Lamp", "spt_glow", 4, WARM, 0.12, 2.05)
+		sparkle(rig, "spt_mote", WARM, 4, 1.2)
+		wave(rig, "spt_ground", 3.4, 10.5, { WARM, GOLDW }, 0.25)
 		local sweep, bright = 0, 0
 		rig.step = function(t: number, dt: number, cf: CFrame)
 			local a = t * 0.4
-			top.CFrame = cf
-				* CFrame.new(
-					math.cos(a) * 1.2 + math.cos(t * 1.7) * sweep * 9,
-					14,
-					math.sin(a) * 1.2 + math.sin(t * 1.7) * sweep * 9
-				)
+			local sx = math.cos(a) * 1.2 + math.cos(t * 1.7) * sweep * 9
+			local sz = math.sin(a) * 1.2 + math.sin(t * 1.7) * sweep * 9
+			top.CFrame = cf * CFrame.new(sx, 14, sz)
 			lamp.CFrame = top.CFrame
 			bottom.CFrame = feetOf(rig, cf, 0.1)
+			floorSpot.CFrame = feetOf(rig, cf, 0.16) * CFrame.new(sx * 0.12, 0, sz * 0.12)
+			local fs = 6.2 + bright * 4.5 + math.sin(t * 2) * 0.3
+			floorSpot.Size = Vector3.new(fs, 0.02, fs)
+			for _, img in spotImgs do
+				img.ImageTransparency = math.max(0.05, 0.25 - bright * 0.2)
+			end
 			if cone then
-				cone.Width1 = 8 + bright * 6
-				cone.Brightness = 1.4 + bright
+				cone.Width1 = 7.6 + bright * 5.5
+				cone.Brightness = math.min(1.85 + bright * 0.65, 2.5)
+			end
+			if coneOut then
+				coneOut.Width1 = 10.8 + bright * 7
 			end
 			if lampImg then
-				lampImg.ImageTransparency = 0.2 - bright * 0.2
+				lampImg.ImageTransparency = math.max(0, 0.12 - bright * 0.12)
 			end
 			sweep = math.max(0, sweep - dt * 0.5)
 			bright = math.max(0, bright - dt * 0.6)
@@ -249,7 +315,7 @@ return function(Designs: any, T: any): { [string]: string }
 					w(span(k, 0.1, 0.9), feetOf(rig, cf), 22)
 					if k > 0.1 and not fired then
 						fired = true
-						T.blast(rig, f, cf * CFrame.new(0, 3, 0), "spt_mote", WARM, 40, 14)
+						T.blast(rig, f, cf * CFrame.new(0, 3, 0), "spt_mote", WARM, 45, 15)
 					end
 				end
 			end)
@@ -257,8 +323,9 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Confetti Drift (Common)
-	-- A slow swirl of confetti round your feet in four colours, big flakes
-	-- tumbling round you. Flare: a confetti cannon blast up from the floor.
+	-- A festive swirl of confetti round your feet in four colours, big flakes
+	-- tumbling on dual orbits and gentle confetti raining from above.
+	-- Flare: a confetti cannon blast up from the floor.
 	P.confetti_drift = "cft_"
 	Designs.confetti_drift = function(rig)
 		local COLS = { C(255, 90, 170), C(255, 215, 60), C(60, 210, 255), C(130, 230, 90) }
@@ -266,44 +333,68 @@ return function(Designs: any, T: any): { [string]: string }
 			dark = C(50, 10, 45),
 			bright = C(255, 180, 220),
 			colour = C(255, 140, 200),
-			darkSize = 13,
-			brightSize = 10,
-			shell = 8,
+			accent = COLS[2],
+			darkSize = 13.5,
+			brightSize = 10.5,
+			shell = 8.4,
 		})
-		local swirl = holder(rig, "Swirl", Vector3.new(7, 0.2, 7))
+		local swirl = holder(rig, "Swirl", Vector3.new(7.4, 0.2, 7.4))
+		local canopy = follower(rig, "Canopy", CFrame.new(0, 6.2, 0), Vector3.new(6, 0.2, 6))
 		for i, c in COLS do
 			emitter(rig, swirl, "Confetti" .. i, {
 				texture = "cft_piece",
 				color = c,
-				size = seq({ { 0, 0.35 }, { 1, 0.25 } }),
+				size = seq({ { 0, 0.38 }, { 1, 0.28 } }),
 				transparency = seq({ { 0, 1 }, { 0.1, 0 }, { 0.8, 0.1 }, { 1, 1 } }),
-				rate = 7,
+				rate = 8,
 				life = { 2.2, 3 },
-				speed = { 1.2, 2.2 },
+				speed = { 1.3, 2.3 },
 				spread = 30,
 				accel = Vector3.new(0, -0.6, 0),
 				rotSpeed = 260,
-				emission = 0.15,
-				brightness = 1.4,
+				emission = 0.25,
+				brightness = 1.6,
 				shape = DISC,
+			}, true)
+			emitter(rig, canopy, "Rain" .. i, {
+				texture = "cft_piece",
+				color = c,
+				size = NumberSequence.new(0.32),
+				transparency = seq({ { 0, 1 }, { 0.15, 0 }, { 0.8, 0.1 }, { 1, 1 } }),
+				rate = 3,
+				life = { 2.4, 3.2 },
+				speed = { 0.8, 1.5 },
+				spread = 35,
+				direction = BOTTOM,
+				rotSpeed = 220,
+				emission = 0.2,
+				brightness = 1.5,
+				shape = DISC,
+				volume = true,
 			}, true)
 		end
 		local flakes = {}
-		for i = 1, 6 do
-			local p, img = glow(rig, "Flake" .. i, "cft_piece", 0.9, COLS[(i - 1) % 4 + 1], 0)
-			table.insert(flakes, { p = p, img = img, ph = i })
+		for i = 1, 8 do
+			local c = COLS[(i - 1) % 4 + 1]
+			local p, img = glow(rig, "Flake" .. i, "cft_piece", 1.05, c, 0, 1.75)
+			local g = if i % 2 == 0 then glow(rig, "FlakeGlow" .. i, "cft_glow", 1.8, c, 0.5, 1.5) else nil
+			table.insert(flakes, { p = p, img = img, g = g, ph = i, r = if i % 2 == 0 then 3.7 else 2.9 })
 		end
-		sparkle(rig, "cft_mote", C(255, 230, 250), 4, 1)
-		wave(rig, "cft_ground", 3, 9, COLS, 0.25)
+		sparkle(rig, "cft_mote", C(255, 230, 250), 5, 1.1)
+		wave(rig, "cft_ground", 3, 9.5, COLS, 0.25)
 		local spin = 0
 		rig.step = function(t: number, dt: number, cf: CFrame)
 			swirl.CFrame = feetOf(rig, cf, 0.6) * CFrame.Angles(0, t * (1.2 + spin * 6), 0)
 			for _, fl in flakes do
-				local a = t * (0.9 + spin * 4) + fl.ph * 1.05
-				local u = (t * 0.25 + fl.ph * 0.37) % 1
-				fl.p.CFrame = cf * CFrame.new(math.cos(a) * 3.3, -rig.feet + 0.8 + u * 4.5, math.sin(a) * 3.3)
+				local a = t * (0.9 + spin * 4) + fl.ph * 0.785
+				local u = (t * 0.24 + fl.ph * 0.27) % 1
+				local pos = cf * CFrame.new(math.cos(a) * fl.r, -rig.feet + 0.7 + u * 5, math.sin(a) * fl.r)
+				fl.p.CFrame = pos
+				if fl.g then
+					fl.g.CFrame = pos
+				end
 				if fl.img then
-					fl.img.Rotation = (t * 200 + fl.ph * 60) % 360
+					fl.img.Rotation = (t * 210 + fl.ph * 45) % 360
 					fl.img.ImageTransparency = if u < 0.1 then 1 - u / 0.1 elseif u > 0.85 then (u - 0.85) / 0.15 else 0
 				end
 			end
@@ -330,11 +421,11 @@ return function(Designs: any, T: any): { [string]: string }
 								spread = 35,
 								accel = Vector3.new(0, -14, 0),
 								rotSpeed = 400,
-								emission = 0.15,
-								brightness = 1.4,
-							}, 30)
+								emission = 0.2,
+								brightness = 1.6,
+							}, 32)
 						end
-						T.blast(rig, f, cf, "cft_mote", C(255, 240, 250), 30, 10)
+						T.blast(rig, f, cf, "cft_mote", C(255, 240, 250), 34, 11)
 					end
 				end
 			end)
@@ -342,12 +433,21 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Neon Outline (Common)
-	-- A buzzing neon tube traces your shape in the plane you see, flickering
-	-- now and then. Flare: a second, bigger outline flickers on in pink.
+	-- A buzzing dual-tone neon tube traces your shape in the plane you see,
+	-- with pulsing cyan/pink neon accent pillars round your feet.
+	-- Flare: the outer pink outline blazes bright and pulses outward.
 	P.neon_outline = "neo_"
 	Designs.neon_outline = function(rig)
 		local CY, PK = C(40, 235, 255), C(255, 60, 200)
-		base(rig, "neo", { dark = C(5, 20, 45), bright = CY, colour = CY, darkSize = 13, brightSize = 10, shell = 8 })
+		base(rig, "neo", {
+			dark = C(5, 20, 45),
+			bright = CY,
+			colour = CY,
+			accent = PK,
+			darkSize = 13.5,
+			brightSize = 10.5,
+			shell = 8.4,
+		})
 		-- points round the silhouette: x to the side, y up from the feet
 		local SHAPE = {
 			{ 0, 5.9 },
@@ -369,41 +469,56 @@ return function(Designs: any, T: any): { [string]: string }
 			end
 			for i = 1, #SHAPE do
 				beams[i] = T.beam(rig, name .. i, pts[i], pts[i % #SHAPE + 1], "neo_tube", {
-					width = 0.35,
+					width = 0.4,
 					length = 3,
-					speed = 2,
+					speed = 2.4,
 					color = colour,
 					transparency = 0.05,
-					emission = 0.6,
-					brightness = 2,
+					emission = 0.75,
+					brightness = 2.2,
 				})
 			end
 			return { pts = pts, beams = beams, scale = scale }
 		end
 		local inner = loop("Outline", CY, 1)
-		local outer = loop("Outer", PK, 1.3)
-		local buzz = follower(rig, "Buzz", CFrame.new(0, 0.6, 0), Vector3.new(4, 6, 1))
+		local outer = loop("Outer", PK, 1.28)
+		local pillars = {}
+		for i = 1, 4 do
+			local a, b = holder(rig, "NeonFoot" .. i), holder(rig, "NeonTop" .. i)
+			local bm = T.beam(rig, "NeonPillar" .. i, a, b, "neo_tube", {
+				width = 0.35,
+				width1 = 0.1,
+				length = 3,
+				speed = 2,
+				color = if i % 2 == 0 then PK else CY,
+				transparency = 0.3,
+				emission = 0.7,
+				brightness = 2,
+			})
+			pillars[i] = { a = a, b = b, bm = bm, i = i }
+		end
+		local buzz = follower(rig, "Buzz", CFrame.new(0, 0.6, 0), Vector3.new(4.2, 6, 1.2))
 		emitter(rig, buzz, "Buzz", {
 			texture = "neo_mote",
-			color = hot(CY),
-			size = seq({ { 0, 0.4 }, { 1, 0 } }),
-			rate = 16,
+			color = ColorSequence.new(CY, PK),
+			size = seq({ { 0, 0.45 }, { 1, 0 } }),
+			rate = 18,
 			life = { 0.3, 0.6 },
 			speed = { 0.5, 1.5 },
 			spread = 180,
-			emission = 0.8,
+			emission = 0.85,
 			brightness = 2.4,
 			shape = Enum.ParticleEmitterShape.Box,
 		}, true)
-		sparkle(rig, "neo_mote", CY, 4, 1)
-		wave(rig, "neo_ground", 2.8, 10, { CY, PK }, 0.25)
+		sparkle(rig, "neo_mote", PK, 5, 1.1)
+		wave(rig, "neo_ground", 2.8, 10.5, { CY, PK }, 0.25)
 		local double = 0
 		rig.step = function(t: number, dt: number, cf: CFrame)
 			local right = camRight(cf)
 			local foot = cf.Position + Vector3.new(0, -rig.feet, 0)
-			local flick = if (t * 1.3) % 1 < 0.06 and (t * 17) % 1 < 0.5 then 0.7 else 0.05
+			local flick = if (t * 1.3) % 1 < 0.06 and (t * 17) % 1 < 0.5 then 0.65 else 0.04
 			for _, L in { inner, outer } do
-				local s = L.scale + (if L == outer then double * 0.2 else 0)
+				local s = L.scale + (if L == outer then double * 0.22 + math.sin(t * 2.2) * 0.03 else 0)
 				for i, pt in L.pts do
 					local sx, sy = SHAPE[i][1] * s, 0.05 + SHAPE[i][2] * (1 + (s - 1) * 0.45)
 					pt.CFrame = CFrame.new(foot + right * sx + Vector3.new(0, sy, 0))
@@ -412,14 +527,22 @@ return function(Designs: any, T: any): { [string]: string }
 			for _, b in inner.beams do
 				if b then
 					b.Transparency = NumberSequence.new(flick)
-					b.Width0, b.Width1 = 0.35 + double * 0.25, 0.35 + double * 0.25
+					b.Width0, b.Width1 = 0.4 + double * 0.25, 0.4 + double * 0.25
 				end
 			end
-			local on = if double > 0 then (if (t * 11) % 1 < 0.25 then 0.5 else 0.05) else 0.85
+			local idleOuter = 0.45 + 0.14 * math.sin(t * 2.8)
+			local on = if double > 0 then (if (t * 11) % 1 < 0.2 then 0.4 else 0.02) else idleOuter
 			for _, b in outer.beams do
 				if b then
 					b.Transparency = NumberSequence.new(on)
+					b.Width0, b.Width1 = 0.32 + double * 0.3, 0.32 + double * 0.3
 				end
+			end
+			for _, p in pillars do
+				local a = (p.i - 1) / 4 * TAU + t * 0.35
+				local h = 2.6 + 1.2 * math.abs(math.sin(t * 2 + p.i)) + double * 3
+				p.a.CFrame = cf * CFrame.new(math.cos(a) * 3.8, -rig.feet + 0.15, math.sin(a) * 3.8)
+				p.b.CFrame = cf * CFrame.new(math.cos(a) * 3.8, -rig.feet + 0.15 + h, math.sin(a) * 3.8)
 			end
 			double = math.max(0, double - dt * 0.5)
 		end
@@ -432,7 +555,7 @@ return function(Designs: any, T: any): { [string]: string }
 					w(span(k, 0.2, 0.9), feetOf(rig, cf), 20)
 					if k > 0.2 and not fired then
 						fired = true
-						T.blast(rig, f, cf * CFrame.new(0, 1, 0), "neo_mote", PK, 50, 12)
+						T.blast(rig, f, cf * CFrame.new(0, 1, 0), "neo_mote", PK, 55, 13)
 					end
 				end
 			end)
@@ -440,45 +563,63 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Bubble Pop (Common)
-	-- Candy bubbles float up round you and pop; three big bubbles bob along.
+	-- Iridescent candy bubbles float up and pop; six wobbling bubbles with
+	-- pastel glow halos bob round you at varied heights.
 	-- Flare: a ring of bubbles swells out round you and bursts all at once.
 	P.bubble_pop = "bub_"
 	Designs.bubble_pop = function(rig)
-		local PK, BL = C(255, 130, 210), C(120, 200, 255)
+		local PK, BL, MINT = C(255, 130, 210), C(120, 200, 255), C(140, 245, 225)
 		local foot = base(rig, "bub", {
 			dark = C(45, 15, 60),
-			bright = C(255, 170, 230),
+			bright = C(255, 175, 235),
 			colour = PK,
-			darkSize = 13,
-			brightSize = 10,
-			shell = 8,
+			accent = BL,
+			darkSize = 13.5,
+			brightSize = 10.5,
+			shell = 8.4,
 		})
 		emitter(rig, foot, "Bubbles", {
 			texture = "bub_bubble",
 			color = ColorSequence.new(PK, BL),
-			size = seq({ { 0, 0.3 }, { 0.8, 1.1 }, { 1, 1.3 } }),
-			transparency = seq({ { 0, 1 }, { 0.1, 0.1 }, { 0.85, 0.15 }, { 1, 1 } }),
-			rate = 9,
+			size = seq({ { 0, 0.3 }, { 0.8, 1.15 }, { 1, 1.4 } }),
+			transparency = seq({ { 0, 1 }, { 0.1, 0.08 }, { 0.85, 0.15 }, { 1, 1 } }),
+			rate = 11,
 			life = { 2, 2.8 },
-			speed = { 1.5, 2.5 },
-			spread = 12,
-			emission = 0.25,
-			brightness = 1.4,
+			speed = { 1.5, 2.6 },
+			spread = 14,
+			emission = 0.35,
+			brightness = 1.6,
 			shape = CYLINDER,
 			rotSpeed = 20,
 		}, true)
-		sparkle(rig, "bub_mote", C(255, 230, 250), 6, 1.2)
+		sparkle(rig, "bub_mote", C(255, 230, 250), 7, 1.25)
 		local big = {}
-		for i = 1, 3 do
-			local p = solid(rig, "BigBubble" .. i, "bub_bubble", 2.2)
-			table.insert(big, { p = p, ph = i * 2.09 })
+		local specs = {
+			{ sz = 2.4, r = 3.1, y = 1.8, sp = 0.5, col = PK },
+			{ sz = 2.1, r = 3.3, y = 0.6, sp = -0.45, col = BL },
+			{ sz = 2.5, r = 2.8, y = 2.7, sp = 0.55, col = MINT },
+			{ sz = 1.45, r = 3.7, y = -0.3, sp = 0.72, col = BL },
+			{ sz = 1.35, r = 2.4, y = 3.4, sp = -0.68, col = PK },
+			{ sz = 1.6, r = 3.5, y = 1.4, sp = 0.6, col = MINT },
+		}
+		for i, sp in specs do
+			local p = solid(rig, "BigBubble" .. i, "bub_bubble", sp.sz, sp.sz, 1.2)
+			local g = if i <= 3 then glow(rig, "BubbleGlow" .. i, "bub_glow", sp.sz * 1.45, sp.col, 0.55, 1.55) else nil
+			table.insert(big, { p = p, g = g, sp = sp, ph = i * 1.05 })
 		end
-		wave(rig, "bub_ground", 3.2, 9, { PK, BL }, 0.25)
+		wave(rig, "bub_ground", 3.2, 9.5, { PK, BL, MINT }, 0.25)
 		rig.step = function(t: number, _dt: number, cf: CFrame)
 			for _, b in big do
-				local a = t * 0.5 + b.ph
-				b.p.CFrame = cf * CFrame.new(math.cos(a) * 3, 1.2 + math.sin(t * 1.3 + b.ph) * 1.4, math.sin(a) * 3)
-				resize(b.p, 2.2 + math.sin(t * 2.2 + b.ph) * 0.15)
+				local a = t * b.sp.sp + b.ph
+				local pos = cf
+					* CFrame.new(math.cos(a) * b.sp.r, b.sp.y + math.sin(t * 1.3 + b.ph) * 1.1, math.sin(a) * b.sp.r)
+				b.p.CFrame = pos
+				if b.g then
+					b.g.CFrame = pos
+				end
+				local w = b.sp.sz * (1 + math.sin(t * 2.4 + b.ph) * 0.08)
+				local h = b.sp.sz * (1 - math.sin(t * 2.4 + b.ph) * 0.08)
+				resize(b.p, w, h)
 			end
 		end
 		rig.flare = function()
@@ -508,7 +649,7 @@ return function(Designs: any, T: any): { [string]: string }
 								life = { 0.3, 0.5 },
 								speed = { 6, 10 },
 								spread = 180,
-								emission = 0.8,
+								emission = 0.85,
 								brightness = 2.4,
 							}, 10)
 						end
@@ -520,31 +661,52 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Marquee (Uncommon)
-	-- Two rings of marquee bulbs orbit you, the light chasing round them.
-	-- Flare: the bulbs race round, the ring swells and every bulb flashes gold.
+	-- Three rings of showtime marquee bulbs orbit you, a glowing chase wave
+	-- sweeping round them above four rising theatre beams.
+	-- Flare: the bulbs race round, the rings swell and every bulb flashes gold.
 	P.marquee = "mrq_"
 	Designs.marquee = function(rig)
-		local BULB, RED = C(255, 220, 120), C(255, 70, 90)
-		base(
-			rig,
-			"mrq",
-			{ dark = C(60, 10, 20), bright = C(255, 200, 120), colour = BULB, darkSize = 14, brightSize = 10 }
-		)
+		local BULB, RED = C(255, 224, 130), C(255, 70, 95)
+		base(rig, "mrq", {
+			dark = C(60, 10, 20),
+			bright = C(255, 205, 125),
+			colour = BULB,
+			accent = RED,
+			darkSize = 14.5,
+			brightSize = 10.5,
+		})
 		local rings = {
-			{ n = 16, r = 3.4, y = -0.6, tilt = 0.12, speed = 0.8, size = 0.9, bulbs = {} },
-			{ n = 12, r = 2.3, y = 2.4, tilt = -0.25, speed = -1.2, size = 0.7, bulbs = {} },
+			{ n = 16, r = 3.5, y = -0.6, tilt = 0.12, speed = 0.8, size = 1.0, bulbs = {} },
+			{ n = 12, r = 2.5, y = 2.2, tilt = -0.24, speed = -1.2, size = 0.82, bulbs = {} },
+			{ n = 8, r = 1.75, y = 4.1, tilt = 0.18, speed = 1.5, size = 0.72, bulbs = {} },
 		}
 		for ri, ring in rings do
 			for k = 1, ring.n do
-				local p, img = glow(rig, "Bulb" .. ri .. "_" .. k, "mrq_bulb", ring.size, BULB, 0)
+				local p, img = glow(rig, "Bulb" .. ri .. "_" .. k, "mrq_bulb", ring.size, BULB, 0, 2)
 				table.insert(ring.bulbs, { p = p, img = img, k = k })
 			end
 		end
-		sparkle(rig, "mrq_mote", BULB, 5, 1.2)
-		wave(rig, "mrq_ground", 2.6, 10, { BULB, RED }, 0.25)
+		local chaseGlow = glow(rig, "ChaseGlow", "mrq_glow", 3, GOLD, 0.35, 1.9)
+		local posts = {}
+		for i = 1, 4 do
+			local a, b = holder(rig, "MarqFoot" .. i), holder(rig, "MarqTop" .. i)
+			T.beam(rig, "MarqBeam" .. i, a, b, "mrq_glow", {
+				width = 0.55,
+				width1 = 0.1,
+				length = 4,
+				speed = 0,
+				color = if i % 2 == 0 then RED else BULB,
+				transparency = 0.45,
+				emission = 0.65,
+				brightness = 1.8,
+			})
+			posts[i] = { a = a, b = b, i = i }
+		end
+		sparkle(rig, "mrq_mote", BULB, 6, 1.3)
+		wave(rig, "mrq_ground", 2.6, 10.5, { BULB, RED }, 0.25)
 		local race = 0
 		rig.step = function(t: number, dt: number, cf: CFrame)
-			for _, ring in rings do
+			for ri, ring in rings do
 				local spin = t * ring.speed * (1 + race * 4)
 				local r = ring.r + race * 2.5
 				local centre = cf * CFrame.new(0, ring.y, 0) * CFrame.Angles(ring.tilt, 0, 0)
@@ -556,11 +718,21 @@ return function(Designs: any, T: any): { [string]: string }
 						local lit = (b.k + chase) % 4 == 0
 						b.img.ImageColor3 = if race > 0.3 then GOLD elseif b.k % 2 == 0 then RED else BULB
 						b.img.ImageTransparency = if race > 0.3
-							then (if (t * 12) % 1 < 0.5 then 0 else 0.3)
+							then (if (t * 12) % 1 < 0.5 then 0 else 0.25)
 							elseif lit then 0
-							else 0.55
+							else 0.5
 					end
 				end
+				if ri == 1 then
+					local ca = (-t * 2.6) + spin
+					chaseGlow.CFrame = centre * CFrame.new(math.cos(ca) * r, 0, math.sin(ca) * r)
+				end
+			end
+			for _, po in posts do
+				local a = (po.i - 1) / 4 * TAU + t * 0.25
+				local h = 2.4 + 1.2 * math.abs(math.sin(t * 2.2 + po.i)) + race * 3.5
+				po.a.CFrame = cf * CFrame.new(math.cos(a) * 4.2, -rig.feet + 0.15, math.sin(a) * 4.2)
+				po.b.CFrame = cf * CFrame.new(math.cos(a) * 3.8, -rig.feet + 0.15 + h, math.sin(a) * 3.8)
 			end
 			race = math.max(0, race - dt * 0.6)
 		end
@@ -573,7 +745,7 @@ return function(Designs: any, T: any): { [string]: string }
 					w(span(k, 0.35, 1), feetOf(rig, cf), 20)
 					if k > 0.35 and not fired then
 						fired = true
-						T.blast(rig, f, cf, "mrq_mote", GOLD, 60, 14)
+						T.blast(rig, f, cf, "mrq_mote", GOLD, 65, 15)
 					end
 				end
 			end)
@@ -581,58 +753,72 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Ticker Tape (Uncommon)
-	-- Streamers of tape spiral up round you; paper bits flutter down.
+	-- Six luminous streamers spiral up round you with glowing tips and a
+	-- spinning waist ribbon ring; paper bits flutter down.
 	-- Flare: a storm of ticker tape bursts upward, the streamers shooting high.
 	P.ticker_tape = "tkt_"
 	Designs.ticker_tape = function(rig)
 		local COLS = { GOLD, C(255, 255, 255), C(255, 90, 160), C(70, 200, 255) }
 		local foot = base(rig, "tkt", {
 			dark = C(40, 30, 10),
-			bright = C(255, 230, 150),
+			bright = C(255, 232, 155),
 			colour = C(255, 220, 120),
-			darkSize = 14,
-			brightSize = 10,
+			accent = COLS[3],
+			darkSize = 14.5,
+			brightSize = 10.5,
 		})
 		local heads = {}
-		for i = 1, 4 do
-			local h = holder(rig, "Streamer" .. i)
-			local tr = T.trail(rig, h, "tkt_tape", COLS[i], 0.55)
+		for i = 1, 6 do
+			local c = COLS[(i - 1) % 4 + 1]
+			local h, hImg = glow(rig, "Streamer" .. i, "tkt_mote", 0.9, c, 0.05, 1.9)
+			local g = glow(rig, "StreamerGlow" .. i, "tkt_glow", 1.7, c, 0.45, 1.65)
+			local tr = T.trail(rig, h, "tkt_tape", c, 0.6)
 			if tr then
-				tr.Lifetime = 0.9
-				tr.LightEmission = 0.3
+				tr.Lifetime = 0.95
+				tr.LightEmission = 0.45
 			end
-			table.insert(heads, { h = h, tr = tr, ph = (i - 1) / 4 })
+			table.insert(heads, { h = h, img = hImg, g = g, tr = tr, ph = (i - 1) / 6 })
 		end
+		local halo, haloImgs = disc(rig, "TapeHalo", 6.2, "tkt_ground", GOLD, 0.2, 1.8)
 		local paper = follower(rig, "Paper", CFrame.new(0, 7, 0), Vector3.new(6, 0.2, 6))
 		emitter(rig, paper, "Paper", {
 			texture = "tkt_mote",
 			color = ColorSequence.new(C(255, 240, 200), C(255, 160, 210)),
-			size = NumberSequence.new(0.35),
+			size = NumberSequence.new(0.38),
 			transparency = seq({ { 0, 1 }, { 0.1, 0 }, { 0.85, 0 }, { 1, 1 } }),
-			rate = 10,
+			rate = 12,
 			life = { 2.5, 3.5 },
 			speed = { 1, 2 },
 			spread = 30,
 			direction = BOTTOM,
 			rotSpeed = 300,
-			emission = 0.2,
-			brightness = 1.4,
+			emission = 0.25,
+			brightness = 1.6,
 			shape = DISC,
 			volume = true,
 		}, true)
-		rising(rig, foot, "Glints", "tkt_mote", GOLD, 6, 0.4)
-		sparkle(rig, "tkt_mote", GOLD, 3, 1)
-		wave(rig, "tkt_ground", 3, 9, COLS, 0.25)
+		rising(rig, foot, "Glints", "tkt_mote", GOLD, 8, 0.45)
+		sparkle(rig, "tkt_mote", GOLD, 4, 1.1)
+		wave(rig, "tkt_ground", 3, 9.5, COLS, 0.25)
 		local storm = 0
 		rig.step = function(t: number, dt: number, cf: CFrame)
 			for _, s in heads do
 				local u = (t * (0.4 + storm * 1.2) + s.ph) % 1
 				local a = u * TAU * 2 + s.ph * TAU
-				local r = 2.6 - u * 0.8
-				s.h.CFrame = cf * CFrame.new(math.cos(a) * r, -rig.feet + 0.4 + u * (7 + storm * 10), math.sin(a) * r)
+				local r = 2.8 - u * 0.8
+				local pos = cf * CFrame.new(math.cos(a) * r, -rig.feet + 0.4 + u * (7.2 + storm * 10), math.sin(a) * r)
+				s.h.CFrame = pos
+				s.g.CFrame = pos
+				if s.img then
+					s.img.Rotation = (t * 240 + s.ph * 360) % 360
+				end
 				if s.tr then
 					s.tr.Enabled = u > 0.04 and u < 0.97 -- (no streak back down)
 				end
+			end
+			halo.CFrame = cf * CFrame.new(0, 0.9, 0) * CFrame.Angles(0.22, t * (0.8 + storm * 3), 0.1)
+			for _, img in haloImgs do
+				img.ImageTransparency = 0.22 + 0.15 * math.sin(t * 2)
 			end
 			storm = math.max(0, storm - dt * 0.6)
 		end
@@ -657,9 +843,9 @@ return function(Designs: any, T: any): { [string]: string }
 								spread = 25,
 								accel = Vector3.new(0, -10, 0),
 								rotSpeed = 500,
-								emission = 0.2,
-								brightness = 1.4,
-							}, 26)
+								emission = 0.25,
+								brightness = 1.6,
+							}, 28)
 						end
 					end
 				end
@@ -668,8 +854,8 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Alphabet Orbit (Uncommon)
-	-- Glowing letters orbit you on tilted paths, fading in and out as if
-	-- spelling and unspelling. Flare: they snap into W-O-R-D over your head.
+	-- Glowing letters with halos and ribbons orbit you on tilted paths inside
+	-- a floating glyph ring. Flare: they snap into W-O-R-D over your head.
 	P.alphabet_orbit = "abc_"
 	Designs.alphabet_orbit = function(rig)
 		local B = T.BAND
@@ -682,39 +868,55 @@ return function(Designs: any, T: any): { [string]: string }
 		}
 		local foot = base(rig, "abc", {
 			dark = C(20, 15, 60),
-			bright = C(190, 200, 255),
+			bright = C(195, 205, 255),
 			colour = C(160, 180, 255),
-			darkSize = 14,
-			brightSize = 11,
+			accent = GOLD,
+			darkSize = 14.5,
+			brightSize = 11.2,
 		})
 		local letters = {}
 		for i, l in LETTERS do
-			local p, img = glow(rig, "Letter" .. i, l[1], 1.5, l[2], 0)
-			table.insert(letters, { p = p, img = img, i = i, tilt = (i - 3) * 0.3, speed = 0.7 + i * 0.12 })
+			local p, img = glow(rig, "Letter" .. i, l[1], 1.95, l[2], 0, 2)
+			local g, gImg = glow(rig, "LetterGlow" .. i, "abc_glow", 3.2, l[2], 0.45, 1.65)
+			if i <= 4 then
+				T.trail(rig, p, "abc_mote", l[2], 0.45)
+			end
+			table.insert(letters, { p = p, img = img, g = g, gImg = gImg, i = i, tilt = (i - 3) * 0.3, speed = 0.75 + i * 0.12 })
 		end
-		rising(rig, foot, "Glyphs", "abc_mote", C(200, 210, 255), 5, 0.5)
-		sparkle(rig, "abc_glow", C(200, 210, 255), 4, 1)
-		wave(rig, "abc_ground", 3.4, 10, { B.cold, B.warm, B.hot, GOLD }, 0.25)
+		local glyphRing, glyphImgs = disc(rig, "GlyphRing", 7.4, "abc_ground", C(185, 200, 255), 0.22, 1.85)
+		rising(rig, foot, "Glyphs", "abc_mote", C(200, 210, 255), 7, 0.55)
+		sparkle(rig, "abc_glow", C(200, 210, 255), 5, 1.1)
+		wave(rig, "abc_ground", 3.4, 10.5, { B.cold, B.warm, B.hot, GOLD }, 0.25)
 		local snap = 0
 		rig.step = function(t: number, dt: number, cf: CFrame)
 			local right = camRight(cf)
 			for _, l in letters do
 				local a = t * l.speed + l.i * 1.26
 				local orbit = cf
-					* CFrame.new(0, 0.6, 0)
+					* CFrame.new(0, 0.7, 0)
 					* CFrame.Angles(l.tilt, 0, 0)
-					* CFrame.new(math.cos(a) * 3.3, 0, math.sin(a) * 3.3)
-				local word = CFrame.new(cf.Position + Vector3.new(0, 4.2, 0) + right * ((math.min(l.i, 4) - 2.5) * 1.7))
+					* CFrame.new(math.cos(a) * 3.4, 0, math.sin(a) * 3.4)
+				local word = CFrame.new(cf.Position + Vector3.new(0, 4.3, 0) + right * ((math.min(l.i, 4) - 2.5) * 1.8))
 				if l.i == 5 then
 					word = CFrame.new(cf.Position + Vector3.new(0, 6, 0))
 				end
-				l.p.CFrame = orbit:Lerp(word, snap)
-				resize(l.p, 1.5 + snap * 0.8)
+				local pos = orbit:Lerp(word, snap)
+				l.p.CFrame = pos
+				l.g.CFrame = pos
+				resize(l.p, 1.95 + snap * 0.85)
+				resize(l.g, 3.2 + snap * 1.1)
 				if l.img then
 					local fade = math.abs(math.sin(t * 0.6 + l.i))
-					l.img.ImageTransparency = (1 - snap) * (if fade < 0.2 then 0.6 else 0)
-						+ (if l.i == 5 then snap else 0)
+					local tr = (1 - snap) * (if fade < 0.18 then 0.5 else 0) + (if l.i == 5 then snap else 0)
+					l.img.ImageTransparency = tr
+					if l.gImg then
+						l.gImg.ImageTransparency = math.min(1, 0.45 + tr * 0.55)
+					end
 				end
+			end
+			glyphRing.CFrame = cf * CFrame.new(0, 0.9, 0) * CFrame.Angles(0.28, -t * 0.5, 0.14)
+			for _, img in glyphImgs do
+				img.ImageTransparency = 0.22 + 0.15 * math.sin(t * 1.4)
 			end
 			snap = math.max(0, snap - dt * 0.9)
 		end
@@ -727,7 +929,7 @@ return function(Designs: any, T: any): { [string]: string }
 					w(span(k, 0.3, 1), feetOf(rig, cf), 18)
 					if k > 0.3 and not fired then
 						fired = true
-						T.blast(rig, f, cf * CFrame.new(0, 4.2, 0), "abc_glow", GOLD, 50, 12)
+						T.blast(rig, f, cf * CFrame.new(0, 4.3, 0), "abc_glow", GOLD, 55, 13)
 					end
 				end
 			end)
@@ -735,76 +937,104 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Soundwave (Rare)
-	-- Rings of sound pulse out from your waist to a beat, a ring of equalizer
-	-- bars bounces round your feet, notes float up. Flare: the bass drop: the
-	-- bars and rings suck in to nothing, then a shockwave crosses the floor.
+	-- Rings of sound pulse out from your waist to a beat, sixteen equalizer
+	-- bars with glowing peak caps bounce round your feet, tilted harmonic
+	-- rings shimmer at shoulder height, and notes float up.
+	-- Flare: the bass drop sucks everything in, then a shockwave crosses the floor.
 	P.soundwave = "snd_"
 	Designs.soundwave = function(rig)
-		local CY, MAG = C(80, 220, 255), C(200, 90, 255)
+		local CY, MAG = C(80, 225, 255), C(210, 90, 255)
 		local BEAT = 0.5
-		local foot =
-			base(rig, "snd", { dark = C(15, 10, 50), bright = CY, colour = CY, darkSize = 15, brightSize = 11 })
+		local foot = base(rig, "snd", {
+			dark = C(15, 10, 50),
+			bright = CY,
+			colour = CY,
+			accent = MAG,
+			darkSize = 15,
+			brightSize = 11.5,
+		})
 		local rings = {}
 		for i = 1, 4 do
-			local p, imgs = disc(rig, "Beat" .. i, 2, "snd_ring", CY, 1)
+			local p, imgs = disc(rig, "Beat" .. i, 2, "snd_ring", CY, 1, 2)
 			rings[i] = { p = p, imgs = imgs, i = i }
 		end
+		local harmonics = {}
+		for i, sp in
+			{
+				{ size = 6.2, tilt = 0.35, speed = 0.7, y = 2.1, col = CY },
+				{ size = 5.4, tilt = -0.4, speed = -0.95, y = 2.6, col = MAG },
+			}
+		do
+			local p, imgs = disc(rig, "Harmonic" .. i, sp.size, "snd_ring", sp.col, 0.25, 1.95)
+			harmonics[i] = { p = p, imgs = imgs, sp = sp }
+		end
 		local bars = {}
-		for i = 1, 10 do
+		local NBARS = 16
+		for i = 1, NBARS do
+			local col = if i % 2 == 0 then MAG else CY
 			local a, b = holder(rig, "BarFoot" .. i), holder(rig, "BarTop" .. i)
 			local bm = T.beam(rig, "Bar" .. i, a, b, "snd_glow", {
-				width = 0.55,
+				width = 0.48,
 				length = 4,
 				speed = 0,
-				color = if i % 2 == 0 then MAG else CY,
-				transparency = 0.15,
-				emission = 0.6,
-				brightness = 1.8,
+				color = col,
+				transparency = 0.12,
+				emission = 0.75,
+				brightness = 2.05,
 			})
 			if bm then
 				bm.TextureMode = Enum.TextureMode.Stretch
 			end
-			bars[i] = { a = a, b = b, i = i }
+			local cap = glow(rig, "BarCap" .. i, "snd_glow", 0.8, col, 0.15, 2.1)
+			bars[i] = { a = a, b = b, cap = cap, i = i }
 		end
 		emitter(rig, foot, "Notes", {
 			texture = "snd_mote",
 			color = ColorSequence.new(CY, MAG),
-			size = seq({ { 0, 0 }, { 0.2, 0.7 }, { 1, 0.4 } }),
+			size = seq({ { 0, 0 }, { 0.2, 0.75 }, { 1, 0.45 } }),
 			transparency = seq({ { 0, 1 }, { 0.15, 0 }, { 0.8, 0.2 }, { 1, 1 } }),
-			rate = 6,
+			rate = 8,
 			life = { 1.8, 2.4 },
 			speed = { 2, 3 },
 			spread = 20,
 			rotSpeed = 30,
-			emission = 0.6,
-			brightness = 1.8,
+			emission = 0.7,
+			brightness = 2,
 			shape = CYLINDER,
 		}, true)
-		sparkle(rig, "snd_mote", CY, 3, 1)
-		wave(rig, "snd_ground", 2, 12, { CY, MAG }, 0.25)
+		sparkle(rig, "snd_mote", CY, 4, 1.15)
+		wave(rig, "snd_ground", 2, 12.5, { CY, MAG }, 0.25)
 		local drop = 0 -- 0..1: everything pulled in before the shockwave
 		rig.step = function(t: number, _dt: number, cf: CFrame)
 			local beat = (t % BEAT) / BEAT
 			local kick = (1 - beat) ^ 3
 			for _, r in rings do
 				local u = ((t / BEAT + (r.i - 1)) % 4) / 4
-				local s = (2 + u * 12) * (1 - drop)
+				local s = (2 + u * 12.5) * (1 - drop)
 				r.p.Size = Vector3.new(s, 0.02, s)
 				r.p.CFrame = cf * CFrame.new(0, 0.2, 0)
 				for _, img in r.imgs do
 					img.ImageColor3 = if r.i % 2 == 0 then MAG else CY
-					img.ImageTransparency = 0.05 + 0.95 * u
+					img.ImageTransparency = 0.04 + 0.96 * u
 				end
 			end
+			for _, hm in harmonics do
+				local sp = hm.sp
+				local s = (sp.size + kick * 0.6) * (1 - drop * 0.7)
+				hm.p.Size = Vector3.new(s, 0.02, s)
+				hm.p.CFrame = cf * CFrame.new(0, sp.y, 0) * CFrame.Angles(sp.tilt, t * sp.speed, 0)
+			end
 			for _, b in bars do
-				local a = (b.i - 1) / 10 * TAU + t * 0.3
-				local h = (0.4 + 2.6 * math.abs(math.sin(t * 3.1 + b.i * 1.7)) * (0.5 + 0.5 * kick)) * (1 - drop)
-				local at = cf * CFrame.new(math.cos(a) * 2.9, -rig.feet + 0.15, math.sin(a) * 2.9)
+				local a = (b.i - 1) / NBARS * TAU + t * 0.3
+				local h = (0.45 + 2.8 * math.abs(math.sin(t * 3.4 + b.i * 1.3)) * (0.45 + 0.55 * kick)) * (1 - drop)
+				local at = cf * CFrame.new(math.cos(a) * 3.1, -rig.feet + 0.15, math.sin(a) * 3.1)
+				local topAt = at * CFrame.new(0, h + 0.08, 0)
 				b.a.CFrame = at
-				b.b.CFrame = at * CFrame.new(0, h + 0.05, 0)
+				b.b.CFrame = topAt
+				b.cap.CFrame = topAt * CFrame.new(0, 0.15, 0)
 			end
 			if rig.light then
-				rig.light.Brightness = 0.6 + 0.6 * kick
+				rig.light.Brightness = 0.75 + 0.65 * kick
 			end
 		end
 		rig.flare = function()
@@ -818,7 +1048,7 @@ return function(Designs: any, T: any): { [string]: string }
 					w2(span(k, 0.45, 1), feetOf(rig, cf, 0.35), 26)
 					if k > 0.4 and not fired then
 						fired = true
-						T.blast(rig, f, cf, "snd_mote", CY, 60, 18)
+						T.blast(rig, f, cf, "snd_mote", CY, 65, 19)
 						T.shake(rig, 0.5, 0.8)
 					end
 				end
@@ -827,48 +1057,82 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Crystal Facets (Rare)
-	-- Faceted crystals turn round you on two tilted orbits, catching light;
-	-- light is drawn into your chest. Flare: the crystals fly out and shatter
-	-- into sparkles, then re-form round you.
+	-- Faceted crystals with soft prism halos turn round you on two tilted
+	-- orbits, upper shards tethered to your chest inside a floating prism ring.
+	-- Flare: the crystals fly out and shatter into sparkles, then re-form.
 	P.crystal_facets = "cry_"
 	Designs.crystal_facets = function(rig)
-		local ICE, LIL = C(140, 220, 255), C(200, 150, 255)
-		base(rig, "cry", { dark = C(10, 25, 60), bright = ICE, colour = ICE, darkSize = 15, brightSize = 11 })
+		local ICE, LIL = C(140, 225, 255), C(205, 150, 255)
+		base(rig, "cry", {
+			dark = C(10, 25, 60),
+			bright = ICE,
+			colour = ICE,
+			accent = LIL,
+			darkSize = 15,
+			brightSize = 11.5,
+		})
+		local heart = follower(rig, "Heart", CFrame.new(0, 0.6, 0))
 		local crystals = {}
 		for i = 1, 8 do
-			local p, img = solid(rig, "Crystal" .. i, "cry_crystal", 1.1, 2.2)
-			table.insert(crystals, { p = p, img = img, i = i, ring = if i <= 5 then 1 else 2 })
+			local p, img = solid(rig, "Crystal" .. i, "cry_crystal", 1.2, 2.35, 1.2)
+			local g, gImg = glow(rig, "CrystalGlow" .. i, "cry_glow", 2.7, if i % 2 == 0 then LIL else ICE, 0.45, 1.7)
+			local tether = nil
+			if i > 5 then
+				tether = T.beam(rig, "Tether" .. i, p, heart, "cry_glow", {
+					width = 0.22,
+					width1 = 0.08,
+					length = 3,
+					speed = 2,
+					color = LIL,
+					transparency = 0.45,
+					emission = 0.7,
+					brightness = 1.8,
+				})
+			end
+			table.insert(crystals, { p = p, img = img, g = g, gImg = gImg, tether = tether, i = i, ring = if i <= 5 then 1 else 2 })
 		end
-		local heart = follower(rig, "Heart", CFrame.new(0, 0.5, 0))
-		T.pullIn(rig, heart, "cry_mote", ICE, C(255, 255, 255), 18)
-		sparkle(rig, "cry_mote", ICE, 8, 1.3)
-		local glints = follower(rig, "GlintRing", CFrame.new(0, 0.4, 0), Vector3.new(7, 0.2, 7))
+		local prismRing, prismImgs = disc(rig, "PrismRing", 8.2, "cry_ground", LIL, 0.24, 1.9)
+		T.pullIn(rig, heart, "cry_mote", ICE, C(255, 255, 255), 22)
+		sparkle(rig, "cry_mote", ICE, 9, 1.35)
+		local glints = follower(rig, "GlintRing", CFrame.new(0, 0.4, 0), Vector3.new(7.4, 0.2, 7.4))
 		emitter(rig, glints, "Glints", {
 			texture = "cry_glow",
-			color = LIL,
-			size = seq({ { 0, 0.2 }, { 0.5, 0.9 }, { 1, 0 } }),
-			rate = 8,
+			color = ColorSequence.new(ICE, LIL),
+			size = seq({ { 0, 0.2 }, { 0.5, 0.95 }, { 1, 0 } }),
+			rate = 10,
 			life = { 0.8, 1.2 },
 			speed = { 0.3, 0.6 },
-			emission = 0.6,
-			brightness = 1.8,
+			emission = 0.7,
+			brightness = 1.9,
 			shape = DISC,
 		}, true)
-		wave(rig, "cry_ground", 3, 11, { ICE, LIL }, 0.25)
+		wave(rig, "cry_ground", 3, 11.5, { ICE, LIL }, 0.25)
 		local out, gone = 0, 0
 		rig.step = function(t: number, _dt: number, cf: CFrame)
 			for _, c in crystals do
 				local n = if c.ring == 1 then 5 else 3
 				local idx = if c.ring == 1 then c.i else c.i - 5
 				local a = (idx - 1) / n * TAU + t * (if c.ring == 1 then 0.6 else -0.9)
-				local r = (if c.ring == 1 then 3.2 else 2.2) + out * 11
-				local y = (if c.ring == 1 then 0 else 2.6) + math.sin(t * 1.5 + c.i) * 0.3
+				local r = (if c.ring == 1 then 3.3 else 2.3) + out * 11
+				local y = (if c.ring == 1 then 0.1 else 2.7) + math.sin(t * 1.5 + c.i) * 0.3
 				local centre = cf * CFrame.Angles(if c.ring == 1 then 0.15 else -0.3, 0, 0)
-				c.p.CFrame = centre * CFrame.new(math.cos(a) * r, y, math.sin(a) * r)
+				local pos = centre * CFrame.new(math.cos(a) * r, y, math.sin(a) * r)
+				c.p.CFrame = pos
+				c.g.CFrame = pos
 				if c.img then
 					c.img.Rotation = math.sin(t * 1.2 + c.i) * 15
 					c.img.ImageTransparency = gone
 				end
+				if c.gImg then
+					c.gImg.ImageTransparency = math.min(1, 0.42 + gone * 0.58)
+				end
+				if c.tether then
+					c.tether.Transparency = NumberSequence.new(math.min(1, 0.45 + gone * 0.55))
+				end
+			end
+			prismRing.CFrame = cf * CFrame.new(0, 1.1, 0) * CFrame.Angles(0.24, -t * 0.45, -0.15)
+			for _, img in prismImgs do
+				img.ImageTransparency = 0.24 + 0.14 * math.sin(t * 1.6)
 			end
 		end
 		rig.flare = function()
@@ -890,9 +1154,9 @@ return function(Designs: any, T: any): { [string]: string }
 								life = { 0.4, 0.7 },
 								speed = { 4, 9 },
 								spread = 180,
-								emission = 0.8,
+								emission = 0.85,
 								brightness = 2.4,
-							}, 12)
+							}, 14)
 						end
 					end
 				end
@@ -901,53 +1165,85 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Firework Fountain (Rare)
-	-- A fountain of sparks rises behind you; small fireworks pop overhead.
-	-- Flare: three rockets launch and burst in a crown overhead.
+	-- Twin showtime fountains of sparks fan out behind you while colourful
+	-- comet trails climb into luminous firework blooms overhead.
+	-- Flare: three rockets launch and burst in a grand crown overhead.
 	P.firework_fountain = "fwk_"
 	Designs.firework_fountain = function(rig)
-		local COLS = { C(255, 80, 80), GOLD, C(90, 160, 255), C(110, 230, 120) }
+		local COLS = { C(255, 80, 90), GOLD, C(90, 175, 255), C(110, 235, 130) }
 		base(rig, "fwk", {
 			dark = C(40, 15, 10),
-			bright = C(255, 200, 120),
+			bright = C(255, 205, 125),
 			colour = C(255, 170, 80),
-			darkSize = 14,
-			brightSize = 10,
+			accent = COLS[1],
+			darkSize = 14.5,
+			brightSize = 11,
 		})
-		local fountain = follower(rig, "Fountain", CFrame.new(0, -rig.feet + 0.3, 1.2), Vector3.new(1, 0.2, 1))
-		emitter(rig, fountain, "Fountain", {
-			texture = "fwk_mote",
-			color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, C(255, 255, 255)),
-				ColorSequenceKeypoint.new(0.3, GOLD),
-				ColorSequenceKeypoint.new(1, C(255, 90, 60)),
-			}),
-			size = seq({ { 0, 0.5 }, { 1, 0.1 } }),
-			rate = 45,
-			life = { 1, 1.4 },
-			speed = { 12, 16 },
-			spread = 12,
-			accel = Vector3.new(0, -18, 0),
-			emission = 0.8,
-			brightness = 2.4,
-		}, true)
-		local pops = {}
-		for i = 1, 3 do
-			local p, img = glow(rig, "Pop" .. i, "fwk_burst", 1, COLS[i], 1)
-			pops[i] = { p = p, img = img, ph = (i - 1) / 3 }
+		for i, off in { CFrame.new(-1.1, -rig.feet + 0.3, 1.1) * CFrame.Angles(0, 0, 0.22), CFrame.new(1.1, -rig.feet + 0.3, 1.1) * CFrame.Angles(0, 0, -0.22) } do
+			local fountain = follower(rig, "Fountain" .. i, off, Vector3.new(0.8, 0.2, 0.8))
+			emitter(rig, fountain, "Fountain" .. i, {
+				texture = "fwk_mote",
+				color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, C(255, 255, 255)),
+					ColorSequenceKeypoint.new(0.3, GOLD),
+					ColorSequenceKeypoint.new(1, C(255, 90, 60)),
+				}),
+				size = seq({ { 0, 0.55 }, { 1, 0.1 } }),
+				rate = 32,
+				life = { 1, 1.4 },
+				speed = { 12, 16 },
+				spread = 10,
+				accel = Vector3.new(0, -18, 0),
+				emission = 0.85,
+				brightness = 2.4,
+			}, true)
 		end
-		sparkle(rig, "fwk_mote", GOLD, 4, 1.2)
-		wave(rig, "fwk_ground", 3, 10, COLS, 0.25)
+		local pops = {}
+		for i = 1, 4 do
+			local p, img = glow(rig, "Pop" .. i, "fwk_burst", 1, COLS[i], 1, 2.05)
+			local core, coreImg = glow(rig, "PopCore" .. i, "fwk_glow", 1, COLS[i], 1, 2.15)
+			pops[i] = { p = p, img = img, core = core, coreImg = coreImg, ph = (i - 1) / 4 }
+		end
+		local comets = {}
+		for i = 1, 2 do
+			local h = glow(rig, "Comet" .. i, "fwk_glow", 1.2, COLS[i], 0.1, 2)
+			local tr = T.trail(rig, h, "fwk_mote", GOLD, 0.45)
+			if tr then
+				tr.Lifetime = 0.45
+			end
+			comets[i] = { h = h, tr = tr, ph = (i - 1) * 0.5 }
+		end
+		sparkle(rig, "fwk_mote", GOLD, 6, 1.3)
+		wave(rig, "fwk_ground", 3, 11, COLS, 0.25)
 		rig.step = function(t: number, _dt: number, cf: CFrame)
 			for i, p in pops do
 				local period = 1.6
 				local u = ((t / period) + p.ph) % 1
 				local n = math.floor(t / period + p.ph)
 				local a = n * 2.4 + i
-				p.p.CFrame = cf * CFrame.new(math.cos(a) * 2.5, 6.5 + (n % 3) * 0.8, math.sin(a) * 2.5)
-				resize(p.p, 0.5 + 4.5 * math.min(u / 0.4, 1) ^ 0.5)
+				local col = COLS[(n + i) % 4 + 1]
+				local pos = cf * CFrame.new(math.cos(a) * 2.7, 5.8 + (n % 3) * 0.9, math.sin(a) * 2.7)
+				p.p.CFrame = pos
+				p.core.CFrame = pos
+				local sz = 0.7 + 5.2 * math.min(u / 0.4, 1) ^ 0.5
+				resize(p.p, sz)
+				resize(p.core, sz * 0.65)
 				if p.img then
-					p.img.ImageColor3 = COLS[(n + i) % 4 + 1]
-					p.img.ImageTransparency = if u < 0.4 then 0.05 else math.min(1, 0.05 + (u - 0.4) * 2.5)
+					p.img.ImageColor3 = col
+					p.img.ImageTransparency = if u < 0.4 then 0.04 else math.min(1, 0.04 + (u - 0.4) * 2.4)
+				end
+				if p.coreImg then
+					p.coreImg.ImageColor3 = col
+					p.coreImg.ImageTransparency = if u < 0.25 then 0.15 else math.min(1, 0.15 + (u - 0.25) * 2.6)
+				end
+			end
+			for i, cm in comets do
+				local u = (t * 0.75 + cm.ph) % 1
+				local a = u * TAU + i * 3.14
+				local r = 2.6 * (1 - u * 0.25)
+				cm.h.CFrame = cf * CFrame.new(math.cos(a) * r, -rig.feet + 0.5 + u * 6.5, math.sin(a) * r)
+				if cm.tr then
+					cm.tr.Enabled = u > 0.05 and u < 0.94
 				end
 			end
 		end
@@ -966,10 +1262,10 @@ return function(Designs: any, T: any): { [string]: string }
 							speed = { 2, 4 },
 							spread = 20,
 							direction = BOTTOM,
-							emission = 0.8,
+							emission = 0.85,
 							brightness = 2.4,
 						})
-						local b, bi = glow(rig, "Bloom" .. i, "fwk_burst", 1, COLS[i], 1)
+						local b, bi = glow(rig, "Bloom" .. i, "fwk_burst", 1, COLS[i], 1, 2.1)
 						return h, b, bi
 					end)
 					rockets[i] =
@@ -987,24 +1283,24 @@ return function(Designs: any, T: any): { [string]: string }
 						end
 						local q = span(k, r.at + 0.3, r.at + 0.75)
 						r.bloom.CFrame = top
-						resize(r.bloom, 1 + 14 * q ^ 0.5)
+						resize(r.bloom, 1 + 14.5 * q ^ 0.5)
 						if r.img then
-							r.img.ImageTransparency = if q <= 0 then 1 else 0.05 + 0.95 * q
+							r.img.ImageTransparency = if q <= 0 then 1 else 0.04 + 0.96 * q
 						end
 						if q > 0 and not r.done then
 							r.done = true
 							T.burst(rig, f, top, {
 								texture = "fwk_mote",
 								color = hot(COLS[i]),
-								size = seq({ { 0, 0.9 }, { 1, 0 } }),
+								size = seq({ { 0, 0.95 }, { 1, 0 } }),
 								rate = 0,
 								life = { 0.9, 1.3 },
 								speed = { 10, 16 },
 								spread = 180,
 								accel = Vector3.new(0, -8, 0),
-								emission = 0.8,
+								emission = 0.85,
 								brightness = 2.4,
-							}, 50)
+							}, 55)
 							T.shake(rig, 0.2, 0.3)
 						end
 					end
@@ -1015,59 +1311,93 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Starburst (Epic)
-	-- A turning star of light blazes behind you, rays wheeling out from it,
-	-- light drawn into its heart. Flare: the star swells and its rays stretch
-	-- out across the room, sweeping round.
+	-- A blazing triple-layered star wheels behind you with twelve sweeping rays,
+	-- orbiting starlight comets and light drawn into its heart.
+	-- Flare: the star swells and its rays stretch out across the room.
 	P.starburst = "stb_"
 	Designs.starburst = function(rig)
-		local STAR, ORANGE = C(255, 230, 120), C(255, 150, 60)
-		local foot =
-			base(rig, "stb", { dark = C(60, 25, 0), bright = STAR, colour = STAR, darkSize = 15, brightSize = 11 })
-		local star, starImg = glow(rig, "Star", "stb_star", 7, STAR, 0.1)
-		local inner, innerImg = glow(rig, "StarCore", "stb_star", 4.5, ORANGE, 0.1)
+		local STAR, ORANGE, HOTW = C(255, 234, 130), C(255, 145, 55), C(255, 250, 220)
+		local foot = base(rig, "stb", {
+			dark = C(60, 25, 0),
+			bright = STAR,
+			colour = STAR,
+			accent = ORANGE,
+			darkSize = 15.5,
+			brightSize = 11.5,
+		})
+		local auraGlow, auraGlowImg = glow(rig, "StarAura", "stb_glow", 11, ORANGE, 0.42, 1.75)
+		local star, starImg = glow(rig, "Star", "stb_star", 8.2, STAR, 0.08, 2.05)
+		local mid, midImg = glow(rig, "StarMid", "stb_star", 5.8, ORANGE, 0.1, 2.1)
+		local inner, innerImg = glow(rig, "StarCore", "stb_star", 3.6, HOTW, 0.04, 2.2)
 		local heart = holder(rig, "StarHeart")
-		T.pullIn(rig, heart, "stb_mote", C(255, 255, 255), STAR, 22)
+		T.pullIn(rig, heart, "stb_mote", C(255, 255, 255), STAR, 26)
 		local tips, rays = {}, {}
-		for i = 1, 8 do
+		local NRAYS = 12
+		for i = 1, NRAYS do
 			tips[i] = holder(rig, "RayTip" .. i)
 			rays[i] = T.beam(rig, "Ray" .. i, heart, tips[i], "stb_ray", {
-				width = 1,
+				width = if i % 2 == 0 then 0.85 else 1.15,
 				width1 = 0.1,
 				length = 6,
 				speed = 0,
 				color = if i % 2 == 0 then ORANGE else STAR,
-				transparency = 0.2,
-				emission = 0.6,
-				brightness = 1.8,
+				transparency = 0.16,
+				emission = 0.72,
+				brightness = 2.05,
 			})
 			if rays[i] then
 				rays[i].TextureMode = Enum.TextureMode.Stretch
 			end
 		end
-		rising(rig, foot, "Embers", "stb_mote", STAR, 10, 0.5)
-		sparkle(rig, "stb_mote", STAR, 6, 1.5)
-		wave(rig, "stb_ground", 2.8, 12, { STAR, ORANGE }, 0.25)
+		local comets = {}
+		for i = 1, 4 do
+			local c = if i % 2 == 0 then ORANGE else HOTW
+			local p = glow(rig, "StarComet" .. i, "stb_mote", 1.15, c, 0.05, 2.1)
+			T.trail(rig, p, "stb_ray", c, 0.45)
+			comets[i] = { p = p, i = i, tilt = (i - 2.5) * 0.45 }
+		end
+		rising(rig, foot, "Embers", "stb_mote", STAR, 12, 0.55)
+		sparkle(rig, "stb_mote", STAR, 7, 1.55)
+		wave(rig, "stb_ground", 2.8, 12.5, { STAR, ORANGE }, 0.25)
 		local swell = 0
 		rig.step = function(t: number, dt: number, cf: CFrame)
-			local back = cf * CFrame.new(0, 2.2, 0.9)
+			local back = cf * CFrame.new(0, 2.2, 0.95)
+			auraGlow.CFrame = back * CFrame.new(0, 0, 0.1)
 			star.CFrame = back
-			inner.CFrame = back
+			mid.CFrame = back * CFrame.new(0, 0, -0.05)
+			inner.CFrame = back * CFrame.new(0, 0, -0.1)
 			heart.CFrame = back
+			if auraGlowImg then
+				auraGlowImg.ImageTransparency = math.max(0.1, 0.42 + 0.12 * math.sin(t * 2.2) - swell * 0.3)
+				resize(auraGlow, 11 * (1 + swell * 0.7))
+			end
 			if starImg then
 				starImg.Rotation = (t * 15) % 360
-				resize(star, 7 * (1 + swell * 0.8))
+				resize(star, 8.2 * (1 + swell * 0.8))
+			end
+			if midImg then
+				midImg.Rotation = (-t * 24) % 360
+				resize(mid, 5.8 * (1 + swell * 0.75))
 			end
 			if innerImg then
-				innerImg.Rotation = (-t * 25) % 360
+				innerImg.Rotation = (t * 38) % 360
+				resize(inner, 3.6 * (1 + swell * 0.65))
 			end
 			for i, tip in tips do
-				local a = (i - 1) / 8 * TAU + t * (0.3 + swell * 2)
-				local len = (if i % 2 == 0 then 4.5 else 6) * (1 + math.sin(t * 2 + i) * 0.1) + swell * 26
+				local a = (i - 1) / NRAYS * TAU + t * (0.3 + swell * 2)
+				local len = (if i % 2 == 0 then 4.6 else 6.6) * (1 + math.sin(t * 2 + i) * 0.12) + swell * 26
 				tip.CFrame = back * CFrame.new(math.cos(a) * len, math.sin(a) * len, 0.2)
 				local r = rays[i]
 				if r then
-					r.Width0 = 1 + swell * 1.5
+					r.Width0 = (if i % 2 == 0 then 0.85 else 1.15) + swell * 1.5
 				end
+			end
+			for _, cm in comets do
+				local a = t * (1.4 + swell * 2) + cm.i * 1.57
+				cm.p.CFrame = cf
+					* CFrame.new(0, 1.5, 0)
+					* CFrame.Angles(cm.tilt, 0, 0)
+					* CFrame.new(math.cos(a) * 3.5, 0, math.sin(a) * 3.5)
 			end
 			swell = math.max(0, swell - dt * 0.6)
 		end
@@ -1080,7 +1410,7 @@ return function(Designs: any, T: any): { [string]: string }
 					w(span(k, 0.3, 1), feetOf(rig, cf), 26)
 					if k > 0.3 and not fired then
 						fired = true
-						T.blast(rig, f, cf * CFrame.new(0, 2.2, 0.9), "stb_mote", STAR, 80, 20)
+						T.blast(rig, f, cf * CFrame.new(0, 2.2, 0.9), "stb_mote", STAR, 85, 21)
 						T.shake(rig, 0.4, 0.5)
 					end
 				end
@@ -1089,69 +1419,78 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Storm Cell (Epic)
-	-- A small thundercloud churns over your head, rain falling, lightning
-	-- forking down round you now and then. Flare: a lightning strike lands at
-	-- your feet from high above, with a flash and a shockwave.
+	-- A dense thundercloud churns over your head with rain, crackling sky arcs,
+	-- forked ground lightning and swirling wind-vortex rings round your body.
+	-- Flare: a lightning strike lands at your feet from high above.
 	P.storm_cell = "stc_"
 	Designs.storm_cell = function(rig)
-		local CLOUD, BOLT = C(80, 86, 115), C(170, 210, 255)
-		base(rig, "stc", { dark = C(10, 15, 40), bright = BOLT, colour = BOLT, darkSize = 15, brightSize = 11 })
-		local cloud = follower(rig, "Cloud", CFrame.new(0, 6.6, 0), Vector3.new(5, 1, 5))
+		local CLOUD, CLOUD_LIT, BOLT, DEEP_CY = C(70, 78, 112), C(110, 130, 185), C(165, 220, 255), C(95, 165, 255)
+		base(rig, "stc", {
+			dark = C(10, 15, 42),
+			bright = BOLT,
+			colour = BOLT,
+			accent = DEEP_CY,
+			darkSize = 15.5,
+			brightSize = 11.5,
+		})
+		local cloud = follower(rig, "Cloud", CFrame.new(0, 5.9, 0), Vector3.new(5.4, 1.1, 5.4))
 		emitter(rig, cloud, "CloudBody", {
 			texture = "stc_cloud",
-			color = CLOUD,
-			size = seq({ { 0, 3 }, { 1, 4.2 } }),
-			transparency = seq({ { 0, 1 }, { 0.3, 0.25 }, { 0.7, 0.3 }, { 1, 1 } }),
-			rate = 7,
+			color = ColorSequence.new(CLOUD, CLOUD_LIT),
+			size = seq({ { 0, 3.2 }, { 1, 4.5 } }),
+			transparency = seq({ { 0, 1 }, { 0.3, 0.22 }, { 0.7, 0.28 }, { 1, 1 } }),
+			rate = 8,
 			life = { 2.5, 3.2 },
 			speed = { 0.1, 0.3 },
 			spread = 180,
-			emission = 0,
-			brightness = 1,
+			emission = 0.08,
+			brightness = 1.1,
 			shape = Enum.ParticleEmitterShape.Box,
 			volume = true,
 		}, true)
 		local puffs = {}
-		for i = 1, 4 do
-			local p, img = glow(rig, "Puff" .. i, "stc_cloud", 3.4, CLOUD, 0.1)
-			puffs[i] = { p = p, img = img, i = i }
+		for i = 1, 6 do
+			local p, img = glow(rig, "Puff" .. i, "stc_cloud", if i <= 2 then 4.2 else 3.4, if i % 2 == 0 then CLOUD_LIT else CLOUD, 0.12, 1.25)
+			puffs[i] = { p = p, img = img, i = i, r = if i <= 2 then 0.8 else 2.0, dy = if i <= 2 then 0.35 else -0.1 }
 		end
-		local flash, flashImg = glow(rig, "CloudFlash", "stc_glow", 7, BOLT, 1)
+		local flash, flashImg = glow(rig, "CloudFlash", "stc_glow", 8, BOLT, 1, 2.2)
+		local vortex1, v1Imgs = disc(rig, "VortexLow", 7.8, "stc_ground", DEEP_CY, 0.3, 1.85)
+		local vortex2, v2Imgs = disc(rig, "VortexMid", 5.6, "stc_ground", BOLT, 0.35, 1.95)
 		emitter(rig, cloud, "Rain", {
 			texture = "stc_mote",
-			color = C(190, 220, 255),
-			size = NumberSequence.new(0.25),
+			color = C(195, 228, 255),
+			size = NumberSequence.new(0.28),
 			squash = 2.5,
-			transparency = seq({ { 0, 0.3 }, { 1, 0.7 } }),
-			rate = 40,
-			life = { 0.5, 0.6 },
+			transparency = seq({ { 0, 0.25 }, { 1, 0.65 } }),
+			rate = 46,
+			life = { 0.45, 0.58 },
 			speed = { 12, 14 },
 			spread = 4,
 			direction = BOTTOM,
 			orient = PARALLEL,
-			emission = 0.5,
-			brightness = 1.6,
+			emission = 0.6,
+			brightness = 1.8,
 			shape = Enum.ParticleEmitterShape.Box,
 			volume = true,
 		}, true)
-		-- forked lightning: straight segments of a smooth strand, re-forked
+		-- forked lightning: 2 ground bolts + 1 crackling intra-cloud arc
 		local SEG = 5
 		local bolts = {}
-		for b = 1, 2 do
+		for b = 1, 3 do
 			local pts, segs = {}, {}
 			for i = 0, SEG do
 				pts[i] = holder(rig, "Bolt" .. b .. "Pt" .. i)
 			end
 			for i = 1, SEG do
 				segs[i] = T.beam(rig, "Bolt" .. b .. "_" .. i, pts[i - 1], pts[i], "stc_bolt", {
-					width = 0.5 - i * 0.06,
-					width1 = 0.45 - i * 0.06,
+					width = if b == 3 then 0.35 else 0.55 - i * 0.06,
+					width1 = if b == 3 then 0.3 else 0.48 - i * 0.06,
 					length = 2,
 					speed = 0,
-					color = BOLT,
+					color = if b == 3 then C(225, 245, 255) else BOLT,
 					transparency = 1,
-					emission = 0.8,
-					brightness = 2.4,
+					emission = 0.9,
+					brightness = 2.5,
 				})
 				if segs[i] then
 					segs[i].TextureMode = Enum.TextureMode.Stretch
@@ -1159,42 +1498,61 @@ return function(Designs: any, T: any): { [string]: string }
 			end
 			bolts[b] = { pts = pts, segs = segs, b = b }
 		end
-		sparkle(rig, "stc_mote", BOLT, 3, 1)
-		wave(rig, "stc_ground", 3.2, 11, { BOLT }, 0.25)
+		sparkle(rig, "stc_mote", BOLT, 5, 1.15)
+		wave(rig, "stc_ground", 3.2, 12, { BOLT, DEEP_CY }, 0.25)
 		local strike = 0
 		local seed = 0
 		rig.step = function(t: number, dt: number, cf: CFrame)
-			local top = cf * CFrame.new(0, 6.6, 0)
+			local top = cf * CFrame.new(0, 5.9, 0)
 			for _, p in puffs do
-				local a = p.i * 1.57 + t * 0.25
-				p.p.CFrame = top * CFrame.new(math.cos(a) * 1.6, math.sin(t + p.i) * 0.2, math.sin(a) * 1.6)
+				local a = p.i * 1.05 + t * 0.28
+				p.p.CFrame = top * CFrame.new(math.cos(a) * p.r, p.dy + math.sin(t * 1.2 + p.i) * 0.2, math.sin(a) * p.r)
 			end
-			local period = 1.4
+			vortex1.CFrame = cf * CFrame.new(0, -rig.feet + 1.4, 0) * CFrame.Angles(0.12, t * 1.35, 0.06)
+			vortex2.CFrame = cf * CFrame.new(0, 0.5, 0) * CFrame.Angles(-0.16, -t * 1.9, -0.08)
+			for _, img in v1Imgs do
+				img.ImageTransparency = 0.3 + 0.15 * math.sin(t * 2.2)
+			end
+			for _, img in v2Imgs do
+				img.ImageTransparency = 0.35 + 0.15 * math.cos(t * 2.7)
+			end
+			local period = 1.3
 			local u = t % period
-			local on = u < 0.18
-			seed = math.floor(t * 9)
+			local on = u < 0.2
+			local cloudArc = (t % 0.75) < 0.14
+			seed = math.floor(t * 10)
 			local rnd = Random.new(seed)
 			for _, bo in bolts do
-				local visible = on and ((math.floor(t / period) + bo.b) % 2 == 0 or bo.b == 1)
-				local a = rnd:NextNumber() * TAU
-				local endAt = cf * CFrame.new(math.cos(a) * 3, -rig.feet + 0.1, math.sin(a) * 3)
+				local visible = if bo.b == 3
+					then cloudArc
+					else (on and ((math.floor(t / period) + bo.b) % 2 == 0 or bo.b == 1))
+				local startAt, endAt
+				if bo.b == 3 then
+					local a1 = rnd:NextNumber() * TAU
+					startAt = top * CFrame.new(math.cos(a1) * 2.4, -0.1, math.sin(a1) * 2.4)
+					endAt = top * CFrame.new(-math.cos(a1) * 2.4, 0.1, -math.sin(a1) * 2.4)
+				else
+					local a = rnd:NextNumber() * TAU
+					startAt = top
+					endAt = cf * CFrame.new(math.cos(a) * 3.1, -rig.feet + 0.1, math.sin(a) * 3.1)
+				end
 				for i = 0, SEG do
 					local q = i / SEG
-					local p = top.Position:Lerp(endAt.Position, q)
-					local jit = if i == 0 or i == SEG then 0 else 0.7
+					local p = startAt.Position:Lerp(endAt.Position, q)
+					local jit = if i == 0 or i == SEG then 0 else (if bo.b == 3 then 0.45 else 0.75)
 					bo.pts[i].CFrame = CFrame.new(
-						p + Vector3.new((rnd:NextNumber() - 0.5) * jit * 2, 0, (rnd:NextNumber() - 0.5) * jit * 2)
+						p + Vector3.new((rnd:NextNumber() - 0.5) * jit * 2, (rnd:NextNumber() - 0.5) * jit, (rnd:NextNumber() - 0.5) * jit * 2)
 					)
 				end
 				for _, s in bo.segs do
 					if s then
-						s.Transparency = NumberSequence.new(if visible then 0.05 else 1)
+						s.Transparency = NumberSequence.new(if visible then 0.04 else 1)
 					end
 				end
 			end
 			flash.CFrame = top
 			if flashImg then
-				flashImg.ImageTransparency = if on then 0.3 else (1 - strike * 0.7)
+				flashImg.ImageTransparency = if on or cloudArc then 0.2 else math.max(0.15, 0.85 - strike * 0.7)
 			end
 			strike = math.max(0, strike - dt * 1.5)
 		end
@@ -1212,7 +1570,7 @@ return function(Designs: any, T: any): { [string]: string }
 							width1 = 1.5 - i * 0.12,
 							length = 2,
 							speed = 0,
-							color = C(220, 235, 255),
+							color = C(220, 240, 255),
 							transparency = 1,
 							emission = 0.9,
 							brightness = 2.5,
@@ -1246,7 +1604,7 @@ return function(Designs: any, T: any): { [string]: string }
 					if k > 0.3 and not fired then
 						fired = true
 						strike = 1
-						T.blast(rig, f, CFrame.new(foot), "stc_mote", BOLT, 70, 18)
+						T.blast(rig, f, CFrame.new(foot), "stc_mote", BOLT, 75, 19)
 						T.shake(rig, 0.6, 1)
 					end
 					w(span(k, 0.3, 0.9), feetOf(rig, cf), 26)
@@ -1256,19 +1614,26 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Hologram (Epic)
-	-- A turning cylinder of hologram grid wraps you, a scan ring sweeping up
-	-- and down it, data motes rising; now and then it glitches sideways.
+	-- A sleek turning hologram cylinder wraps you with twin counter-sweeping
+	-- scan rings, four vertical projector beams and orbiting hex data nodes.
 	-- Flare: you glitch into three copies, then snap back together.
 	P.hologram = "hlg_"
 	Designs.hologram = function(rig)
-		local CY, MINT = C(60, 230, 255), C(120, 255, 200)
-		local foot = base(rig, "hlg", { dark = C(0, 25, 45), bright = CY, colour = CY, darkSize = 14, brightSize = 11 })
-		local PANELS, R = 8, 2.6
+		local CY, MINT = C(60, 235, 255), C(120, 255, 205)
+		local foot = base(rig, "hlg", {
+			dark = C(0, 25, 45),
+			bright = CY,
+			colour = CY,
+			accent = MINT,
+			darkSize = 15,
+			brightSize = 11.5,
+		})
+		local PANELS, R = 8, 2.7
 		local function column(name: string, alpha: number)
 			local panels = {}
 			for i = 1, PANELS do
 				local w = 2 * R * math.sin(math.pi / PANELS) + 0.05
-				local p, imgs = plate(rig, name .. i, Vector3.new(w, 6.4, 0.02), "hlg_grid", { FRONT, BACK })
+				local p, imgs = plate(rig, name .. i, Vector3.new(w, 6.4, 0.02), "hlg_grid", { FRONT, BACK }, 1.85)
 				for _, img in imgs do
 					img.ImageColor3 = CY
 					img.ImageTransparency = alpha
@@ -1277,11 +1642,33 @@ return function(Designs: any, T: any): { [string]: string }
 			end
 			return panels
 		end
-		local main = column("Grid", 0.55)
-		local scan, scanImgs = disc(rig, "Scan", 2 * R + 0.6, "hlg_scan", MINT, 0.05)
-		rising(rig, foot, "Data", "hlg_mote", CY, 16, 0.4)
-		sparkle(rig, "hlg_mote", MINT, 4, 1)
-		wave(rig, "hlg_ground", 3, 10, { CY, MINT }, 0.25)
+		local main = column("Grid", 0.64)
+		local scan1, scan1Imgs = disc(rig, "Scan1", 2 * R + 0.7, "hlg_scan", MINT, 0.04, 2.1)
+		local scan2, scan2Imgs = disc(rig, "Scan2", 2 * R + 0.4, "hlg_scan", CY, 0.1, 2)
+		local projs = {}
+		for i = 1, 4 do
+			local a, b = holder(rig, "ProjFoot" .. i), holder(rig, "ProjTop" .. i)
+			T.beam(rig, "ProjBeam" .. i, a, b, "hlg_glow", {
+				width = 0.45,
+				width1 = 0.12,
+				length = 6,
+				speed = 2,
+				color = if i % 2 == 0 then MINT else CY,
+				transparency = 0.42,
+				emission = 0.75,
+				brightness = 1.9,
+			})
+			projs[i] = { a = a, b = b, i = i }
+		end
+		local nodes = {}
+		for i = 1, 6 do
+			local c = if i % 2 == 0 then MINT else CY
+			local p, img = glow(rig, "HexNode" .. i, "hlg_mote", 0.95, c, 0.08, 2)
+			nodes[i] = { p = p, img = img, i = i }
+		end
+		rising(rig, foot, "Data", "hlg_mote", CY, 18, 0.42)
+		sparkle(rig, "hlg_mote", MINT, 5, 1.1)
+		wave(rig, "hlg_ground", 3, 11, { CY, MINT }, 0.25)
 		local split = 0
 		local function place(panels, centre: CFrame, t: number, alpha: number)
 			for _, pn in panels do
@@ -1297,12 +1684,31 @@ return function(Designs: any, T: any): { [string]: string }
 			local glitch = (t % 4.3) < 0.15
 			local jx = if glitch then math.sin(t * 90) * 0.4 else 0
 			local centre = cf * CFrame.new(jx, -rig.feet + 3.2, 0)
-			place(main, centre, t, if glitch then 0.35 else 0.55)
-			local u = (t % 2.4) / 2.4
-			local y = math.abs(u * 2 - 1)
-			scan.CFrame = cf * CFrame.new(jx, -rig.feet + 0.1 + y * 6.3, 0)
-			for _, img in scanImgs do
-				img.ImageTransparency = 0.05 + (if glitch then 0.4 else 0)
+			place(main, centre, t, if glitch then 0.4 else 0.64)
+			local u1 = (t % 2.4) / 2.4
+			local y1 = math.abs(u1 * 2 - 1)
+			local u2 = ((t + 1.2) % 2.4) / 2.4
+			local y2 = math.abs(u2 * 2 - 1)
+			scan1.CFrame = cf * CFrame.new(jx, -rig.feet + 0.15 + y1 * 6.3, 0)
+			scan2.CFrame = cf * CFrame.new(jx, -rig.feet + 0.15 + y2 * 6.3, 0)
+			for _, img in scan1Imgs do
+				img.ImageTransparency = 0.04 + (if glitch then 0.35 else 0)
+			end
+			for _, img in scan2Imgs do
+				img.ImageTransparency = 0.12 + (if glitch then 0.35 else 0)
+			end
+			for _, pr in projs do
+				local a = (pr.i - 1) / 4 * TAU - t * 0.25
+				pr.a.CFrame = cf * CFrame.new(math.cos(a) * 4.4, -rig.feet + 0.15, math.sin(a) * 4.4)
+				pr.b.CFrame = cf * CFrame.new(math.cos(a) * 3.1, -rig.feet + 6.4, math.sin(a) * 3.1)
+			end
+			for _, nd in nodes do
+				local a = (nd.i - 1) / 6 * TAU + t * 0.85
+				local y = -rig.feet + 1 + ((nd.i * 0.9 + t * 0.7) % 5.2)
+				nd.p.CFrame = cf * CFrame.new(math.cos(a) * 3.6, y, math.sin(a) * 3.6)
+				if nd.img then
+					nd.img.Rotation = (t * 60 + nd.i * 60) % 360
+				end
 			end
 			if rig.copies then
 				local right = camRight(cf)
@@ -1328,7 +1734,7 @@ return function(Designs: any, T: any): { [string]: string }
 					w(span(k, 0.8, 1), feetOf(rig, cf), 18)
 					if k > 0.8 and not fired then
 						fired = true
-						T.blast(rig, f, cf, "hlg_mote", CY, 50, 14)
+						T.blast(rig, f, cf, "hlg_mote", CY, 55, 15)
 						T.shake(rig, 0.3, 0.5)
 					end
 				end
@@ -1337,53 +1743,71 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Jackpot (Legendary)
-	-- Slot reels turn round you, gold coins orbit and trickle down, gold
-	-- light drawn in. Flare: the reels line up 9-5-9-5 in front of you, then
-	-- coins pour out across the floor.
+	-- Slot reels backed by golden halos turn round you, eight spinning gold
+	-- coins orbit on dual tilted rings above casino spotlight beams and a
+	-- tilted golden halo. Flare: reels line up 9-5-9-5 and coins pour out.
 	P.jackpot = "jkp_"
 	Designs.jackpot = function(rig)
-		local RED = C(230, 40, 60)
+		local RED, HOTG = C(245, 50, 75), C(255, 235, 145)
 		local foot = base(rig, "jkp", {
 			dark = C(70, 35, 0),
 			bright = GOLD,
 			colour = GOLD,
-			darkSize = 15,
-			brightSize = 11,
-			shell = 10,
+			accent = RED,
+			darkSize = 15.5,
+			brightSize = 11.8,
+			shell = 10.4,
 		})
 		local reels = {}
 		for i = 1, 4 do
-			local p = solid(rig, "Reel" .. i, "jkp_reel", 1, 2)
-			reels[i] = { p = p, i = i }
+			local p = solid(rig, "Reel" .. i, "jkp_reel", 1.15, 2.25, 1.2)
+			local g = glow(rig, "ReelGlow" .. i, "jkp_glow", 2.8, if i % 2 == 0 then RED else GOLD, 0.45, 1.8)
+			reels[i] = { p = p, g = g, i = i }
 		end
 		local coins = {}
-		for i = 1, 6 do
-			local p = solid(rig, "Coin" .. i, "jkp_coin", 0.9)
-			coins[i] = { p = p, i = i }
+		for i = 1, 8 do
+			local p = solid(rig, "Coin" .. i, "jkp_coin", 0.95, 0.95, 1.2)
+			coins[i] = { p = p, i = i, hi = i > 4 }
 		end
-		local rain = follower(rig, "CoinRain", CFrame.new(0, 7.5, 0), Vector3.new(5, 0.2, 5))
+		local halo, haloImgs = disc(rig, "JackpotRing", 8.4, "jkp_ground", HOTG, 0.22, 1.95)
+		local beams = {}
+		for i = 1, 4 do
+			local a, b = holder(rig, "JkpFoot" .. i), holder(rig, "JkpTop" .. i)
+			T.beam(rig, "JkpBeam" .. i, a, b, "jkp_glow", {
+				width = 0.65,
+				width1 = 0.15,
+				length = 5,
+				speed = 0,
+				color = if i % 2 == 0 then RED else GOLD,
+				transparency = 0.42,
+				emission = 0.7,
+				brightness = 1.9,
+			})
+			beams[i] = { a = a, b = b, i = i }
+		end
+		local rain = follower(rig, "CoinRain", CFrame.new(0, 7.5, 0), Vector3.new(5.4, 0.2, 5.4))
 		emitter(rig, rain, "Coins", {
 			texture = "jkp_coin",
 			color = C(255, 255, 255),
-			size = NumberSequence.new(0.45),
+			size = NumberSequence.new(0.48),
 			transparency = seq({ { 0, 1 }, { 0.1, 0 }, { 0.85, 0 }, { 1, 1 } }),
-			rate = 8,
+			rate = 10,
 			life = { 1.2, 1.6 },
 			speed = { 1, 2 },
 			spread = 20,
 			direction = BOTTOM,
 			accel = Vector3.new(0, -6, 0),
 			rotSpeed = 200,
-			emission = 0.1,
-			brightness = 1.2,
+			emission = 0.15,
+			brightness = 1.35,
 			shape = DISC,
 			volume = true,
 		}, true)
 		local heart = follower(rig, "Heart", CFrame.new(0, 0.5, 0))
-		T.pullIn(rig, heart, "jkp_mote", C(255, 250, 220), GOLD, 20)
-		rising(rig, foot, "Glitter", "jkp_mote", GOLD, 10, 0.5)
-		sparkle(rig, "jkp_mote", GOLD, 6, 1.5)
-		wave(rig, "jkp_ground", 2.8, 12, { GOLD, RED }, 0.25)
+		T.pullIn(rig, heart, "jkp_mote", C(255, 250, 220), GOLD, 24)
+		rising(rig, foot, "Glitter", "jkp_mote", GOLD, 12, 0.55)
+		sparkle(rig, "jkp_mote", HOTG, 7, 1.55)
+		wave(rig, "jkp_ground", 2.8, 12.5, { GOLD, RED }, 0.25)
 		local line = 0
 		rig.step = function(t: number, dt: number, cf: CFrame)
 			local right = camRight(cf)
@@ -1393,16 +1817,33 @@ return function(Designs: any, T: any): { [string]: string }
 			toward = if toward.Magnitude > 0.01 then toward.Unit else Vector3.new(0, 0, -1)
 			for _, r in reels do
 				local a = (r.i - 1) / 4 * TAU + t * 0.7
-				local orbit = cf * CFrame.new(math.cos(a) * 3.2, 1 + math.sin(t + r.i) * 0.2, math.sin(a) * 3.2)
-				local row = CFrame.new(cf.Position + toward * 3 + right * ((r.i - 2.5) * 1.3) + Vector3.new(0, 1.6, 0))
-				r.p.CFrame = orbit:Lerp(row, line)
+				local orbit = cf * CFrame.new(math.cos(a) * 3.3, 1.1 + math.sin(t + r.i) * 0.22, math.sin(a) * 3.3)
+				local row = CFrame.new(cf.Position + toward * 3 + right * ((r.i - 2.5) * 1.4) + Vector3.new(0, 1.7, 0))
+				local pos = orbit:Lerp(row, line)
+				r.p.CFrame = pos
+				r.g.CFrame = pos
 				local flip = math.abs(math.cos(t * 5 + r.i))
-				resize(r.p, 1 + line * 0.4, (2 * (if line > 0.9 then 1 else flip * 0.85 + 0.15)) * (1 + line * 0.4))
+				resize(r.p, 1.15 + line * 0.4, (2.25 * (if line > 0.9 then 1 else flip * 0.85 + 0.15)) * (1 + line * 0.4))
+				resize(r.g, 2.8 + line * 0.8)
 			end
 			for _, c in coins do
-				local a = (c.i - 1) / 6 * TAU - t * 1.1
-				c.p.CFrame = cf * CFrame.new(math.cos(a) * 2.4, -1.4 + math.sin(t * 2 + c.i) * 0.3, math.sin(a) * 2.4)
-				resize(c.p, 0.9 * math.abs(math.cos(t * 3 + c.i)) + 0.1, 0.9)
+				local idx = if c.hi then c.i - 4 else c.i
+				local a = (idx - 1) / 4 * TAU + t * (if c.hi then 1.2 else -1.1)
+				local tilt = if c.hi then -0.3 else 0.2
+				local r = if c.hi then 2.8 else 2.5
+				local y = (if c.hi then 2.6 else -1.1) + math.sin(t * 2 + c.i) * 0.3
+				c.p.CFrame = cf * CFrame.Angles(tilt, 0, 0) * CFrame.new(math.cos(a) * r, y, math.sin(a) * r)
+				resize(c.p, 0.95 * math.abs(math.cos(t * 3 + c.i)) + 0.12, 0.95)
+			end
+			halo.CFrame = cf * CFrame.new(0, 1.6, 0) * CFrame.Angles(0.24, -t * 0.55, -0.1)
+			for _, img in haloImgs do
+				img.ImageTransparency = 0.22 + 0.15 * math.sin(t * 2.1)
+			end
+			for _, bm in beams do
+				local a = (bm.i - 1) / 4 * TAU + t * 0.3
+				local h = 3.2 + 1.4 * math.abs(math.sin(t * 2 + bm.i)) + line * 3
+				bm.a.CFrame = cf * CFrame.new(math.cos(a) * 4.5, -rig.feet + 0.15, math.sin(a) * 4.5)
+				bm.b.CFrame = cf * CFrame.new(math.cos(a) * 4.1, -rig.feet + 0.15 + h, math.sin(a) * 4.1)
 			end
 			line = math.max(0, line - dt * 0.8)
 		end
@@ -1418,7 +1859,7 @@ return function(Designs: any, T: any): { [string]: string }
 						T.burst(rig, f, cf * CFrame.new(0, 1.5, 0), {
 							texture = "jkp_coin",
 							color = C(255, 255, 255),
-							size = NumberSequence.new(0.7),
+							size = NumberSequence.new(0.75),
 							transparency = seq({ { 0, 0 }, { 0.85, 0 }, { 1, 1 } }),
 							rate = 0,
 							life = { 1.4, 2 },
@@ -1426,10 +1867,10 @@ return function(Designs: any, T: any): { [string]: string }
 							spread = 60,
 							accel = Vector3.new(0, -24, 0),
 							rotSpeed = 400,
-							emission = 0.1,
-							brightness = 1.2,
-						}, 80)
-						T.blast(rig, f, cf * CFrame.new(0, 1.5, 0), "jkp_mote", GOLD, 50, 16)
+							emission = 0.15,
+							brightness = 1.35,
+						}, 85)
+						T.blast(rig, f, cf * CFrame.new(0, 1.5, 0), "jkp_mote", GOLD, 55, 17)
 						T.shake(rig, 0.4, 0.5)
 					end
 				end
@@ -1438,101 +1879,132 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Phoenix Script (Legendary)
-	-- Wings of fiery handwriting spread from your back, beating slowly, flames
-	-- licking off them; a pen of fire writes loops over your head; embers rise.
-	-- Flare: the wings beat hard, a column of flame bursts up and the pen
-	-- writes a great loop of fire.
+	-- Double-layered blazing wings of fiery script spread from your back,
+	-- beating with trailing ember plumes; twin comet pens write glowing loops
+	-- of fire above you inside a rising flame halo.
+	-- Flare: the wings beat hard, a column of flame bursts up.
 	P.phoenix_script = "phx_"
 	Designs.phoenix_script = function(rig)
-		local FIRE, HOT = C(255, 120, 40), C(255, 210, 110)
-		local foot = base(
-			rig,
-			"phx",
-			{ dark = C(60, 12, 0), bright = FIRE, colour = FIRE, darkSize = 15, brightSize = 11, shell = 10 }
-		)
-		local WING = Vector3.new(7, 3.5, 0.02)
-		local wings = {}
+		local FIRE, HOT, EMBER = C(255, 115, 35), C(255, 225, 130), C(255, 65, 20)
+		local foot = base(rig, "phx", {
+			dark = C(60, 12, 0),
+			bright = FIRE,
+			colour = FIRE,
+			accent = HOT,
+			darkSize = 15.5,
+			brightSize = 11.8,
+			shell = 10.5,
+		})
+		local WING = Vector3.new(7.6, 3.8, 0.02)
+		local WING_OUT = Vector3.new(8.8, 4.4, 0.02)
+		local wings, outerWings = {}, {}
 		local leftTex = T.url("phx_wingl")
 		for side = -1, 1, 2 do
-			local p, imgs = plate(rig, "Wing" .. (if side > 0 then "R" else "L"), WING, "phx_wing", { BACK, FRONT })
-			-- (images in face order: back, front; each face shows the root at the body)
+			local p, imgs = plate(rig, "Wing" .. (if side > 0 then "R" else "L"), WING, "phx_wing", { BACK, FRONT }, 2.15)
 			for fi, img in imgs do
 				img.ImageColor3 = HOT
 				if leftTex and ((side > 0 and fi == 2) or (side < 0 and fi == 1)) then
 					img.Image = leftTex
 				end
 			end
+			local op, oImgs = plate(rig, "WingOut" .. (if side > 0 then "R" else "L"), WING_OUT, "phx_wing", { BACK, FRONT }, 1.9)
+			for fi, img in oImgs do
+				img.ImageColor3 = EMBER
+				img.ImageTransparency = 0.28
+				if leftTex and ((side > 0 and fi == 2) or (side < 0 and fi == 1)) then
+					img.Image = leftTex
+				end
+			end
 			emitter(rig, p, "WingFlame", {
 				texture = "phx_flame",
-				color = hot(FIRE),
-				size = seq({ { 0, 0.9 }, { 1, 0.2 } }),
+				color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, HOT),
+					ColorSequenceKeypoint.new(0.45, FIRE),
+					ColorSequenceKeypoint.new(1, EMBER),
+				}),
+				size = seq({ { 0, 1.0 }, { 1, 0.25 } }),
 				squash = 0.6,
-				transparency = seq({ { 0, 1 }, { 0.2, 0.3 }, { 1, 1 } }),
-				rate = 18,
-				life = { 0.5, 0.8 },
-				speed = { 1.5, 3 },
-				spread = 15,
-				emission = 0.7,
-				brightness = 2.2,
+				transparency = seq({ { 0, 1 }, { 0.2, 0.25 }, { 1, 1 } }),
+				rate = 22,
+				life = { 0.5, 0.85 },
+				speed = { 1.6, 3.2 },
+				spread = 16,
+				emission = 0.8,
+				brightness = 2.35,
 				shape = Enum.ParticleEmitterShape.Box,
 				volume = true,
 			}, true)
 			wings[side] = p
+			outerWings[side] = op
 		end
-		local pen = holder(rig, "Pen")
+		local fireHalo, haloImgs = disc(rig, "FireHalo", 7.4, "phx_ground", FIRE, 0.24, 1.95)
+		local pen = glow(rig, "Pen", "phx_glow", 1.9, HOT, 0.08, 2.15)
+		T.trail(rig, pen, "phx_flame", FIRE, 0.75)
 		local penFx = emitter(rig, pen, "Ink", {
 			texture = "phx_mote",
 			color = hot(FIRE),
-			size = seq({ { 0, 0.5 }, { 1, 0 } }),
-			rate = 60,
+			size = seq({ { 0, 0.55 }, { 1, 0 } }),
+			rate = 64,
 			life = { 0.5, 0.7 },
 			speed = { 0.05, 0.1 },
-			emission = 0.8,
-			brightness = 2.4,
+			emission = 0.85,
+			brightness = 2.45,
 		}, true)
-		local pen2 = holder(rig, "Pen2")
+		local pen2 = glow(rig, "Pen2", "phx_glow", 1.6, FIRE, 0.12, 2.05)
+		T.trail(rig, pen2, "phx_flame", HOT, 0.6)
 		emitter(rig, pen2, "Ink2", {
 			texture = "phx_flame",
 			color = hot(HOT),
-			size = seq({ { 0, 0.6 }, { 1, 0 } }),
-			rate = 30,
+			size = seq({ { 0, 0.65 }, { 1, 0 } }),
+			rate = 34,
 			life = { 0.4, 0.6 },
 			speed = { 0.05, 0.1 },
-			emission = 0.8,
-			brightness = 2.2,
+			emission = 0.85,
+			brightness = 2.3,
 		}, true)
-		rising(rig, foot, "Embers", "phx_mote", FIRE, 14, 0.5)
+		rising(rig, foot, "Embers", "phx_mote", FIRE, 16, 0.55)
 		emitter(rig, foot, "FootFlame", {
 			texture = "phx_flame",
 			color = hot(FIRE),
-			size = seq({ { 0, 1.2 }, { 1, 0.2 } }),
-			transparency = seq({ { 0, 1 }, { 0.2, 0.45 }, { 1, 1 } }),
-			rate = 14,
+			size = seq({ { 0, 1.3 }, { 1, 0.25 } }),
+			transparency = seq({ { 0, 1 }, { 0.2, 0.4 }, { 1, 1 } }),
+			rate = 16,
 			life = { 0.6, 0.9 },
-			speed = { 2, 3 },
-			spread = 10,
-			emission = 0.7,
-			brightness = 2,
+			speed = { 2, 3.2 },
+			spread = 12,
+			emission = 0.75,
+			brightness = 2.15,
 			shape = DISC,
 		}, true)
-		sparkle(rig, "phx_mote", HOT, 4, 1.2)
-		wave(rig, "phx_ground", 3, 12, { FIRE, HOT }, 0.25)
+		sparkle(rig, "phx_mote", HOT, 6, 1.35)
+		wave(rig, "phx_ground", 3, 12.5, { FIRE, HOT, EMBER }, 0.25)
 		local beat = 0
 		rig.step = function(t: number, dt: number, cf: CFrame)
 			local flap = math.sin(t * (1.6 + beat * 6)) * (0.18 + beat * 0.4)
+			local lagFlap = math.sin(t * (1.6 + beat * 6) - 0.35) * (0.22 + beat * 0.44)
 			for side, w in wings do
 				w.CFrame = cf
-					* CFrame.new(side * 0.4, 1.3, 0.6)
-					* CFrame.Angles(0, side * (0.4 + flap), side * (0.2 + beat * 0.2))
-					* CFrame.new(side * WING.X / 2, 0.7, 0)
+					* CFrame.new(side * 0.35, 1.35, 0.6)
+					* CFrame.Angles(0, side * (0.38 + flap), side * (0.2 + beat * 0.2))
+					* CFrame.new(side * WING.X / 2, 0.75, 0)
 				w.Size = WING * (1 + beat * 0.35)
+				local ow = outerWings[side]
+				ow.CFrame = cf
+					* CFrame.new(side * 0.4, 1.25, 0.82)
+					* CFrame.Angles(0, side * (0.48 + lagFlap), side * (0.14 + beat * 0.22))
+					* CFrame.new(side * WING_OUT.X / 2, 0.85, 0)
+				ow.Size = WING_OUT * (1 + beat * 0.38)
+			end
+			fireHalo.CFrame = cf * CFrame.new(0, 2.2, 1.05) * CFrame.Angles(math.pi / 2, 0, t * 0.55)
+			for _, img in haloImgs do
+				img.ImageTransparency = 0.24 + 0.16 * math.sin(t * 2.2)
 			end
 			local a = t * (2.2 + beat * 4)
-			local s = 1.4 + beat * 3
+			local s = 1.5 + beat * 3
 			pen.CFrame = cf * CFrame.new(math.sin(a) * s * 1.4, 5.6 + math.sin(a * 2) * s * 0.5, 0.4)
 			pen2.CFrame = cf * CFrame.new(-math.sin(a + 1) * s, 5.3 + math.cos(a * 2) * s * 0.4, 0.6)
 			if penFx then
-				penFx.Rate = math.min(60 + beat * 120, 300)
+				penFx.Rate = math.min(64 + beat * 120, 300)
 			end
 			beat = math.max(0, beat - dt * 0.5)
 		end
@@ -1553,10 +2025,10 @@ return function(Designs: any, T: any): { [string]: string }
 							life = { 0.8, 1.2 },
 							speed = { 14, 22 },
 							spread = 15,
-							emission = 0.8,
-							brightness = 2.4,
-						}, 50)
-						T.blast(rig, f, cf * CFrame.new(0, 2, 0), "phx_mote", HOT, 60, 16)
+							emission = 0.85,
+							brightness = 2.45,
+						}, 55)
+						T.blast(rig, f, cf * CFrame.new(0, 2, 0), "phx_mote", HOT, 65, 17)
 						T.shake(rig, 0.5, 0.7)
 					end
 				end
@@ -1565,23 +2037,24 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Nebula Crown (Mythical)
-	-- A crown of light floats above you inside swirling nebula, stars orbiting
-	-- it and twinkling round it; a galaxy turns behind your back; light is
-	-- drawn up into the crown. Flare: the nebula spreads into a galaxy round
-	-- you, turning flat across the floor.
+	-- A radiant crown floats inside five swirling nebula clouds with eight
+	-- twinkling stars, a double-layered giant galaxy behind your back and a
+	-- tilted planetary ring round your waist. Flare: the galaxy spreads flat.
 	P.nebula_crown = "nbc_"
 	Designs.nebula_crown = function(rig)
-		local VIO, PKN, BLU = C(170, 90, 255), C(255, 110, 200), C(90, 160, 255)
+		local VIO, PKN, BLU, STARW = C(175, 95, 255), C(255, 110, 205), C(85, 175, 255), C(240, 232, 255)
 		local foot = base(rig, "nbc", {
-			dark = C(30, 5, 60),
+			dark = C(30, 5, 62),
 			bright = VIO,
 			colour = VIO,
-			darkSize = 15,
-			brightSize = 12,
-			shell = 10,
+			accent = PKN,
+			darkSize = 15.5,
+			brightSize = 12.2,
+			shell = 10.6,
 		})
-		local crown, crownImgs = disc(rig, "Crown", 3.4, "nbc_crown", C(230, 210, 255), 0.05)
-		local crownTop = holder(rig, "CrownHeart", Vector3.new(3, 1, 3))
+		local crown, crownImgs = disc(rig, "Crown", 4, "nbc_crown", STARW, 0.04, 2.1)
+		local crownGlow = glow(rig, "CrownGlow", "nbc_glow", 6.2, VIO, 0.42, 1.8)
+		local crownTop = holder(rig, "CrownHeart", Vector3.new(3.2, 1, 3.2))
 		emitter(rig, crownTop, "Nebula", {
 			texture = "nbc_cloud",
 			color = ColorSequence.new({
@@ -1589,76 +2062,98 @@ return function(Designs: any, T: any): { [string]: string }
 				ColorSequenceKeypoint.new(0.5, VIO),
 				ColorSequenceKeypoint.new(1, BLU),
 			}),
-			size = seq({ { 0, 1.5 }, { 1, 3 } }),
-			transparency = seq({ { 0, 1 }, { 0.3, 0.55 }, { 1, 1 } }),
-			rate = 10,
+			size = seq({ { 0, 1.6 }, { 1, 3.2 } }),
+			transparency = seq({ { 0, 1 }, { 0.3, 0.5 }, { 1, 1 } }),
+			rate = 12,
 			life = { 1.6, 2.2 },
 			speed = { 0.3, 0.6 },
 			spread = 180,
 			rotSpeed = 30,
-			emission = 0.5,
-			brightness = 1.6,
+			emission = 0.6,
+			brightness = 1.85,
 			shape = SPHERE,
 		}, true)
 		emitter(rig, crownTop, "Twinkle", {
 			texture = "nbc_mote",
-			color = hot(C(220, 200, 255)),
-			size = seq({ { 0, 0 }, { 0.5, 0.6 }, { 1, 0 } }),
-			rate = 24,
+			color = hot(STARW),
+			size = seq({ { 0, 0 }, { 0.5, 0.65 }, { 1, 0 } }),
+			rate = 28,
 			life = { 0.6, 1 },
 			speed = { 0.05, 0.1 },
-			emission = 0.8,
-			brightness = 2.4,
+			emission = 0.85,
+			brightness = 2.45,
 			shape = SPHERE,
 			volume = true,
 		}, true)
-		T.pullIn(rig, crownTop, "nbc_mote", BLU, C(255, 255, 255), 18)
+		T.pullIn(rig, crownTop, "nbc_mote", BLU, C(255, 255, 255), 22)
 		local clouds = {}
-		for i = 1, 3 do
-			local p, img = glow(rig, "Cloud" .. i, "nbc_cloud", 3, ({ VIO, PKN, BLU })[i], 0.35)
+		local cloudCols = { VIO, PKN, BLU, PKN, VIO }
+		for i = 1, 5 do
+			local p, img = glow(rig, "Cloud" .. i, "nbc_cloud", 3.4, cloudCols[i], 0.32, 1.75)
 			clouds[i] = { p = p, img = img, i = i }
 		end
 		local stars = {}
-		for i = 1, 5 do
-			local p = glow(rig, "Star" .. i, "nbc_mote", 0.9, C(240, 230, 255), 0)
-			stars[i] = { p = p, i = i }
+		for i = 1, 8 do
+			local c = if i % 3 == 0 then BLU elseif i % 2 == 0 then PKN else STARW
+			local p, img = glow(rig, "Star" .. i, "nbc_mote", 1.05, c, 0, 2.15)
+			stars[i] = { p = p, img = img, i = i, r = if i <= 5 then 2.6 else 3.8 }
 		end
-		local galaxy, galaxyImgs = plate(rig, "Galaxy", Vector3.new(6.5, 6.5, 0.02), "nbc_ground", { FRONT, BACK })
+		local galaxy, galaxyImgs = plate(rig, "Galaxy", Vector3.new(9.2, 9.2, 0.02), "nbc_ground", { FRONT, BACK }, 1.95)
 		for _, img in galaxyImgs do
 			img.ImageColor3 = VIO
-			img.ImageTransparency = 0.45
+			img.ImageTransparency = 0.28
 		end
-		rising(rig, foot, "Stardust", "nbc_mote", C(200, 170, 255), 10, 0.45)
-		sparkle(rig, "nbc_mote", PKN, 5, 1.3)
-		wave(rig, "nbc_ground", 3.2, 12, { VIO, PKN, BLU }, 0.25)
+		local galaxyIn, galaxyInImgs = plate(rig, "GalaxyInner", Vector3.new(6, 6, 0.02), "nbc_ground", { FRONT, BACK }, 2.1)
+		for _, img in galaxyInImgs do
+			img.ImageColor3 = PKN
+			img.ImageTransparency = 0.24
+		end
+		local galaxyGlow = glow(rig, "GalaxyGlow", "nbc_glow", 8.5, VIO, 0.45, 1.75)
+		local planetRing, planetImgs = disc(rig, "PlanetRing", 9.2, "nbc_ground", BLU, 0.26, 1.9)
+		rising(rig, foot, "Stardust", "nbc_mote", C(205, 175, 255), 12, 0.5)
+		sparkle(rig, "nbc_mote", PKN, 6, 1.4)
+		wave(rig, "nbc_ground", 3.2, 13, { VIO, PKN, BLU }, 0.25)
 		local spread = 0
 		rig.step = function(t: number, dt: number, cf: CFrame)
 			local head = cf * CFrame.new(0, 4.4 + math.sin(t * 1.3) * 0.12, 0)
 			crown.CFrame = head * CFrame.Angles(0, t * 0.6, 0)
+			crownGlow.CFrame = head
 			crownTop.CFrame = head * CFrame.new(0, 0.6, 0)
 			for _, img in crownImgs do
-				img.ImageTransparency = 0.05 + 0.15 * math.abs(math.sin(t * 1.7))
+				img.ImageTransparency = 0.04 + 0.14 * math.abs(math.sin(t * 1.7))
 			end
 			for _, c in clouds do
-				local a = c.i * 2.09 + t * 0.5
-				local r = 1.4 + spread * 6
-				c.p.CFrame = head * CFrame.new(math.cos(a) * r, 0.6, math.sin(a) * r)
-				resize(c.p, 3 + spread * 5)
+				local a = c.i * 1.256 + t * 0.5
+				local r = 1.6 + spread * 6
+				c.p.CFrame = head * CFrame.new(math.cos(a) * r, 0.5 + math.sin(t + c.i) * 0.2, math.sin(a) * r)
+				resize(c.p, 3.4 + spread * 5)
 				if c.img then
-					c.img.Rotation = (t * 20 + c.i * 120) % 360
+					c.img.Rotation = (t * 20 + c.i * 72) % 360
 				end
 			end
 			for _, s in stars do
-				local a = s.i * 1.26 + t * 1.4
-				s.p.CFrame = head
-					* CFrame.Angles(0.4 * math.sin(s.i), 0, 0)
-					* CFrame.new(math.cos(a) * 2.4, 0.4, math.sin(a) * 2.4)
+				local a = s.i * 0.785 + t * (if s.i <= 5 then 1.4 else -0.95)
+				s.p.CFrame = (if s.i <= 5 then head else cf * CFrame.new(0, 1.5, 0))
+					* CFrame.Angles(0.45 * math.sin(s.i), 0, 0)
+					* CFrame.new(math.cos(a) * s.r, 0.3, math.sin(a) * s.r)
+				if s.img then
+					s.img.ImageTransparency = 0.05 + 0.35 * math.abs(math.sin(t * 3.5 + s.i * 1.7))
+				end
 			end
-			local g = 6.5 + spread * 24
+			local g = 9.2 + spread * 24
+			local gi = 6 + spread * 16
 			galaxy.Size = Vector3.new(g, g, 0.02)
-			local behind = cf * CFrame.new(0, 2.2, 1)
+			galaxyIn.Size = Vector3.new(gi, gi, 0.02)
+			local behind = cf * CFrame.new(0, 2.3, 1.1)
 			local flat = cf * CFrame.new(0, 0.3, 0) * CFrame.Angles(-math.pi / 2, 0, 0)
-			galaxy.CFrame = behind:Lerp(flat, math.min(spread * 1.5, 1)) * CFrame.Angles(0, 0, -t * (0.4 + spread * 2))
+			local baseCf = behind:Lerp(flat, math.min(spread * 1.5, 1))
+			galaxy.CFrame = baseCf * CFrame.Angles(0, 0, -t * (0.4 + spread * 2))
+			galaxyIn.CFrame = baseCf * CFrame.new(0, 0, -0.04) * CFrame.Angles(0, 0, t * (0.75 + spread * 3))
+			galaxyGlow.CFrame = baseCf
+			planetRing.CFrame = cf * CFrame.new(0, 0.7, 0) * CFrame.Angles(0.28, t * 0.5, -0.18)
+			for _, img in planetImgs do
+				img.ImageTransparency = 0.26 + 0.14 * math.sin(t * 1.5)
+			end
 			spread = math.max(0, spread - dt * 0.45)
 		end
 		rig.flare = function()
@@ -1670,7 +2165,7 @@ return function(Designs: any, T: any): { [string]: string }
 					w(span(k, 0.2, 1), feetOf(rig, cf), 28)
 					if k > 0.2 and not fired then
 						fired = true
-						T.blast(rig, f, cf * CFrame.new(0, 4.4, 0), "nbc_mote", C(230, 210, 255), 90, 18)
+						T.blast(rig, f, cf * CFrame.new(0, 4.4, 0), "nbc_mote", C(230, 210, 255), 95, 19)
 						T.shake(rig, 0.5, 0.6)
 					end
 				end
@@ -1679,74 +2174,94 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Clockwork Halo (Mythical)
-	-- A halo of three meshing brass gears turns over your head; a clock face
-	-- stands behind you, its hands ticking round; each second a tick ring
-	-- pulses out. Flare: time stops: everything freezes mid-air, the clock
-	-- rings out, then time snaps back with a burst.
+	-- A halo of five meshing brass and teal gears turns over your head; a
+	-- glowing chronometer dial with a counter-spinning inner gear stands behind
+	-- you inside twin precessing astrolabe rings. Flare: time freezes mid-air.
 	P.clockwork_halo = "clk_"
 	Designs.clockwork_halo = function(rig)
-		local BRASS, BRIGHT, TEAL = C(230, 180, 90), C(255, 225, 150), C(90, 230, 210)
+		local BRASS, BRIGHT, TEAL = C(240, 190, 95), C(255, 232, 160), C(90, 240, 220)
 		local foot = base(rig, "clk", {
 			dark = C(60, 35, 5),
 			bright = BRASS,
 			colour = BRASS,
-			darkSize = 15,
-			brightSize = 12,
-			shell = 10,
+			accent = TEAL,
+			darkSize = 15.5,
+			brightSize = 12.2,
+			shell = 10.6,
 		})
 		local gears = {}
 		for i, g in
 			{
-				{ size = 3.2, x = 0, z = 0, speed = 0.8 },
-				{ size = 1.8, x = 2.35, z = 0.4, speed = -1.42 },
-				{ size = 1.8, x = -2.35, z = 0.4, speed = -1.42 },
+				{ size = 3.5, x = 0, y = 0, z = 0, speed = 0.8, col = BRIGHT },
+				{ size = 2.0, x = 2.55, y = 0, z = 0.35, speed = -1.4, col = BRASS },
+				{ size = 2.0, x = -2.55, y = 0, z = 0.35, speed = -1.4, col = BRASS },
+				{ size = 1.35, x = 1.65, y = 0.45, z = -1.1, speed = 2.1, col = TEAL },
+				{ size = 1.35, x = -1.65, y = 0.45, z = -1.1, speed = 2.1, col = TEAL },
 			}
 		do
-			local p, imgs = disc(rig, "Gear" .. i, g.size, "clk_gear", if i == 1 then BRIGHT else BRASS, 0.05)
+			local p, imgs = disc(rig, "Gear" .. i, g.size, "clk_gear", g.col, 0.04, 2)
 			gears[i] = { p = p, imgs = imgs, g = g }
 		end
-		local dial, dialImgs = plate(rig, "Dial", Vector3.new(6, 6, 0.02), "clk_ground", { FRONT, BACK })
+		local dial, dialImgs = plate(rig, "Dial", Vector3.new(7.4, 7.4, 0.02), "clk_ground", { FRONT, BACK }, 1.9)
 		for _, img in dialImgs do
-			img.ImageColor3 = BRASS
-			img.ImageTransparency = 0.25
+			img.ImageColor3 = BRIGHT
+			img.ImageTransparency = 0.14
 		end
+		local dialGear, dialGearImgs = plate(rig, "DialGear", Vector3.new(4.4, 4.4, 0.02), "clk_gear", { FRONT, BACK }, 2)
+		for _, img in dialGearImgs do
+			img.ImageColor3 = TEAL
+			img.ImageTransparency = 0.2
+		end
+		local dialCore = glow(rig, "DialCore", "clk_glow", 3.6, TEAL, 0.35, 1.9)
 		local hands = {}
-		for i, h in { { len = 2.2, w = 0.45 }, { len = 2.7, w = 0.3 } } do
-			local p, imgs = plate(rig, "Hand" .. i, Vector3.new(h.w, h.len, 0.02), "clk_hand", { FRONT, BACK })
+		for i, h in { { len = 2.6, w = 0.5 }, { len = 3.2, w = 0.34 } } do
+			local p, imgs = plate(rig, "Hand" .. i, Vector3.new(h.w, h.len, 0.02), "clk_hand", { FRONT, BACK }, 2.1)
 			for _, img in imgs do
 				img.ImageColor3 = if i == 1 then BRIGHT else TEAL
 			end
 			hands[i] = { p = p, h = h }
 		end
-		local tick, tickImgs = disc(rig, "Tick", 2, "clk_ground", TEAL, 1)
+		local astro1, astro1Imgs = disc(rig, "Astrolabe1", 8.8, "clk_ground", BRASS, 0.25, 1.9)
+		local astro2, astro2Imgs = disc(rig, "Astrolabe2", 7, "clk_ground", TEAL, 0.28, 1.95)
+		local tick, tickImgs = disc(rig, "Tick", 2, "clk_ground", TEAL, 1, 2)
 		local heart = follower(rig, "Heart", CFrame.new(0, 4.6, 0))
-		T.pullIn(rig, heart, "clk_mote", TEAL, BRIGHT, 14)
-		rising(rig, foot, "Cogs", "clk_mote", BRASS, 10, 0.5)
-		sparkle(rig, "clk_mote", BRIGHT, 5, 1.3)
-		wave(rig, "clk_ground", 3, 12, { BRASS, TEAL }, 0.25)
+		T.pullIn(rig, heart, "clk_mote", TEAL, BRIGHT, 16)
+		rising(rig, foot, "Cogs", "clk_mote", BRASS, 12, 0.55)
+		sparkle(rig, "clk_mote", BRIGHT, 6, 1.4)
+		wave(rig, "clk_ground", 3, 12.5, { BRASS, TEAL }, 0.25)
 		local frozen = false
 		local clockT = 0 -- (the aura's own time, stopped by the flare)
 		rig.step = function(_t: number, dt: number, cf: CFrame)
 			if not frozen then
 				clockT += dt
 			end
-			local head = cf * CFrame.new(0, 4.6, 0)
+			local head = cf * CFrame.new(0, 4.65, 0)
 			for _, g in gears do
-				g.p.CFrame = head * CFrame.new(g.g.x, 0, g.g.z) * CFrame.Angles(0, clockT * g.g.speed, 0)
+				g.p.CFrame = head * CFrame.new(g.g.x, g.g.y, g.g.z) * CFrame.Angles(0, clockT * g.g.speed, 0)
 			end
-			local back = cf * CFrame.new(0, 2.3, 1.1)
+			local back = cf * CFrame.new(0, 2.35, 1.15)
 			dial.CFrame = back
+			dialGear.CFrame = back * CFrame.new(0, 0, 0.04) * CFrame.Angles(0, 0, -clockT * 0.55)
+			dialCore.CFrame = back * CFrame.new(0, 0, 0.08)
 			local sec = math.floor(clockT)
 			local angles = { clockT / 60 * TAU * 5, sec / 60 * TAU * 12 }
 			for i, h in hands do
 				h.p.CFrame = back * CFrame.Angles(0, 0, -angles[i]) * CFrame.new(0, h.h.len / 2 - 0.2, -0.03 * i)
 			end
+			astro1.CFrame = cf * CFrame.new(0, 0.8, 0) * CFrame.Angles(0.32, clockT * 0.4, 0.14)
+			astro2.CFrame = cf * CFrame.new(0, 1.5, 0) * CFrame.Angles(-0.36, -clockT * 0.55, -0.18)
+			for _, img in astro1Imgs do
+				img.ImageTransparency = if frozen then 0.15 else 0.25 + 0.12 * math.sin(clockT * 1.5)
+			end
+			for _, img in astro2Imgs do
+				img.ImageTransparency = if frozen then 0.12 else 0.28 + 0.12 * math.cos(clockT * 1.8)
+			end
 			local u = clockT % 1
-			local s = 2 + u * 9
+			local s = 2 + u * 9.5
 			tick.Size = Vector3.new(s, 0.02, s)
 			tick.CFrame = feetOf(rig, cf, 0.22)
 			for _, img in tickImgs do
-				img.ImageTransparency = if frozen then 0.3 else 0.3 + 0.7 * u
+				img.ImageTransparency = if frozen then 0.25 else 0.25 + 0.75 * u
 			end
 		end
 		rig.flare = function()
@@ -1764,7 +2279,7 @@ return function(Designs: any, T: any): { [string]: string }
 					w(span(k, 0.15, 0.7), cf * CFrame.new(0, 0.3, 0), 22)
 					if k >= 0.7 and not released then
 						released = true
-						T.blast(rig, f, cf * CFrame.new(0, 2.3, 0), "clk_mote", BRIGHT, 80, 18)
+						T.blast(rig, f, cf * CFrame.new(0, 2.3, 0), "clk_mote", BRIGHT, 85, 19)
 						T.shake(rig, 0.5, 0.7)
 					end
 				end
@@ -1773,77 +2288,100 @@ return function(Designs: any, T: any): { [string]: string }
 	end
 
 	------------------------------------------------------------ Supernova (Celestial)
-	-- A white star burns behind you, ringed by a gyroscope of plasma rings,
-	-- a corona streaming off it, light pulled in from all round; a flare of
-	-- light crosses it. Flare: the star collapses to a point, dragging the
-	-- light in, then explodes in a ring of light across the room.
+	-- A blazing white star burns behind you with a twin cross-flare, ringed by
+	-- four glowing plasma gyroscope & accretion rings and four plasma comets.
+	-- Flare: the star collapses to a point, then explodes across the room.
 	P.supernova = "snv_"
 	Designs.supernova = function(rig)
-		local PLASMA, HOTP, PALE = C(120, 200, 255), C(255, 140, 90), C(230, 240, 255)
+		local PLASMA, SOLAR, PALE, VIOLET = C(90, 215, 255), C(255, 195, 75), C(235, 248, 255), C(155, 115, 255)
 		local foot = base(rig, "snv", {
-			dark = C(5, 15, 50),
+			dark = C(5, 15, 52),
 			bright = PLASMA,
 			colour = PLASMA,
-			darkSize = 15,
-			brightSize = 12,
-			shell = 10,
+			accent = SOLAR,
+			darkSize = 16,
+			brightSize = 12.6,
+			shell = 11,
 		})
-		local star = solid(rig, "Star", "snv_star", 4.5)
-		local halo, haloImg = glow(rig, "StarGlow", "snv_glow", 10, PLASMA, 0.4)
-		local cross, crossImg = glow(rig, "StarFlare", "snv_flare", 9, PALE, 0.2)
+		local star = solid(rig, "Star", "snv_star", 5, 5, 1.25)
+		local halo, haloImg = glow(rig, "StarGlow", "snv_glow", 11.5, PLASMA, 0.3, 1.95)
+		local cross1, cross1Img = glow(rig, "StarFlare", "snv_flare", 10.8, PALE, 0.12, 2.2)
+		local cross2, cross2Img = glow(rig, "StarFlare2", "snv_flare", 8.6, SOLAR, 0.18, 2.15)
 		local heart = holder(rig, "StarHeart", Vector3.new(2, 2, 2))
-		local pull = T.pullIn(rig, heart, "snv_mote", PLASMA, C(255, 255, 255), 26)
+		local pull = T.pullIn(rig, heart, "snv_mote", PLASMA, C(255, 255, 255), 30)
 		emitter(rig, heart, "Corona", {
 			texture = "snv_mote",
-			color = hot(HOTP),
-			size = seq({ { 0, 0.6 }, { 1, 0 } }),
-			rate = 30,
+			color = hot(SOLAR),
+			size = seq({ { 0, 0.65 }, { 1, 0 } }),
+			rate = 34,
 			life = { 0.6, 0.9 },
-			speed = { 3, 5 },
+			speed = { 3.2, 5.4 },
 			spread = 180,
-			emission = 0.8,
-			brightness = 2.4,
+			emission = 0.85,
+			brightness = 2.45,
 			shape = SPHERE,
 		}, true)
 		local rings = {}
 		for i, spec in
 			{
-				{ size = 6.5, tilt = 1.1, speed = 1.2, colour = PLASMA },
-				{ size = 8, tilt = -0.7, speed = -0.8, colour = HOTP },
-				{ size = 9.5, tilt = 0.3, speed = 0.5, colour = PALE },
+				{ size = 6.8, tilt = 1.1, speed = 1.25, colour = PLASMA, around = "back" },
+				{ size = 8.4, tilt = -0.7, speed = -0.85, colour = SOLAR, around = "back" },
+				{ size = 10, tilt = 0.32, speed = 0.55, colour = PALE, around = "back" },
+				{ size = 11.8, tilt = 0.22, speed = -0.45, colour = VIOLET, around = "body" },
 			}
 		do
-			local p, imgs = disc(rig, "Plasma" .. i, spec.size, "snv_plasma", spec.colour, 0.1)
+			local p, imgs = disc(rig, "Plasma" .. i, spec.size, "snv_plasma", spec.colour, 0.08, 2.15)
 			rings[i] = { p = p, imgs = imgs, spec = spec }
 		end
-		rising(rig, foot, "Stardust", "snv_mote", PLASMA, 12, 0.5)
-		sparkle(rig, "snv_mote", PALE, 6, 1.6)
-		wave(rig, "snv_ground", 2.8, 13, { PLASMA, HOTP }, 0.25)
+		local comets = {}
+		for i = 1, 4 do
+			local c = if i % 2 == 0 then SOLAR else PLASMA
+			local p = glow(rig, "NovaComet" .. i, "snv_mote", 1.25, c, 0.04, 2.2)
+			local g = glow(rig, "NovaCometGlow" .. i, "snv_glow", 2.4, c, 0.45, 1.7)
+			T.trail(rig, p, "snv_flare", c, 0.55)
+			comets[i] = { p = p, g = g, i = i, tilt = (i - 2.5) * 0.55, speed = 1.5 + i * 0.2 }
+		end
+		rising(rig, foot, "Stardust", "snv_mote", PLASMA, 14, 0.55)
+		sparkle(rig, "snv_mote", PALE, 7, 1.7)
+		wave(rig, "snv_ground", 2.8, 13.5, { PLASMA, SOLAR, PALE }, 0.25)
 		local collapse, nova = 0, 0
 		rig.step = function(t: number, dt: number, cf: CFrame)
-			local back = cf * CFrame.new(0, 2.4, 1.1)
+			local back = cf * CFrame.new(0, 2.45, 1.15)
 			star.CFrame = back
 			halo.CFrame = back
-			cross.CFrame = back
+			cross1.CFrame = back
+			cross2.CFrame = back
 			heart.CFrame = back
 			local k = (1 - collapse * 0.93) * (1 + nova * 2.5)
-			resize(star, 4.5 * k * (1 + math.sin(t * 3) * 0.03))
-			resize(halo, 10 * k)
-			resize(cross, 9 * k + nova * 20)
-			if crossImg then
-				crossImg.Rotation = (t * 6) % 360
+			resize(star, 5 * k * (1 + math.sin(t * 3) * 0.03))
+			resize(halo, 11.5 * k)
+			resize(cross1, 10.8 * k + nova * 22)
+			resize(cross2, 8.6 * k + nova * 18)
+			if cross1Img then
+				cross1Img.Rotation = (t * 8) % 360
+			end
+			if cross2Img then
+				cross2Img.Rotation = (90 - t * 11) % 360
 			end
 			if haloImg then
-				haloImg.ImageTransparency = 0.4 - nova * 0.3
+				haloImg.ImageTransparency = math.max(0.05, 0.3 - nova * 0.25)
 			end
 			if pull then
-				pull.Rate = math.min(26 + collapse * 200, 300)
+				pull.Rate = math.min(30 + collapse * 220, 320)
 			end
 			for _, r in rings do
 				local sp = r.spec
 				local s = sp.size * (1 - collapse * 0.8) * (1 + nova * 1.5)
 				r.p.Size = Vector3.new(s, 0.02, s)
-				r.p.CFrame = back * CFrame.Angles(0, t * sp.speed, 0) * CFrame.Angles(sp.tilt, 0, 0)
+				local centre = if sp.around == "body" then cf * CFrame.new(0, 0.9, 0) else back
+				r.p.CFrame = centre * CFrame.Angles(0, t * sp.speed, 0) * CFrame.Angles(sp.tilt, 0, 0)
+			end
+			for _, cm in comets do
+				local a = t * cm.speed + cm.i * 1.57
+				local rad = (4.2 * (1 - collapse * 0.85)) + nova * 6
+				local pos = back * CFrame.Angles(cm.tilt, 0, 0) * CFrame.new(math.cos(a) * rad, 0, math.sin(a) * rad)
+				cm.p.CFrame = pos
+				cm.g.CFrame = pos
 			end
 			nova = math.max(0, nova - dt * 0.9)
 		end
@@ -1854,13 +2392,871 @@ return function(Designs: any, T: any): { [string]: string }
 				local fired = false
 				return function(k, _dt, cf)
 					collapse = span(k, 0, 0.4) * (1 - span(k, 0.42, 0.46))
-					w1(span(k, 0.44, 0.95), cf * CFrame.new(0, 2.4, 1.1), 36)
+					w1(span(k, 0.44, 0.95), cf * CFrame.new(0, 2.45, 1.15), 36)
 					w2(span(k, 0.46, 1), feetOf(rig, cf), 30)
 					if k > 0.44 and not fired then
 						fired = true
 						nova = 1
-						T.blast(rig, f, cf * CFrame.new(0, 2.4, 1.1), "snv_mote", PALE, 100, 24)
+						T.blast(rig, f, cf * CFrame.new(0, 2.45, 1.15), "snv_mote", PALE, 110, 25)
 						T.shake(rig, 0.7, 1)
+					end
+				end
+			end)
+		end
+	end
+
+	------------------------------------------------------------ Limitless (Sovereign)
+	-- Showpiece homage (original name & bespoke sheets): always wrapped in
+	-- Infinity (a shimmering hexagonal spatial barrier, orthogonal convergence
+	-- rings and blazing sapphire eyes on the avatar's head). Every 12 seconds:
+	-- Lapse Blue manifests left pulling space into a vortex; Reversal Red
+	-- manifests right blasting crimson sparks; they whip into a tightening
+	-- 3D helix and collide in a flash; Hollow Purple forms crackling with six
+	-- violet arcs and cosmic debris, then fires forward as a dual-layered
+	-- Erasure cannon carving seven spinning spatial tunnel rings!
+	-- Flare: Domain Expansion (Infinite Void) unfolds 46 studs across with a
+	-- cosmic singularity, star dome, horizon streams and shattering collapse.
+	P.limitless = "lmt_"
+	Designs.limitless = function(rig)
+		local BLUE, RED, PURPLE = C(65, 160, 255), C(255, 50, 75), C(185, 75, 255)
+		local ICE, LAV, WHITE = C(175, 230, 255), C(235, 195, 255), C(255, 255, 255)
+		local PERIOD = 12
+		base(rig, "lmt", {
+			dark = C(10, 12, 48),
+			bright = ICE,
+			colour = BLUE,
+			accent = PURPLE,
+			darkSize = 16,
+			brightSize = 12.6,
+			shell = 11,
+			light = ICE,
+			range = 18,
+			lightBright = 1.3,
+		})
+		-- Infinity: shimmering hexagonal spatial dome + twin orthogonal convergence rings
+		local bubble, bubbleImg = glow(rig, "InfinityBubble", "lmt_glow", 9.6, C(155, 210, 255), 0.56, 1.55)
+		local infRing1, infImgs1 = disc(rig, "InfinityRing1", 7.6, "lmt_ring", ICE, 0.25, 2)
+		local infRing2, infImgs2 = disc(rig, "InfinityRing2", 6.2, "lmt_ring", LAV, 0.3, 1.95)
+		-- Blazing Six Eyes tracked directly to the avatar's Head
+		local eyes = {}
+		for _, side in { -1, 1 } do
+			local p = glow(rig, "SixEye" .. (if side < 0 then "L" else "R"), "lmt_glow", 0.78, C(145, 225, 255), 0.05, 2.35)
+			eyes[side] = p
+		end
+		-- Lapse Blue (left), Reversal Red (right), Hollow Purple (merged)
+		local function orbUnit(name: string, col: Color3, sz: number, gSz: number, tex: string)
+			local p, img = solid(rig, name, tex, sz, sz, 1.2)
+			local g, gImg = glow(rig, name .. "Glow", "lmt_glow", gSz, col, 1, 1.85)
+			if img then
+				img.ImageTransparency = 1
+			end
+			return { p = p, img = img, g = g, gImg = gImg, sz = sz, gSz = gSz }
+		end
+		local blueO = orbUnit("BlueOrb", BLUE, 4.6, 9.4, "lmt_blue")
+		local redO = orbUnit("RedOrb", RED, 4.6, 9.4, "lmt_red")
+		local purpO = orbUnit("PurpleOrb", PURPLE, 10.5, 19, "lmt_purple")
+		local blueTrail = T.trail(rig, blueO.p, "lmt_stream", BLUE, 2.2)
+		local redTrail = T.trail(rig, redO.p, "lmt_stream", RED, 2.2)
+		if blueTrail then
+			blueTrail.Lifetime = 0.42
+		end
+		if redTrail then
+			redTrail.Lifetime = 0.42
+		end
+		local blueVortex, blueVortexImg = glow(rig, "BlueVortex", "lmt_vortex", 8.6, C(130, 195, 255), 1, 2.05)
+		local blueRing, blueRingImgs = disc(rig, "BlueRing", 5.8, "lmt_ring", BLUE, 1, 2)
+		local redRing, redRingImgs = disc(rig, "RedRing", 5.8, "lmt_ring", RED, 1, 2)
+		local bluePull = T.pullIn(rig, blueO.p, "lmt_mote", WHITE, BLUE, 42)
+		local redPush = emitter(rig, redO.p, "RedPush", {
+			texture = "lmt_mote",
+			color = hot(RED),
+			size = seq({ { 0, 0.65 }, { 1, 0 } }),
+			squash = 1.8,
+			rate = 44,
+			life = { 0.3, 0.5 },
+			speed = { 9, 14 },
+			spread = 180,
+			emission = 0.9,
+			brightness = 2.5,
+			orient = PARALLEL,
+			shape = SPHERE,
+		}, true)
+		local purpCrackle = emitter(rig, purpO.p, "PurpleCrackle", {
+			texture = "lmt_mote",
+			color = hot(PURPLE),
+			size = seq({ { 0, 0.7 }, { 1, 0 } }),
+			squash = 2.1,
+			rate = 68,
+			life = { 0.25, 0.45 },
+			speed = { 9, 15 },
+			spread = 180,
+			emission = 0.9,
+			brightness = 2.5,
+			orient = PARALLEL,
+		}, true)
+		local purpDebris = emitter(rig, purpO.p, "PurpleDebris", {
+			texture = "lmt_debris",
+			color = WHITE,
+			size = seq({ { 0, 0.9 }, { 1, 0.25 } }),
+			transparency = seq({ { 0, 1 }, { 0.2, 0 }, { 1, 0.25 } }),
+			rate = 26,
+			life = { 0.4, 0.7 },
+			speed = { 8, 13 },
+			rotSpeed = 280,
+			emission = 0.15,
+			brightness = 1.2,
+			shape = SPHERE,
+			inward = true,
+		}, true)
+		local purpRing1, purpRing1Imgs = disc(rig, "PurpleHalo1", 11.5, "lmt_ring", LAV, 1, 2.15)
+		local purpRing2, purpRing2Imgs = disc(rig, "PurpleHalo2", 9.2, "lmt_ring", PURPLE, 1, 2.15)
+		-- 6 jagged crackling violet arcs jumping off Hollow Purple
+		local ARC_SEGS = 4
+		local purpArcs = {}
+		for a = 1, 6 do
+			local pts, segs = {}, {}
+			for i = 0, ARC_SEGS do
+				pts[i] = holder(rig, "PurpArc" .. a .. "Pt" .. i)
+			end
+			for i = 1, ARC_SEGS do
+				segs[i] = T.beam(rig, "PurpArc" .. a .. "_" .. i, pts[i - 1], pts[i], "lmt_arc", {
+					width = 0.75 - i * 0.1,
+					width1 = 0.65 - i * 0.1,
+					length = 2,
+					speed = 0,
+					color = if a % 2 == 0 then LAV else PURPLE,
+					transparency = 1,
+					emission = 0.95,
+					brightness = 2.5,
+				})
+				if segs[i] then
+					segs[i].TextureMode = Enum.TextureMode.Stretch
+				end
+			end
+			purpArcs[a] = { pts = pts, segs = segs }
+		end
+		-- Erasure Cannon (dual-layered beam) + 7 spatial tunnel rings + collision shockwave
+		local beamStart = holder(rig, "ErasureStart")
+		local beamEnd = holder(rig, "ErasureEnd")
+		local erasureSheath = T.beam(rig, "ErasureSheath", beamStart, beamEnd, "lmt_beam", {
+			width = 7.5,
+			width1 = 10.5,
+			length = 10,
+			speed = 26,
+			color = PURPLE,
+			transparency = 1,
+			emission = 0.85,
+			brightness = 2.2,
+		})
+		local erasureCore = T.beam(rig, "ErasureCore", beamStart, beamEnd, "lmt_stream", {
+			width = 2.4,
+			width1 = 3.2,
+			length = 8,
+			speed = 40,
+			color = LAV,
+			transparency = 1,
+			emission = 0.95,
+			brightness = 2.5,
+		})
+		local tunnels = {}
+		for i = 1, 7 do
+			local p, imgs = disc(rig, "SpatialTunnel" .. i, 4, "lmt_tunnel", if i % 2 == 0 then LAV else PURPLE, 1, 2.05)
+			tunnels[i] = { p = p, imgs = imgs, spin = if i % 2 == 0 then 5.5 else -6.5 }
+		end
+		local shock, shockImgs = disc(rig, "CollideShock", 2, "lmt_ring", WHITE, 1, 2.2)
+		local convergeRing, convImgs = disc(rig, "ConvergeRing", 12, "lmt_ring", ICE, 1, 2.1)
+		local impactGlow, impactGlowImg = glow(rig, "ErasureImpact", "lmt_glow", 22, LAV, 1, 2.2)
+		local impactSparks = emitter(rig, purpO.p, "ImpactSparks", {
+			texture = "lmt_mote",
+			color = hot(PURPLE),
+			size = seq({ { 0, 1.0 }, { 1, 0 } }),
+			squash = 2.4,
+			rate = 0,
+			life = { 0.45, 0.85 },
+			speed = { 20, 34 },
+			spread = 180,
+			emission = 0.95,
+			brightness = 2.5,
+			orient = PARALLEL,
+		}, true)
+		local M = Vector3.new(0, 4.3, -2.7)
+		local L = Vector3.new(-3.1, 3.4, -0.6)
+		local R = Vector3.new(3.1, 3.4, -0.6)
+		local lastCycle = -1
+		local domainOn = false
+		rig.step = function(t: number, _dt: number, cf: CFrame)
+			-- Infinity barrier & convergence rings
+			bubble.CFrame = cf * CFrame.new(0, 0.7, 0)
+			if bubbleImg then
+				resize(bubble, 9.6 * (1 + math.sin(t * 2.6) * 0.045))
+			end
+			infRing1.CFrame = cf * CFrame.new(0, 0.9, 0) * CFrame.Angles(0.35, t * 0.7, 0.18)
+			infRing2.CFrame = cf * CFrame.new(0, 1.5, 0) * CFrame.Angles(-0.42, -t * 0.95, -0.22)
+			for _, img in infImgs1 do
+				img.ImageTransparency = 0.25 + 0.14 * math.sin(t * 1.9)
+			end
+			for _, img in infImgs2 do
+				img.ImageTransparency = 0.3 + 0.14 * math.cos(t * 2.3)
+			end
+			-- Six Eyes tracked to avatar Head
+			local hcf = headCFrame(rig, cf)
+			for side, ep in eyes do
+				ep.CFrame = hcf * CFrame.new(side * 0.23, 0.08, -0.64)
+			end
+			-- 12-second Blue -> Red -> Convergence -> Hollow Purple Erasure cycle
+			local x = t % PERIOD
+			local cycle = math.floor(t / PERIOD)
+			local suppress = domainOn
+			local meet = ease((x - 5.5) / 1.5)
+			local function orbPos(home: Vector3, spinOff: number): CFrame
+				local wob = Vector3.new(math.cos(t * 2.1 + spinOff) * 0.35, math.sin(t * 2.7 + spinOff) * 0.3, 0)
+				local helixR = (1 - meet) * meet * 3.2
+				local helix = Vector3.new(math.cos(t * 11 + spinOff) * helixR, math.sin(t * 11 + spinOff) * helixR, 0)
+				return cf * CFrame.new(home:Lerp(M, meet) + wob * (1 - meet) + helix)
+			end
+			local blueVis = (not suppress) and x < 7.0
+			local redVis = (not suppress) and x >= 1.8 and x < 7.0
+			local blueIn = math.clamp(x / 0.55, 0, 1)
+			local redIn = math.clamp((x - 1.8) / 0.55, 0, 1)
+			local bCf = orbPos(L, 0)
+			local rCf = orbPos(R, math.pi)
+			blueO.p.CFrame = bCf
+			blueO.g.CFrame = camPush(bCf.Position, 0.25)
+			blueVortex.CFrame = camPush(bCf.Position, 0.18)
+			blueRing.CFrame = bCf * CFrame.Angles(0.6, t * 2.4, 0.3)
+			redO.p.CFrame = rCf
+			redO.g.CFrame = camPush(rCf.Position, 0.25)
+			redRing.CFrame = rCf * CFrame.Angles(-0.5, -t * 2.8, -0.4)
+			if blueO.img then
+				blueO.img.ImageTransparency = if blueVis then 1 - blueIn else 1
+			end
+			if blueO.gImg then
+				blueO.gImg.ImageTransparency = if blueVis then 1 - blueIn * 0.72 else 1
+			end
+			if blueVortexImg then
+				blueVortexImg.ImageTransparency = if blueVis then 1 - blueIn * 0.85 else 1
+				blueVortexImg.Rotation = (-t * 240) % 360
+			end
+			for _, img in blueRingImgs do
+				img.ImageTransparency = if blueVis then 1 - blueIn * 0.8 else 1
+			end
+			if redO.img then
+				redO.img.ImageTransparency = if redVis then 1 - redIn else 1
+			end
+			if redO.gImg then
+				redO.gImg.ImageTransparency = if redVis then 1 - redIn * 0.72 else 1
+			end
+			for _, img in redRingImgs do
+				img.ImageTransparency = if redVis then 1 - redIn * 0.8 else 1
+			end
+			if bluePull then
+				bluePull.Enabled = blueVis
+			end
+			if redPush then
+				redPush.Enabled = redVis
+			end
+			if blueTrail then
+				blueTrail.Enabled = blueVis and x > 0.2
+			end
+			if redTrail then
+				redTrail.Enabled = redVis and x > 2.0
+			end
+			-- Convergence ring closing onto M between 5.5 and 7.0
+			local convVis = (not suppress) and x >= 5.5 and x < 7.05
+			if convVis then
+				local cs = 14 * (1 - meet) + 1.8
+				convergeRing.Size = Vector3.new(cs, 0.02, cs)
+				convergeRing.CFrame = (cf * CFrame.new(M)) * CFrame.Angles(math.pi / 2, 0, t * 5)
+			end
+			for _, img in convImgs do
+				img.ImageTransparency = if convVis then 0.1 + 0.3 * (1 - meet) else 1
+			end
+			-- Collision shockwave at 7.0..7.7
+			local shk = span(x, 7.0, 7.7)
+			local shkVis = (not suppress) and x >= 7.0 and x < 7.7
+			if shkVis then
+				local ss = 2 + 22 * shk ^ 0.5
+				shock.Size = Vector3.new(ss, 0.02, ss)
+				shock.CFrame = (cf * CFrame.new(M)) * CFrame.Angles(math.pi / 2, 0, t * 4)
+			end
+			for _, img in shockImgs do
+				img.ImageTransparency = if shkVis then 0.05 + 0.95 * shk else 1
+			end
+			-- Hollow Purple birth (7.0..8.0) & Erasure launch (8.0..9.6)
+			local purpVis = (not suppress) and x >= 7.0 and x < 9.6
+			local grow = ease((x - 7.0) / 0.75)
+			local fly = ease((x - 8.0) / 1.1)
+			local fadeOut = span(x, 9.0, 9.6)
+			local origin = cf * CFrame.new(M)
+			local pPos = origin * CFrame.new(0, 0, -fly * 44)
+			purpO.p.CFrame = pPos
+			purpO.g.CFrame = camPush(pPos.Position, 0.35)
+			local pScale = (0.3 + 0.7 * grow) * (1 + fadeOut * 0.6)
+			resize(purpO.p, purpO.sz * pScale)
+			resize(purpO.g, purpO.gSz * pScale)
+			if purpO.img then
+				purpO.img.ImageTransparency = if purpVis then fadeOut else 1
+			end
+			if purpO.gImg then
+				purpO.gImg.ImageTransparency = if purpVis then 0.22 + 0.78 * fadeOut else 1
+			end
+			if purpCrackle then
+				purpCrackle.Enabled = purpVis and fadeOut < 0.5
+			end
+			if purpDebris then
+				purpDebris.Enabled = purpVis and fadeOut < 0.4
+			end
+			purpRing1.CFrame = pPos * CFrame.Angles(0.5, t * 3.8, 0.25)
+			purpRing2.CFrame = pPos * CFrame.Angles(-0.7, -t * 4.6, -0.35)
+			purpRing1.Size = Vector3.new(11.5 * pScale, 0.02, 11.5 * pScale)
+			purpRing2.Size = Vector3.new(9.2 * pScale, 0.02, 9.2 * pScale)
+			for _, img in purpRing1Imgs do
+				img.ImageTransparency = if purpVis then 0.1 + 0.9 * fadeOut else 1
+			end
+			for _, img in purpRing2Imgs do
+				img.ImageTransparency = if purpVis then 0.12 + 0.88 * fadeOut else 1
+			end
+			-- 6 jagged crackling violet arcs around Hollow Purple
+			local rnd = Random.new(math.floor(t * 14))
+			for _, arc in purpArcs do
+				local arcVis = purpVis and fadeOut < 0.65
+				local dir = Vector3.new(rnd:NextNumber(-1, 1), rnd:NextNumber(-1, 1), rnd:NextNumber(-1, 1))
+				if dir.Magnitude < 0.1 then
+					dir = Vector3.new(0, 1, 0)
+				end
+				local tip = pPos.Position + dir.Unit * (4.2 + rnd:NextNumber() * 3.5) * pScale
+				for i = 0, ARC_SEGS do
+					local q = i / ARC_SEGS
+					local jit = if i == 0 or i == ARC_SEGS then 0 else 0.75
+					arc.pts[i].CFrame = CFrame.new(
+						pPos.Position:Lerp(tip, q)
+							+ Vector3.new((rnd:NextNumber() - 0.5) * jit, (rnd:NextNumber() - 0.5) * jit, (rnd:NextNumber() - 0.5) * jit)
+					)
+				end
+				for _, seg in arc.segs do
+					if seg then
+						seg.Transparency = NumberSequence.new(if arcVis then 0.05 else 1)
+					end
+				end
+			end
+			-- Erasure beam & 7 spinning spatial tunnel rings along the flight path
+			local firing = purpVis and x >= 8.0
+			beamStart.CFrame = origin
+			beamEnd.CFrame = pPos
+			if erasureSheath then
+				erasureSheath.Transparency = NumberSequence.new(if firing then 0.18 + 0.82 * fadeOut else 1)
+			end
+			if erasureCore then
+				erasureCore.Transparency = NumberSequence.new(if firing then 0.02 + 0.98 * fadeOut else 1)
+			end
+			for i, tn in tunnels do
+				local frac = i / (#tunnels + 1)
+				local passed = firing and fly >= frac
+				if passed then
+					local ts = (7 + (i % 2) * 2.5) * (1 - fadeOut * 0.3)
+					tn.p.Size = Vector3.new(ts, 0.02, ts)
+					tn.p.CFrame = (origin * CFrame.new(0, 0, -frac * 44)) * CFrame.Angles(math.pi / 2, 0, t * tn.spin)
+				end
+				for _, img in tn.imgs do
+					img.ImageTransparency = if passed then 0.15 + 0.85 * fadeOut else 1
+				end
+			end
+			-- Impact flash & spark burst at 9.05s
+			local impVis = purpVis and x >= 8.95
+			impactGlow.CFrame = camPush(pPos.Position, 0.2)
+			if impactGlowImg then
+				local iq = span(x, 8.95, 9.6)
+				resize(impactGlow, 8 + iq * 24)
+				impactGlowImg.ImageTransparency = if impVis then 0.05 + 0.95 * iq else 1
+			end
+			if impVis and lastCycle ~= cycle then
+				lastCycle = cycle
+				if impactSparks then
+					impactSparks:Emit(math.floor(42 * T.rateScale()))
+				end
+			end
+		end
+		rig.flare = function()
+			T.stagedFlare(rig, 4.8, function(f)
+				domainOn = true
+				local vFloor, vFloorImgs, vStream, vStreamImgs, vEdge, vEdgeImgs, sing, singImg, singVort, singVortImg, dome, domeStars, domeIn, hTop, hBot, hBeam =
+					flarePieces(rig, f, function()
+						local vf, vfi = disc(rig, "VoidFloor", 2, "lmt_void", C(14, 10, 38), 1, 1.45)
+						local vs, vsi = disc(rig, "VoidStreams", 2, "lmt_vortex", C(200, 190, 255), 1, 2.05)
+						local ve, vei = disc(rig, "VoidEdge", 2, "lmt_ring", LAV, 1, 2.2)
+						local sg, sgi = solid(rig, "Singularity", "lmt_purple", 10, 10, 1.25)
+						local sv, svi = glow(rig, "SingularityVortex", "lmt_vortex", 20, ICE, 1, 2.15)
+						local dm = holder(rig, "VoidDome", Vector3.new(34, 24, 34))
+						local ds = emitter(rig, dm, "VoidStars", {
+							texture = "lmt_mote",
+							color = hot(LAV),
+							size = seq({ { 0, 0 }, { 0.5, 1.05 }, { 1, 0 } }),
+							rate = 70,
+							life = { 0.7, 1.1 },
+							speed = { 0.01, 0.02 },
+							emission = 0.9,
+							brightness = 2.5,
+							shape = SPHERE,
+						}, true)
+						local di = emitter(rig, dm, "VoidInflow", {
+							texture = "lmt_mote",
+							color = ColorSequence.new(WHITE, C(165, 145, 255)),
+							size = seq({ { 0, 0.65 }, { 1, 0.15 } }),
+							squash = 2.6,
+							rate = 90,
+							life = { 0.5, 0.85 },
+							speed = { 16, 26 },
+							emission = 0.9,
+							brightness = 2.5,
+							orient = PARALLEL,
+							shape = SPHERE,
+							inward = true,
+						}, true)
+						local ht = holder(rig, "HorizonTop")
+						local hb = holder(rig, "HorizonBot")
+						local hbm = T.beam(rig, "HorizonPillar", ht, hb, "lmt_beam", {
+							width = 8,
+							width1 = 14,
+							length = 12,
+							speed = -12,
+							color = ICE,
+							transparency = 1,
+							emission = 0.85,
+							brightness = 2.2,
+						})
+						return vf, vfi, vs, vsi, ve, vei, sg, sgi, sv, svi, dm, ds, di, ht, hb, hbm
+					end)
+				local snapWave = expander(rig, f, "DomainSnap", "lmt_ring", WHITE)
+				local endWave = expander(rig, f, "DomainCollapse", "lmt_ring", PURPLE)
+				local opened, closed = false, false
+				return function(k, _dt, cf)
+					local open = ease(span(k, 0.05, 0.18))
+					local close = ease(span(k, 0.86, 0.98))
+					local vis = open * (1 - close)
+					local diam = 4 + 42 * open * (1 - close * 0.7)
+					vFloor.Size = Vector3.new(diam, 0.02, diam)
+					vFloor.CFrame = feetOf(rig, cf, 0.18) * CFrame.Angles(0, k * 2, 0)
+					vStream.Size = Vector3.new(diam * 0.96, 0.02, diam * 0.96)
+					vStream.CFrame = feetOf(rig, cf, 0.24) * CFrame.Angles(0, -k * 5, 0)
+					vEdge.Size = Vector3.new(diam * 1.03, 0.02, diam * 1.03)
+					vEdge.CFrame = feetOf(rig, cf, 0.3) * CFrame.Angles(0, k * 3.5, 0)
+					for _, img in vFloorImgs do
+						img.ImageTransparency = 1 - 0.94 * vis
+					end
+					for _, img in vStreamImgs do
+						img.ImageTransparency = 1 - 0.78 * vis
+					end
+					for _, img in vEdgeImgs do
+						img.ImageTransparency = 1 - 0.92 * vis
+					end
+					local skyPos = cf * CFrame.new(0, 13.5, 6)
+					sing.CFrame = skyPos
+					singVort.CFrame = camPush(skyPos.Position, 0.4)
+					resize(sing, 2 + 9.5 * vis)
+					resize(singVort, 4 + 20 * vis)
+					if singImg then
+						singImg.ImageTransparency = 1 - vis
+					end
+					if singVortImg then
+						singVortImg.ImageTransparency = 1 - 0.88 * vis
+						singVortImg.Rotation = (k * 600) % 360
+					end
+					hTop.CFrame = skyPos * CFrame.new(0, 22, 0)
+					hBot.CFrame = feetOf(rig, cf, 0.2)
+					if hBeam then
+						hBeam.Transparency = NumberSequence.new(1 - 0.45 * vis, 1)
+					end
+					dome.CFrame = cf * CFrame.new(0, 4, 0)
+					if domeStars then
+						domeStars.Enabled = vis > 0.15
+					end
+					if domeIn then
+						domeIn.Enabled = vis > 0.15
+					end
+					snapWave(span(k, 0, 0.25), feetOf(rig, cf, 0.32), 46)
+					endWave(span(k, 0.86, 1), feetOf(rig, cf, 0.32), 42)
+					if k > 0.06 and not opened then
+						opened = true
+						T.blast(rig, f, cf * CFrame.new(0, 2, 0), "lmt_mote", ICE, 85, 24)
+						T.shake(rig, 0.7, 0.85)
+					end
+					if k > 0.88 and not closed then
+						closed = true
+						domainOn = false
+						T.blast(rig, f, cf * CFrame.new(0, 3, 0), "lmt_mote", PURPLE, 95, 26)
+						T.shake(rig, 0.6, 0.9)
+					end
+					if k >= 0.99 then
+						domainOn = false
+					end
+				end
+			end)
+		end
+	end
+
+	------------------------------------------------------------ Eternal Eye (Celestial)
+	-- Showpiece homage (original name & bespoke sheets): a towering blood-red
+	-- pinwheel eye turns behind your head over a dark space-time vortex with
+	-- three orbiting tomoe seals trailing scarlet fire; crimson eyes on your
+	-- avatar's head; a full 3D volumetric spectral ribcage of curved violet
+	-- spirit bones & shoulder plates breathing round your torso; a ring of ten
+	-- eternal black flames with crimson cores; drifting obsidian crow feathers;
+	-- four crackling red lightning arcs.
+	-- Flare: Blood Moon Eclipse & Spectral Colossus rise out of surging fire!
+	P.eternal_eye = "ete_"
+	Designs.eternal_eye = function(rig)
+		local RED, VIOLET, AMETHYST, GOLD_EYE, OBSID =
+			C(235, 25, 42), C(155, 65, 255), C(220, 165, 255), C(255, 232, 130), C(14, 6, 18)
+		local foot = base(rig, "ete", {
+			dark = C(42, 4, 14),
+			bright = RED,
+			colour = VIOLET,
+			accent = RED,
+			darkSize = 16,
+			brightSize = 12.5,
+			shell = 10.8,
+			light = C(210, 45, 95),
+			range = 18,
+			lightBright = 1.25,
+		})
+		-- Giant Eternal Pinwheel Eye + counter-twisting dimensional vortex + eclipse glow
+		local eyeP, eyeImg = solid(rig, "EternalEye", "ete_eye", 7, 7, 1.35)
+		local vortexP, vortexImg = glow(rig, "DimVortex", "ete_vortex", 13, C(75, 18, 115), 0.25, 1.55)
+		local eyeGlow = glow(rig, "EyeEclipse", "ete_glow", 14.5, RED, 0.32, 1.95)
+		-- Three orbiting Tomoe seals with fiery crimson trails
+		local tomoes = {}
+		for i = 1, 3 do
+			local p, img = solid(rig, "Tomoe" .. i, "ete_tomoe", 1.65, 1.65, 1.2)
+			T.trail(rig, p, "ete_flame", RED, 0.65)
+			tomoes[i] = { p = p, img = img, i = i }
+		end
+		-- Crimson eyes tracked directly to the avatar's Head
+		local redEyes = {}
+		for _, side in { -1, 1 } do
+			redEyes[side] = glow(rig, "CrimsonEye" .. (if side < 0 then "L" else "R"), "ete_glow", 0.78, RED, 0.05, 2.35)
+		end
+		-- Full 3D Volumetric Spectral Ribcage (curved spirit-bone beams + shoulder pauldrons)
+		local function buildRibcage(name: string, scale: number, alpha: number)
+			local h = holder(rig, name)
+			local list = {}
+			local function bone(p0: Vector3, p1: Vector3, axis: Vector3?, w: number, bow: number)
+				local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+				if axis then
+					a0.CFrame = CFrame.fromMatrix(p0 * scale, axis, Vector3.new(0, 1, 0))
+					a1.CFrame = CFrame.fromMatrix(p1 * scale, axis, Vector3.new(0, 1, 0))
+				else
+					a0.Position = p0 * scale
+					a1.Position = p1 * scale
+				end
+				a0.Parent = h
+				a1.Parent = h
+				local tex = T.url("ete_bone")
+				if tex then
+					local bm = Instance.new("Beam")
+					bm.Name = name .. "Bone"
+					bm.Attachment0 = a0
+					bm.Attachment1 = a1
+					bm.Texture = tex
+					bm.TextureMode = Enum.TextureMode.Wrap
+					bm.TextureLength = 3.2
+					bm.TextureSpeed = 0.8
+					bm.Width0 = w * scale
+					bm.Width1 = w * scale * 0.8
+					bm.Color = ColorSequence.new(AMETHYST, VIOLET)
+					bm.Transparency = NumberSequence.new(alpha, math.min(1, alpha + 0.12))
+					bm.LightEmission = 0.8
+					bm.LightInfluence = 0
+					bm.Brightness = 2
+					bm.FaceCamera = true
+					bm.Segments = 14
+					bm.CurveSize0 = bow * scale
+					bm.CurveSize1 = -bow * scale
+					bm.Parent = h
+					table.insert(rig.beams, bm)
+					table.insert(list, bm)
+				end
+			end
+			-- Spine
+			bone(Vector3.new(0, 1.85, 0.65), Vector3.new(0, -1.25, 0.65), nil, 0.46, 0)
+			-- Six pairs of curved ribs + collarbones + spectral shoulder pauldrons
+			for _, side in { -1, 1 } do
+				local axis = Vector3.new(side, 0, 0)
+				for k = 1, 6 do
+					local y = 1.35 - (k - 1) * 0.42
+					bone(
+						Vector3.new(side * 0.08, y, 0.65),
+						Vector3.new(side * 0.18, y - 0.25, -0.65),
+						axis,
+						0.36 - k * 0.025,
+						1.6 - math.abs(k - 3) * 0.12
+					)
+				end
+				bone(Vector3.new(0, 1.65, 0.3), Vector3.new(side * 1.45, 1.55, 0), nil, 0.34, 0)
+				bone(Vector3.new(side * 0.9, 1.95, 0.4), Vector3.new(side * 1.8, 1.25, -0.35), axis, 0.42, 0.65)
+			end
+			return h, list
+		end
+		local ribs = buildRibcage("SpiritRibs", 1.05, 0.2)
+		local ribFlames = follower(rig, "RibFlames", CFrame.new(0, 0.8, 0), Vector3.new(5.4, 7.2, 3.2))
+		emitter(rig, ribFlames, "ChakraFlames", {
+			texture = "ete_flame",
+			color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, AMETHYST),
+				ColorSequenceKeypoint.new(0.4, VIOLET),
+				ColorSequenceKeypoint.new(1, C(45, 0, 95)),
+			}),
+			size = seq({ { 0, 1.3 }, { 0.45, 2.4 }, { 1, 0.35 } }),
+			squash = 0.7,
+			transparency = seq({ { 0, 1 }, { 0.18, 0.22 }, { 0.75, 0.45 }, { 1, 1 } }),
+			rate = 32,
+			life = { 0.5, 0.8 },
+			speed = { 1.6, 3.2 },
+			accel = Vector3.new(0, 5, 0),
+			emission = 0.75,
+			brightness = 2.1,
+			shape = Enum.ParticleEmitterShape.Box,
+		}, true)
+		-- Ring of 10 Eternal Black Flames (dark obsidian flames + glowing crimson core)
+		local blackFires = {}
+		for i = 1, 10 do
+			local a = (i - 1) / 10 * TAU
+			local fh = follower(
+				rig,
+				"BlackFire" .. i,
+				CFrame.new(math.cos(a) * 4.0, -rig.feet + 0.35, math.sin(a) * 4.0),
+				Vector3.new(1.1, 0.25, 1.1)
+			)
+			local bf = emitter(rig, fh, "BlackFlame", {
+				texture = "ete_flame",
+				color = ColorSequence.new(C(35, 0, 8), OBSID),
+				size = seq({ { 0, 1.3 }, { 0.45, 2.3 }, { 1, 0.4 } }),
+				squash = 0.8,
+				transparency = seq({ { 0, 1 }, { 0.15, 0.08 }, { 0.8, 0.35 }, { 1, 1 } }),
+				rate = 8,
+				life = { 0.5, 0.8 },
+				speed = { 2, 3.4 },
+				accel = Vector3.new(0, 4, 0),
+				emission = 0,
+				brightness = 1,
+				shape = Enum.ParticleEmitterShape.Box,
+			})
+			emitter(rig, fh, "BlackCore", {
+				texture = "ete_flame",
+				color = ColorSequence.new(C(255, 110, 60), RED),
+				size = seq({ { 0, 0.55 }, { 1, 0.15 } }),
+				rate = 5,
+				life = { 0.3, 0.5 },
+				speed = { 1.2, 2.2 },
+				emission = 0.7,
+				brightness = 1.9,
+				shape = Enum.ParticleEmitterShape.Box,
+			})
+			blackFires[i] = bf
+		end
+		-- Drifting obsidian crow feathers
+		local crows = follower(rig, "Crows", CFrame.new(0, 4.8, 0), Vector3.new(10, 5.5, 10))
+		emitter(rig, crows, "CrowFeathers", {
+			texture = "ete_feather",
+			color = C(24, 14, 34),
+			size = NumberSequence.new(1.15),
+			transparency = seq({ { 0, 1 }, { 0.15, 0.05 }, { 0.85, 0.15 }, { 1, 1 } }),
+			rate = 7,
+			life = { 2.2, 3 },
+			speed = { 0.5, 1.1 },
+			accel = Vector3.new(0, -1.2, 0),
+			rotSpeed = 120,
+			emission = 0,
+			brightness = 1,
+			shape = Enum.ParticleEmitterShape.Box,
+			volume = true,
+		}, true)
+		-- 4 crackling crimson lightning arcs round the body
+		local BSEG = 4
+		local bolts = {}
+		for b = 1, 4 do
+			local pts, segs = {}, {}
+			for i = 0, BSEG do
+				pts[i] = holder(rig, "RedBolt" .. b .. "Pt" .. i)
+			end
+			for i = 1, BSEG do
+				segs[i] = T.beam(rig, "RedBolt" .. b .. "_" .. i, pts[i - 1], pts[i], "ete_bolt", {
+					width = 0.55 - i * 0.07,
+					width1 = 0.48 - i * 0.07,
+					length = 2,
+					speed = 0,
+					color = RED,
+					transparency = 1,
+					emission = 0.9,
+					brightness = 2.5,
+				})
+				if segs[i] then
+					segs[i].TextureMode = Enum.TextureMode.Stretch
+				end
+			end
+			bolts[b] = { pts = pts, segs = segs, b = b }
+		end
+		rising(rig, foot, "SpiritEmbers", "ete_mote", VIOLET, 12, 0.55)
+		sparkle(rig, "ete_mote", RED, 6, 1.45)
+		wave(rig, "ete_ground", 3, 13, { RED, VIOLET }, 0.25)
+		local surge = 0
+		rig.step = function(t: number, dt: number, cf: CFrame)
+			-- Giant Pinwheel Eye cleanly depth-ordered above the vortex & glow
+			local eyeCenter = cf * CFrame.new(0, 4.4 + math.sin(t * 1.4) * 0.12, 1.55)
+			eyeP.CFrame = eyeCenter
+			vortexP.CFrame = camPush(eyeCenter.Position, 0.35)
+			eyeGlow.CFrame = camPush(eyeCenter.Position, 0.65)
+			local eScale = 7 * (1 + surge * 0.35)
+			resize(eyeP, eScale)
+			if eyeImg then
+				eyeImg.Rotation = (t * (42 + surge * 260)) % 360
+			end
+			if vortexImg then
+				vortexImg.Rotation = (-t * (65 + surge * 180)) % 360
+			end
+			-- Three orbiting Tomoe seals around the eye
+			for _, tm in tomoes do
+				local a = t * (1.85 + surge * 4) + tm.i * 2.094
+				local r = 4.5 + surge * 1.6
+				tm.p.CFrame = eyeCenter * CFrame.new(math.cos(a) * r, math.sin(a) * r, -0.15)
+				if tm.img then
+					tm.img.Rotation = (-math.deg(a)) % 360
+				end
+			end
+			-- Crimson avatar eyes tracked to Head
+			local hcf = headCFrame(rig, cf)
+			for side, ep in redEyes do
+				ep.CFrame = hcf * CFrame.new(side * 0.23, 0.08, -0.64)
+			end
+			-- Breathing 3D Spectral Ribcage
+			ribs.CFrame = cf * CFrame.new(0, 0.55 + math.sin(t * 2) * 0.08, 0)
+			-- Crackling crimson lightning arcs
+			local rnd = Random.new(math.floor(t * 11))
+			for _, bo in bolts do
+				local on = ((t + bo.b * 0.37) % 1.1) < (0.2 + surge * 0.5)
+				local p0 = cf.Position + Vector3.new(rnd:NextNumber(-2.2, 2.2), rnd:NextNumber(-1.5, 3.8), rnd:NextNumber(-2, 2))
+				local p1 = p0 + Vector3.new(rnd:NextNumber(-3, 3), rnd:NextNumber(-2, 2.5), rnd:NextNumber(-2.5, 2.5))
+				for i = 0, BSEG do
+					local q = i / BSEG
+					local jit = if i == 0 or i == BSEG then 0 else 0.55
+					bo.pts[i].CFrame = CFrame.new(
+						p0:Lerp(p1, q)
+							+ Vector3.new((rnd:NextNumber() - 0.5) * jit, (rnd:NextNumber() - 0.5) * jit, (rnd:NextNumber() - 0.5) * jit)
+					)
+				end
+				for _, s in bo.segs do
+					if s then
+						s.Transparency = NumberSequence.new(if on then 0.04 else 1)
+					end
+				end
+			end
+			surge = math.max(0, surge - dt * 0.5)
+		end
+		rig.flare = function()
+			T.stagedFlare(rig, 5, function(f)
+				local giant, giantImg, moon, moonImg, gRibs, gFlames, gFlameFx, gEyeL, gEyeLImg, gEyeR, gEyeRImg =
+					flarePieces(rig, f, function()
+						local gr = buildRibcage("ColossusRibs", 2.35, 0.14)
+						local g, gi = solid(rig, "SpectralColossus", "ete_warrior", 24, 24, 1.2)
+						if gi then
+							gi.ImageTransparency = 1
+						end
+						local m, mi = solid(rig, "BloodMoon", "ete_moon", 28, 28, 1.15)
+						if mi then
+							mi.ImageTransparency = 1
+						end
+						local gf = holder(rig, "ColossusFlames", Vector3.new(12, 16, 4))
+						local gfe = emitter(rig, gf, "ColossusFire", {
+							texture = "ete_flame",
+							color = ColorSequence.new({
+								ColorSequenceKeypoint.new(0, AMETHYST),
+								ColorSequenceKeypoint.new(0.4, VIOLET),
+								ColorSequenceKeypoint.new(1, C(40, 0, 80)),
+							}),
+							size = seq({ { 0, 2.8 }, { 0.45, 5.5 }, { 1, 1 } }),
+							squash = 0.75,
+							transparency = seq({ { 0, 1 }, { 0.2, 0.25 }, { 0.75, 0.5 }, { 1, 1 } }),
+							rate = 34,
+							life = { 0.6, 1 },
+							speed = { 3, 6 },
+							accel = Vector3.new(0, 6, 0),
+							emission = 0.65,
+							brightness = 1.9,
+							shape = Enum.ParticleEmitterShape.Box,
+						}, true)
+						local el, eli = glow(rig, "ColossusEyeL", "ete_glow", 2.2, GOLD_EYE, 1, 2.35)
+						local er, eri = glow(rig, "ColossusEyeR", "ete_glow", 2.2, GOLD_EYE, 1, 2.35)
+						return g, gi, m, mi, gr, gf, gfe, el, eli, er, eri
+					end)
+				local openWave = expander(rig, f, "EclipseWave", "ete_ground", RED)
+				local cleaveWave = expander(rig, f, "CleaveWave", "ete_ground", VIOLET)
+				local roused, cleaved = false, false
+				return function(k, _dt, cf)
+					surge = math.max(surge, span(k, 0, 0.15) * (1 - span(k, 0.85, 1)))
+					local rise = ease(span(k, 0.08, 0.24))
+					local fade = 1 - ease(span(k, 0.86, 1))
+					local vis = rise * fade
+					local sz = 5 + 19 * rise
+					local right = camRight(cf)
+					local at = cf * CFrame.new(0, -2.5 + sz * 0.44 + math.sin(k * 12) * 0.25, 1.8)
+					gRibs.CFrame = cf * CFrame.new(0, 1.4 * rise, 0)
+					giant.CFrame = at
+					resize(giant, sz)
+					if giantImg then
+						giantImg.ImageTransparency = 1 - 0.94 * vis
+					end
+					-- Moon pushed 22 studs behind along camera ray so it frames cleanly
+					moon.CFrame = camPush(at.Position + Vector3.new(0, -2 + rise * 10, 0), 22)
+					resize(moon, 10 + 18 * rise)
+					if moonImg then
+						moonImg.ImageTransparency = 1 - 0.65 * vis
+					end
+					gFlames.CFrame = at
+					if gFlameFx then
+						gFlameFx.Enabled = vis > 0.15
+					end
+					-- Blazing golden eyes cleanly in front of the Colossus's face
+					for side, pair in { [-1] = { gEyeL, gEyeLImg }, [1] = { gEyeR, gEyeRImg } } do
+						local eyePos = at.Position + right * (side * 0.042 * sz) + Vector3.new(0, 0.265 * sz, 0)
+						pair[1].CFrame = camPush(eyePos, -0.55)
+						if pair[2] then
+							pair[2].ImageTransparency = 1 - vis
+						end
+					end
+					for _, bf in blackFires do
+						if bf then
+							bf.Rate = math.min((if vis > 0.1 then 18 else 8) * T.rateScale(), T.RateCap)
+						end
+					end
+					openWave(span(k, 0.04, 0.35), feetOf(rig, cf, 0.28), 30)
+					cleaveWave(span(k, 0.82, 1), feetOf(rig, cf, 0.3), 36)
+					if k > 0.08 and not roused then
+						roused = true
+						T.burst(rig, f, cf * CFrame.new(0, 3, 0), {
+							texture = "ete_feather",
+							color = C(24, 14, 34),
+							size = NumberSequence.new(1.3),
+							transparency = seq({ { 0, 0 }, { 0.85, 0.1 }, { 1, 1 } }),
+							rate = 0,
+							life = { 1.4, 2.2 },
+							speed = { 10, 18 },
+							spread = 180,
+							accel = Vector3.new(0, -4, 0),
+							rotSpeed = 240,
+							emission = 0,
+							brightness = 1,
+						}, 45)
+						T.blast(rig, f, cf * CFrame.new(0, 2, 0), "ete_mote", RED, 75, 22)
+						T.shake(rig, 0.7, 0.85)
+					end
+					if k > 0.84 and not cleaved then
+						cleaved = true
+						for _, bf in blackFires do
+							if bf then
+								bf.Rate = math.min(8 * T.rateScale(), T.RateCap)
+							end
+						end
+						T.blast(rig, f, cf * CFrame.new(0, 3, 0), "ete_mote", VIOLET, 95, 25)
+						T.shake(rig, 0.6, 0.9)
 					end
 				end
 			end)

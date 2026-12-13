@@ -30,19 +30,31 @@ SHEETS.chamber_floor = () => {
   g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 0.18 * k;
   for (const r of rings) { g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
   for (let s = 0; s < sectors; s++) { const a = (s / sectors) * Math.PI * 2; g.beginPath(); g.moveTo(C + Math.cos(a) * 7 * k, C + Math.sin(a) * 7 * k); g.lineTo(C + Math.cos(a) * 19.4 * k, C + Math.sin(a) * 19.4 * k); g.stroke(); }
-  // the purple ring round the petals, with a gold pinstripe
-  ring(19.4, 20.8, "#6a3df0");
-  g.strokeStyle = "#ffd23f"; g.lineWidth = 0.22 * k; g.beginPath(); g.arc(C, C, 20.3 * k, 0, Math.PI * 2); g.stroke();
-  // the centre (under the dais) and its edge
-  ring(0, 7, "#7b4dff");
-  // light dots: a ring between the lifts, one near the wall
+  // the purple ring round the petals, with double brass-gold pinstripes & diamond inlays
+  ring(19.4, 20.8, "#5d32df");
+  g.strokeStyle = "#ffd23f"; g.lineWidth = 0.26 * k; g.beginPath(); g.arc(C, C, 20.3 * k, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = "#fff1b0"; g.lineWidth = 0.1 * k; g.beginPath(); g.arc(C, C, 19.6 * k, 0, Math.PI * 2); g.stroke();
+  // eight lectern bay focal medallions at radius 25
+  for (let s = 0; s < 8; s++) {
+    const a = (s / 8) * Math.PI * 2, bx = C + Math.cos(a) * 25 * k, by = C + Math.sin(a) * 25 * k;
+    const bg = g.createRadialGradient(bx, by, 0, bx, by, 3.8 * k);
+    bg.addColorStop(0, "rgba(255,224,110,0.38)"); bg.addColorStop(0.65, "rgba(180,120,255,0.16)"); bg.addColorStop(1, "rgba(180,120,255,0)");
+    g.fillStyle = bg; g.beginPath(); g.arc(bx, by, 3.8 * k, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "rgba(255,214,82,0.75)"; g.lineWidth = 0.14 * k; g.beginPath(); g.arc(bx, by, 3.1 * k, 0, Math.PI * 2); g.stroke();
+  }
+  // the centre (under the dais) with a luminous gold-rimmed collar
+  ring(0, 7, "#6536e8");
+  g.strokeStyle = "#ffd85a"; g.lineWidth = 0.22 * k; g.beginPath(); g.arc(C, C, 7.1 * k, 0, Math.PI * 2); g.stroke();
+  // light dots: dual rings with crisp gold collars and radial studio rays
   const dots = (r, n, rad, phase) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + phase; const x = C + Math.cos(a) * r * k, y = C + Math.sin(a) * r * k;
-    const dg = g.createRadialGradient(x - rad * 0.3, y - rad * 0.3, 0, x, y, rad); dg.addColorStop(0, "#ffffff"); dg.addColorStop(0.7, "#fff4d6"); dg.addColorStop(1, "rgba(255,244,214,0)");
-    g.fillStyle = dg; g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill(); } };
-  dots(30.5, 48, 0.42 * k, 0); dots(37.6, 72, 0.38 * k, 0.04);
-  // a lavender band where the gallery's edge sits above, faint panel lines
-  g.strokeStyle = "rgba(255,255,255,0.10)"; g.lineWidth = 0.12 * k;
+    const dg = g.createRadialGradient(x - rad * 0.3, y - rad * 0.3, 0, x, y, rad * 1.4); dg.addColorStop(0, "#ffffff"); dg.addColorStop(0.55, "#fff4d6"); dg.addColorStop(1, "rgba(255,244,214,0)");
+    g.fillStyle = dg; g.beginPath(); g.arc(x, y, rad * 1.4, 0, Math.PI * 2); g.fill(); } };
+  dots(30.5, 48, 0.45 * k, 0); dots(37.6, 72, 0.4 * k, 0.04);
+  // subtle starlight compass lines & lavender panel seams
+  g.strokeStyle = "rgba(255,255,255,0.14)"; g.lineWidth = 0.14 * k;
   for (let s = 0; s < 24; s++) { const a = (s / 24) * Math.PI * 2; g.beginPath(); g.moveTo(C + Math.cos(a) * 21.2 * k, C + Math.sin(a) * 21.2 * k); g.lineTo(C + Math.cos(a) * 40 * k, C + Math.sin(a) * 40 * k); g.stroke(); }
+  g.strokeStyle = "rgba(255,214,82,0.35)"; g.lineWidth = 0.12 * k;
+  for (let s = 0; s < 8; s++) { const a = (s / 8) * Math.PI * 2; g.beginPath(); g.moveTo(C + Math.cos(a) * 20.9 * k, C + Math.sin(a) * 20.9 * k); g.lineTo(C + Math.cos(a) * 39.2 * k, C + Math.sin(a) * 39.2 * k); g.stroke(); }
   // gloss: a soft sheen from the upper left
   const sh = g.createRadialGradient(C - 14 * k, C - 16 * k, 0, C - 14 * k, C - 16 * k, 34 * k);
   sh.addColorStop(0, "rgba(255,255,255,0.22)"); sh.addColorStop(1, "rgba(255,255,255,0)");
@@ -66,13 +78,23 @@ SHEETS.atrium_plaza = () => {
   const joints = (r0, r1, n) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; g.beginPath(); g.moveTo(C + Math.cos(a) * r0 * k, C + Math.sin(a) * r0 * k); g.lineTo(C + Math.cos(a) * r1 * k, C + Math.sin(a) * r1 * k); g.stroke(); } };
   joints(15, 25, 32); joints(27.5, 40, 48); joints(40, 52, 64); joints(52, 64, 80); joints(64, 70, 96);
   for (const r of [15, 40, 52, 64]) { g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
-  // the teal ring's white edges and gold pinstripes either side
-  g.strokeStyle = "#ffffff"; g.lineWidth = 0.3 * k;
+  // the teal ring's crisp white edges, inlaid gold diamond filigree, and brass pinstripes
+  g.strokeStyle = "#ffffff"; g.lineWidth = 0.32 * k;
   for (const r of [25, 27.5]) { g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
-  g.strokeStyle = "#ffc23d"; g.lineWidth = 0.22 * k;
-  for (const r of [24.2, 28.3, 52.6]) { g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
-  // a gentle bevel on each paving ring: lighter inner edge
-  for (const r of [15.3, 40.3, 52.3, 64.3]) { g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 0.12 * k; g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
+  g.fillStyle = "rgba(255,232,140,0.85)";
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2;
+    g.save(); g.translate(C + Math.cos(a) * 26.25 * k, C + Math.sin(a) * 26.25 * k); g.rotate(a);
+    g.beginPath(); g.moveTo(0.75 * k, 0); g.lineTo(0, 0.45 * k); g.lineTo(-0.75 * k, 0); g.lineTo(0, -0.45 * k); g.closePath(); g.fill();
+    g.restore();
+  }
+  g.strokeStyle = "#ffc23d"; g.lineWidth = 0.24 * k;
+  for (const r of [24.2, 28.3, 40.0, 52.6, 64.0]) { g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
+  // grand inlaid gold compass rays from the teal ring out to the plaza edge
+  g.strokeStyle = "rgba(255,198,64,0.42)"; g.lineWidth = 0.22 * k;
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.beginPath(); g.moveTo(C + Math.cos(a) * 28.4 * k, C + Math.sin(a) * 28.4 * k); g.lineTo(C + Math.cos(a) * 69.2 * k, C + Math.sin(a) * 69.2 * k); g.stroke(); }
+  // warm architectural inlays & gentle bevels on each paving ring
+  for (const r of [15.3, 40.3, 52.3, 64.3]) { g.strokeStyle = "rgba(255,255,255,0.42)"; g.lineWidth = 0.14 * k; g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
   // sheen from the upper left
   const sh = g.createRadialGradient(C - 30 * k, C - 34 * k, 0, C - 30 * k, C - 34 * k, 90 * k);
   sh.addColorStop(0, "rgba(255,255,255,0.18)"); sh.addColorStop(1, "rgba(255,255,255,0)");

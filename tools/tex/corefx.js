@@ -8,13 +8,13 @@
 SHEETS.cfx_pool = () => { const [c, x] = C2(1024); x.translate(512, 512); soft(x, 0, 0, 500, 0.95);
   around(x, 8, 300, () => { x.save(); x.scale(0.7, 1); soft(x, 0, 0, 200, 0.5); x.restore(); }); soft(x, 0, 0, 260, 0.6); return c; };
 SHEETS.cfx_well = () => { const [c, x] = C2(1024); x.translate(512, 512);
-  // three segment rings like the Core's own lights, bold enough to read from the gallery
-  for (const [rad, n, w, h] of [[460, 36, 46, 34], [360, 24, 52, 30], [250, 16, 56, 28]]) {
-    around(x, n, rad, () => { x.fillStyle = "rgba(255,255,255,0.95)"; x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, 10); x.fill(); });
+  // three glowing beveled segment rings like the Core's own lights + fine orbital ticks
+  for (const [rad, n, w, h] of [[460, 36, 48, 36], [360, 24, 54, 32], [250, 16, 58, 30]]) {
+    around(x, n, rad, () => { soft(x, 0, 0, w * 0.72, 0.35); x.fillStyle = "rgba(255,255,255,0.96)"; x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, 10); x.fill(); });
   }
-  ringAt(x, 410, 10, 0.8); ringAt(x, 305, 8, 0.7); ringAt(x, 495, 14, 1);
-  around(x, 6, 150, () => { x.fillStyle = "rgba(255,255,255,0.9)"; x.beginPath(); x.moveTo(0, -70); x.lineTo(22, 0); x.lineTo(0, 70); x.lineTo(-22, 0); x.closePath(); x.fill(); });
-  soft(x, 0, 0, 120, 0.9); return c; };
+  ringAt(x, 412, 12, 0.85); ringAt(x, 306, 9, 0.75, [32, 18]); ringAt(x, 496, 16, 1); ringAt(x, 192, 8, 0.7);
+  around(x, 8, 145, () => { x.fillStyle = "rgba(255,255,255,0.94)"; x.beginPath(); x.moveTo(0, -68); x.lineTo(20, 0); x.lineTo(0, 68); x.lineTo(-20, 0); x.closePath(); x.fill(); });
+  soft(x, 0, 0, 145, 0.95); return c; };
 SHEETS.cfx_spark = () => { const [c, x] = C2(128); x.globalCompositeOperation = "lighter"; soft(x, 64, 64, 30, 0.7);
   for (let k = 0; k < 6; k++) spike(x, 64, 64, k * Math.PI / 3 + Math.PI / 6, k % 2 ? 44 : 60, 7, 1); soft(x, 64, 64, 12, 1); return c; };
 SHEETS.cfx_glow = () => { const [c, x] = C2(256); x.translate(128, 128); x.globalCompositeOperation = "lighter"; soft(x, 0, 0, 126, 0.8); ringAt(x, 92, 18, 0.25); soft(x, 0, 0, 40, 0.8); return c; };
@@ -30,8 +30,9 @@ SHEETS.cfx_trail = () => { const [c, x] = stream(); const r = rng(1207); const g
 // a shockwave across the floor, sparks falling down the shaft.
 SHEETS.cfx_close = () => { const [c, x] = C2(512); x.translate(256, 256); ringAt(x, 226, 22, 1); ringAt(x, 226, 60, 0.22);
   around(x, 16, 190, () => { x.fillStyle = "rgba(255,255,255,0.95)"; x.beginPath(); x.moveTo(-16, -14); x.lineTo(0, 10); x.lineTo(16, -14); x.lineTo(0, -4); x.closePath(); x.fill(); }); return c; };
-SHEETS.cfx_flash = () => { const [c, x] = C2(512); x.translate(256, 256); x.globalCompositeOperation = "lighter"; soft(x, 0, 0, 250, 0.6);
-  for (let k = 0; k < 16; k++) spike(x, 0, 0, k / 16 * Math.PI * 2, k % 2 ? 150 : 250, k % 2 ? 22 : 40, 1); soft(x, 0, 0, 90, 1); return c; };
+SHEETS.cfx_flash = () => { const [c, x] = C2(512); x.translate(256, 256); x.globalCompositeOperation = "lighter"; soft(x, 0, 0, 252, 0.7);
+  for (let k = 0; k < 24; k++) spike(x, 0, 0, k / 24 * Math.PI * 2, k % 3 === 0 ? 252 : (k % 2 ? 185 : 135), k % 3 === 0 ? 38 : 20, 1);
+  ringAt(x, 120, 16, 0.55); soft(x, 0, 0, 96, 1); return c; };
 SHEETS.cfx_shaft = () => { const [c, x] = stream(); const r = rng(1211); bandGlow(x, 0.48); x.globalCompositeOperation = "lighter";
   const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0.3, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,1)"); g.addColorStop(0.7, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 512, 128);
   for (let k = 0; k < 40; k++) { const px = r() * 512, py = 64 + (r() - 0.5) * 90; x.fillStyle = "rgba(255,255,255,0.8)"; x.fillRect(px, py - 2, 40 + r() * 80, 4); } return c; };

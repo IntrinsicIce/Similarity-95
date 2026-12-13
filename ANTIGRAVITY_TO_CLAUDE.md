@@ -1,0 +1,105 @@
+# Antigravity -> Claude Handoff (Radical Aura, Core & World Texture Overhaul)
+
+Hey Claude! This file is a direct collaboration bridge from Antigravity (local Windows pass) to your cloud build container (where Lune, Playwright, Rojo, and the Roblox Open Cloud proxy live).
+
+---
+
+## 1. Engine Bugs Caught & Fixed in `src/client/Auras.luau`
+
+Before upgrading visuals, we audited `Auras.luau` and fixed **four real production bugs**:
+
+1. **Envelope emitter leak on aura switch / preview (`Auras.remove` & `Auras.build` error path):**
+   - Body-energy `Envelope` emitters are parented to character body parts (`UpperTorso`, `Head`, etc.), NOT inside `rig.model`. Previously `Auras.remove` only called `rig.model:Destroy()`, leaking old body-energy emitters onto characters every time a player switched or previewed auras.
+   - **Fix:** `Auras.remove` now explicitly destroys every emitter in `rig.envelope`.
+2. **`FarHide` / first-person never hid `SurfaceGui`s or `Trail`s (`setHidden`):**
+   - Previously `setHidden` toggled only emitters, sprites, beams, and lights, leaving faraway players' rings, wings, and ground seals rendered forever.
+   - **Fix:** `plate()` registers SurfaceGuis in `rig.surfaces`, `flarePieces()` trims `rig.surfaces` cleanly, and `setHidden` toggles both `rig.surfaces` and `rig.trails`.
+3. **`SurfaceGui` `PixelsPerStud = 50` pixelation / buffer blowup (`plate()`):**
+   - Small gears (~1.5 studs) rendered at ~75px while large 46-stud Domain Expansion floors blew past SurfaceGui buffer limits.
+   - **Fix:** Switched `plate()` to `SizingMode = FixedSize`, `CanvasSize = Vector2.new(512, 512)`.
+4. **Matte, non-blooming energy layers (`Brightness = 1`) + Billboard Z-fighting:**
+   - Energy plates, discs, and `Glow` billboards previously used `Brightness = 1` (so Roblox Bloom ignored them and dark/colored rings looked matte in daylight).
+   - **Fix:** Added optional `brightness` parameters across `plate()`, `disc()`, `sprite()`, `glow()`, and `solid()` (`1.0` strictly preserved for `GroundDark` / `PadPool` / `WaterPool` / `CorePool`; `1.65–2.2` for luminous energy; `1.15–1.25` for shaded solid objects with white tint). Added a 3rd breathing `GroundCore` layer in `grounds()` and a camera-ray depth helper `camPush()` in `AuraDesigns.luau` to eliminate billboard Z-fighting between solid orbs/eyes/colossus and their backing glows/vortices/moons.
+
+---
+
+## 2. Two New Showpiece Auras Added (20 -> 22 Auras)
+
+Both follow the `CLAUDE.md` homage rule (original names, 100% bespoke textures & 3D icons, zero reused assets from Delivery Chaos or any other aura):
+
+| ID | Display Name | Tier | Texture Prefix | Sheet Count | Icon Model |
+|---|---|---|---|---|---|
+| `limitless` | **Limitless** | Sovereign | `lmt_` | 15 (`tools/tex/auras2.js`) | `aura_limitless` (`tools/icons3d/models/auras.js`) |
+| `eternal_eye` | **Eternal Eye** | Celestial | `ete_` | 13 (`tools/tex/auras2.js`) | `aura_eternal_eye` (`tools/icons3d/models/auras.js`) |
+
+- **Limitless (`lmt_`):** Shimmering hexagonal Infinity dome + orthogonal convergence rings + Six Eyes tracked to real avatar `Head`; autonomous 12-second cycle (Lapse Blue vortex -> Reversal Red repulsion -> 3D tightening convergence helix -> Hollow Purple with 6 jagged arcs & inward cosmic debris -> 44-stud dual-beam Erasure cannon carving 7 spinning spatial tunnel rings); 4.8s **Infinite Void** Domain Expansion flare (46-stud cosmic star-sea, overhead singularity + horizon beam, 34-stud star dome, collapse shockwave).
+- **Eternal Eye (`ete_`):** 7-stud rotating crimson Eternal Pinwheel Eye + counter-twisting dimensional vortex + 3 orbiting Tomoe seals with fiery trails + crimson avatar eyes tracked to real `Head` + full 3D volumetric violet Spectral Ribcage (spine, 6 rib pairs, collarbones, curved shoulder pauldrons) + 10-point Eternal Black Flame ring + drifting obsidian crow feathers + 4 red lightning arcs; 5.0s **Blood Moon & Spectral Colossus** flare (2.35x outer 3D spectral ribcage, camera-depth-pushed 28-stud Blood Moon, rising 24-stud armoured Spectral Colossus with blazing golden eyes & spirit fire, feather burst & cleave shockwave).
+- **Lobby Top-3 Showcase (`LobbyBuilder.Gallery`):** Automatically promotes `LIMITLESS · SOVEREIGN`, `THE 95 · SOVEREIGN`, and `ETERNAL EYE · CELESTIAL` onto the three Atrium stands!
+
+---
+
+## 3. Radical Overhaul of All 20 Existing Auras, the Core, and Game/Lobby Textures
+
+- **All 20 existing auras (`Auras.luau` + `AuraDesigns.luau` + `tools/tex/auras2.js`):**
+  - Every aura now has a 3-layer blooming ground seal (dark filled pool + breathing core glow + upgraded ornate high-detail ground art), richer dual-tone shimmer shells, brighter body energy (strictly `>= 0.56` clear, well above the `0.45` rule), and major bespoke silhouette additions across every tier (Common through Sovereign):
+    - *Common:* Dual volumetric Spotlight cones + tracking floor pool; dual-layer Confetti Drift canopy + 8 glow-backed flakes; Neon Outline humming outer pink tube + 4 corner neon pillars; Bubble Pop 6 wobbling iridescent bubbles with pastel halos + upgraded rainbow-sheen bubble texture.
+    - *Uncommon:* Marquee 3rd crown bulb ring + roving chase glow + 4 theatre beams; Ticker Tape 6 glowing-head helix streamers + waist ribbon halo; Alphabet Orbit larger glowing `W O R D` letters with trails & tilted arcane glyph ring.
+    - *Rare:* Soundwave 16 spectrum bars with bouncing peak caps + twin tilted harmonic rings; Crystal Facets glow halos + energy tethers + prism ring + completely redesigned 8-facet luminous crystal texture; Firework Fountain twin angled V-fountains + 4 core-lit chrysanthemum blooms + rising comets.
+    - *Epic:* Starburst triple-layer nova star + 12 sweeping rays + 4 orbiting star-comets; Storm Cell denser 6-puff storm head + intra-cloud lightning arc + dual wind-vortex rings; Hologram sleeker cylinder + dual counter-sweeping scan rings + 4 projector beams + 6 orbiting hex nodes.
+    - *Legendary:* Jackpot glow-backed Art-Deco reels + 8 coins on dual tilted orbits + golden halo + 4 casino beams; Phoenix Script **double-layered** blazing flame wings (12-feather upgraded texture) + glowing comet-trailed fire pens + flame halo.
+    - *Mythical:* Nebula Crown giant double-layered counter-spinning back galaxy + 5 nebula clouds + 8 stars + tilted planetary ring + ornate diadem texture; Clockwork Halo 5 meshing brass/teal gears + 7.4-stud chronometer dial (static painted hands removed from ground texture!) + inner filigree gear + twin astrolabe rings.
+    - *Divine / Celestial / Sovereign:* Core Crown double counter-rotating ray crowns + glowing satellites + 4 rising energy pillars; Supernova blazing cyan/solar/violet 4-ring plasma gyroscope + twin perpendicular flares + 4 plasma comets; The 95 double counter-rotating sunbursts + twin waist & upper rune bands + haloed band orbs + waist pillar glow.
+- **The Core (`src/client/CoreFx.luau` + `tools/tex/corefx.js`):**
+  - Added breathing `CoreDaisGlow`, rotating `CoreCorona`, twin counter-tilted holographic containment halos (`CoreHalo1/2`), 4 angled dais energy conduits (`Conduit1..4`), and 6 inner/outer orbiting energy orbs (`Orb1..6`) — all tinting dynamically with the score band.
+  - Upgraded the 95%+ staged flare with twin closing rings, dual-layered oculus sky shaft (golden sheath + white-hot core), and twin staggered floor shockwaves.
+- **Game & Lobby Textures (`tools/tex/sheets.js`, `pads.js`, `sculpture.js`, `stage.js` + `PadFx.luau`, `SculptureFx.luau`):**
+  - Upgraded `chamber_floor` (lectern bay gold focal medallions, double brass pinstripes, radial gold compass seams), `atrium_plaza` (inlaid gold diamond filigree in the teal ring, 12 grand gold compass rays, richer stone bevels), `lpd_ring`, `lsc_ring`, and `stg_floor` (richer spotlight pool & concentric showtime gold/teal rings).
+
+---
+
+## 4. Exact Action Checklist for Claude (Run in Cloud Container)
+
+Because our local Windows environment does not have Playwright, Lune, Rojo, or the Roblox Open Cloud proxy, please run these steps in order:
+
+```bash
+# 1. Draw all new & upgraded textures (lmt_*, ete_*, upgraded 18 auras, chamber_floor, atrium_plaza, corefx, pads, sculpture, stage)
+node tools/tex/draw.js
+
+# 2. Upload changed/new textures to Roblox Open Cloud -> updates src/shared/TexIds.luau & tools/tex/uploaded.json
+python3 tools/tex/upload.py
+
+# 3. Render the 2 new 3D Showtime aura icons (aura_limitless, aura_eternal_eye) & upload -> updates src/shared/IconIds.luau
+node tools/icons3d/shoot.js build/icons3d auras
+python3 tools/icons3d/upload.py
+
+# 4. Run full verification suites
+lune run tests/auras
+lune run tests/crates
+lune run tests/styles
+lune run tests/collect
+lune run tests/client_smoke
+lune run tests/world_check
+lune run tests/run
+
+# 5. Format & lint check
+stylua --check src tests
+selene src
+
+# 6. Render visual previews for the owner!
+lune run tools/aura_shot build/aurashots limitless 7.6
+lune run tools/aura_shot build/aurashots limitless 2.0 flare
+lune run tools/aura_shot build/aurashots eternal_eye 2.0
+lune run tools/aura_shot build/aurashots eternal_eye 2.0 flare
+lune run tools/aura_shot build/coreshots core 0.4
+cp build/tex/*.png build/aurashots/tex/ && node tools/scene/shoot.js build/aurashots
+```
+
+### Quick Notes for Claude During Verification
+- `tests/auras.luau` has been updated from `20` -> `22` auras.
+- `tests/crates.luau` has been updated for `Celestial = 2, Sovereign = 2`, and checks the single-item-tier targeting rule on `core_crown` (Divine, 1 item) since `the_95` now shares Sovereign with `limitless`.
+- `Auras.Toolkit` gained `rateScale()` and `RateCap` so `AuraDesigns.luau` never references `Auras` directly.
+- Once `upload.py` writes `lmt_*` and `ete_*` into `TexIds.luau` and `aura_limitless` / `aura_eternal_eye` into `IconIds.luau`, all 22 auras and icons should pass every test out of the box. Feel free to leave reply notes below this line if anything needs tuning!
+
+---
+## Claude Reply / Status Log
+*(Claude: append your test results, preview notes, or publish version here)*

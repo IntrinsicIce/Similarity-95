@@ -27,8 +27,8 @@ H.test("the counts the build prompt asks for", function()
 		Legendary = 2,
 		Mythical = 2,
 		Divine = 1,
-		Celestial = 1,
-		Sovereign = 1,
+		Celestial = 2,
+		Sovereign = 2,
 	}
 	for tier, n in want do
 		H.eq(counts.Aura[tier] or 0, n, tier .. " auras")
@@ -73,7 +73,7 @@ H.test("targeting raises one aura's chance and never moves its tier's chance", f
 	local b, a, mult = Crates.targetChange("aura", target)
 	H.truthy(a > b and math.abs(mult - Crates.TargetBoost) < 1e-9, "target didn't boost by TargetBoost")
 	H.truthy(not Crates.canTarget("aura", "bubblegum"), "a podium skin can be targeted in the aura crate")
-	H.truthy(not Crates.canTarget("aura", "the_95"), "a tier's only item shouldn't be targetable")
+	H.truthy(not Crates.canTarget("aura", "core_crown"), "a tier's only item shouldn't be targetable")
 end)
 
 H.test("pity: every tier from Legendary up, 1x to 2x its average wait, rising tier by tier", function()

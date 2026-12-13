@@ -78,13 +78,13 @@ local function build(parent: Instance, index: number, cf: CFrame, colour: Color3
 	end
 	local rig = newRig(parent, "PadEnergy" .. index)
 	local pool, poolImgs =
-		T.plate(rig, "PadPool", Vector3.new(PadFx.PoolSize, 0.04, PadFx.PoolSize), "lpd_pool", { T.TOP })
+		T.plate(rig, "PadPool", Vector3.new(PadFx.PoolSize, 0.04, PadFx.PoolSize), "lpd_pool", { T.TOP }, 1)
 	for _, img in poolImgs do
 		img.ImageColor3 = colour:Lerp(Color3.new(0, 0, 0), 0.72)
 		img.ImageTransparency = 0.15
 	end
 	local ring, ringImgs =
-		T.plate(rig, "PadRing", Vector3.new(PadFx.RingSize, 0.04, PadFx.RingSize), "lpd_ring", { T.TOP })
+		T.plate(rig, "PadRing", Vector3.new(PadFx.RingSize, 0.04, PadFx.RingSize), "lpd_ring", { T.TOP }, 1.9)
 	for _, img in ringImgs do
 		img.ImageColor3 = colour:Lerp(Color3.new(1, 1, 1), 0.2)
 	end

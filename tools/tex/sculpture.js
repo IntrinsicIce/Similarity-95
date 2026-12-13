@@ -10,11 +10,15 @@ SHEETS.lsc_pool = () => { const [c, x] = C2(1024); x.translate(512, 512);
   const g = x.createRadialGradient(0, 0, 250, 0, 0, 510); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.35, "rgba(255,255,255,0.95)"); g.addColorStop(0.85, "rgba(255,255,255,0.85)"); g.addColorStop(1, "rgba(255,255,255,0)");
   x.fillStyle = g; x.fillRect(-512, -512, 1024, 1024); return c; };
 SHEETS.lsc_ring = () => { const [c, x] = C2(1024); x.translate(512, 512);
-  ringAt(x, 470, 20, 1); ringAt(x, 360, 14, 0.9);
-  // wave crests rolling round between the rings
-  x.strokeStyle = "rgba(255,255,255,0.95)"; x.lineWidth = 22; x.lineCap = "round";
-  for (let k = 0; k < 14; k++) { const a0 = k / 14 * Math.PI * 2; x.beginPath(); for (let t = 0; t <= 1.001; t += 0.05) { const a = a0 + t * (Math.PI * 2 / 14) * 0.8; const r = 415 + Math.sin(t * Math.PI) * 34 - t * 20; const px = Math.cos(a) * r, py = Math.sin(a) * r; if (t === 0) x.moveTo(px, py); else x.lineTo(px, py); } x.stroke(); }
-  around(x, 28, 495, () => { x.fillStyle = "rgba(255,255,255,0.9)"; x.beginPath(); x.arc(0, 0, 12, 0, Math.PI * 2); x.fill(); });
+  ringAt(x, 474, 24, 1); ringAt(x, 356, 16, 0.92); ringAt(x, 416, 8, 0.65, [40, 24]);
+  // lush luminous fountain wave crests rolling round between the rings
+  x.lineCap = "round";
+  for (const [lw, al] of [[38, 0.25], [18, 0.96]]) {
+    x.strokeStyle = `rgba(255,255,255,${al})`; x.lineWidth = lw;
+    for (let k = 0; k < 16; k++) { const a0 = k / 16 * Math.PI * 2; x.beginPath(); for (let t = 0; t <= 1.001; t += 0.05) { const a = a0 + t * (Math.PI * 2 / 16) * 0.85; const r = 415 + Math.sin(t * Math.PI) * 38 - t * 22; const px = Math.cos(a) * r, py = Math.sin(a) * r; if (t === 0) x.moveTo(px, py); else x.lineTo(px, py); } x.stroke(); }
+  }
+  around(x, 32, 494, () => { soft(x, 0, 0, 18, 0.7); x.fillStyle = "#fff"; x.beginPath(); x.arc(0, 0, 10, 0, Math.PI * 2); x.fill(); });
+  around(x, 16, 356, () => { x.fillStyle = "#fff"; x.beginPath(); x.moveTo(0, -18); x.lineTo(10, 0); x.lineTo(0, 18); x.lineTo(-10, 0); x.closePath(); x.fill(); });
   return c; };
 SHEETS.lsc_star = () => { const [c, x] = C2(128); x.globalCompositeOperation = "lighter"; soft(x, 64, 64, 30, 0.6);
   for (let k = 0; k < 4; k++) spike(x, 64, 64, k * Math.PI / 2, 62, 14, 1); for (let k = 0; k < 4; k++) spike(x, 64, 64, k * Math.PI / 2 + Math.PI / 4, 30, 8, 0.8); soft(x, 64, 64, 11, 1); return c; };

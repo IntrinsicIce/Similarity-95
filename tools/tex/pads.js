@@ -7,13 +7,13 @@
 // glow and the launch flash.
 SHEETS.lpd_pool = () => { const [c, x] = C2(1024); x.translate(512, 512); soft(x, 0, 0, 505, 1); soft(x, 0, 0, 330, 0.7); return c; };
 SHEETS.lpd_ring = () => { const [c, x] = C2(1024); x.translate(512, 512);
-  ringAt(x, 480, 30, 1); ringAt(x, 400, 12, 0.85);
-  // twelve chevrons pointing in toward the middle
-  around(x, 10, 320, () => { x.fillStyle = "rgba(255,255,255,0.95)"; x.beginPath(); x.moveTo(-70, -50); x.lineTo(0, 20); x.lineTo(70, -50); x.lineTo(70, -8); x.lineTo(0, 62); x.lineTo(-70, -8); x.closePath(); x.fill(); });
-  around(x, 24, 440, () => { x.fillStyle = "rgba(255,255,255,0.9)"; x.beginPath(); x.arc(0, 0, 11, 0, Math.PI * 2); x.fill(); });
-  ringAt(x, 200, 16, 0.9);
-  around(x, 4, 120, () => { x.fillStyle = "rgba(255,255,255,0.95)"; x.beginPath(); x.moveTo(0, -60); x.lineTo(18, 0); x.lineTo(0, 60); x.lineTo(-18, 0); x.closePath(); x.fill(); });
-  return c; };
+  ringAt(x, 480, 32, 1); ringAt(x, 444, 10, 0.75, [36, 18]); ringAt(x, 396, 14, 0.9);
+  // twelve crisp showtime chevrons pointing in toward the middle with soft glow halos
+  around(x, 12, 316, () => { soft(x, 0, 8, 56, 0.35); x.fillStyle = "rgba(255,255,255,0.96)"; x.beginPath(); x.moveTo(-64, -46); x.lineTo(0, 20); x.lineTo(64, -46); x.lineTo(64, -8); x.lineTo(0, 58); x.lineTo(-64, -8); x.closePath(); x.fill(); });
+  around(x, 24, 440, () => { soft(x, 0, 0, 20, 0.7); x.fillStyle = "#fff"; x.beginPath(); x.arc(0, 0, 11, 0, Math.PI * 2); x.fill(); });
+  ringAt(x, 200, 18, 0.95);
+  around(x, 8, 124, () => { x.fillStyle = "rgba(255,255,255,0.95)"; x.beginPath(); x.moveTo(0, -54); x.lineTo(16, 0); x.lineTo(0, 54); x.lineTo(-16, 0); x.closePath(); x.fill(); });
+  soft(x, 0, 0, 110, 0.7); return c; };
 SHEETS.lpd_mote = () => { const [c, x] = C2(128); x.globalCompositeOperation = "lighter"; soft(x, 64, 64, 34, 0.6);
   x.fillStyle = "rgba(255,255,255,1)"; x.beginPath(); x.moveTo(64, 14); x.lineTo(78, 64); x.lineTo(64, 114); x.lineTo(50, 64); x.closePath(); x.fill(); soft(x, 64, 64, 10, 1); return c; };
 SHEETS.lpd_column = () => { const [c, x] = stream(); const r = rng(2203); bandGlow(x, 0.3); x.globalCompositeOperation = "lighter";
