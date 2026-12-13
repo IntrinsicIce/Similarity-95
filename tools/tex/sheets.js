@@ -65,41 +65,74 @@ SHEETS.chamber_floor = () => {
   return c;
 };
 
-// The Atrium's plaza, radius 70 studs = 1024 px: warm cream paving in rings
-// with radial joints, a teal ring round the fountain, gold pinstripes and a
-// soft sheen. Clean stone, no stains.
+// The Atrium's plaza, radius 70 studs = 1024 px: sunlit warm travertine paving
+// with alternating ivory/sand stone tiles, jewel-toned teal & gold mosaic rings,
+// gilded compass starbursts, and grand promenade border medallions.
 SHEETS.atrium_plaza = () => {
   const N = 2048, c = canvas(N, N), g = c.getContext("2d"), C = N / 2, k = N / 140;
   const ring = (r0, r1, fill) => { g.beginPath(); g.arc(C, C, r1 * k, 0, Math.PI * 2); g.arc(C, C, r0 * k, 0, Math.PI * 2, true); g.fillStyle = fill; g.fill("evenodd"); };
-  const bands = [[0, 15, "#f6e7cc"], [15, 25, "#f2dfc0"], [25, 27.5, "#1fc6c0"], [27.5, 40, "#f6e7cc"], [40, 52, "#f1ddbd"], [52, 64, "#f5e5c9"], [64, 70, "#eed6b2"]];
+  const bands = [
+    [0, 15.2, "#f8ebd4"], [15.2, 24.4, "#f4e2c2"], [24.4, 28.0, "#19bfb8"],
+    [28.0, 39.6, "#faf0dc"], [39.6, 51.8, "#f3e0bf"], [51.8, 63.4, "#f9eed8"],
+    [63.4, 66.2, "#24b5b0"], [66.2, 70, "#efd8b2"],
+  ];
   for (const [a, b, col] of bands) ring(a, b, col);
-  // radial joints, more of them further out, never across the teal ring
-  g.strokeStyle = "rgba(196,160,112,0.55)"; g.lineWidth = 0.14 * k;
+  // Subtle alternating warm travertine tile shading across the walking bands
+  const tileBand = (r0, r1, n, cA, cB) => {
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2;
+      g.beginPath(); g.arc(C, C, r1 * k, a0, a1); g.arc(C, C, r0 * k, a1, a0, true); g.closePath();
+      g.fillStyle = i % 2 === 0 ? cA : cB; g.fill();
+    }
+  };
+  tileBand(15.2, 24.4, 32, "rgba(255,255,255,0.16)", "rgba(186,144,90,0.08)");
+  tileBand(28.0, 39.6, 48, "rgba(255,255,255,0.14)", "rgba(186,144,90,0.06)");
+  tileBand(39.6, 51.8, 64, "rgba(255,255,255,0.12)", "rgba(186,144,90,0.07)");
+  tileBand(51.8, 63.4, 72, "rgba(255,255,255,0.14)", "rgba(186,144,90,0.06)");
+  // Crisp warm stone mortar joints
+  g.strokeStyle = "rgba(190,152,102,0.48)"; g.lineWidth = 0.14 * k;
   const joints = (r0, r1, n) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; g.beginPath(); g.moveTo(C + Math.cos(a) * r0 * k, C + Math.sin(a) * r0 * k); g.lineTo(C + Math.cos(a) * r1 * k, C + Math.sin(a) * r1 * k); g.stroke(); } };
-  joints(15, 25, 32); joints(27.5, 40, 48); joints(40, 52, 64); joints(52, 64, 80); joints(64, 70, 96);
-  for (const r of [15, 40, 52, 64]) { g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
-  // the teal ring's crisp white edges, inlaid gold diamond filigree, and brass pinstripes
-  g.strokeStyle = "#ffffff"; g.lineWidth = 0.32 * k;
-  for (const r of [25, 27.5]) { g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
-  g.fillStyle = "rgba(255,232,140,0.85)";
-  for (let i = 0; i < 48; i++) {
-    const a = (i / 48) * Math.PI * 2;
-    g.save(); g.translate(C + Math.cos(a) * 26.25 * k, C + Math.sin(a) * 26.25 * k); g.rotate(a);
-    g.beginPath(); g.moveTo(0.75 * k, 0); g.lineTo(0, 0.45 * k); g.lineTo(-0.75 * k, 0); g.lineTo(0, -0.45 * k); g.closePath(); g.fill();
-    g.restore();
+  joints(15.2, 24.4, 32); joints(28.0, 39.6, 48); joints(39.6, 51.8, 64); joints(51.8, 63.4, 72); joints(66.2, 70, 96);
+  for (const r of [15.2, 39.6, 51.8, 63.4, 66.2]) { g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
+  // Inner & outer jewel-toned teal mosaic bands with crisp ivory borders and inlaid gold diamonds
+  g.strokeStyle = "#ffffff"; g.lineWidth = 0.34 * k;
+  for (const r of [24.4, 28.0, 63.4, 66.2]) { g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
+  const diamondRing = (rad, count, len, wid, col) => {
+    g.fillStyle = col;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2;
+      g.save(); g.translate(C + Math.cos(a) * rad * k, C + Math.sin(a) * rad * k); g.rotate(a);
+      g.beginPath(); g.moveTo(len * k, 0); g.lineTo(0, wid * k); g.lineTo(-len * k, 0); g.lineTo(0, -wid * k); g.closePath(); g.fill();
+      g.restore();
+    }
+  };
+  diamondRing(26.2, 48, 0.92, 0.56, "#ffe688");
+  diamondRing(26.2, 48, 0.45, 0.28, "#ffffff");
+  diamondRing(64.8, 96, 0.72, 0.44, "#ffe27a");
+  // Gilded brass inlay pinstripes
+  g.strokeStyle = "#ffc23d"; g.lineWidth = 0.28 * k;
+  for (const r of [23.6, 28.8, 39.6, 51.8, 62.6, 67.0]) { g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
+  // Grand 12-point gilded compass rays + rosette stars at the mid-ring intersections
+  g.strokeStyle = "rgba(255,196,54,0.52)"; g.lineWidth = 0.28 * k;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    g.beginPath(); g.moveTo(C + Math.cos(a) * 28.8 * k, C + Math.sin(a) * 28.8 * k); g.lineTo(C + Math.cos(a) * 62.6 * k, C + Math.sin(a) * 62.6 * k); g.stroke();
+    // Rosette medallion at r = 39.6 and r = 51.8
+    for (const rr of [39.6, 51.8]) {
+      const mx = C + Math.cos(a) * rr * k, my = C + Math.sin(a) * rr * k;
+      g.fillStyle = "#fff4d2"; g.beginPath(); g.arc(mx, my, 1.35 * k, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#ffc23d"; g.lineWidth = 0.22 * k; g.stroke();
+      g.fillStyle = i % 2 === 0 ? "#1fc6c0" : "#ff6b5a"; g.beginPath(); g.arc(mx, my, 0.58 * k, 0, Math.PI * 2); g.fill();
+    }
+    g.strokeStyle = "rgba(255,196,54,0.52)"; g.lineWidth = 0.28 * k;
   }
-  g.strokeStyle = "#ffc23d"; g.lineWidth = 0.24 * k;
-  for (const r of [24.2, 28.3, 40.0, 52.6, 64.0]) { g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
-  // grand inlaid gold compass rays from the teal ring out to the plaza edge
-  g.strokeStyle = "rgba(255,198,64,0.42)"; g.lineWidth = 0.22 * k;
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.beginPath(); g.moveTo(C + Math.cos(a) * 28.4 * k, C + Math.sin(a) * 28.4 * k); g.lineTo(C + Math.cos(a) * 69.2 * k, C + Math.sin(a) * 69.2 * k); g.stroke(); }
-  // warm architectural inlays & gentle bevels on each paving ring
-  for (const r of [15.3, 40.3, 52.3, 64.3]) { g.strokeStyle = "rgba(255,255,255,0.42)"; g.lineWidth = 0.14 * k; g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
-  // sheen from the upper left
-  const sh = g.createRadialGradient(C - 30 * k, C - 34 * k, 0, C - 30 * k, C - 34 * k, 90 * k);
-  sh.addColorStop(0, "rgba(255,255,255,0.18)"); sh.addColorStop(1, "rgba(255,255,255,0)");
+  // Subtle warm inner sun-bevels along paving rings
+  for (const r of [15.5, 40.0, 52.2, 67.4]) { g.strokeStyle = "rgba(255,255,255,0.48)"; g.lineWidth = 0.14 * k; g.beginPath(); g.arc(C, C, r * k, 0, Math.PI * 2); g.stroke(); }
+  // Soft sunlit sheen from the upper left
+  const sh = g.createRadialGradient(C - 30 * k, C - 34 * k, 0, C - 30 * k, C - 34 * k, 92 * k);
+  sh.addColorStop(0, "rgba(255,252,240,0.22)"); sh.addColorStop(1, "rgba(255,252,240,0)");
   g.globalCompositeOperation = "source-atop"; g.fillStyle = sh; g.fillRect(0, 0, N, N);
   g.globalCompositeOperation = "source-over";
-  g.strokeStyle = "rgba(170,130,84,0.6)"; g.lineWidth = 0.4 * k; g.beginPath(); g.arc(C, C, 69.8 * k, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = "rgba(165,125,78,0.65)"; g.lineWidth = 0.45 * k; g.beginPath(); g.arc(C, C, 69.8 * k, 0, Math.PI * 2); g.stroke();
   return c;
 };

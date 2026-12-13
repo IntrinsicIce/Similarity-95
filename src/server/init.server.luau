@@ -36,6 +36,7 @@ local AdminService = require(script:WaitForChild("Services"):WaitForChild("Admin
 local ReportService = require(script:WaitForChild("Services"):WaitForChild("ReportService"))
 local GameAdmin = require(script:WaitForChild("Game"):WaitForChild("GameAdmin"))
 
+LobbyBuilder.setupLighting()
 local lobby = LobbyBuilder.build(workspace)
 DataService.init()
 Inventory.init()

@@ -56,7 +56,26 @@ SHEETS.snv_star = () => {
 SHEETS.snv_plasma = () => { const [c, x] = C2(512); x.translate(256, 256); x.globalCompositeOperation = "lighter";
   for (let k = 0; k < 3; k++) { x.strokeStyle = `rgba(255,255,255,${[0.32, 1, 0.45][k]})`; x.lineWidth = [54, 14, 24][k]; x.beginPath(); for (let t = 0; t <= 1; t += 0.008) { const a = t * 6.2832, rr2 = 200 + Math.sin(a * 7 + k) * 14 + Math.cos(a * 3) * 6; t ? x.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2) : x.moveTo(Math.cos(a) * rr2, Math.sin(a) * rr2); } x.closePath(); x.stroke(); }
   around(x, 18, 200, () => soft(x, 0, 0, 20, 0.9)); return c; };
-SHEETS.snv_flare = () => { const [c, x] = stream(); bandGlow(x, 0.48); x.globalCompositeOperation = "lighter"; const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0.32, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,1)"); g.addColorStop(0.68, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 512, 128); soft(x, 256, 64, 58, 1); return c; };
+SHEETS.snv_flare = () => {
+  // Crisp radial 4-point anamorphic optical star-flare fading strictly to 0 alpha
+  // inside radius 246 so rotating BillboardGuis never show rectangular edge clipping.
+  const [c, x] = C2(512); x.translate(256, 256); x.globalCompositeOperation = "lighter";
+  // Four long razor-sharp optical spikes (horizontal + vertical) tapering cleanly to 0 before the edge
+  for (let k = 0; k < 4; k++) {
+    const a = k * Math.PI / 2;
+    const len = k % 2 === 0 ? 242 : 210;
+    spike(x, 0, 0, a, len, k % 2 === 0 ? 34 : 26, 0.95);
+    spike(x, 0, 0, a, len * 0.85, k % 2 === 0 ? 14 : 11, 1);
+  }
+  // Subtle secondary diagonal diffraction glints
+  for (let k = 0; k < 4; k++) spike(x, 0, 0, k * Math.PI / 2 + Math.PI / 4, 138, 12, 0.72);
+  // Subtle anamorphic halo ring + blazing soft center
+  ringAt(x, 82, 10, 0.45);
+  soft(x, 0, 0, 118, 0.75);
+  soft(x, 0, 0, 48, 1);
+  return c;
+};
+SHEETS.snv_trail = () => { const [c, x] = stream(); bandGlow(x, 0.45); x.globalCompositeOperation = "lighter"; const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0.3, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,1)"); g.addColorStop(0.7, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 512, 128); return c; };
 
 // ---------------------------------------------------------------- Nebula Crown (Mythical)
 SHEETS.nbc_pool = poolOf(111, "spiral");

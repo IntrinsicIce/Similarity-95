@@ -76,6 +76,268 @@ local function facing(pos: Vector3, target: Vector3): CFrame
 	return CFrame.lookAt(pos, Vector3.new(target.X, pos.Y, target.Z))
 end
 
+-- Golden-hour Showtime lighting, sky clouds, warm bloom, and crisp color grade.
+-- Makes the sunlit Atrium pop and gives every aura and neon accent true glow.
+function LobbyBuilder.setupLighting()
+	local ok = pcall(function()
+		local Lighting = game:GetService("Lighting")
+		Lighting.ClockTime = 16.25
+		Lighting.GeographicLatitude = 36
+		Lighting.Brightness = 2.65
+		Lighting.GlobalShadows = true
+		Lighting.Ambient = Color3.fromRGB(78, 72, 122)
+		Lighting.OutdoorAmbient = Color3.fromRGB(132, 140, 188)
+		Lighting.ColorShift_Top = Color3.fromRGB(255, 226, 180)
+		Lighting.ColorShift_Bottom = Color3.fromRGB(98, 86, 138)
+		Lighting.EnvironmentDiffuseScale = 0.72
+		Lighting.EnvironmentSpecularScale = 0.85
+
+		local atmo = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
+		atmo.Density = 0.24
+		atmo.Offset = 0.25
+		atmo.Color = Color3.fromRGB(202, 228, 255)
+		atmo.Decay = Color3.fromRGB(122, 146, 214)
+		atmo.Glare = 0.35
+		atmo.Haze = 1.6
+		atmo.Parent = Lighting
+
+		local bloom = Lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect")
+		bloom.Intensity = 0.48
+		bloom.Size = 24
+		bloom.Threshold = 1.15
+		bloom.Parent = Lighting
+
+		local rays = Lighting:FindFirstChildOfClass("SunRaysEffect") or Instance.new("SunRaysEffect")
+		rays.Intensity = 0.08
+		rays.Spread = 0.72
+		rays.Parent = Lighting
+
+		local cc = Lighting:FindFirstChildOfClass("ColorCorrectionEffect") or Instance.new("ColorCorrectionEffect")
+		cc.Saturation = 0.16
+		cc.Contrast = 0.08
+		cc.Brightness = 0.02
+		cc.TintColor = Color3.fromRGB(255, 250, 244)
+		cc.Parent = Lighting
+
+		local terrain = workspace:FindFirstChildOfClass("Terrain")
+		if terrain then
+			local clouds = terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+			clouds.Cover = 0.48
+			clouds.Density = 0.58
+			clouds.Color = Color3.fromRGB(255, 248, 238)
+			clouds.Parent = terrain
+		end
+	end)
+	local _ = ok
+end
+
+-- Decorative ornate garden lamp post (grounded on plaza/curb).
+local function lampPost(parent: Instance, cf: CFrame, lit: boolean)
+	-- Stepped marble base
+	part(parent, {
+		Name = "LampBase",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(1.2, 2.2, 2.2),
+		CFrame = cf * CFrame.new(0, 0.6, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = P.white,
+	})
+	part(parent, {
+		Name = "LampCollar",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.4, 1.5, 1.5),
+		CFrame = cf * CFrame.new(0, 1.4, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = P.gold,
+		Reflectance = 0.15,
+	})
+	-- Navy fluted shaft
+	part(parent, {
+		Name = "LampShaft",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(11.4, 0.65, 0.65),
+		CFrame = cf * CFrame.new(0, 7.2, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = P.dome,
+	})
+	-- Golden capital & lantern housing
+	part(parent, {
+		Name = "LampNeck",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.5, 1.4, 1.4),
+		CFrame = cf * CFrame.new(0, 12.9, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = P.gold,
+		Reflectance = 0.15,
+	})
+	local globe = part(parent, {
+		Name = "LampGlobe",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(2.0, 2.0, 2.0),
+		CFrame = cf * CFrame.new(0, 14.0, 0),
+		Color = Color3.fromRGB(255, 240, 195),
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+	})
+	part(parent, {
+		Name = "LampCap",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.35, 1.5, 1.5),
+		CFrame = cf * CFrame.new(0, 15.05, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = P.gold,
+		CanCollide = false,
+	})
+	part(parent, {
+		Name = "LampFinial",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(0.65, 0.65, 0.65),
+		CFrame = cf * CFrame.new(0, 15.45, 0),
+		Color = P.gold,
+		CanCollide = false,
+	})
+	if lit then
+		local pl = Instance.new("PointLight")
+		pl.Color = Color3.fromRGB(255, 224, 158)
+		pl.Range = 24
+		pl.Brightness = 0.8
+		pl.Shadows = false
+		pl.Parent = globe
+	end
+end
+
+-- Cozy sunlit wood-and-marble plaza bench (grounded).
+local function bench(parent: Instance, cf: CFrame)
+	for _, x in { -2.8, 2.8 } do
+		part(parent, {
+			Name = "BenchLeg",
+			Size = Vector3.new(0.7, 1.4, 2.2),
+			CFrame = cf * CFrame.new(x, 0.7, 0),
+			Color = P.white,
+		})
+		part(parent, {
+			Name = "BenchArm",
+			Size = Vector3.new(0.35, 0.9, 2.1),
+			CFrame = cf * CFrame.new(x, 1.85, 0),
+			Color = P.gold,
+			Reflectance = 0.12,
+		})
+	end
+	part(parent, {
+		Name = "BenchSeat",
+		Size = Vector3.new(6.8, 0.35, 2.2),
+		CFrame = cf * CFrame.new(0, 1.48, 0),
+		Color = Color3.fromRGB(196, 134, 78),
+		Material = Enum.Material.WoodPlanks,
+	})
+	part(parent, {
+		Name = "BenchBack",
+		Size = Vector3.new(6.8, 1.5, 0.3),
+		CFrame = cf * CFrame.new(0, 2.35, 0.95) * CFrame.Angles(math.rad(-10), 0, 0),
+		Color = Color3.fromRGB(196, 134, 78),
+		Material = Enum.Material.WoodPlanks,
+	})
+end
+
+-- Ornate decorative conservatory garden pergola arch (grounded in the outer garden).
+local function gardenArch(parent: Instance, cf: CFrame, accent: Color3)
+	for _, s in { -1, 1 } do
+		local x = s * 7.2
+		part(parent, {
+			Name = "ArchPlinth",
+			Size = Vector3.new(2.4, 1.4, 2.4),
+			CFrame = cf * CFrame.new(x, 0.7, 0),
+			Color = P.white,
+		})
+		part(parent, {
+			Name = "ArchColumn",
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(13, 1.5, 1.5),
+			CFrame = cf * CFrame.new(x, 7.8, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			Color = P.hall,
+		})
+		part(parent, {
+			Name = "ArchCap",
+			Size = Vector3.new(2.2, 0.8, 2.2),
+			CFrame = cf * CFrame.new(x, 14.6, 0),
+			Color = P.gold,
+			Reflectance = 0.15,
+		})
+	end
+	part(parent, {
+		Name = "ArchBeam",
+		Size = Vector3.new(16.8, 1.3, 1.8),
+		CFrame = cf * CFrame.new(0, 15.5, 0),
+		Color = P.white,
+	})
+	part(parent, {
+		Name = "ArchTrim",
+		Size = Vector3.new(17.4, 0.55, 2.1),
+		CFrame = cf * CFrame.new(0, 16.3, 0),
+		Color = P.gold,
+	})
+	part(parent, {
+		Name = "ArchGlow",
+		Size = Vector3.new(14.0, 0.32, 0.35),
+		CFrame = cf * CFrame.new(0, 14.8, -0.85),
+		Color = accent,
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+	})
+	-- Festive glowing string bulbs under the beam
+	for b = -3, 3 do
+		part(parent, {
+			Name = "ArchBulb",
+			Shape = Enum.PartType.Ball,
+			Size = Vector3.new(0.75, 0.75, 0.75),
+			CFrame = cf * CFrame.new(b * 2.0, 14.65, 0),
+			Color = Color3.fromRGB(255, 238, 175),
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+		})
+	end
+end
+
+-- Colorful floral garden bed (grounded on grass between plaza and hedges).
+local function flowerBed(parent: Instance, cf: CFrame, flowerCol: Color3, accentCol: Color3)
+	part(parent, {
+		Name = "BedCurb",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.75, 7.6, 7.6),
+		CFrame = cf * CFrame.new(0, 0.35, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = P.white,
+	})
+	part(parent, {
+		Name = "BedSoil",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.45, 6.5, 6.5),
+		CFrame = cf * CFrame.new(0, 0.65, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = Color3.fromRGB(108, 72, 46),
+		CanCollide = false,
+	})
+	for j = 1, 5 do
+		local a = (j - 1) / 5 * math.pi * 2
+		local r = if j == 1 then 0 else 1.85
+		local sz = if j == 1 then 3.2 else 2.4
+		part(parent, {
+			Name = "Bush" .. j,
+			Shape = Enum.PartType.Ball,
+			Size = Vector3.new(sz, sz * 0.75, sz),
+			CFrame = cf * CFrame.new(math.cos(a) * r, 1.35, math.sin(a) * r),
+			Color = if j % 2 == 0 then Color3.fromRGB(76, 186, 86) else Color3.fromRGB(98, 206, 98),
+			Material = Enum.Material.Grass,
+			CanCollide = false,
+		})
+	end
+	for j = 1, 7 do
+		local a = (j - 1) / 7 * math.pi * 2 + 0.4
+		local r = if j == 1 then 0.3 else 1.7 + (j % 2) * 0.7
+		part(parent, {
+			Name = "Bloom" .. j,
+			Shape = Enum.PartType.Ball,
+			Size = Vector3.new(1.15, 0.9, 1.15),
+			CFrame = cf * CFrame.new(math.cos(a) * r, 2.05 + (if j == 1 then 0.35 else 0), math.sin(a) * r),
+			Color = if j % 2 == 0 then accentCol else flowerCol,
+			CanCollide = false,
+		})
+	end
+end
+
 function LobbyBuilder.build(parent: Instance): Lobby
 	local model = Instance.new("Model")
 	model.Name = "Atrium"
@@ -107,7 +369,8 @@ function LobbyBuilder.build(parent: Instance): Lobby
 	edge.Parent = model
 
 	-- The chamber hall: a curved cream front on the north side with six
-	-- arched doors, a gold cornice, a drum and a navy dome behind.
+	-- arched doors, classical pilasters, marquee gold lighting, illuminated drum
+	-- clerestory windows, and a gold-ribbed observatory dome with lantern cupola.
 	local hall = Instance.new("Folder")
 	hall.Name = "Hall"
 	hall.Parent = model
@@ -125,10 +388,26 @@ function LobbyBuilder.build(parent: Instance): Lobby
 		})
 		part(hall, {
 			Name = "Cornice" .. i,
-			Size = Vector3.new(chord + 0.1, 1.6, 4.2),
-			CFrame = facing(polar(a, R - 0.4, frontH + 0.2), Vector3.zero),
+			Size = Vector3.new(chord + 0.1, 1.6, 4.4),
+			CFrame = facing(polar(a, R - 0.5, frontH + 0.2), Vector3.zero),
 			Color = P.gold,
-			Reflectance = 0.1,
+			Reflectance = 0.14,
+		})
+		-- Warm neon marquee strip tucked under the golden cornice
+		part(hall, {
+			Name = "CorniceGlow" .. i,
+			Size = Vector3.new(chord + 0.1, 0.35, 0.35),
+			CFrame = facing(polar(a, R - 2.35, frontH - 0.65), Vector3.zero),
+			Color = Color3.fromRGB(255, 232, 155),
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+		})
+		-- Decorative rooftop parapet fin above the cornice
+		part(hall, {
+			Name = "Parapet" .. i,
+			Size = Vector3.new(chord - 0.3, 1.8, 1.2),
+			CFrame = facing(polar(a, R - 0.4, frontH + 1.8), Vector3.zero),
+			Color = P.white,
 		})
 		part(hall, {
 			Name = "Plinth" .. i,
@@ -137,29 +416,174 @@ function LobbyBuilder.build(parent: Instance): Lobby
 			Color = P.white,
 		})
 	end
+	-- Seven grand fluted pilaster columns framing the six arched doors
+	for i = 0, 6 do
+		local a = 46.8 + i * 14.4
+		local pcf = facing(polar(a, R - 1.7, 0), Vector3.zero)
+		part(hall, {
+			Name = "PilasterBase" .. i,
+			Size = Vector3.new(2.6, 2.2, 2.6),
+			CFrame = pcf * CFrame.new(0, 1.1, 0),
+			Color = P.white,
+		})
+		part(hall, {
+			Name = "PilasterShaft" .. i,
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(22.2, 1.8, 1.8),
+			CFrame = pcf * CFrame.new(0, 13.0, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			Color = P.hall,
+		})
+		part(hall, {
+			Name = "PilasterCap" .. i,
+			Size = Vector3.new(2.8, 1.4, 2.8),
+			CFrame = pcf * CFrame.new(0, 24.6, 0),
+			Color = P.gold,
+			Reflectance = 0.14,
+		})
+		part(hall, {
+			Name = "PilasterFinial" .. i,
+			Shape = Enum.PartType.Ball,
+			Size = Vector3.new(1.6, 1.6, 1.6),
+			CFrame = pcf * CFrame.new(0, 28.4, 0.8),
+			Color = P.gold,
+			Reflectance = 0.18,
+			CanCollide = false,
+		})
+		part(hall, {
+			Name = "PilasterPost" .. i,
+			Size = Vector3.new(1.1, 1.8, 1.1),
+			CFrame = pcf * CFrame.new(0, 27.1, 0.8),
+			Color = P.white,
+		})
+		-- Warm golden lantern sconce mounted halfway up each pilaster
+		part(hall, {
+			Name = "SconceBracket" .. i,
+			Size = Vector3.new(0.7, 0.7, 1.1),
+			CFrame = pcf * CFrame.new(0, 11.5, -1.1),
+			Color = P.gold,
+			CanCollide = false,
+		})
+		part(hall, {
+			Name = "SconceGlobe" .. i,
+			Shape = Enum.PartType.Ball,
+			Size = Vector3.new(1.3, 1.3, 1.3),
+			CFrame = pcf * CFrame.new(0, 12.2, -1.45),
+			Color = Color3.fromRGB(255, 238, 178),
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+		})
+	end
+
 	local drumCentre = polar(90, R + 52, 0)
 	disc(hall, "Drum", CFrame.new(drumCentre + Vector3.new(0, 20, 0)), LobbyBuilder.DrumRadius, 40, P.hall)
+	-- Illuminated clerestory windows + gold pilasters encircling the observatory drum
+	for i = 0, 15 do
+		local a = i * (360 / 16)
+		local wPos = drumCentre + polar(a, LobbyBuilder.DrumRadius - 0.1, 31)
+		local wCF = facing(wPos, drumCentre + Vector3.new(0, 31, 0)) * CFrame.Angles(0, math.pi, 0)
+		part(hall, {
+			Name = "DrumFrame" .. i,
+			Size = Vector3.new(6.2, 9.2, 1.4),
+			CFrame = wCF,
+			Color = P.white,
+		})
+		part(hall, {
+			Name = "DrumGlass" .. i,
+			Size = Vector3.new(4.8, 7.6, 0.8),
+			CFrame = wCF * CFrame.new(0, 0, -0.55),
+			Color = Color3.fromRGB(165, 232, 255),
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+		})
+		part(hall, {
+			Name = "DrumSill" .. i,
+			Size = Vector3.new(7.2, 1.1, 2.2),
+			CFrame = wCF * CFrame.new(0, -4.8, -0.3),
+			Color = P.gold,
+		})
+	end
 	part(hall, {
 		Name = "Dome",
 		Shape = Enum.PartType.Ball,
 		Size = Vector3.new(96, 96, 96),
 		CFrame = CFrame.new(drumCentre + Vector3.new(0, 40, 0)),
 		Color = P.dome,
-		Reflectance = 0.12,
+		Reflectance = 0.16,
 	})
-	local band = Meshes.ring(48.6, 2.4)
+	local band = Meshes.ring(48.6, 2.6)
 	band.Name = "DomeBand"
 	band.Color = P.gold
 	band.Material = Enum.Material.SmoothPlastic
+	band.Reflectance = 0.18
 	band.CFrame = CFrame.new(drumCentre + Vector3.new(0, 40.6, 0))
 	band.Parent = hall
+	-- 12 gleaming gold meridian ribs arcing up the navy observatory dome
+	for i = 0, 11 do
+		local a = math.rad(i * 30)
+		for seg = 1, 5 do
+			local el = math.rad(seg * 15 - 6)
+			local r = 48.2 * math.cos(el)
+			local y = 40 + 48.2 * math.sin(el)
+			local p = drumCentre + Vector3.new(math.cos(a) * r, y, -math.sin(a) * r)
+			local cf = CFrame.lookAt(p, drumCentre + Vector3.new(0, 40, 0))
+			part(hall, {
+				Name = "DomeRib" .. i .. "_" .. seg,
+				Size = Vector3.new(1.5, 13.5, 1.4),
+				CFrame = cf,
+				Color = P.gold,
+				Reflectance = 0.16,
+				CanCollide = false,
+			})
+		end
+	end
+	-- Grand Rooftop Observatory Lantern Cupola & Golden Spire
+	disc(hall, "CupolaBase", CFrame.new(drumCentre + Vector3.new(0, 87.6, 0)), 10.5, 3.2, P.white)
+	disc(hall, "CupolaTrim", CFrame.new(drumCentre + Vector3.new(0, 89.5, 0)), 11.2, 0.9, P.gold)
+	disc(
+		hall,
+		"CupolaLantern",
+		CFrame.new(drumCentre + Vector3.new(0, 93.4, 0)),
+		7.6,
+		7.2,
+		Color3.fromRGB(255, 232, 155),
+		Enum.Material.Neon
+	)
+	for i = 0, 7 do
+		local a = i * 45
+		local lp = drumCentre + polar(a, 8.6, 93.4)
+		part(hall, {
+			Name = "CupolaPillar" .. i,
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(7.8, 1.1, 1.1),
+			CFrame = CFrame.new(lp) * CFrame.Angles(0, 0, math.rad(90)),
+			Color = P.white,
+		})
+	end
+	disc(hall, "CupolaCap", CFrame.new(drumCentre + Vector3.new(0, 97.6, 0)), 9.6, 1.6, P.gold)
+	part(hall, {
+		Name = "CupolaDome",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(14, 14, 14),
+		CFrame = CFrame.new(drumCentre + Vector3.new(0, 98.4, 0)),
+		Color = P.dome,
+		Reflectance = 0.18,
+	})
+	part(hall, {
+		Name = "DomeSpire",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(10, 1.1, 1.1),
+		CFrame = CFrame.new(drumCentre + Vector3.new(0, 108.5, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = P.gold,
+		Reflectance = 0.22,
+	})
 	part(hall, {
 		Name = "DomeTop",
 		Shape = Enum.PartType.Ball,
-		Size = Vector3.new(5, 5, 5),
-		CFrame = CFrame.new(drumCentre + Vector3.new(0, 88.5, 0)),
-		Color = P.gold,
-		Reflectance = 0.15,
+		Size = Vector3.new(3.6, 3.6, 3.6),
+		CFrame = CFrame.new(drumCentre + Vector3.new(0, 114.2, 0)),
+		Color = Color3.fromRGB(255, 234, 145),
+		Material = Enum.Material.Neon,
+		CanCollide = false,
 	})
 	for i = 1, 6 do
 		local a = 54 + (i - 1) * 14.4
@@ -201,10 +625,46 @@ function LobbyBuilder.build(parent: Instance): Lobby
 		table.insert(pads, { index = i, cframe = padCF, radius = 6, sign = sign, door = door })
 	end
 
-	-- The Core sculpture on its fountain in the middle (the landmark).
+	-- The Core sculpture on its fountain in the middle (the landmark), accented
+	-- with four cardinal golden fountain spouts and glowing aqua basin lights.
 	Meshes.place("Fountain", model, CFrame.new(0, 0, 0))
 	local solid = disc(model, "FountainSolid", CFrame.new(0, 0.75, 0), 14.4, 1.5, P.white)
 	solid.Transparency = 1
+	local fountainAcc = Instance.new("Folder")
+	fountainAcc.Name = "FountainAccents"
+	fountainAcc.Parent = model
+	local waterGlow = Meshes.ring(13.3, 0.25)
+	waterGlow.Name = "FountainGlowRim"
+	waterGlow.Color = Color3.fromRGB(90, 240, 255)
+	waterGlow.Material = Enum.Material.Neon
+	waterGlow.CFrame = CFrame.new(0, 1.35, 0)
+	waterGlow.Parent = fountainAcc
+	for i = 0, 3 do
+		local a = i * 90 + 45
+		local scf = facing(polar(a, 13.7, 0), Vector3.zero)
+		part(fountainAcc, {
+			Name = "SpoutPillar" .. i,
+			Size = Vector3.new(2.2, 2.6, 2.2),
+			CFrame = scf * CFrame.new(0, 1.3, 0),
+			Color = P.white,
+		})
+		part(fountainAcc, {
+			Name = "SpoutCap" .. i,
+			Size = Vector3.new(2.5, 0.45, 2.5),
+			CFrame = scf * CFrame.new(0, 2.75, 0),
+			Color = P.gold,
+			Reflectance = 0.16,
+		})
+		part(fountainAcc, {
+			Name = "SpoutOrb" .. i,
+			Shape = Enum.PartType.Ball,
+			Size = Vector3.new(1.25, 1.25, 1.25),
+			CFrame = scf * CFrame.new(0, 3.45, 0),
+			Color = Color3.fromRGB(255, 232, 150),
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+		})
+	end
 	local sculpture = Instance.new("Folder")
 	sculpture.Name = "CoreSculpture"
 	sculpture.Parent = model
@@ -227,8 +687,8 @@ function LobbyBuilder.build(parent: Instance): Lobby
 		ring:SetAttribute("SculptureRing", i)
 	end
 
-	-- Kiosks round the sculpture, each under its own parasol; none between
-	-- the spawn (south) and the hall, so the first view is the doors.
+	-- Kiosks round the sculpture, each under its own parasol with a glowing accent
+	-- ring under the canopy; none between the spawn (south) and the hall.
 	local kiosks = {}
 	for _, k in
 		{
@@ -245,6 +705,15 @@ function LobbyBuilder.build(parent: Instance): Lobby
 		kp.Band.Color = k.colour
 		kp.Canopy.Color = k.colour
 		kp.CanopyUnder.Color = k.colour:Lerp(Color3.new(0, 0, 0), 0.12)
+		-- Crisp glowing accent strip along the kiosk counter front
+		part(model, {
+			Name = k.name .. "Accent",
+			Size = Vector3.new(6.8, 0.25, 0.25),
+			CFrame = cf * CFrame.new(0, 3.25, -2.18),
+			Color = k.colour,
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+		})
 		local base = part(model, {
 			Name = k.name,
 			Size = Vector3.new(8, 4, 4.6),
@@ -269,17 +738,25 @@ function LobbyBuilder.build(parent: Instance): Lobby
 	-- the plaza either side of the spawn's view of the hall.
 	local stands = LobbyBuilder.auraStands(model, LobbyBuilder.Gallery)
 
-	-- Topiary trees in white pots round the edge (not in front of the hall).
-	-- None behind the showcase (305-355) or across the view from the spawn
-	-- (230-305): the owner's screenshot from the spawn was mostly trees.
+	-- Sunlit conservatory garden: varied emerald & cherry-blossom trees, ornate
+	-- lantern posts, festive garden pergolas, colorful flowerbeds, and cozy benches.
+	local decor = Instance.new("Folder")
+	decor.Name = "PlazaDecor"
+	decor.Parent = model
+
+	-- Topiary trees in white pots round the edge (clear of hall, showcase & spawn vista)
+	local CROWN_PAL = {
+		Color3.fromRGB(96, 206, 98),
+		Color3.fromRGB(124, 224, 112),
+		Color3.fromRGB(255, 162, 206), -- cherry blossom accent!
+		Color3.fromRGB(82, 192, 108),
+	}
 	for i = 0, 27 do
 		local a = i * (360 / 28) + 6
-		if (a < 40 or a > 140) and not (a > 230 and a < 355) then
-			local tcf = CFrame.new(polar(a, 66, 0)) * CFrame.Angles(0, math.rad(i * 47), 0)
+		if (a < 40 or a > 140) and not (a > 235 and a < 355) then
+			local tcf = CFrame.new(polar(a, 66.5, 0)) * CFrame.Angles(0, math.rad(i * 47), 0)
 			local tp = Meshes.place("Tree", model, tcf)
-			if i % 3 == 0 then
-				tp.Crown.Color = Color3.fromRGB(122, 220, 110)
-			end
+			tp.Crown.Color = CROWN_PAL[(i % #CROWN_PAL) + 1]
 			part(model, {
 				Name = "TreeSolid",
 				Shape = Enum.PartType.Cylinder,
@@ -290,9 +767,62 @@ function LobbyBuilder.build(parent: Instance): Lobby
 		end
 	end
 
-	-- The plaza's edge: a ring of clipped hedges (with an invisible wall over
-	-- them) so nobody wanders off across the grass to the edge of the world.
-	-- It opens only where the hall stands (the hall closes that side).
+	-- Outer cherry-blossom & emerald grove tucked along the grass belt (r = 76)
+	for i = 0, 19 do
+		local a = i * 18 + 9
+		if a < 41 or a > 139 then
+			local tcf = CFrame.new(polar(a, 76.5, 0)) * CFrame.Angles(0, math.rad(i * 73), 0)
+			local tp = Meshes.place("Tree", decor, tcf, 1.25)
+			tp.Crown.Color = if i % 3 == 0 then Color3.fromRGB(255, 148, 202) else CROWN_PAL[(i % 2) + 1]
+		end
+	end
+
+	-- 14 Ornate Golden-Hour Lamp Posts around the plaza rim (r = 68.8)
+	local lampIdx = 0
+	for i = 0, 17 do
+		local a = i * 20 + 10
+		if a < 42 or a > 138 then
+			lampIdx += 1
+			lampPost(decor, facing(polar(a, 68.8, 0), Vector3.zero), lampIdx % 2 == 0)
+		end
+	end
+
+	-- 5 Festive Conservatory Pergola Arches framing the outer garden belt (r = 74)
+	for idx, spec in
+		{
+			{ a = 178, col = P.coral },
+			{ a = 212, col = P.teal },
+			{ a = 248, col = P.gold },
+			{ a = 292, col = P.violet },
+			{ a = 12, col = Color3.fromRGB(255, 118, 208) },
+		}
+	do
+		local _ = idx
+		gardenArch(decor, facing(polar(spec.a, 74.5, 0), Vector3.zero), spec.col)
+	end
+
+	-- Colorful Flowerbeds in the lush grass ring (r = 75)
+	local FLOWER_COLS = {
+		{ P.coral, P.gold },
+		{ Color3.fromRGB(255, 107, 213), Color3.fromRGB(255, 224, 120) },
+		{ P.violet, Color3.fromRGB(120, 220, 255) },
+		{ P.gold, P.coral },
+	}
+	for i = 0, 15 do
+		local a = i * 22.5 + 3
+		if a < 40 or a > 140 then
+			local fc = FLOWER_COLS[(i % #FLOWER_COLS) + 1]
+			flowerBed(decor, facing(polar(a, 75.2, 0), Vector3.zero), fc[1], fc[2])
+		end
+	end
+
+	-- 4 Cozy Curved Plaza Benches tucked in scenic outer-plaza bays (r = 58.5)
+	for _, a in { 174, 214, 245, 4 } do
+		bench(decor, facing(polar(a, 58.5, 0), Vector3.zero))
+	end
+
+	-- The plaza's edge: a ring of clipped hedges punctuated by marble garden piers
+	-- with gold finials (and invisible wall over them so nobody leaves the grounds).
 	local hedges = Instance.new("Folder")
 	hedges.Name = "Hedges"
 	hedges.Parent = model
@@ -302,13 +832,37 @@ function LobbyBuilder.build(parent: Instance): Lobby
 	for i = 0, hn - 1 do
 		local a = (i + 0.5) / hn * 360
 		if a < 43 or a > 137 then
+			local hcf = facing(polar(a, HR, 0), Vector3.zero)
 			local hedge = Meshes.round(Vector3.new(hchord, 3.2, 3), true)
 			hedge.Name = "Hedge"
-			hedge.Color = Color3.fromRGB(70, 172, 82)
+			hedge.Color = Color3.fromRGB(64, 168, 78)
 			hedge.Material = Enum.Material.Grass
-			hedge.CFrame = facing(polar(a, HR, 1.6), Vector3.zero)
+			hedge.CFrame = hcf * CFrame.new(0, 1.6, 0)
 			hedge.CanCollide = true
 			hedge.Parent = hedges
+			if i % 5 == 0 then
+				part(hedges, {
+					Name = "GardenPier" .. i,
+					Size = Vector3.new(2.4, 5.2, 2.4),
+					CFrame = hcf * CFrame.new(0, 2.6, 0),
+					Color = P.white,
+				})
+				part(hedges, {
+					Name = "PierCap" .. i,
+					Size = Vector3.new(2.8, 0.5, 2.8),
+					CFrame = hcf * CFrame.new(0, 5.45, 0),
+					Color = P.gold,
+				})
+				part(hedges, {
+					Name = "PierFinial" .. i,
+					Shape = Enum.PartType.Ball,
+					Size = Vector3.new(1.4, 1.4, 1.4),
+					CFrame = hcf * CFrame.new(0, 6.3, 0),
+					Color = P.gold,
+					Reflectance = 0.16,
+					CanCollide = false,
+				})
+			end
 			part(hedges, {
 				Name = "HedgeWall",
 				Size = Vector3.new(hchord, 20, 1),
@@ -328,7 +882,8 @@ function LobbyBuilder.build(parent: Instance): Lobby
 		})
 	end
 
-	-- A world out there: soft green hills all round the horizon.
+	-- A rich multi-layered horizon vista: lush rolling green hills in the
+	-- midground and soaring sunlit pastel-lavender mountain peaks in the distance.
 	for i = 0, 13 do
 		local a = i * (360 / 14) + 11
 		local dist = 420 + (i * 53) % 160
@@ -337,8 +892,20 @@ function LobbyBuilder.build(parent: Instance): Lobby
 		local hill = Meshes.piece("Hill", "Hill", Vector3.new(w, h, w * 0.8))
 		hill.Name = "Hill"
 		hill.CFrame = CFrame.new(polar(a, dist, h / 2 - 2)) * CFrame.Angles(0, math.rad(a), 0)
-		hill.Color = if i % 2 == 0 then Color3.fromRGB(124, 204, 96) else Color3.fromRGB(104, 190, 86)
+		hill.Color = if i % 2 == 0 then Color3.fromRGB(112, 198, 92) else Color3.fromRGB(92, 182, 82)
 		hill.Parent = model
+	end
+	for i = 0, 11 do
+		local a = i * 30 + 5
+		local dist = 680 + (i * 67) % 140
+		local w = 320 + (i * 83) % 180
+		local h = 110 + (i * 41) % 95
+		local peak = Meshes.piece("Hill", "Hill", Vector3.new(w, h, w * 0.7))
+		peak.Name = "DistantPeak" .. i
+		peak.CFrame = CFrame.new(polar(a, dist, h / 2 - 4)) * CFrame.Angles(0, math.rad(a + 20), 0)
+		peak.Color = if i % 2 == 0 then Color3.fromRGB(122, 152, 206) else Color3.fromRGB(142, 162, 214)
+		peak.Material = Enum.Material.SmoothPlastic
+		peak.Parent = model
 	end
 
 	local spawn = Instance.new("SpawnLocation")
@@ -349,15 +916,48 @@ function LobbyBuilder.build(parent: Instance): Lobby
 	spawn.Color = P.teal
 	spawn.Material = Enum.Material.SmoothPlastic
 	spawn.Transparency = 1
-	-- what you see: a round teal pad with a gold rim (a bare teal box read
-	-- as an unfinished slab in the owner's screenshot)
+	-- Grand Welcome Spawn Medallion: stepped marble collar, glowing teal accent
+	-- ring, gold rim, and twin welcoming entrance lantern bollards.
 	local padAt = polar(270, 50, 0)
+	disc(model, "SpawnStep", CFrame.new(padAt + Vector3.new(0, 0.11, 0)), 7.6, 0.16, P.white)
 	disc(model, "SpawnPad", CFrame.new(padAt + Vector3.new(0, 0.15, 0)), 6, 0.3, P.teal)
-	local rim = Meshes.ring(6, 0.45)
+	local rim = Meshes.ring(6.05, 0.48)
 	rim.Name = "SpawnRim"
 	rim.Color = Color3.fromRGB(255, 196, 40)
-	rim.CFrame = CFrame.new(padAt + Vector3.new(0, 0.2, 0))
+	rim.CFrame = CFrame.new(padAt + Vector3.new(0, 0.22, 0))
 	rim.Parent = model
+	local glowRim = Meshes.ring(5.05, 0.18)
+	glowRim.Name = "SpawnGlowRim"
+	glowRim.Color = Color3.fromRGB(115, 250, 245)
+	glowRim.Material = Enum.Material.Neon
+	glowRim.CFrame = CFrame.new(padAt + Vector3.new(0, 0.32, 0))
+	glowRim.Parent = model
+	for _, sx in { -8.6, 8.6 } do
+		local bcf = CFrame.new(padAt + Vector3.new(sx, 0, 0))
+		part(decor, {
+			Name = "SpawnBollard",
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(3.4, 1.4, 1.4),
+			CFrame = bcf * CFrame.new(0, 1.7, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			Color = P.white,
+		})
+		part(decor, {
+			Name = "SpawnBollardCap",
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(0.4, 1.65, 1.65),
+			CFrame = bcf * CFrame.new(0, 3.5, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			Color = P.gold,
+		})
+		part(decor, {
+			Name = "SpawnBollardOrb",
+			Shape = Enum.PartType.Ball,
+			Size = Vector3.new(1.35, 1.35, 1.35),
+			CFrame = bcf * CFrame.new(0, 4.3, 0),
+			Color = Color3.fromRGB(115, 250, 245),
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+		})
+	end
 	spawn.Neutral = true
 	spawn.Duration = 0
 	spawn.Parent = model
@@ -636,16 +1236,44 @@ function LobbyBuilder.auraStands(parent: Instance, gallery: { { string } }): { M
 		sign:SetAttribute("StandSign", entry[2])
 		table.insert(out, m)
 	end
-	-- the TOP AURAS board behind the middle stand, on two posts
+	-- the TOP AURAS board behind the middle stand, framed by an illuminated
+	-- golden showtime stage arch and velvet-purple gallery dais!
 	local mid = facing(polar(LobbyBuilder.standAngle(1), LobbyBuilder.StandRadius + 7, 0), Vector3.zero)
-	for _, x in { -8.4, 8.4 } do
-		local post = Meshes.round(Vector3.new(0.7, 14, 0.7), true)
+	local dais = Meshes.round(Vector3.new(28, 0.36, 15), true)
+	dais.Name = "ShowcaseDais"
+	dais.Color = Color3.fromRGB(54, 24, 126)
+	dais.CFrame = mid * CFrame.new(0, 0.18, -6.5)
+	dais.Parent = folder
+	local daisTrim = Meshes.round(Vector3.new(28.6, 0.2, 15.6), true)
+	daisTrim.Name = "ShowcaseDaisTrim"
+	daisTrim.Color = Color3.fromRGB(255, 196, 40)
+	daisTrim.CFrame = mid * CFrame.new(0, 0.1, -6.5)
+	daisTrim.Parent = folder
+	for _, x in { -9.4, 9.4 } do
+		local post = Meshes.round(Vector3.new(0.95, 15, 0.95), true)
 		post.Name = "ShowcasePost"
 		post.Color = Color3.fromRGB(255, 196, 40)
-		post.CFrame = mid * CFrame.new(x, 7, 0)
+		post.CFrame = mid * CFrame.new(x, 7.5, 0)
 		post.Parent = folder
+		part(folder, {
+			Name = "ShowcasePostOrb",
+			Shape = Enum.PartType.Ball,
+			Size = Vector3.new(1.75, 1.75, 1.75),
+			CFrame = mid * CFrame.new(x, 15.6, 0),
+			Color = Color3.fromRGB(255, 224, 120),
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+		})
 	end
-	local head = Meshes.round(Vector3.new(17.6, 3.2, 0.5), true)
+	part(folder, {
+		Name = "ShowcaseArchGlow",
+		Size = Vector3.new(18.6, 0.4, 0.4),
+		CFrame = mid * CFrame.new(0, 14.55, 0),
+		Color = Color3.fromRGB(255, 212, 72),
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+	})
+	local head = Meshes.round(Vector3.new(18.2, 3.3, 0.55), true)
 	head.Name = "ShowcaseSign"
 	head.Color = Color3.fromRGB(42, 15, 92)
 	head.CFrame = mid * CFrame.new(0, 12.6, 0)

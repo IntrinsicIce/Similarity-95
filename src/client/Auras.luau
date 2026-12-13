@@ -340,8 +340,65 @@ local function envelope(rig: any, spec: any)
 	end
 end
 
+-- Pushes a billboard `dist` studs away from the camera along the look ray
+-- (positive = behind, negative = in front), preventing Z-fighting from
+-- every 360-degree camera angle.
+local function camPush(pos: Vector3, dist: number): CFrame
+	local cam = workspace.CurrentCamera
+	if cam then
+		local dir = pos - cam.CFrame.Position
+		if dir.Magnitude > 0.01 then
+			return CFrame.new(pos + dir.Unit * dist)
+		end
+	end
+	return CFrame.new(pos + Vector3.new(0, 0, dist))
+end
+
+-- Builds flare pieces with the toolkit, then hands them to the flare's
+-- folder (so they clear with it and the steady lists never hold them).
+local function flarePieces(rig: any, f: Instance, fn: () -> ...any): ...any
+	local n = {
+		parts = #rig.parts,
+		sprites = #rig.sprites,
+		surfaces = if rig.surfaces then #rig.surfaces else 0,
+		beams = #rig.beams,
+		trails = #rig.trails,
+		emitters = #rig.emitters,
+	}
+	local out = table.pack(fn())
+	for i = #rig.parts, n.parts + 1, -1 do
+		rig.parts[i].Parent = f
+		table.remove(rig.parts, i)
+	end
+	for _, k in { "sprites", "surfaces", "beams", "trails", "emitters" } do
+		if rig[k] then
+			while #rig[k] > n[k] do
+				table.remove(rig[k])
+			end
+		end
+	end
+	return table.unpack(out, 1, out.n)
+end
+
+local function clearFlare(rig: any)
+	if rig.flareCleanup then
+		local fn = rig.flareCleanup
+		rig.flareCleanup = nil
+		pcall(fn)
+	end
+	if rig.flareFolder then
+		if rig.flareFolder.Parent then
+			rig.flareFolder:Destroy()
+		end
+		rig.flareFolder = nil
+	end
+	rig.flareStep = nil
+end
+
 -- A flare's pieces live in their own folder and clear after `seconds`.
+-- Always clears any overlapping previous flare first so nothing leaks or gets stuck.
 local function flareFolder(rig: any, seconds: number): Folder
+	clearFlare(rig)
 	local f = Instance.new("Folder")
 	f.Name = "Flare"
 	f.Parent = rig.model
@@ -707,9 +764,9 @@ Designs.core_crown = function(rig: any)
 	rig.step = function(t: number, dt: number, cf: CFrame)
 		local head = cf * CFrame.new(0, 4.6 + math.sin(t * 1.6) * 0.15, 0)
 		core.CFrame = head
-		glowP.CFrame = head
+		glowP.CFrame = camPush(head.Position, 0.35)
 		if coreImg then
-			local s = 3.8 * (1 + swell * 0.7 + math.sin(t * 3) * 0.03)
+			local s = 3.8 * (1 + swell * 0.75 + math.sin(t * 3) * 0.03)
 			local bb = core:FindFirstChild("Sprite") :: BillboardGui
 			bb.Size = UDim2.new(s, 0, s, 0)
 		end
@@ -717,7 +774,7 @@ Designs.core_crown = function(rig: any)
 			local a = t * st.speed + st.phase
 			local pos = head * CFrame.Angles(st.tilt, 0, 0) * CFrame.new(math.cos(a) * 3.8, 0, math.sin(a) * 3.8)
 			st.part.CFrame = pos
-			st.glow.CFrame = pos
+			st.glow.CFrame = camPush(pos.Position, 0.22)
 		end
 		for i, f in streamFoot do
 			local a = (i - 1) / 4 * math.pi * 2 + t * 0.6
@@ -729,7 +786,7 @@ Designs.core_crown = function(rig: any)
 		end
 		for i = 1, 4 do
 			local a = (i - 1) / 4 * math.pi * 2 - t * 0.35
-			local h = 3.2 + 1.4 * math.sin(t * 1.5 + i * 1.57) + swell * 4
+			local h = 3.2 + 1.4 * math.sin(t * 1.5 + i * 1.57) + swell * 5
 			pillarFoot[i].CFrame = cf * CFrame.new(math.cos(a) * 4.8, -rig.feet + 0.2, math.sin(a) * 4.8)
 			pillarTop[i].CFrame = cf * CFrame.new(math.cos(a) * 4.4, -rig.feet + 0.2 + h, math.sin(a) * 4.4)
 			local pm = pillars[i]
@@ -742,20 +799,20 @@ Designs.core_crown = function(rig: any)
 			local centre = if sp.y > 3 then head else cf * CFrame.new(0, sp.y, 0)
 			r.part.CFrame = centre * CFrame.Angles(0, t * sp.speed, 0) * CFrame.Angles(sp.tilt, 0, 0)
 		end
-		rays.CFrame = head * CFrame.new(0, 0, 0.6)
-		raysIn.CFrame = head * CFrame.new(0, 0, 0.5)
+		rays.CFrame = camPush(head.Position, 0.75)
+		raysIn.CFrame = camPush(head.Position, 0.55)
 		if raysImg then
 			raysImg.Rotation = (t * 12) % 360
-			raysImg.ImageTransparency = 0.22 + 0.18 * math.sin(t * 2) - swell * 0.25
+			raysImg.ImageTransparency = math.max(0.02, 0.22 + 0.18 * math.sin(t * 2) - swell * 0.25)
 			local bb = rays:FindFirstChild("Sprite") :: BillboardGui
-			local s = 10.2 * (1 + swell * 0.8)
+			local s = 10.2 * (1 + swell * 1.1)
 			bb.Size = UDim2.new(s, 0, s, 0)
 		end
 		if raysInImg then
 			raysInImg.Rotation = (-t * 20) % 360
-			raysInImg.ImageTransparency = 0.28 + 0.2 * math.cos(t * 2.4) - swell * 0.25
+			raysInImg.ImageTransparency = math.max(0.02, 0.28 + 0.2 * math.cos(t * 2.4) - swell * 0.25)
 			local bb = raysIn:FindFirstChild("Sprite") :: BillboardGui
-			local s = 6.8 * (1 + swell * 0.7)
+			local s = 6.8 * (1 + swell * 0.95)
 			bb.Size = UDim2.new(s, 0, s, 0)
 		end
 		belt.CFrame = head * CFrame.Angles(0.35 + math.sin(t * 0.8) * 0.12, t * 1.1, 0)
@@ -769,58 +826,129 @@ Designs.core_crown = function(rig: any)
 		swell = math.max(0, swell - dt * 0.8)
 	end
 	rig.flare = function()
-		stagedFlare(rig, 2.4, function(f)
-			local closing = {}
-			for i = 1, 3 do
-				local p, imgs = disc(rig, "FlareRing" .. i, 12, "t95a_segring", GOLD, 1)
-				p.Parent = f
-				closing[i] = { p = p, imgs = imgs, at = (i - 1) * 0.15 }
-			end
-			local beamBase = holder(rig, "BeamBase")
-			beamBase.Parent = f
-			local beamTop = holder(rig, "BeamTop")
-			beamTop.Parent = f
-			local bm = beam(rig, "Beam95", beamBase, beamTop, "t95a_beam", {
-				width = 0.1,
-				length = 10,
-				speed = 6,
-				color = GOLD_HOT,
-				transparency = 0.1,
-				emission = 0.7,
-				brightness = 2.5,
-			})
-			local wave, waveImgs = disc(rig, "FlareWave", 2, "t95a_wave", GOLD, 1)
-			wave.Parent = f
+		-- 95% Orbital Overload: 3 closing rings + 4 converging energy beams drag power
+		-- into the Core, firing a twin-layer golden-pink orbital sky cannon & dual shockwaves!
+		stagedFlare(rig, 3.2, function(f)
+			local closing, convStarts, convBeams, beamBase, beamTop, bmOuter, bmCore, corona, coronaImg, wave1, wave1Imgs, wave2, wave2Imgs = flarePieces(
+				rig,
+				f,
+				function()
+					local cl = {}
+					for i = 1, 3 do
+						local p, imgs =
+							disc(rig, "FlareRing" .. i, 16, "t95a_segring", if i == 2 then PINK else GOLD_HOT, 1, 2.2)
+						cl[i] = { p = p, imgs = imgs, at = (i - 1) * 0.1 }
+					end
+					local bb = holder(rig, "BeamBase")
+					local bt = holder(rig, "BeamTop")
+					local cs, cb = {}, {}
+					for i = 1, 4 do
+						cs[i] = holder(rig, "ConvStart" .. i)
+						cb[i] = beam(rig, "ConvBeam" .. i, cs[i], bb, "t95a_beam", {
+							width = 0.8,
+							width1 = 0.2,
+							length = 4,
+							speed = 8,
+							color = if i % 2 == 0 then PINK else GOLD_HOT,
+							transparency = 1,
+							emission = 0.85,
+							brightness = 2.3,
+						})
+					end
+					local bo = beam(rig, "Beam95Outer", bb, bt, "t95a_beam", {
+						width = 0.2,
+						width1 = 0.2,
+						length = 12,
+						speed = 9,
+						color = GOLD,
+						transparency = 0.2,
+						emission = 0.8,
+						brightness = 2.2,
+					})
+					local bc = beam(rig, "Beam95Core", bb, bt, "t95a_beam", {
+						width = 0.1,
+						width1 = 0.1,
+						length = 10,
+						speed = 14,
+						color = GOLD_HOT,
+						transparency = 0.05,
+						emission = 0.95,
+						brightness = 2.5,
+					})
+					local cor, corImg = sprite(rig, "OrbitalCorona", "t95a_rays", Vector2.new(4, 4), true, 2.2)
+					cor:SetAttribute("Glow", true)
+					if corImg then
+						corImg.ImageColor3 = GOLD_HOT
+						corImg.ImageTransparency = 1
+					end
+					local w1, w1i = disc(rig, "FlareWave1", 2, "t95a_wave", GOLD_HOT, 1, 2.2)
+					local w2, w2i = disc(rig, "FlareWave2", 2, "t95a_runes", PINK, 1, 2.1)
+					return cl, cs, cb, bb, bt, bo, bc, cor, corImg, w1, w1i, w2, w2i
+				end
+			)
 			local fired = false
 			return function(k, _dt, cf)
 				local head = cf * CFrame.new(0, 4.6, 0)
 				for _, r in closing do
-					local q = span(k, r.at, r.at + 0.35)
-					local s = 14 * (1 - q) + 1
+					local q = span(k, r.at, r.at + 0.34)
+					local s = 18 * (1 - q) + 1.4
 					r.p.Size = Vector3.new(s, 0.02, s)
-					r.p.CFrame = head * CFrame.Angles(0, k * 12, 0) * CFrame.Angles(0.5 * (r.at * 4 - 1), 0, 0)
+					r.p.CFrame = head * CFrame.Angles(0, k * 14, 0) * CFrame.Angles(0.55 * (r.at * 6 - 1), 0, 0)
 					for _, img in r.imgs do
-						img.ImageTransparency = if q <= 0 or q >= 1 then 1 else 0.05
+						img.ImageTransparency = if q <= 0 or q >= 1 then 1 else 0.04
 					end
 				end
-				swell = math.max(swell, span(k, 0, 0.5))
+				local charge = span(k, 0, 0.42) * (1 - span(k, 0.42, 0.5))
+				for i = 1, 4 do
+					local a = (i - 1) / 4 * math.pi * 2 + k * 4
+					local rad = 11 * (1 - span(k, 0, 0.42) * 0.75)
+					convStarts[i].CFrame = head * CFrame.new(math.cos(a) * rad, -3.5 + charge * 2, math.sin(a) * rad)
+					if convBeams[i] then
+						convBeams[i].Transparency =
+							NumberSequence.new(if charge > 0.02 then 0.15 + 0.85 * (1 - charge) else 1)
+					end
+				end
+				swell = math.max(swell, span(k, 0, 0.44) * (1 - span(k, 0.78, 1)))
 				beamBase.CFrame = head
-				beamTop.CFrame = head * CFrame.new(0, 60, 0)
-				if bm then
-					local on = span(k, 0.5, 0.58) * (1 - span(k, 0.85, 1))
-					bm.Width0 = 0.1 + on * 3.2
-					bm.Width1 = 0.1 + on * 1.6
+				beamTop.CFrame = head * CFrame.new(0, 75, 0)
+				local on = span(k, 0.42, 0.5) * (1 - span(k, 0.82, 1))
+				if bmOuter then
+					bmOuter.Width0 = 0.2 + on * 6.8
+					bmOuter.Width1 = 0.2 + on * 4.2
+					bmOuter.Transparency = NumberSequence.new(if on > 0.01 then 0.18 + 0.82 * (1 - on) else 1)
 				end
-				local q = span(k, 0.52, 1)
-				local s = 2 + 30 * q ^ 0.6
-				wave.Size = Vector3.new(s, 0.02, s)
-				wave.CFrame = cf * CFrame.new(0, -rig.feet + 0.3, 0)
-				for _, img in waveImgs do
-					img.ImageTransparency = if q <= 0 then 1 else 0.05 + 0.95 * q
+				if bmCore then
+					bmCore.Width0 = 0.1 + on * 2.8
+					bmCore.Width1 = 0.1 + on * 1.8
+					bmCore.Transparency = NumberSequence.new(if on > 0.01 then 0.02 + 0.98 * (1 - on) else 1)
 				end
-				if k > 0.5 and not fired then
+				corona.CFrame = camPush(head.Position, 0.95)
+				if coronaImg then
+					local bb = corona:FindFirstChild("Sprite") :: BillboardGui
+					local cs = 6 + on * 20
+					bb.Size = UDim2.new(cs, 0, cs, 0)
+					coronaImg.Rotation = (k * 260) % 360
+					coronaImg.ImageTransparency = if on > 0.01 then 0.12 + 0.88 * (1 - on) else 1
+				end
+				local q1 = span(k, 0.44, 0.94)
+				local s1 = 2 + 34 * q1 ^ 0.55
+				wave1.Size = Vector3.new(s1, 0.02, s1)
+				wave1.CFrame = cf * CFrame.new(0, -rig.feet + 0.26, 0) * CFrame.Angles(0, k * 3, 0)
+				for _, img in wave1Imgs do
+					img.ImageTransparency = if q1 <= 0 or q1 >= 1 then 1 else 0.04 + 0.96 * q1
+				end
+				local q2 = span(k, 0.52, 1)
+				local s2 = 2 + 28 * q2 ^ 0.58
+				wave2.Size = Vector3.new(s2, 0.02, s2)
+				wave2.CFrame = cf * CFrame.new(0, -rig.feet + 0.34, 0) * CFrame.Angles(0, -k * 5, 0)
+				for _, img in wave2Imgs do
+					img.ImageTransparency = if q2 <= 0 or q2 >= 1 then 1 else 0.08 + 0.92 * q2
+				end
+				if k > 0.43 and not fired then
 					fired = true
-					blast(rig, f, head, "t95a_mote", GOLD, 70, 22)
+					blast(rig, f, head, "t95a_mote", GOLD_HOT, 85, 24)
+					blast(rig, f, cf * CFrame.new(0, 1.5, 0), "t95a_mote", PINK, 45, 18)
+					Auras.shake(rig, 0.65, 0.8)
 				end
 			end
 		end)
@@ -920,6 +1048,9 @@ Designs.the_95 = function(rig: any)
 				table.insert(cells, { image = img, k = k })
 			end
 			g.Parent = halo
+			if rig.surfaces then
+				table.insert(rig.surfaces, { gui = g, tall = true })
+			end
 		end
 	end
 	shell(rig, "t95d_mote", "t95d_glow", GOLD_HOT, 10.5, BAND.hot)
@@ -1038,9 +1169,10 @@ Designs.the_95 = function(rig: any)
 			spokeFoot[i].CFrame = cf * CFrame.new(math.cos(a) * 2.9, -rig.feet + 0.2, math.sin(a) * 2.9)
 			spokeTop[i].CFrame = cf * CFrame.new(math.cos(a) * 2.9, -rig.feet + 0.2 + h, math.sin(a) * 2.9)
 		end
-		burstP.CFrame = cf * CFrame.new(0, 2.2, 0.9)
-		burstIn.CFrame = cf * CFrame.new(0, 2.2, 0.85)
-		pillarGlow.CFrame = cf * CFrame.new(0, 0.6, 0)
+		local bPos = (cf * CFrame.new(0, 2.2, 0)).Position
+		burstP.CFrame = camPush(bPos, 0.85)
+		burstIn.CFrame = camPush(bPos, 0.55)
+		pillarGlow.CFrame = camPush((cf * CFrame.new(0, 0.6, 0)).Position, 0.4)
 		if burstImg then
 			burstImg.Rotation = (t * 8) % 360
 			burstImg.ImageTransparency = math.max(0.05, 0.28 - boom * 0.25)
@@ -1064,8 +1196,8 @@ Designs.the_95 = function(rig: any)
 		for _, img in haloImgs do
 			img.ImageTransparency = if full then 0 else 0.08
 		end
-		gate.Size = Vector3.new(15 + boom * 10, 0.02, 15 + boom * 10)
-		gate.CFrame = cf * CFrame.new(0, 26, 0) * CFrame.Angles(0, -t * 0.25, 0)
+		gate.Size = Vector3.new(15 + boom * 18, 0.02, 15 + boom * 18)
+		gate.CFrame = cf * CFrame.new(0, 26, 0) * CFrame.Angles(0, -t * (0.25 + boom * 2.5), 0)
 		for _, img in gateImgs do
 			img.ImageTransparency = math.max(0, 0.12 + 0.14 * math.sin(t * 1.3) - boom * 0.12)
 		end
@@ -1084,10 +1216,10 @@ Designs.the_95 = function(rig: any)
 		for _, o in orbs do
 			local a = t * 1.5 + o.phase
 			local y = -rig.feet + 1 + 4.4 * (1 + math.sin(t * 0.8 + o.phase))
-			local r = 2.6 + boom * 3
+			local r = 2.6 + boom * 3.8
 			local pos = cf * CFrame.new(math.cos(a) * r, y, math.sin(a) * r)
 			o.part.CFrame = pos
-			o.glow.CFrame = pos
+			o.glow.CFrame = camPush(pos.Position, 0.25)
 			if o.image then
 				o.image.ImageTransparency = 0.04 + 0.16 * math.abs(math.sin(t * 3 + o.phase))
 			end
@@ -1095,13 +1227,103 @@ Designs.the_95 = function(rig: any)
 		boom = math.max(0, boom - dt * 0.7)
 	end
 	rig.flare = function()
-		stagedFlare(rig, 2.4, function(f)
-			local done = false
+		-- Grand Ascension Judgment: Sky Gate opens 34 studs wide, 4 band-colored
+		-- heaven pillars slam down in a diamond around you, blazing starburst corona
+		-- swells overhead, and 3 staggered colossal shockwaves sweep 38 studs!
+		stagedFlare(rig, 3.6, function(f)
+			local pilTops, pilBots, pilBeams, haloExp, haloExpImgs, waves, starFlash, starFlashImg = flarePieces(
+				rig,
+				f,
+				function()
+					local pt, pb, pm = {}, {}, {}
+					for i = 1, 4 do
+						pt[i] = holder(rig, "JudgTop" .. i)
+						pb[i] = holder(rig, "JudgBot" .. i)
+						pm[i] = beam(rig, "JudgPillar" .. i, pt[i], pb[i], "t95d_shaft", {
+							width = 3.2,
+							width1 = 4.6,
+							length = 12,
+							speed = -10,
+							color = BAND_ORDER[i],
+							transparency = 1,
+							emission = 0.9,
+							brightness = 2.4,
+						})
+					end
+					local he, hei = disc(rig, "AscendHalo", 4, "t95d_gate", GOLD_HOT, 1, 2.2)
+					local ws = {}
+					for i = 1, 3 do
+						local p, imgs = disc(
+							rig,
+							"AscendWave" .. i,
+							2,
+							if i == 2 then "t95d_mandala" else "t95d_ring",
+							if i == 1 then GOLD_HOT elseif i == 2 then BAND.hot else BAND.cold,
+							1,
+							2.2
+						)
+						ws[i] = { p = p, imgs = imgs, at = 0.16 + (i - 1) * 0.14 }
+					end
+					local sf, sfi = sprite(rig, "AscendStar", "t95d_sunburst", Vector2.new(6, 6), true, 2.3)
+					sf:SetAttribute("Glow", true)
+					if sfi then
+						sfi.ImageColor3 = GOLD_HOT
+						sfi.ImageTransparency = 1
+					end
+					return pt, pb, pm, he, hei, ws, sf, sfi
+				end
+			)
+			local hit1, hit2 = false, false
 			return function(k, _dt, cf)
-				boom = math.max(boom, span(k, 0, 0.35))
-				if k > 0.3 and not done then
-					done = true
-					blast(rig, f, cf * CFrame.new(0, 3.9, 0), "t95d_mote", GOLD, 80, 20)
+				boom = math.max(boom, span(k, 0, 0.25) * (1 - span(k, 0.78, 1)))
+				local drop = span(k, 0.08, 0.24)
+				local fade = 1 - span(k, 0.72, 0.96)
+				local vis = drop * fade
+				for i = 1, 4 do
+					local a = (i - 1) / 4 * math.pi * 2 + k * 1.4
+					local rad = 8.5 + (1 - drop) * 4
+					local topY = 42
+					local botY = -rig.feet + (1 - drop) * 34
+					pilTops[i].CFrame = cf * CFrame.new(math.cos(a) * rad, topY, math.sin(a) * rad)
+					pilBots[i].CFrame = cf * CFrame.new(math.cos(a) * rad, botY, math.sin(a) * rad)
+					if pilBeams[i] then
+						pilBeams[i].Width0 = 2.6 + vis * 2.4
+						pilBeams[i].Width1 = 3.8 + vis * 3.2
+						pilBeams[i].Transparency = NumberSequence.new(1 - 0.85 * vis, 1 - 0.55 * vis)
+					end
+				end
+				local hs = 4 + 22 * span(k, 0.18, 0.55)
+				haloExp.Size = Vector3.new(hs, 0.02, hs)
+				haloExp.CFrame = cf * CFrame.new(0, 4.4 + span(k, 0.18, 0.9) * 14, 0) * CFrame.Angles(0, k * 6, 0)
+				local hVis = span(k, 0.18, 0.28) * (1 - span(k, 0.65, 0.92))
+				for _, img in haloExpImgs do
+					img.ImageTransparency = 1 - 0.92 * hVis
+				end
+				starFlash.CFrame = camPush((cf * CFrame.new(0, 3.8, 0)).Position, 0.9)
+				if starFlashImg then
+					local bb = starFlash:FindFirstChild("Sprite") :: BillboardGui
+					local ss = 8 + 18 * vis
+					bb.Size = UDim2.new(ss, 0, ss, 0)
+					starFlashImg.Rotation = (k * 240) % 360
+					starFlashImg.ImageTransparency = 1 - 0.85 * vis
+				end
+				for _, w in waves do
+					local q = span(k, w.at, math.min(1, w.at + 0.55))
+					local s = 2 + 38 * q ^ 0.55
+					w.p.Size = Vector3.new(s, 0.02, s)
+					w.p.CFrame = cf * CFrame.new(0, -rig.feet + 0.28, 0) * CFrame.Angles(0, k * 3, 0)
+					for _, img in w.imgs do
+						img.ImageTransparency = if q <= 0 or q >= 1 then 1 else 0.04 + 0.96 * q
+					end
+				end
+				if k > 0.2 and not hit1 then
+					hit1 = true
+					blast(rig, f, cf * CFrame.new(0, 4.2, 0), "t95d_mote", GOLD_HOT, 95, 25)
+					Auras.shake(rig, 0.7, 0.9)
+				end
+				if k > 0.45 and not hit2 then
+					hit2 = true
+					blast(rig, f, cf * CFrame.new(0, 1.8, 0), "t95d_mote", BAND.hot, 65, 20)
 				end
 			end
 		end)
@@ -1129,6 +1351,8 @@ do
 		burst = burst,
 		span = span,
 		stagedFlare = stagedFlare,
+		flarePieces = flarePieces,
+		camPush = camPush,
 		seq = seq,
 		hot = hot,
 		url = Auras.url,
@@ -1195,6 +1419,14 @@ function Auras.remove(model: Instance)
 	local rig = Auras.live[model]
 	if rig then
 		Auras.live[model] = nil
+		clearFlare(rig)
+		-- Restore camera offset if the wearer's aura was removed mid-shake
+		if rig.shakeUntil and Players.LocalPlayer and rig.owner == Players.LocalPlayer.Character then
+			local hum = rig.owner:FindFirstChildOfClass("Humanoid")
+			if hum then
+				hum.CameraOffset = Vector3.new()
+			end
+		end
 		-- Body energy emitters live on character body parts, not inside rig.model,
 		-- so destroy them explicitly to prevent leaks when switching/previewing auras.
 		if rig.envelope then
@@ -1359,9 +1591,7 @@ function Auras.follow(rig: any, dt: number)
 		Auras.lastError = rig.key .. ": " .. tostring(err)
 	end
 	if rig.flareFolder and t > (rig.flareUntil or 0) then
-		rig.flareFolder:Destroy()
-		rig.flareFolder = nil
-		rig.flareStep = nil
+		clearFlare(rig)
 	end
 end
 

@@ -98,6 +98,29 @@ function SculptureFx.attach(atrium: Instance)
 			local tr = T.trail(rig, p, "lsc_trail", if i % 2 == 0 then TEAL else GOLD, 1.6)
 			table.insert(wisps, { part = p, trail = tr, phase = (i - 1) / 4 })
 		end
+		-- Four sparkling fountain water arcs spraying inward from the cardinal spouts
+		for i = 0, 3 do
+			local a = math.rad(i * 90 + 45)
+			local jet = T.holder(rig, "FountainJet" .. i)
+			jet.CFrame = CFrame.lookAt(
+				base.Position + Vector3.new(math.cos(a) * 12.6, SculptureFx.WaterY + 2.2, -math.sin(a) * 12.6),
+				base.Position + Vector3.new(0, SculptureFx.WaterY + 5.8, 0)
+			)
+			T.emitter(rig, jet, "WaterSpray", {
+				texture = "lsc_star",
+				color = ColorSequence.new(Color3.new(1, 1, 1), TEAL),
+				size = T.seq({ { 0, 0.35 }, { 0.5, 0.55 }, { 1, 0.15 } }),
+				transparency = T.seq({ { 0, 0.25 }, { 0.75, 0.4 }, { 1, 1 } }),
+				rate = 18,
+				life = { 1.15, 1.4 },
+				speed = { 10.5, 12.2 },
+				spread = 7,
+				accel = Vector3.new(0, -14, 0),
+				direction = Enum.NormalId.Front,
+				emission = 0.65,
+				brightness = 1.6,
+			})
+		end
 		local light = Instance.new("PointLight")
 		light.Color = GOLD
 		light.Range = 16

@@ -614,6 +614,8 @@ function Collection.refresh()
 		return
 	end
 	local stage = stageOf()
+	local oldList = stage:FindFirstChild("List")
+	local savedScroll = if oldList and oldList:IsA("ScrollingFrame") then oldList.CanvasPosition else nil
 	for _, c in stage:GetChildren() do
 		if c:IsA("GuiObject") and c.Name ~= "Reveal" then
 			c:Destroy()
@@ -670,6 +672,12 @@ function Collection.refresh()
 	end
 	drawTabs(stage)
 	drawList(stage)
+	if savedScroll then
+		local newList = stage:FindFirstChild("List")
+		if newList and newList:IsA("ScrollingFrame") then
+			newList.CanvasPosition = savedScroll
+		end
+	end
 	drawItem(stage)
 	drawOdds(stage)
 	drawBottom(stage)
