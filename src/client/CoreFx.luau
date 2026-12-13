@@ -195,7 +195,8 @@ function CoreFx.buildEnergy(s: any): any
 	local C = Config.Chamber
 	local floor = s.coreCF * CFrame.new(0, -C.CoreHeight, 0)
 	local pool, poolImgs = T.plate(rig, "CorePool", Vector3.new(13.6, 0.04, 13.6), "cfx_pool", { T.TOP }, 1)
-	local daisGlow, daisGlowImgs = T.plate(rig, "CoreDaisGlow", Vector3.new(10.8, 0.04, 10.8), "cfx_glow", { T.TOP }, 1.8)
+	local daisGlow, daisGlowImgs =
+		T.plate(rig, "CoreDaisGlow", Vector3.new(10.8, 0.04, 10.8), "cfx_glow", { T.TOP }, 1.8)
 	local well, wellImgs = T.plate(rig, "CoreWell", Vector3.new(11.6, 0.04, 11.6), "cfx_well", { T.TOP }, 1.95)
 	for _, img in poolImgs do
 		img.ImageColor3 = Color3.fromRGB(36, 12, 86)
@@ -388,7 +389,8 @@ local function stepEnergy(s: any, dt: number, mult: number, now: number)
 		cd.foot.CFrame = fx.floor * CFrame.new(math.cos(a) * 5.2, C.DaisHeight + 0.25, math.sin(a) * 5.2)
 		cd.top.CFrame = s.coreCF * CFrame.new(math.cos(a) * 1.4, -2.2, math.sin(a) * 1.4)
 		if cd.beam then
-			cd.beam.Transparency = NumberSequence.new(math.clamp(0.45 + 0.18 * math.sin(now * 2.5 + i) - s.boost * 0.3, 0.1, 0.9))
+			cd.beam.Transparency =
+				NumberSequence.new(math.clamp(0.45 + 0.18 * math.sin(now * 2.5 + i) - s.boost * 0.3, 0.1, 0.9))
 		end
 	end
 	for i, o in fx.orbs do
@@ -458,7 +460,8 @@ local function startFlare(s: any)
 	local shock, shockImgs = T.disc(rig, "Shock", C.DaisRadius * 2, "cfx_shock", GOLD, 1, 2.1)
 	own(shock)
 	shock.CFrame = fx.floor * CFrame.new(0, C.DaisHeight + 0.3, 0)
-	local shock2, shock2Imgs = T.disc(rig, "ShockInner", C.DaisRadius * 2, "cfx_well", Color3.fromRGB(255, 245, 210), 1, 2)
+	local shock2, shock2Imgs =
+		T.disc(rig, "ShockInner", C.DaisRadius * 2, "cfx_well", Color3.fromRGB(255, 245, 210), 1, 2)
 	own(shock2)
 	shock2.CFrame = fx.floor * CFrame.new(0, C.DaisHeight + 0.36, 0)
 	-- 5. sparks falling down the shaft

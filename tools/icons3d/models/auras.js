@@ -217,20 +217,22 @@ export const models = {
     spark(T, g, [[1.1, 0.95, 0.28], [-1.05, -0.85, 0.24], [0, 1.25, 0.2]], 0xd8eeff);
     return { object: g, view: [0.2, 0.18, 1] };
   },
-  aura_eternal_eye(T) { // Crimson pinwheel eye framed by three dark tomoe and violet spirit flames
+  aura_eternal_eye(T) { // Crimson pinwheel eye framed by three dark tomoe and violet spirit ring
     const g = new T.Group();
-    g.add(new T.Mesh(new T.CylinderGeometry(1.02, 1.02, 0.22, 48), gloss(T, 0x160008)).rotateX(Math.PI / 2));
-    g.add(at(new T.Mesh(new T.CylinderGeometry(0.88, 0.88, 0.24, 48), gloss(T, RED, { emissive: 0xd80c24, ei: 0.45 })).rotateX(Math.PI / 2), 0, 0, 0.02));
-    g.add(at(ring(T, 0.56, 0.05, gloss(T, 0x120004)), 0, 0, 0.15));
+    g.add(at(new T.Mesh(new T.CylinderGeometry(1.04, 1.04, 0.22, 48), gloss(T, 0x160008)), 0, 0, 0, Math.PI / 2, 0, 0));
+    g.add(at(new T.Mesh(new T.CylinderGeometry(0.9, 0.9, 0.24, 48), gloss(T, RED, { emissive: 0xd80c24, ei: 0.45 })), 0, 0, 0.03, Math.PI / 2, 0, 0));
+    g.add(at(ring(T, 0.56, 0.055, gloss(T, 0x120004)), 0, 0, 0.16));
     for (let k = 0; k < 3; k++) {
-      const a = k * Math.PI * 2 / 3;
-      const blade = new T.Mesh(new T.ConeGeometry(0.18, 0.62, 12), gloss(T, 0x120004));
-      blade.position.set(Math.cos(a) * 0.46, Math.sin(a) * 0.46, 0.16); blade.rotation.z = a - Math.PI / 2 + 0.5; g.add(blade);
-      g.add(at(new T.Mesh(new T.SphereGeometry(0.16, 20, 14), gloss(T, 0x1a0006)), Math.cos(a + 0.5) * 1.18, Math.sin(a + 0.5) * 1.18, 0.18));
+      const a = k * Math.PI * 2 / 3 + Math.PI / 6;
+      const blade = new T.Mesh(new T.ConeGeometry(0.22, 0.72, 16), gloss(T, 0x120004));
+      blade.position.set(Math.cos(a) * 0.44, Math.sin(a) * 0.44, 0.17); blade.rotation.z = a - Math.PI / 2 + 0.45; g.add(blade);
+      g.add(at(new T.Mesh(new T.SphereGeometry(0.18, 24, 16), gloss(T, 0x1a0006)), Math.cos(a + 0.55) * 1.18, Math.sin(a + 0.55) * 1.18, 0.2));
+      g.add(at(new T.Mesh(new T.SphereGeometry(0.08, 16, 12), glow(T, RED, 1.2)), Math.cos(a + 0.55) * 1.18, Math.sin(a + 0.55) * 1.18, 0.34));
     }
-    g.add(at(new T.Mesh(new T.SphereGeometry(0.18, 24, 16), glow(T, 0xff4055, 1.2)), 0, 0, 0.16));
-    g.add(at(ring(T, 1.22, 0.06, glow(T, VIOLET, 1.15)), 0, 0, -0.1, 0.25, 0.2, 0));
-    spark(T, g, [[1.15, 0.9, 0.24], [-1.1, -0.85, 0.22]], 0xd49eff);
-    return { object: g, view: [0.18, 0.15, 1] };
+    g.add(at(new T.Mesh(new T.CylinderGeometry(0.26, 0.26, 0.1, 24), gloss(T, 0x120004)), 0, 0, 0.16, Math.PI / 2, 0, 0));
+    g.add(at(new T.Mesh(new T.SphereGeometry(0.14, 24, 16), glow(T, 0xff455a, 1.3)), 0, 0, 0.22));
+    g.add(at(ring(T, 1.22, 0.07, glow(T, VIOLET, 1.2)), 0, 0, -0.06, 0.18, 0.12, 0));
+    spark(T, g, [[1.15, 0.9, 0.26], [-1.1, -0.85, 0.24]], 0xd49eff);
+    return { object: g, view: [0.16, 0.14, 1] };
   },
 };

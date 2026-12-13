@@ -65,7 +65,8 @@ function SculptureFx.attach(atrium: Instance)
 			img.ImageColor3 = Color3.fromRGB(16, 40, 90)
 			img.ImageTransparency = 0.25
 		end
-		local ring, ringImgs = T.plate(rig, "WaterRing", Vector3.new(size - 1, 0.04, size - 1), "lsc_ring", { T.TOP }, 1.9)
+		local ring, ringImgs =
+			T.plate(rig, "WaterRing", Vector3.new(size - 1, 0.04, size - 1), "lsc_ring", { T.TOP }, 1.9)
 		for _, img in ringImgs do
 			img.ImageColor3 = TEAL
 		end

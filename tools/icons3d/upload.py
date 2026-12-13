@@ -15,7 +15,8 @@ API = "https://apis.roblox.com/assets/v1"
 
 
 def curl(args):
-    r = subprocess.run(["curl", "-s", "-H", "x-api-key: dummy"] + args, capture_output=True, text=True)
+    key = os.environ.get("ROBLOX_API_KEY", "dummy")
+    r = subprocess.run(["curl", "-s", "-H", "x-api-key: " + key] + args, capture_output=True, text=True)
     return json.loads(r.stdout or "{}")
 
 

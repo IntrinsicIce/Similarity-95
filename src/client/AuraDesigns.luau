@@ -881,7 +881,10 @@ return function(Designs: any, T: any): { [string]: string }
 			if i <= 4 then
 				T.trail(rig, p, "abc_mote", l[2], 0.45)
 			end
-			table.insert(letters, { p = p, img = img, g = g, gImg = gImg, i = i, tilt = (i - 3) * 0.3, speed = 0.75 + i * 0.12 })
+			table.insert(
+				letters,
+				{ p = p, img = img, g = g, gImg = gImg, i = i, tilt = (i - 3) * 0.3, speed = 0.75 + i * 0.12 }
+			)
 		end
 		local glyphRing, glyphImgs = disc(rig, "GlyphRing", 7.4, "abc_ground", C(185, 200, 255), 0.22, 1.85)
 		rising(rig, foot, "Glyphs", "abc_mote", C(200, 210, 255), 7, 0.55)
@@ -1089,7 +1092,10 @@ return function(Designs: any, T: any): { [string]: string }
 					brightness = 1.8,
 				})
 			end
-			table.insert(crystals, { p = p, img = img, g = g, gImg = gImg, tether = tether, i = i, ring = if i <= 5 then 1 else 2 })
+			table.insert(
+				crystals,
+				{ p = p, img = img, g = g, gImg = gImg, tether = tether, i = i, ring = if i <= 5 then 1 else 2 }
+			)
 		end
 		local prismRing, prismImgs = disc(rig, "PrismRing", 8.2, "cry_ground", LIL, 0.24, 1.9)
 		T.pullIn(rig, heart, "cry_mote", ICE, C(255, 255, 255), 22)
@@ -1179,7 +1185,12 @@ return function(Designs: any, T: any): { [string]: string }
 			darkSize = 14.5,
 			brightSize = 11,
 		})
-		for i, off in { CFrame.new(-1.1, -rig.feet + 0.3, 1.1) * CFrame.Angles(0, 0, 0.22), CFrame.new(1.1, -rig.feet + 0.3, 1.1) * CFrame.Angles(0, 0, -0.22) } do
+		for i, off in
+			{
+				CFrame.new(-1.1, -rig.feet + 0.3, 1.1) * CFrame.Angles(0, 0, 0.22),
+				CFrame.new(1.1, -rig.feet + 0.3, 1.1) * CFrame.Angles(0, 0, -0.22),
+			}
+		do
 			local fountain = follower(rig, "Fountain" .. i, off, Vector3.new(0.8, 0.2, 0.8))
 			emitter(rig, fountain, "Fountain" .. i, {
 				texture = "fwk_mote",
@@ -1450,7 +1461,15 @@ return function(Designs: any, T: any): { [string]: string }
 		}, true)
 		local puffs = {}
 		for i = 1, 6 do
-			local p, img = glow(rig, "Puff" .. i, "stc_cloud", if i <= 2 then 4.2 else 3.4, if i % 2 == 0 then CLOUD_LIT else CLOUD, 0.12, 1.25)
+			local p, img = glow(
+				rig,
+				"Puff" .. i,
+				"stc_cloud",
+				if i <= 2 then 4.2 else 3.4,
+				if i % 2 == 0 then CLOUD_LIT else CLOUD,
+				0.12,
+				1.25
+			)
 			puffs[i] = { p = p, img = img, i = i, r = if i <= 2 then 0.8 else 2.0, dy = if i <= 2 then 0.35 else -0.1 }
 		end
 		local flash, flashImg = glow(rig, "CloudFlash", "stc_glow", 8, BOLT, 1, 2.2)
@@ -1506,7 +1525,8 @@ return function(Designs: any, T: any): { [string]: string }
 			local top = cf * CFrame.new(0, 5.9, 0)
 			for _, p in puffs do
 				local a = p.i * 1.05 + t * 0.28
-				p.p.CFrame = top * CFrame.new(math.cos(a) * p.r, p.dy + math.sin(t * 1.2 + p.i) * 0.2, math.sin(a) * p.r)
+				p.p.CFrame = top
+					* CFrame.new(math.cos(a) * p.r, p.dy + math.sin(t * 1.2 + p.i) * 0.2, math.sin(a) * p.r)
 			end
 			vortex1.CFrame = cf * CFrame.new(0, -rig.feet + 1.4, 0) * CFrame.Angles(0.12, t * 1.35, 0.06)
 			vortex2.CFrame = cf * CFrame.new(0, 0.5, 0) * CFrame.Angles(-0.16, -t * 1.9, -0.08)
@@ -1541,7 +1561,12 @@ return function(Designs: any, T: any): { [string]: string }
 					local p = startAt.Position:Lerp(endAt.Position, q)
 					local jit = if i == 0 or i == SEG then 0 else (if bo.b == 3 then 0.45 else 0.75)
 					bo.pts[i].CFrame = CFrame.new(
-						p + Vector3.new((rnd:NextNumber() - 0.5) * jit * 2, (rnd:NextNumber() - 0.5) * jit, (rnd:NextNumber() - 0.5) * jit * 2)
+						p
+							+ Vector3.new(
+								(rnd:NextNumber() - 0.5) * jit * 2,
+								(rnd:NextNumber() - 0.5) * jit,
+								(rnd:NextNumber() - 0.5) * jit * 2
+							)
 					)
 				end
 				for _, s in bo.segs do
@@ -1823,7 +1848,11 @@ return function(Designs: any, T: any): { [string]: string }
 				r.p.CFrame = pos
 				r.g.CFrame = pos
 				local flip = math.abs(math.cos(t * 5 + r.i))
-				resize(r.p, 1.15 + line * 0.4, (2.25 * (if line > 0.9 then 1 else flip * 0.85 + 0.15)) * (1 + line * 0.4))
+				resize(
+					r.p,
+					1.15 + line * 0.4,
+					(2.25 * (if line > 0.9 then 1 else flip * 0.85 + 0.15)) * (1 + line * 0.4)
+				)
 				resize(r.g, 2.8 + line * 0.8)
 			end
 			for _, c in coins do
@@ -1900,14 +1929,16 @@ return function(Designs: any, T: any): { [string]: string }
 		local wings, outerWings = {}, {}
 		local leftTex = T.url("phx_wingl")
 		for side = -1, 1, 2 do
-			local p, imgs = plate(rig, "Wing" .. (if side > 0 then "R" else "L"), WING, "phx_wing", { BACK, FRONT }, 2.15)
+			local p, imgs =
+				plate(rig, "Wing" .. (if side > 0 then "R" else "L"), WING, "phx_wing", { BACK, FRONT }, 2.15)
 			for fi, img in imgs do
 				img.ImageColor3 = HOT
 				if leftTex and ((side > 0 and fi == 2) or (side < 0 and fi == 1)) then
 					img.Image = leftTex
 				end
 			end
-			local op, oImgs = plate(rig, "WingOut" .. (if side > 0 then "R" else "L"), WING_OUT, "phx_wing", { BACK, FRONT }, 1.9)
+			local op, oImgs =
+				plate(rig, "WingOut" .. (if side > 0 then "R" else "L"), WING_OUT, "phx_wing", { BACK, FRONT }, 1.9)
 			for fi, img in oImgs do
 				img.ImageColor3 = EMBER
 				img.ImageTransparency = 0.28
@@ -2098,12 +2129,14 @@ return function(Designs: any, T: any): { [string]: string }
 			local p, img = glow(rig, "Star" .. i, "nbc_mote", 1.05, c, 0, 2.15)
 			stars[i] = { p = p, img = img, i = i, r = if i <= 5 then 2.6 else 3.8 }
 		end
-		local galaxy, galaxyImgs = plate(rig, "Galaxy", Vector3.new(9.2, 9.2, 0.02), "nbc_ground", { FRONT, BACK }, 1.95)
+		local galaxy, galaxyImgs =
+			plate(rig, "Galaxy", Vector3.new(9.2, 9.2, 0.02), "nbc_ground", { FRONT, BACK }, 1.95)
 		for _, img in galaxyImgs do
 			img.ImageColor3 = VIO
 			img.ImageTransparency = 0.28
 		end
-		local galaxyIn, galaxyInImgs = plate(rig, "GalaxyInner", Vector3.new(6, 6, 0.02), "nbc_ground", { FRONT, BACK }, 2.1)
+		local galaxyIn, galaxyInImgs =
+			plate(rig, "GalaxyInner", Vector3.new(6, 6, 0.02), "nbc_ground", { FRONT, BACK }, 2.1)
 		for _, img in galaxyInImgs do
 			img.ImageColor3 = PKN
 			img.ImageTransparency = 0.24
@@ -2207,7 +2240,8 @@ return function(Designs: any, T: any): { [string]: string }
 			img.ImageColor3 = BRIGHT
 			img.ImageTransparency = 0.14
 		end
-		local dialGear, dialGearImgs = plate(rig, "DialGear", Vector3.new(4.4, 4.4, 0.02), "clk_gear", { FRONT, BACK }, 2)
+		local dialGear, dialGearImgs =
+			plate(rig, "DialGear", Vector3.new(4.4, 4.4, 0.02), "clk_gear", { FRONT, BACK }, 2)
 		for _, img in dialGearImgs do
 			img.ImageColor3 = TEAL
 			img.ImageTransparency = 0.2
@@ -2440,7 +2474,8 @@ return function(Designs: any, T: any): { [string]: string }
 		-- Blazing Six Eyes tracked directly to the avatar's Head
 		local eyes = {}
 		for _, side in { -1, 1 } do
-			local p = glow(rig, "SixEye" .. (if side < 0 then "L" else "R"), "lmt_glow", 0.78, C(145, 225, 255), 0.05, 2.35)
+			local p =
+				glow(rig, "SixEye" .. (if side < 0 then "L" else "R"), "lmt_glow", 0.78, C(145, 225, 255), 0.05, 2.35)
 			eyes[side] = p
 		end
 		-- Lapse Blue (left), Reversal Red (right), Hollow Purple (merged)
@@ -2560,7 +2595,8 @@ return function(Designs: any, T: any): { [string]: string }
 		})
 		local tunnels = {}
 		for i = 1, 7 do
-			local p, imgs = disc(rig, "SpatialTunnel" .. i, 4, "lmt_tunnel", if i % 2 == 0 then LAV else PURPLE, 1, 2.05)
+			local p, imgs =
+				disc(rig, "SpatialTunnel" .. i, 4, "lmt_tunnel", if i % 2 == 0 then LAV else PURPLE, 1, 2.05)
 			tunnels[i] = { p = p, imgs = imgs, spin = if i % 2 == 0 then 5.5 else -6.5 }
 		end
 		local shock, shockImgs = disc(rig, "CollideShock", 2, "lmt_ring", WHITE, 1, 2.2)
@@ -2730,7 +2766,11 @@ return function(Designs: any, T: any): { [string]: string }
 					local jit = if i == 0 or i == ARC_SEGS then 0 else 0.75
 					arc.pts[i].CFrame = CFrame.new(
 						pPos.Position:Lerp(tip, q)
-							+ Vector3.new((rnd:NextNumber() - 0.5) * jit, (rnd:NextNumber() - 0.5) * jit, (rnd:NextNumber() - 0.5) * jit)
+							+ Vector3.new(
+								(rnd:NextNumber() - 0.5) * jit,
+								(rnd:NextNumber() - 0.5) * jit,
+								(rnd:NextNumber() - 0.5) * jit
+							)
 					)
 				end
 				for _, seg in arc.segs do
@@ -2779,8 +2819,10 @@ return function(Designs: any, T: any): { [string]: string }
 		rig.flare = function()
 			T.stagedFlare(rig, 4.8, function(f)
 				domainOn = true
-				local vFloor, vFloorImgs, vStream, vStreamImgs, vEdge, vEdgeImgs, sing, singImg, singVort, singVortImg, dome, domeStars, domeIn, hTop, hBot, hBeam =
-					flarePieces(rig, f, function()
+				local vFloor, vFloorImgs, vStream, vStreamImgs, vEdge, vEdgeImgs, sing, singImg, singVort, singVortImg, dome, domeStars, domeIn, hTop, hBot, hBeam = flarePieces(
+					rig,
+					f,
+					function()
 						local vf, vfi = disc(rig, "VoidFloor", 2, "lmt_void", C(14, 10, 38), 1, 1.45)
 						local vs, vsi = disc(rig, "VoidStreams", 2, "lmt_vortex", C(200, 190, 255), 1, 2.05)
 						local ve, vei = disc(rig, "VoidEdge", 2, "lmt_ring", LAV, 1, 2.2)
@@ -2825,7 +2867,8 @@ return function(Designs: any, T: any): { [string]: string }
 							brightness = 2.2,
 						})
 						return vf, vfi, vs, vsi, ve, vei, sg, sgi, sv, svi, dm, ds, di, ht, hb, hbm
-					end)
+					end
+				)
 				local snapWave = expander(rig, f, "DomainSnap", "lmt_ring", WHITE)
 				local endWave = expander(rig, f, "DomainCollapse", "lmt_ring", PURPLE)
 				local opened, closed = false, false
@@ -2933,7 +2976,8 @@ return function(Designs: any, T: any): { [string]: string }
 		-- Crimson eyes tracked directly to the avatar's Head
 		local redEyes = {}
 		for _, side in { -1, 1 } do
-			redEyes[side] = glow(rig, "CrimsonEye" .. (if side < 0 then "L" else "R"), "ete_glow", 0.78, RED, 0.05, 2.35)
+			redEyes[side] =
+				glow(rig, "CrimsonEye" .. (if side < 0 then "L" else "R"), "ete_glow", 0.78, RED, 0.05, 2.35)
 		end
 		-- Full 3D Volumetric Spectral Ribcage (curved spirit-bone beams + shoulder pauldrons)
 		local function buildRibcage(name: string, scale: number, alpha: number)
@@ -3133,14 +3177,19 @@ return function(Designs: any, T: any): { [string]: string }
 			local rnd = Random.new(math.floor(t * 11))
 			for _, bo in bolts do
 				local on = ((t + bo.b * 0.37) % 1.1) < (0.2 + surge * 0.5)
-				local p0 = cf.Position + Vector3.new(rnd:NextNumber(-2.2, 2.2), rnd:NextNumber(-1.5, 3.8), rnd:NextNumber(-2, 2))
+				local p0 = cf.Position
+					+ Vector3.new(rnd:NextNumber(-2.2, 2.2), rnd:NextNumber(-1.5, 3.8), rnd:NextNumber(-2, 2))
 				local p1 = p0 + Vector3.new(rnd:NextNumber(-3, 3), rnd:NextNumber(-2, 2.5), rnd:NextNumber(-2.5, 2.5))
 				for i = 0, BSEG do
 					local q = i / BSEG
 					local jit = if i == 0 or i == BSEG then 0 else 0.55
 					bo.pts[i].CFrame = CFrame.new(
 						p0:Lerp(p1, q)
-							+ Vector3.new((rnd:NextNumber() - 0.5) * jit, (rnd:NextNumber() - 0.5) * jit, (rnd:NextNumber() - 0.5) * jit)
+							+ Vector3.new(
+								(rnd:NextNumber() - 0.5) * jit,
+								(rnd:NextNumber() - 0.5) * jit,
+								(rnd:NextNumber() - 0.5) * jit
+							)
 					)
 				end
 				for _, s in bo.segs do
@@ -3153,8 +3202,10 @@ return function(Designs: any, T: any): { [string]: string }
 		end
 		rig.flare = function()
 			T.stagedFlare(rig, 5, function(f)
-				local giant, giantImg, moon, moonImg, gRibs, gFlames, gFlameFx, gEyeL, gEyeLImg, gEyeR, gEyeRImg =
-					flarePieces(rig, f, function()
+				local giant, giantImg, moon, moonImg, gRibs, gFlames, gFlameFx, gEyeL, gEyeLImg, gEyeR, gEyeRImg = flarePieces(
+					rig,
+					f,
+					function()
 						local gr = buildRibcage("ColossusRibs", 2.35, 0.14)
 						local g, gi = solid(rig, "SpectralColossus", "ete_warrior", 24, 24, 1.2)
 						if gi then
@@ -3186,7 +3237,8 @@ return function(Designs: any, T: any): { [string]: string }
 						local el, eli = glow(rig, "ColossusEyeL", "ete_glow", 2.2, GOLD_EYE, 1, 2.35)
 						local er, eri = glow(rig, "ColossusEyeR", "ete_glow", 2.2, GOLD_EYE, 1, 2.35)
 						return g, gi, m, mi, gr, gf, gfe, el, eli, er, eri
-					end)
+					end
+				)
 				local openWave = expander(rig, f, "EclipseWave", "ete_ground", RED)
 				local cleaveWave = expander(rig, f, "CleaveWave", "ete_ground", VIOLET)
 				local roused, cleaved = false, false

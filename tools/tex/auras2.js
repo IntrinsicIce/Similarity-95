@@ -56,7 +56,7 @@ SHEETS.snv_star = () => {
 SHEETS.snv_plasma = () => { const [c, x] = C2(512); x.translate(256, 256); x.globalCompositeOperation = "lighter";
   for (let k = 0; k < 3; k++) { x.strokeStyle = `rgba(255,255,255,${[0.32, 1, 0.45][k]})`; x.lineWidth = [54, 14, 24][k]; x.beginPath(); for (let t = 0; t <= 1; t += 0.008) { const a = t * 6.2832, rr2 = 200 + Math.sin(a * 7 + k) * 14 + Math.cos(a * 3) * 6; t ? x.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2) : x.moveTo(Math.cos(a) * rr2, Math.sin(a) * rr2); } x.closePath(); x.stroke(); }
   around(x, 18, 200, () => soft(x, 0, 0, 20, 0.9)); return c; };
-SHEETS.snv_flare = () => { const [c, x] = stream(); bandGlow(x, 0.55); x.globalCompositeOperation = "lighter"; const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0.32, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,1)"); g.addColorStop(0.68, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 512, 128); soft(x, 256, 64, 58, 1); return c; };
+SHEETS.snv_flare = () => { const [c, x] = stream(); bandGlow(x, 0.48); x.globalCompositeOperation = "lighter"; const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0.32, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,1)"); g.addColorStop(0.68, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 512, 128); soft(x, 256, 64, 58, 1); return c; };
 
 // ---------------------------------------------------------------- Nebula Crown (Mythical)
 SHEETS.nbc_pool = poolOf(111, "spiral");
@@ -296,7 +296,7 @@ SHEETS.cry_crystal = () => {
     [[128, 210], [182, 412], [74, 412]], [[74, 412], [182, 412], [128, 498]],
     [[32, 168], [74, 412], [50, 340]], [[224, 168], [206, 340], [182, 412]],
   ];
-  const cols = ["#ffffff", "#b8f4ff", "#6ec8ff", "#d4b4ff", "#88dcff", "#4a82e8", "#50a0f0", "#b88cff"];
+  const cols = ["#dff8ff", "#98e8ff", "#55b8ff", "#d4b4ff", "#7cd4ff", "#4078e0", "#3a8ee8", "#aa7cff"];
   faces.forEach((f, i) => { x.beginPath(); f.forEach(([a, b], j) => x[j ? "lineTo" : "moveTo"](a, b)); x.closePath(); x.fillStyle = cols[i]; x.fill(); x.strokeStyle = "rgba(255,255,255,0.85)"; x.lineWidth = 4; x.stroke(); });
   glint(x, 128, 210, 38); glint(x, 128, 36, 22); return c;
 };
@@ -504,7 +504,7 @@ SHEETS.lmt_stream = () => {
   return c;
 };
 SHEETS.lmt_beam = () => {
-  const [c, x] = stream(); const r = rng(309); bandGlow(x, 0.62); x.globalCompositeOperation = "lighter";
+  const [c, x] = stream(); const r = rng(309); bandGlow(x, 0.48); x.globalCompositeOperation = "lighter";
   for (const ph of [0, Math.PI]) for (let px = 0; px <= 512; px += 4) { const py = 64 + Math.sin(px / 512 * Math.PI * 6 + ph) * 32; soft(x, px, py, 10, 0.85); }
   const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0.32, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,1)"); g.addColorStop(0.68, "rgba(255,255,255,0)");
   x.fillStyle = g; x.fillRect(0, 0, 512, 128);
@@ -651,39 +651,76 @@ SHEETS.ete_moon = () => {
 };
 SHEETS.ete_warrior = () => {
   const N = 1024, c = canvas(N, N), g = c.getContext("2d"), C = 512;
-  // Radiant violet-amethyst aura halo behind the colossal spirit warrior
-  glowDisc(g, C, 440, 480, 0.65, "155,65,255");
-  glowDisc(g, C, 380, 310, 0.55, "215,155,255");
-  // Giant sweeping radiant spirit blade raised on the right
+  // Twin erupting spectral flame wings behind the Colossus
   g.save(); g.globalCompositeOperation = "lighter";
-  const bgr = g.createLinearGradient(740, 80, 960, 760); bgr.addColorStop(0, "#ffffff"); bgr.addColorStop(0.35, "#dfadff"); bgr.addColorStop(1, "rgba(145,50,255,0)");
-  g.fillStyle = bgr; g.beginPath(); g.moveTo(870, 56); g.quadraticCurveTo(955, 360, 815, 760); g.lineTo(745, 730); g.quadraticCurveTo(855, 370, 825, 110); g.closePath(); g.fill();
+  glowDisc(g, C, 460, 490, 0.62, "140,45,255");
+  for (const s of [-1, 1]) {
+    for (let f = 0; f < 5; f++) {
+      const ang = -0.35 + f * 0.24, len = 410 - f * 35;
+      const wg = g.createLinearGradient(C, 420, C + s * len, 220 + f * 85);
+      wg.addColorStop(0, "rgba(215,155,255,0.85)"); wg.addColorStop(0.55, "rgba(135,45,255,0.55)"); wg.addColorStop(1, "rgba(65,10,160,0)");
+      g.fillStyle = wg; g.beginPath(); g.moveTo(C + s * 110, 390 + f * 25);
+      g.quadraticCurveTo(C + s * (240 + len * 0.45), 240 + f * 70 + Math.sin(ang) * 90, C + s * (120 + len), 175 + f * 95);
+      g.quadraticCurveTo(C + s * (210 + len * 0.35), 340 + f * 72, C + s * 105, 455 + f * 28); g.closePath(); g.fill();
+    }
+  }
   g.restore();
-  // Colossal ethereal samurai-tengu torso & layered spectral armour plates
-  const torso = g.createLinearGradient(C, 180, C, 920);
-  torso.addColorStop(0, "#e2b8ff"); torso.addColorStop(0.35, "#8b36f5"); torso.addColorStop(0.75, "#42118a"); torso.addColorStop(1, "rgba(35,6,80,0)");
-  g.fillStyle = torso; g.strokeStyle = "#f2dbff"; g.lineWidth = 10; g.lineJoin = "round";
-  // Sweeping horned shoulder pauldrons & ribcage armour
-  g.beginPath(); g.moveTo(210, 440); g.quadraticCurveTo(130, 310, 265, 290); g.lineTo(395, 340); g.lineTo(512, 310); g.lineTo(629, 340); g.lineTo(759, 290); g.quadraticCurveTo(894, 310, 814, 440);
-  g.lineTo(725, 860); g.lineTo(512, 920); g.lineTo(299, 860); g.closePath(); g.fill(); g.stroke();
-  // Glowing spectral rib lines across the chest
-  g.strokeStyle = "rgba(250,235,255,0.9)"; g.lineWidth = 14;
-  for (let r = 0; r < 5; r++) { const ry = 460 + r * 68; g.beginPath(); g.moveTo(315 + r * 12, ry); g.quadraticCurveTo(512, ry + 45, 709 - r * 12, ry); g.stroke(); }
-  // Central glowing chest spirit crystal
-  g.fillStyle = "#fff"; g.beginPath(); g.moveTo(512, 415); g.lineTo(548, 485); g.lineTo(512, 555); g.lineTo(476, 485); g.closePath(); g.fill();
-  // Fierce horned Tengu-Samurai spirit helmet
-  const helm = g.createLinearGradient(C, 120, C, 355); helm.addColorStop(0, "#f5e3ff"); helm.addColorStop(0.5, "#7e2be8"); helm.addColorStop(1, "#2a085c");
-  g.fillStyle = helm; g.strokeStyle = "#ffffff"; g.lineWidth = 10;
-  g.beginPath(); g.moveTo(512, 130); g.lineTo(612, 225); g.lineTo(592, 345); g.lineTo(512, 378); g.lineTo(432, 345); g.lineTo(412, 225); g.closePath(); g.fill(); g.stroke();
-  // Twin curved crescent horns on the crown
+  // Colossal curved blazing spirit katana raised on the right with ornate tsuba guard
+  g.save();
+  const bgr = g.createLinearGradient(760, 40, 960, 740);
+  bgr.addColorStop(0, "#ffffff"); bgr.addColorStop(0.25, "#efd0ff"); bgr.addColorStop(0.65, "#9c3eff"); bgr.addColorStop(1, "#3b0a80");
+  g.fillStyle = bgr; g.strokeStyle = "#ffffff"; g.lineWidth = 6;
+  g.beginPath(); g.moveTo(910, 38); g.quadraticCurveTo(968, 330, 848, 705); g.lineTo(796, 688); g.quadraticCurveTo(886, 355, 868, 92); g.closePath(); g.fill(); g.stroke();
+  // Ornate glowing guard & hilt
+  g.fillStyle = "#e8c4ff"; g.beginPath(); g.ellipse(814, 700, 62, 18, 0.32, 0, 6.2832); g.fill();
+  g.strokeStyle = "#5214a8"; g.lineWidth = 6; g.stroke();
+  g.fillStyle = "#2b075c"; g.save(); g.translate(814, 700); g.rotate(0.32); g.fillRect(-14, 12, 28, 125); g.restore();
+  g.restore();
+  // Sculpted muscular spirit torso with dark-obsidian depth & glowing rib-cage armor
+  const torso = g.createLinearGradient(C, 250, C, 940);
+  torso.addColorStop(0, "#4b149c"); torso.addColorStop(0.35, "#7828e8"); torso.addColorStop(0.75, "#2b0862"); torso.addColorStop(1, "rgba(25,4,60,0)");
+  g.fillStyle = torso; g.strokeStyle = "#e6c2ff"; g.lineWidth = 9; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(318, 340); g.lineTo(512, 316); g.lineTo(706, 340); g.lineTo(745, 520); g.lineTo(682, 875); g.lineTo(512, 935); g.lineTo(342, 875); g.lineTo(279, 520); g.closePath(); g.fill(); g.stroke();
+  // Tiered samurai shoulder pauldrons (3 overlapping armored plates each side)
   for (const s of [-1, 1]) {
-    g.fillStyle = "#f2d6ff"; g.beginPath(); g.moveTo(512 + s * 46, 178); g.quadraticCurveTo(512 + s * 145, 145, 512 + s * 175, 62);
-    g.quadraticCurveTo(512 + s * 112, 122, 512 + s * 22, 152); g.closePath(); g.fill();
+    for (let t = 0; t < 3; t++) {
+      const px = C + s * (168 + t * 54), py = 335 + t * 52;
+      const pg = g.createLinearGradient(px - s * 40, py - 50, px + s * 95, py + 75);
+      pg.addColorStop(0, "#e5bfff"); pg.addColorStop(0.45, "#7a26e6"); pg.addColorStop(1, "#24064d");
+      g.fillStyle = pg; g.strokeStyle = "#f4dcff"; g.lineWidth = 7;
+      g.beginPath(); g.moveTo(px - s * 52, py - 24); g.lineTo(px + s * 96, py - 56); g.lineTo(px + s * 114, py + 32); g.lineTo(px - s * 28, py + 58); g.closePath(); g.fill(); g.stroke();
+    }
   }
-  // Dark shadow visor + blazing golden eyes
-  g.fillStyle = "#16032e"; g.beginPath(); g.moveTo(434, 244); g.lineTo(590, 244); g.lineTo(576, 296); g.lineTo(448, 296); g.closePath(); g.fill();
+  // Articulated glowing spectral ribs curving across the chest & dark center sternum
+  g.fillStyle = "#1a043b"; g.beginPath(); g.moveTo(465, 365); g.lineTo(559, 365); g.lineTo(542, 790); g.lineTo(482, 790); g.closePath(); g.fill();
+  for (let r = 0; r < 5; r++) {
+    const ry = 435 + r * 68;
+    for (const [lw, col] of [[24, "rgba(180,100,255,0.5)"], [11, "#f6e5ff"]]) {
+      g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round";
+      g.beginPath(); g.moveTo(318 + r * 10, ry); g.quadraticCurveTo(C, ry + 52, 706 - r * 10, ry); g.stroke();
+    }
+  }
+  // Blazing central chest diamond core
+  glowDisc(g, C, 470, 82, 0.85, "220,165,255");
+  g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(C, 405); g.lineTo(552, 470); g.lineTo(C, 535); g.lineTo(472, 470); g.closePath(); g.fill();
+  // Fierce horned Tengu-Kabuto spirit helmet with brow crest, snarling jaw & blazing golden eyes
+  const helm = g.createLinearGradient(C, 115, C, 375); helm.addColorStop(0, "#f2dbff"); helm.addColorStop(0.45, "#7422e0"); helm.addColorStop(1, "#1e0442");
+  g.fillStyle = helm; g.strokeStyle = "#ffffff"; g.lineWidth = 8;
+  g.beginPath(); g.moveTo(C, 118); g.lineTo(626, 206); g.lineTo(610, 326); g.lineTo(554, 378); g.lineTo(470, 378); g.lineTo(414, 326); g.lineTo(398, 206); g.closePath(); g.fill(); g.stroke();
+  // Twin sweeping samurai crescent horns + central forehead diamond crest
   for (const s of [-1, 1]) {
-    g.fillStyle = "#fff09c"; g.beginPath(); g.moveTo(512 + s * 16, 272); g.lineTo(512 + s * 64, 256); g.lineTo(512 + s * 54, 282); g.closePath(); g.fill();
+    const hg = g.createLinearGradient(C + s * 40, 180, C + s * 205, 52); hg.addColorStop(0, "#b96eff"); hg.addColorStop(1, "#ffffff");
+    g.fillStyle = hg; g.strokeStyle = "#ffffff"; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(C + s * 42, 178); g.quadraticCurveTo(C + s * 155, 148, C + s * 208, 46); g.quadraticCurveTo(C + s * 124, 112, C + s * 22, 144); g.closePath(); g.fill(); g.stroke();
   }
+  g.fillStyle = "#fff4a8"; g.beginPath(); g.moveTo(C, 152); g.lineTo(532, 194); g.lineTo(C, 224); g.lineTo(492, 194); g.closePath(); g.fill();
+  // Shadow visor, snarling spirit fang-plate & fierce slanted golden eyes
+  g.fillStyle = "#120226"; g.beginPath(); g.moveTo(426, 232); g.lineTo(598, 232); g.lineTo(582, 294); g.lineTo(442, 294); g.closePath(); g.fill();
+  for (const s of [-1, 1]) {
+    glowDisc(g, C + s * 42, 264, 36, 0.9, "255,225,110");
+    g.fillStyle = "#fff7b8"; g.beginPath(); g.moveTo(C + s * 16, 272); g.lineTo(C + s * 70, 248); g.lineTo(C + s * 56, 282); g.closePath(); g.fill();
+  }
+  // Glowing serrated jaw grille
+  g.strokeStyle = "#e6c2ff"; g.lineWidth = 6; g.beginPath(); g.moveTo(458, 326); g.lineTo(485, 344); g.lineTo(512, 328); g.lineTo(539, 344); g.lineTo(566, 326); g.stroke();
   return c;
 };

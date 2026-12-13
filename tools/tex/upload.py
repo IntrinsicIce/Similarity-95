@@ -14,7 +14,8 @@ state = json.load(open(STATE)) if os.path.exists(STATE) else {}
 
 
 def curl(args):
-    r = subprocess.run(["curl", "-s", "-H", "x-api-key: dummy"] + args, capture_output=True)
+    key = os.environ.get("ROBLOX_API_KEY", "dummy")
+    r = subprocess.run(["curl", "-s", "-H", "x-api-key: " + key] + args, capture_output=True)
     return json.loads(r.stdout or b"{}")
 
 
