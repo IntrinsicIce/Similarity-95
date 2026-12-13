@@ -1,0 +1,78 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<canvas id="c" width="1024" height="1024" style="display:none"></canvas>
+<canvas id="out" width="512" height="512"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Renders one icon model (models/<group>.js: models[name](THREE) -> { object,
+// view? }) as a glossy 3D object at 1024 px on a transparent background, then
+// adds Hit 95's Showtime finish (the UI's own look: candy shapes with a thick
+// deep-indigo outline and a solid darker lip under them, like the buttons),
+// and scales it to 512. (Renderer from Delivery Chaos; the finish is new.)
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+// ?model=<group>:<name> (models/<group>.js exports `models`), or the old
+// one-file form ?model=<name> (models/<name>.js exports `build`).
+// ?list=<group> just reports the group's names.
+const params = new URLSearchParams(location.search);
+if (params.get("list")) {
+  const g = await import(`/models/${params.get("list")}.js`);
+  window.names = Object.keys(g.models); window.done = true;
+  throw new Error("listed"); // (stop here)
+}
+const name = params.get("model");
+let mod;
+if (name.includes(":")) { const [group, key] = name.split(":"); const g = await import(`/models/${group}.js`); mod = { build: g.models[key] }; }
+else mod = await import(`/models/${name}.js`);
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(1024, 1024, false);
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.NoToneMapping; // (ACES washes candy colours out)
+const scene = new THREE.Scene();
+const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environment = env;
+// key light from top-left-front, a cool rim light from behind-right
+const key = new THREE.DirectionalLight(0xfff4e6, 1.9); key.position.set(-3, 5, 4); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffb8f0, 1.6); rim.position.set(4, 2, -4); scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x404060, 0.6));
+const built = await mod.build(THREE); // (models may load textures first)
+scene.add(built.object);
+// frame it: fit the bounding sphere, a slight three-quarter view
+const box = new THREE.Box3().setFromObject(built.object);
+const sphere = box.getBoundingSphere(new THREE.Sphere());
+const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+const dir = new THREE.Vector3(...(built.view || [0.55, 0.35, 1])).normalize();
+const dist = sphere.radius / Math.sin((cam.fov * Math.PI / 180) / 2) * 1.02;
+cam.position.copy(sphere.center).addScaledVector(dir, dist);
+cam.lookAt(sphere.center);
+renderer.render(scene, cam);
+
+// ---- the Showtime finish (2D)
+const out = document.getElementById("out"), o = out.getContext("2d");
+const W = 1024;
+function grow(src, radius, color){ // a silhouette grown by `radius` px, filled with `color`
+  const c = document.createElement("canvas"); c.width = W; c.height = W; const x = c.getContext("2d");
+  const steps = 40;
+  for (let r = radius; r > 0; r -= radius * 0.25) for (let i = 0; i < steps; i++){ const a = (i / steps) * Math.PI * 2; x.drawImage(src, Math.cos(a) * r, Math.sin(a) * r); }
+  x.drawImage(src, 0, 0);
+  x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, W, W);
+  return c;
+}
+// crop to the object, fit it in the middle 78% so the outline and lip fit
+const probe = document.createElement("canvas"); probe.width = W; probe.height = W;
+const px = probe.getContext("2d"); px.drawImage(canvas, 0, 0);
+const data = px.getImageData(0, 0, W, W).data;
+let x0 = W, y0 = W, x1 = 0, y1 = 0;
+for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (data[(y * W + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+const bw = Math.max(1, x1 - x0 + 1), bh = Math.max(1, y1 - y0 + 1);
+const k = (W * 0.78) / Math.max(bw, bh);
+const art = document.createElement("canvas"); art.width = W; art.height = W;
+art.getContext("2d").drawImage(canvas, x0, y0, bw, bh, (W - bw * k) / 2, (W - bh * k) / 2 - W * 0.02, bw * k, bh * k);
+const outline = grow(art, W * 0.03, "#1d0d4f"); // deep indigo, the UI's outline colour
+const lip = grow(outline, 1, "#12073a"); // the solid lip under it (the buttons' depth)
+const comp = document.createElement("canvas"); comp.width = W; comp.height = W; const cx = comp.getContext("2d");
+cx.drawImage(lip, 0, W * 0.035);
+cx.drawImage(outline, 0, 0); cx.drawImage(art, 0, 0);
+o.clearRect(0, 0, 512, 512); o.drawImage(comp, 0, 0, 512, 512);
+window.result = out.toDataURL("image/png"); window.done = true;
+</script></body></html>
