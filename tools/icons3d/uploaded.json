@@ -23,6 +23,10 @@
   "id": "115753892640755",
   "sha": "2bd51bb89f9cc5b8d450c416785daf3992be8925df077f4446268c940fab0474"
  },
+ "aura_eternal_eye": {
+  "id": "73565110680349",
+  "sha": "4be52df8be19d55f8c15bf7f8f782347b0f6bf7f921c51dae6839770a01da422"
+ },
  "aura_firework_fountain": {
   "id": "80504894092039",
   "sha": "d7918423cba75d86b5d046131bdf1bcf298c586c993808961a8303f44f86e1f3"
@@ -34,6 +38,10 @@
  "aura_jackpot": {
   "id": "139820369366111",
   "sha": "4d0a5aa1bdcaf4f3bfb378a2c326df2fe5b2bd260dfe0610c08ca9de8f49de6b"
+ },
+ "aura_limitless": {
+  "id": "135927352858191",
+  "sha": "ec3eeaca6f4ea9c8ade978254de1616440581a30cee5965cc7d8793680249c3f"
  },
  "aura_marquee": {
   "id": "72865703036704",
