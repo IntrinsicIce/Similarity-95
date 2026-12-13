@@ -118,10 +118,14 @@ task.spawn(function()
 	end
 end)
 Net.on("data", onData)
--- FLARE: someone's aura flares for everyone (the server kept the cooldown)
+-- FLARE: someone's aura flares for everyone (the server kept the cooldown);
+-- if it's your own flare during a match, swoop the camera out to show it off!
 Net.on("aura.flare", function(d)
 	local p = type(d) == "table" and Players:GetPlayerByUserId(d.userId)
 	if p and p.Character then
+		if p == player then
+			CameraRig.flareShowcase(2.8)
+		end
 		Auras.flare(p.Character)
 	end
 end)

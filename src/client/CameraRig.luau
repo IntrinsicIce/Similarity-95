@@ -19,6 +19,7 @@ local myKey = 0
 local state: any = {}
 local active = false
 local push = 0
+local flareUntil = 0
 local shakeLeft, shakeTime, shakeStrength = 0, 0, 0
 CameraRig.ShakeScale = 1 -- 0.25 with "reduce camera shake"
 
@@ -27,6 +28,15 @@ function CameraRig.shake(strength: number, seconds: number?)
 	shakeStrength = strength * CameraRig.ShakeScale
 	shakeTime = seconds or 0.4
 	shakeLeft = shakeTime
+end
+
+-- Swoops out to a front-3/4 hero shot of your own podium so you can enjoy
+-- your own aura FLARE in full glory during a match, then glides back!
+function CameraRig.flareShowcase(seconds: number?)
+	if not active then
+		return
+	end
+	flareUntil = math.max(flareUntil, os.clock() + (seconds or 2.8))
 end
 local conn: RBXScriptConnection? = nil
 
@@ -48,7 +58,7 @@ local function hideSelf(cam: Camera)
 	if not ch or not head then
 		return
 	end
-	local near = (cam.CFrame.Position - head.Position).Magnitude < 4
+	local near = (cam.CFrame.Position - head.Position).Magnitude < 6.5
 	for _, d in ch:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.LocalTransparencyModifier = if near then 1 else 0
@@ -116,14 +126,20 @@ local function target(): CFrame?
 	local stand = me.stand :: CFrame
 	local setterKey = state.turn and state.turn.setter or nil
 	local rise = if setterKey == myKey then Config.Chamber.SetterRise else 0
+	-- Cinematic front-3/4 pullback while your own FLARE is playing (> 10 studs away so full aura shows!)
+	if t < flareUntil then
+		local center = stand.Position + Vector3.new(0, 4.2 + rise, 0)
+		local eye = center + stand.LookVector * 14.5 + stand.RightVector * 4.5 + Vector3.new(0, 3.2, 0)
+		return CFrame.lookAt(eye + sway * 0.4, center + Vector3.new(0, 1.0, 0))
+	end
 	if setterKey == myKey then
-		-- Over the setter's shoulder at the Core.
-		local eye = stand.Position + Vector3.new(0, 7 + rise, 0) + stand.LookVector * -4 + stand.RightVector * 2
+		-- Perched cleanly over the setter's lectern looking straight at the Core (clear of back auras!).
+		local eye = stand.Position + Vector3.new(0, 6.2 + rise, 0) + stand.LookVector * 1.6 + stand.RightVector * 0.4
 		local look = core:Lerp(eye, push * 0.25)
 		return CFrame.lookAt(eye + sway, look)
 	end
-	-- A guesser: the raised setter and the Core from their podium.
-	local eye = stand.Position + Vector3.new(0, 6.2, 0) + stand.LookVector * -2.5
+	-- A guesser: perched cleanly over the front of their lectern (avatar & back aura stay behind the lens!).
+	local eye = stand.Position + Vector3.new(0, 5.8, 0) + stand.LookVector * 1.4
 	local focus = core
 	local sp = setterKey and podiumOf(setterKey)
 	if sp then
@@ -179,6 +195,7 @@ end
 
 function CameraRig.lobby()
 	active = false
+	flareUntil = 0
 	info = nil
 	if conn then
 		conn:Disconnect()

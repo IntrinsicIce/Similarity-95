@@ -921,13 +921,15 @@ local function build()
 			end
 		end)
 	end
-	-- Gamepads: a button focuses the box (and opens the on-screen keyboard).
+	-- Gamepads: a button focuses the box; F triggers FLARE when not typing.
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if processed then
 			return
 		end
 		if input.KeyCode == Enum.KeyCode.ButtonY and box.Visible then
 			box:CaptureFocus()
+		elseif input.KeyCode == Enum.KeyCode.F and flareBtn.Visible then
+			Hud.flare()
 		end
 	end)
 end
@@ -1009,8 +1011,21 @@ local function updateLobbyButtons()
 	if not inLobby then
 		choicePanel.Visible = false
 	end
-	flareBtn.Visible = inLobby and not labOpen
+	-- FLARE works both in the lobby AND during in-game matches (bottom-left when playing)!
+	flareBtn.Visible = (inLobby or (not watching and state.tutorial ~= true and state.phase ~= "ended")) and not labOpen
 	wallet.Visible = inLobby
+	-- Keep FlareBtn anchored cleanly in its lobby stack or bottom-left game corner
+	local cam = workspace.CurrentCamera
+	if cam and cam.ViewportSize.X >= 320 then
+		local k = math.clamp(math.min(cam.ViewportSize.X / 1280, cam.ViewportSize.Y / 720), Hud.MinScale, Hud.MaxScale)
+		if inLobby then
+			flareBtn.Size = UDim2.new(0, 190, 0, 50)
+			flareBtn.Position = UDim2.new(0, 12 + 28 * k, 1, -16 - 290 * k)
+		else
+			flareBtn.Size = UDim2.new(0, 150, 0, 40)
+			flareBtn.Position = UDim2.new(0, 12 + 28 * k, 1, -16)
+		end
+	end
 end
 
 -- FLARE pressed: the server checks the aura and the cooldown, then tells
@@ -2308,7 +2323,13 @@ function Hud.layout(w: number, h: number)
 	scaleOf(choicePanel, k)
 	choicePanel.Position = UDim2.new(0.5, 0, 1, -16 - 70 * k - 10)
 	scaleOf(flareBtn, k)
-	flareBtn.Position = UDim2.new(0, 12 + 28 * k, 1, -16 - 290 * k)
+	if state.phase == "lobby" then
+		flareBtn.Size = UDim2.new(0, 190, 0, 50)
+		flareBtn.Position = UDim2.new(0, 12 + 28 * k, 1, -16 - 290 * k)
+	else
+		flareBtn.Size = UDim2.new(0, 150, 0, 40)
+		flareBtn.Position = UDim2.new(0, 12 + 28 * k, 1, -16)
+	end
 	scaleOf(storeBtn, k)
 	storeBtn.Position = UDim2.new(1, -12, 1, -16 - (46 + 8) * 2 * k)
 	scaleOf(wallet, k)

@@ -1518,13 +1518,36 @@ local function setHidden(rig: any, hide: boolean, tallOnly: boolean)
 		for _, tr in rig.trails do
 			tr.Enabled = not hide
 		end
+		for _, env in rig.envelope do
+			if env and env.Parent then
+				env.Enabled = not hide
+			end
+		end
+		if rig.flareFolder and rig.flareFolder.Parent then
+			for _, d in rig.flareFolder:GetDescendants() do
+				if
+					d:IsA("BillboardGui")
+					or d:IsA("SurfaceGui")
+					or d:IsA("ParticleEmitter")
+					or d:IsA("Beam")
+					or d:IsA("Trail")
+					or d:IsA("PointLight")
+				then
+					d.Enabled = not hide
+				elseif d:IsA("BasePart") then
+					d.LocalTransparencyModifier = if hide then 1 else 0
+				end
+			end
+		end
 	end
 	if rig.light then
 		rig.light.Enabled = not hide
 	end
 end
 
--- Moves every layer with the body (and switches far auras off).
+-- Moves every layer with the body (and switches far auras off, and hides the
+-- local player's own aura whenever the scripted chamber camera sits close to
+-- their podium so massive auras never block their view of the game!).
 function Auras.follow(rig: any, dt: number)
 	local root = rig.root
 	if not root or not root.Parent then
@@ -1538,12 +1561,17 @@ function Auras.follow(rig: any, dt: number)
 		local d = (cam.CFrame.Position - root.CFrame.Position).Magnitude
 		local far = d > Auras.FarHide
 		local mine = Players.LocalPlayer and rig.owner == Players.LocalPlayer.Character
-		local firstPerson = mine and d < Auras.FirstPersonReach
-		if far ~= rig.hidden then
-			rig.hidden = far
-			setHidden(rig, far, false)
+		local chamberClose = mine and cam.CameraType == Enum.CameraType.Scriptable and d < 10
+		local hideAll = far or chamberClose
+		local firstPerson = mine and not hideAll and d < Auras.FirstPersonReach
+		if hideAll ~= rig.hidden then
+			rig.hidden = hideAll
+			setHidden(rig, hideAll, false)
+		elseif hideAll and rig.flareFolder and rig.flareFolder.Parent then
+			-- Keep newly-spawned flare effects hidden while camera sits right inside the podium
+			setHidden(rig, true, false)
 		end
-		if not far then
+		if not hideAll then
 			if firstPerson ~= (rig.firstPerson == true) then
 				rig.firstPerson = firstPerson
 				setHidden(rig, firstPerson, true)
