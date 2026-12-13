@@ -143,9 +143,17 @@
   "id": "92932948076843",
   "sha": "be115783256ba50801f407cc634757e410f8a4283b1c5c23bd292525d0a29f2c"
  },
+ "hud_auras": {
+  "id": "81193837702572",
+  "sha": "eb41f7adadfafafd2e749a0642d10151bea2ab7557e82edef970980f803c7e42"
+ },
  "hud_book": {
   "id": "112074898566978",
   "sha": "72bad924a49d09695428debd416a33476e1e92d9d8f3287c16a16dd75dc2c723"
+ },
+ "hud_clues": {
+  "id": "140666678966910",
+  "sha": "f371d5566741785e1649a948922713db8fe7d13c9eec51e885680e77efcd49cf"
  },
  "hud_collection": {
   "id": "111131298117510",
@@ -186,6 +194,10 @@
  "hud_play": {
   "id": "94945934010794",
   "sha": "4b678c3d65608126c84afc0437d9c48b3403e5dc248232b84a2802cf9d8a3e9a"
+ },
+ "hud_podiums": {
+  "id": "139444975423300",
+  "sha": "2181af9811ec81bb35b83362344f0f183fbc3383e4af6054f8ead49a19b5bac4"
  },
  "hud_quests": {
   "id": "89778576461341",

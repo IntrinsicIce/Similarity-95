@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Palette = require(Shared:WaitForChild("Palette") :: any)
 local Meshes = require(Shared:WaitForChild("Meshes") :: any)
 local TexIds = require(Shared:WaitForChild("TexIds") :: any)
+local Config = require(Shared:WaitForChild("Config") :: any)
 local Collectibles = require(Shared:WaitForChild("Collectibles") :: any)
 
 local LobbyBuilder = {}
@@ -269,9 +270,11 @@ function LobbyBuilder.build(parent: Instance): Lobby
 	local stands = LobbyBuilder.auraStands(model, LobbyBuilder.Gallery)
 
 	-- Topiary trees in white pots round the edge (not in front of the hall).
+	-- None behind the showcase (305-355) or across the view from the spawn
+	-- (230-305): the owner's screenshot from the spawn was mostly trees.
 	for i = 0, 27 do
 		local a = i * (360 / 28) + 6
-		if a < 40 or a > 140 then
+		if (a < 40 or a > 140) and not (a > 230 and a < 355) then
 			local tcf = CFrame.new(polar(a, 66, 0)) * CFrame.Angles(0, math.rad(i * 47), 0)
 			local tp = Meshes.place("Tree", model, tcf)
 			if i % 3 == 0 then
@@ -342,14 +345,25 @@ function LobbyBuilder.build(parent: Instance): Lobby
 	spawn.Name = "Spawn"
 	spawn.Anchored = true
 	spawn.Size = Vector3.new(10, 1, 10)
-	spawn.CFrame = CFrame.new(polar(270, 50, 0.5))
+	spawn.CFrame = CFrame.new(polar(270, 50, -0.2)) -- (top at 0.3, the pad's top)
 	spawn.Color = P.teal
 	spawn.Material = Enum.Material.SmoothPlastic
+	spawn.Transparency = 1
+	-- what you see: a round teal pad with a gold rim (a bare teal box read
+	-- as an unfinished slab in the owner's screenshot)
+	local padAt = polar(270, 50, 0)
+	disc(model, "SpawnPad", CFrame.new(padAt + Vector3.new(0, 0.15, 0)), 6, 0.3, P.teal)
+	local rim = Meshes.ring(6, 0.45)
+	rim.Name = "SpawnRim"
+	rim.Color = Color3.fromRGB(255, 196, 40)
+	rim.CFrame = CFrame.new(padAt + Vector3.new(0, 0.2, 0))
+	rim.Parent = model
 	spawn.Neutral = true
 	spawn.Duration = 0
 	spawn.Parent = model
 
 	model.Parent = parent
+	LobbyBuilder.previewStage(model)
 	return { model = model, spawn = spawn, pads = pads, kiosks = kiosks, stands = stands, boards = boards }
 end
 
@@ -358,6 +372,73 @@ LobbyBuilder.BoardRadius = 54
 
 -- A leaderboard on two posts: a navy face (BoardFace, attributes Board and
 -- Title) in a frame of its colour.
+-- The aura preview stage (client/AuraStage): a round floor in a ring of
+-- starfield panels, far from the lobby and the chambers. Nobody walks there;
+-- only the camera visits.
+function LobbyBuilder.previewStage(parent: Instance): Folder
+	local A = Config.AuraStage
+	local at = Vector3.new(A.X, A.Y, A.Z)
+	local folder = Instance.new("Folder")
+	folder.Name = "AuraPreview"
+	folder.Parent = parent
+	disc(
+		folder,
+		"StageFloor",
+		CFrame.new(at - Vector3.new(0, 0.5, 0)),
+		A.FloorRadius + 1,
+		1,
+		Color3.fromRGB(34, 16, 92)
+	)
+	local art = disc(folder, "StageArt", CFrame.new(at + Vector3.new(0, 0.005, 0)), A.FloorRadius, 0.17, P.violet)
+	art.CanCollide = false
+	local decal = Instance.new("Decal")
+	decal.Face = Enum.NormalId.Right -- (the cylinder's top end)
+	decal.Texture = "rbxassetid://" .. TexIds.stg_floor
+	decal.Parent = art
+	-- the backdrop: panels in a full circle (VIEW circles the camera), each
+	-- with the starfield facing in, lined up so it runs on round the ring
+	local n = 32
+	local R, H = A.BackdropRadius, A.BackdropHeight
+	local w = 2 * R * math.sin(math.pi / n) + 0.3
+	for i = 0, n - 1 do
+		local a = (i + 0.5) / n * math.pi * 2
+		local pos = at + Vector3.new(math.cos(a) * R, H / 2 - 1, math.sin(a) * R)
+		local panel = part(folder, {
+			Name = "Backdrop",
+			Size = Vector3.new(w, H, 1),
+			CFrame = CFrame.lookAt(pos, Vector3.new(at.X, pos.Y, at.Z)),
+			Color = Color3.fromRGB(20, 10, 56),
+			CastShadow = false,
+		})
+		local tex = Instance.new("Texture")
+		tex.Face = Enum.NormalId.Front
+		tex.Texture = "rbxassetid://" .. TexIds.stg_stars
+		tex.StudsPerTileU = H
+		tex.StudsPerTileV = H
+		tex.OffsetStudsU = (i * (w - 0.3)) % H
+		tex.Parent = panel
+	end
+	-- a warm key light on whoever stands in the middle
+	local lamp = part(folder, {
+		Name = "StageLamp",
+		Size = Vector3.new(1, 1, 1),
+		CFrame = CFrame.new(at + Vector3.new(0, 14, -12)),
+		Transparency = 1,
+		CanCollide = false,
+	})
+	local light = Instance.new("PointLight")
+	light.Brightness = 1.2
+	light.Range = 30
+	light.Color = Color3.fromRGB(255, 236, 214)
+	light.Parent = lamp
+	for _, d in folder:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanQuery = false
+		end
+	end
+	return folder
+end
+
 function LobbyBuilder.board(parent: Instance, name: string, angle: number, title: string, colour: Color3): Part
 	local f = facing(polar(angle, LobbyBuilder.BoardRadius, 0), Vector3.zero)
 	local folder = Instance.new("Folder")
@@ -431,14 +512,15 @@ function LobbyBuilder.liveBoard(parent: Instance): Part
 end
 
 LobbyBuilder.StandRadius = 56
-LobbyBuilder.StandStep = 10.2 -- degrees between stands (10 studs: the grounds are wide)
--- Two arcs either side of the spawn's view of the hall: the east arc from
--- the CRATES kiosk's side round to the STORE, the west arc from the spawn's
--- left round to HOW TO PLAY. The best auras start beside the crates.
-LobbyBuilder.StandArcs = { { from = 298, dir = 1 }, { from = 242, dir = -1 } }
-LobbyBuilder.StandsPerArc = 10
+-- The showcase (owner, 13 Dec: "maybe you can have a list of the 3 coolest
+-- auras displayed and link it to the purchases?"): the three top-tier auras
+-- on stands between the CRATES and WORD BOOK kiosks, the best in the middle,
+-- under a TOP AURAS board. Each stand's prompt opens the AURAS tab on it:
+-- your own avatar wearing it on the preview stage, with the crate to roll.
+LobbyBuilder.ShowcaseCount = 3
+LobbyBuilder.ShowcaseAngles = { 330, 345, 315 } -- best first: middle, then either side
 
--- The gallery: { aura id, sign } for every aura, best first.
+-- The gallery: { aura id, sign } for the showcase's auras, best first.
 LobbyBuilder.Gallery = {}
 do
 	local rank = {}
@@ -457,17 +539,15 @@ do
 		end
 		return a.id < b.id
 	end)
-	for _, item in list do
+	for i = 1, LobbyBuilder.ShowcaseCount do
+		local item = list[i]
 		table.insert(LobbyBuilder.Gallery, { item.id, string.upper(item.name) .. " · " .. string.upper(item.rarity) })
 	end
 end
 
--- The angle of stand `i` (1-based) on the arcs.
+-- The angle of stand `i` (1-based).
 function LobbyBuilder.standAngle(i: number): number
-	local arc = LobbyBuilder.StandArcs[math.floor((i - 1) / LobbyBuilder.StandsPerArc) + 1]
-		or LobbyBuilder.StandArcs[#LobbyBuilder.StandArcs]
-	local k = (i - 1) % LobbyBuilder.StandsPerArc
-	return arc.from + arc.dir * k * LobbyBuilder.StandStep
+	return LobbyBuilder.ShowcaseAngles[i] or (LobbyBuilder.ShowcaseAngles[1] + 15 * i)
 end
 
 -- A mannequin: a real R15 rig where Roblox can build one (Studio and live),
@@ -531,27 +611,47 @@ function LobbyBuilder.auraStands(parent: Instance, gallery: { { string } }): { M
 	local out = {}
 	for i, entry in gallery do
 		local angle = LobbyBuilder.standAngle(i)
+		local best = i == 1
 		local cf = facing(polar(angle, LobbyBuilder.StandRadius, 0), Vector3.zero)
-		local plinth = Meshes.round(Vector3.new(6, 0.6, 6), true)
+		local lift = if best then 1.6 else 1.0
+		local plinth = Meshes.round(Vector3.new(8, lift, 8), true)
 		plinth.Name = "StandPlinth"
-		plinth.Color = P.violet
-		plinth.CFrame = cf * CFrame.new(0, 0.3, 0)
+		plinth.Color = if best then Color3.fromRGB(255, 196, 40) else P.violet
+		plinth.CFrame = cf * CFrame.new(0, lift / 2, 0)
 		plinth.Parent = folder
-		local m = LobbyBuilder.mannequin(folder, cf * CFrame.new(0, 0.6, 0))
+		-- the prompt (client WorldArt): PREVIEW & ROLL opens the AURAS tab on it
+		plinth:SetAttribute("Showcase", entry[1])
+		local m = LobbyBuilder.mannequin(folder, cf * CFrame.new(0, lift, 0))
 		m:SetAttribute("Aura", entry[1])
 		m:SetAttribute("AuraStand", true)
-		-- the sign: a small board leaning at the plinth's front edge, its name
+		-- the sign: a board leaning at the plinth's front edge, its name
 		-- printed on its face by the client (WorldArt, from StandSign); not solid
-		local sign = Meshes.round(Vector3.new(5.6, 1.3, 0.25), true)
+		local sign = Meshes.round(Vector3.new(7.6, 2, 0.25), true)
 		sign.Name = "StandSign"
 		sign.Color = Color3.fromRGB(42, 15, 92)
-		sign.CFrame = cf * CFrame.new(0, 0.95, -3.25) * CFrame.Angles(math.rad(-18), 0, 0)
+		sign.CFrame = cf * CFrame.new(0, lift + 0.55, -4.3) * CFrame.Angles(math.rad(-14), 0, 0)
 		sign.CanCollide = false
 		sign.CanQuery = false
 		sign.Parent = folder
 		sign:SetAttribute("StandSign", entry[2])
 		table.insert(out, m)
 	end
+	-- the TOP AURAS board behind the middle stand, on two posts
+	local mid = facing(polar(LobbyBuilder.standAngle(1), LobbyBuilder.StandRadius + 7, 0), Vector3.zero)
+	for _, x in { -8.4, 8.4 } do
+		local post = Meshes.round(Vector3.new(0.7, 14, 0.7), true)
+		post.Name = "ShowcasePost"
+		post.Color = Color3.fromRGB(255, 196, 40)
+		post.CFrame = mid * CFrame.new(x, 7, 0)
+		post.Parent = folder
+	end
+	local head = Meshes.round(Vector3.new(17.6, 3.2, 0.5), true)
+	head.Name = "ShowcaseSign"
+	head.Color = Color3.fromRGB(42, 15, 92)
+	head.CFrame = mid * CFrame.new(0, 12.6, 0)
+	head.CanCollide = false
+	head.Parent = folder
+	head:SetAttribute("StandSign", "TOP AURAS · PREVIEW & ROLL")
 	return out
 end
 

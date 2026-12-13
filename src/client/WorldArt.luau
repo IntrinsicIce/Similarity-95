@@ -23,6 +23,7 @@ WorldArt.EmptyText = {
 }
 WorldArt.BoardRows = 10
 WorldArt.onKiosk = nil :: ((string) -> ())?
+WorldArt.onShowcase = nil :: ((string) -> ())?
 local plates: { [number]: { name: TextLabel, pts: TextLabel } } = {}
 local billboard: BillboardGui? = nil
 local bbWord: TextLabel? = nil
@@ -95,6 +96,22 @@ function WorldArt.lobby(root: Instance)
 				Parent = g,
 			})
 			signs[d:GetAttribute("Pad") :: number] = { top = top, sub = sub }
+		elseif d:IsA("BasePart") and d:GetAttribute("Showcase") then
+			-- a showcase stand (LobbyBuilder.auraStands): PREVIEW & ROLL opens
+			-- the AURAS tab with your avatar wearing it
+			local id = d:GetAttribute("Showcase") :: string
+			local prompt = Instance.new("ProximityPrompt")
+			prompt.Name = "ShowcasePrompt"
+			prompt.ActionText = "PREVIEW & ROLL"
+			prompt.ObjectText = "TOP AURA"
+			prompt.MaxActivationDistance = 12
+			prompt.RequiresLineOfSight = false
+			prompt.Parent = d
+			prompt.Triggered:Connect(function()
+				if WorldArt.onShowcase then
+					WorldArt.onShowcase(id)
+				end
+			end)
 		elseif d:IsA("BasePart") and d:GetAttribute("StandSign") then
 			-- an aura stand's name, printed on its sign board's face (unlit)
 			local g = Instance.new("SurfaceGui")
@@ -169,9 +186,12 @@ function WorldArt.lobby(root: Instance)
 			boards[id] = rows
 		elseif d:IsA("BasePart") and d:GetAttribute("Kiosk") then
 			local bb = Instance.new("BillboardGui")
-			bb.Size = UDim2.new(0, 220, 0, 50)
+			-- sized in studs (it shrinks with distance like the kiosk), and only
+			-- from nearby: fixed-pixel labels from across the plaza piled up on
+			-- each other ("DAILY WORD" over "CORE LAB" from the spawn)
+			bb.Size = UDim2.new(11, 0, 2.4, 0)
 			bb.StudsOffset = Vector3.new(0, (d:GetAttribute("SignHeight") or 11.5) :: number, 0)
-			bb.MaxDistance = 90
+			bb.MaxDistance = 60
 			bb.Adornee = d
 			bb.Parent = d
 			Kit.label({ Size = UDim2.new(1, 0, 1, 0), Text = d:GetAttribute("Label") :: string, Parent = bb })

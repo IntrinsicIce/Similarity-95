@@ -258,6 +258,27 @@ scene(
 	lobby.pads[3].cframe.Position + V3.new(0, 8, 0),
 	day
 )
+do
+	local mid, n = V3.new(0, 0, 0), 0
+	for _, d in lobby.model:GetDescendants() do
+		if d:IsA("BasePart") and d:GetAttribute("Showcase") then
+			mid += d.CFrame.Position
+			n += 1
+		end
+	end
+	if n > 0 then
+		mid /= n
+		local out2 = V3.new(mid.X, 0, mid.Z).Unit
+		scene(
+			"l4_showcase",
+			"Atrium: the top auras",
+			ldata,
+			mid - out2 * 26 + V3.new(0, 9, 0),
+			mid + V3.new(0, 4, 0),
+			day
+		)
+	end
+end
 scene("l2_overview", "Atrium: overview", ldata, V3.new(0, 120, 160), V3.new(0, 0, -20), day)
 scene(
 	"l3_pad",

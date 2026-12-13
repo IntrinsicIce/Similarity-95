@@ -56,6 +56,7 @@ H.alias("src/client/init.client/DailyPanel", "src/client/DailyPanel")
 H.alias("src/client/init.client/TutorialCard", "src/client/TutorialCard")
 H.alias("src/client/init.client/AdminPanel", "src/client/AdminPanel")
 H.alias("src/client/init.client/PadFx", "src/client/PadFx")
+H.alias("src/client/init.client/AuraStage", "src/client/AuraStage")
 H.alias("src/client/init.client/SculptureFx", "src/client/SculptureFx")
 
 H.load("src/client/init.client")
@@ -787,7 +788,7 @@ H.test("the collection: tabs, the list, the odds with pity, a roll and its revea
 		pity = { aura = { ["5"] = 3 } },
 		crateOpens = {},
 	})
-	click(find("Collect"))
+	click(find("AurasBtn"))
 	local cg = M.playerGui:FindFirstChild("Hit95Collection")
 	H.truthy(cg and cg.Collection.Visible, "the collection didn't open")
 	H.truthy(M.countText(cg, "LEGENDARY") >= 1, "no tier headings or odds")
@@ -1134,6 +1135,141 @@ H.test(
 	end
 )
 
+H.test(
+	"the aura preview: the AURAS tab puts your avatar on the stage wearing the aura you tap; FLARE, VIEW, other tabs and CLOSE",
+	function()
+		local Collection = H.load("src/client/Collection")
+		local AuraStage = H.load("src/client/AuraStage")
+		local Auras = H.load("src/client/Auras")
+		local cam = M.camera
+		Collection.setData({
+			coins = 0,
+			gems = 0,
+			inventory = { classic_podium = true, classic_clue = true },
+			equipped = { Podium = "classic_podium", ClueStyle = "classic_clue" },
+			pity = {},
+			crateOpens = {},
+		})
+		cam.CameraType = roblox.Enum.CameraType.Custom
+		click(find("AurasBtn"))
+		local cg = M.playerGui:FindFirstChild("Hit95Collection")
+		local function named(n)
+			for _, d in cg:GetDescendants() do
+				if d.Name == n then
+					return d
+				end
+			end
+			return nil
+		end
+		H.truthy(AuraStage.active, "the AURAS tab didn't open the stage")
+		local clone = AuraStage.clone
+		H.truthy(clone ~= nil and clone.Parent ~= nil, "no avatar on the stage")
+		H.eq(cam.CameraType, roblox.Enum.CameraType.Scriptable, "the camera wasn't taken to the stage")
+		local d = (cam.CFrame.Position - AuraStage.Stage).Magnitude
+		H.truthy(d > 8 and d < 30, "the camera isn't at the stage (" .. d .. " studs away)")
+		H.eq(cg.Collection.BackgroundTransparency, 1, "the dim backdrop hides the stage")
+		H.truthy(named("Emblem") == nil, "the emblem covers the avatar")
+		H.eq(find("Play").Parent.Enabled, false, "the lobby HUD shows through the clear backdrop")
+		-- tap an aura: the copy wears it, owned or not
+		click(named("Item_supernova"))
+		H.eq(AuraStage.clone:GetAttribute("Aura"), "supernova")
+		H.truthy(Auras.live[AuraStage.clone] ~= nil, "the aura isn't built on the copy")
+		H.truthy(named("LockedChip") ~= nil, "a locked aura isn't marked LOCKED")
+		-- FLARE plays its flare on the stage
+		local before = Auras.Flares
+		click(named("Pill_FLARE"))
+		H.eq(Auras.Flares, before + 1, "FLARE didn't play the aura's flare")
+		-- VIEW: panels away, the camera circles; BACK brings them back
+		click(named("Pill_VIEW"))
+		H.truthy(named("Odds") == nil and named("ViewBack") ~= nil, "VIEW left the panels up")
+		local a0 = cam.CFrame.Position
+		AuraStage.update(1)
+		H.truthy((cam.CFrame.Position - a0).Magnitude > 1, "VIEW doesn't circle the camera")
+		click(named("ViewBack"))
+		H.truthy(named("Odds") ~= nil, "BACK didn't bring the panels back")
+		-- another tab: the stage goes and the camera comes back
+		click(named("Tab_Podium"))
+		H.truthy(not AuraStage.active and AuraStage.clone == nil, "the stage stayed up on PODIUMS")
+		H.eq(cam.CameraType, roblox.Enum.CameraType.Custom, "the camera wasn't given back")
+		H.truthy(cg.Collection.BackgroundTransparency < 1, "PODIUMS lost its backdrop")
+		click(named("Tab_Aura"))
+		H.truthy(AuraStage.active, "back on AURAS: no stage")
+		-- CLOSE: the stage goes, the HUD comes back
+		click(named("CloseCollection"))
+		task.wait(0.05)
+		H.truthy(not AuraStage.active, "the stage stayed after CLOSE")
+		H.eq(cam.CameraType, roblox.Enum.CameraType.Custom, "the camera stayed on the stage after CLOSE")
+		H.eq(find("Play").Parent.Enabled, true, "the HUD didn't come back")
+		-- (planted fault: a hide that forgets the camera is caught)
+		local realHide = AuraStage.hide
+		AuraStage.hide = function()
+			AuraStage.active = false
+		end
+		Collection.open("Aura")
+		Collection.close()
+		H.eq(cam.CameraType, roblox.Enum.CameraType.Scriptable, "the planted fault went unnoticed")
+		AuraStage.hide = realHide
+		AuraStage.active = true
+		AuraStage.hide()
+		cam.CameraType = roblox.Enum.CameraType.Custom
+	end
+)
+
+H.test(
+	"the showcase: PREVIEW & ROLL opens the AURAS tab on that aura with the Gem Crate; GET GEMS goes to the store; the Aura Crate where gems aren't sold",
+	function()
+		local Collection = H.load("src/client/Collection")
+		local AuraStage = H.load("src/client/AuraStage")
+		local WorldArt = H.load("src/client/WorldArt")
+		local base = { coins = 0, gems = 0, inventory = {}, equipped = {}, pity = {}, crateOpens = {}, passes = {} }
+		Collection.setData(base)
+		-- the stand's prompt
+		local stand = roblox.Instance.new("Part")
+		stand:SetAttribute("Showcase", "the_95")
+		local folder = roblox.Instance.new("Folder")
+		stand.Parent = folder
+		WorldArt.lobby(folder)
+		local prompt = stand:FindFirstChild("ShowcasePrompt")
+		H.truthy(prompt ~= nil, "the showcase stand has no prompt")
+		H.eq(prompt.ActionText, "PREVIEW & ROLL")
+		WorldArt.onShowcase("the_95")
+		local cg = M.playerGui:FindFirstChild("Hit95Collection")
+		H.truthy(cg.Collection.Visible, "the showcase didn't open the collection")
+		H.eq(
+			AuraStage.clone and AuraStage.clone:GetAttribute("Aura"),
+			"the_95",
+			"the preview isn't wearing the showcase's aura"
+		)
+		local function named(n)
+			for _, d in cg:GetDescendants() do
+				if d.Name == n then
+					return d
+				end
+			end
+			return nil
+		end
+		H.truthy(M.countText(cg, "GEMS") >= 1 and named("Roll1") ~= nil, "no roll buttons")
+		H.truthy(string.find(named("Roll1").Label.Text, "GEMS", 1, true) ~= nil, "it didn't pick the Gem Crate")
+		local get = named("GetGems")
+		H.truthy(get ~= nil, "no GET GEMS with 0 gems")
+		click(get)
+		task.wait(0.05)
+		H.truthy(not cg.Collection.Visible, "the collection stayed open over the store")
+		local sg = M.playerGui:FindFirstChild("Hit95Store")
+		H.truthy(sg and sg.Store.Visible, "GET GEMS didn't open the store")
+		click(sg.Store.Board.Close)
+		-- where paid random items aren't allowed: the Aura Crate, no GET GEMS
+		local restricted = table.clone(base)
+		restricted.restricted = true
+		Collection.setData(restricted)
+		Collection.openAura("supernova")
+		H.truthy(string.find(named("Roll1").Label.Text, "COINS", 1, true) ~= nil, "a gem crate where gems aren't sold")
+		H.eq(named("GetGems"), nil, "GET GEMS where gems aren't sold")
+		Collection.close()
+		Collection.setData(base)
+	end
+)
+
 H.test("FLARE asks the server, then counts its cooldown down", function()
 	local flare = find("FlareBtn")
 	H.truthy(visible(flare), "no FLARE button in the lobby")
@@ -1340,16 +1476,28 @@ H.test("HUD pieces never overlap or leave the screen, at every screen size", fun
 		"StoreBtn",
 		"SettingsBtn",
 		"GuideBtn",
-		"Collect",
+		"AurasBtn",
+		"PodiumsBtn",
+		"CluesBtn",
 		"QuestsBtn",
 		"BookBtn",
 		"FlareBtn",
 		"Wallet",
 	})
-	check(
-		"play choice",
-		{ "PlayChoice", "Play", "Collect", "QuestsBtn", "BookBtn", "FlareBtn", "Live", "Lab", "StoreBtn", "Goal" }
-	)
+	check("play choice", {
+		"PlayChoice",
+		"Play",
+		"AurasBtn",
+		"PodiumsBtn",
+		"CluesBtn",
+		"QuestsBtn",
+		"BookBtn",
+		"FlareBtn",
+		"Live",
+		"Lab",
+		"StoreBtn",
+		"Goal",
+	})
 	check("settings", { "Settings" })
 	-- centred panels fit inside every screen
 	check("results", { "Results" })
@@ -1563,7 +1711,9 @@ H.test("icons: every lobby button, item, crate and store item has its own upload
 		"Play",
 		"Live",
 		"Lab",
-		"Collect",
+		"AurasBtn",
+		"PodiumsBtn",
+		"CluesBtn",
 		"QuestsBtn",
 		"BookBtn",
 		"FlareBtn",

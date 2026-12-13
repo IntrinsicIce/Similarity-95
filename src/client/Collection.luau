@@ -14,6 +14,7 @@ local Collectibles = require(Shared:WaitForChild("Collectibles") :: any)
 local Crates = require(Shared:WaitForChild("Crates") :: any)
 local Net = require(Shared:WaitForChild("Net") :: any)
 local Kit = require(script.Parent:WaitForChild("Kit") :: any)
+local AuraStage = require(script.Parent:WaitForChild("AuraStage") :: any)
 
 local Collection = {}
 
@@ -27,6 +28,8 @@ local selected: string? = nil
 local crateId = "aura"
 local luckView = 1
 local listeners: { (string) -> () } = {}
+local openListeners: { (string) -> () } = {}
+local viewing = false -- VIEW on the aura stage: every panel hidden but the name
 
 Collection.TimeScale = 1 -- (tests speed the reveal up)
 Collection.lastResults = nil :: any
@@ -45,6 +48,24 @@ end
 
 function Collection.onClose(fn: (string) -> ())
 	table.insert(listeners, fn)
+end
+Collection.onGetGems = nil :: (() -> ())?
+
+-- From the lobby's showcase: the AURAS tab on this aura (your avatar wears it
+-- on the preview stage), with the Gem Crate to roll for it where gems are
+-- sold, the Aura Crate where they aren't.
+function Collection.openAura(id: string)
+	local item = Collectibles.get(id)
+	if not item or item.category ~= "Aura" then
+		return
+	end
+	selected = id
+	crateId = if data.restricted then "aura" else "gem"
+	Collection.open("Aura")
+end
+
+function Collection.onOpen(fn: (string) -> ())
+	table.insert(openListeners, fn)
 end
 
 function Collection.setData(view: any)
@@ -249,39 +270,60 @@ local function drawItem(stage: Frame)
 		MaxText = 22,
 		Parent = box,
 	})
-	-- the item's emblem: its own icon in a ring of its tier's colour (grey
-	-- with a LOCKED tag until owned)
-	local emblem = Kit.new("Frame", {
-		Name = "Emblem",
-		Size = UDim2.new(0, 180, 0, 180),
-		Position = UDim2.new(0.5, 0, 0, 100),
-		AnchorPoint = Vector2.new(0.5, 0),
-		BackgroundColor3 = Color3.fromRGB(40, 18, 96),
-		Parent = box,
-	})
-	Kit.corner(90).Parent = emblem
-	Kit.stroke(tierColor(item.rarity), 8, true).Parent = emblem
-	local big = Kit.icon(Collection.iconFor(item), {
-		Size = UDim2.new(1.05, 0, 1.05, 0),
-		Position = UDim2.new(0.5, 0, 0.5, 0),
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		ZIndex = 3,
-		Parent = emblem,
-	})
-	Kit.setIconLocked(big, not owned(item.id))
-	if not owned(item.id) then
-		local lock = Kit.label({
-			Text = "LOCKED",
-			Size = UDim2.new(0, 110, 0, 26),
-			Position = UDim2.new(0.5, 0, 1, 6),
+	-- auras: your own avatar wears it on the stage behind the screen
+	-- (AuraStage), so the middle is left open for it
+	local onStage = item.category == "Aura"
+	if onStage then
+		if not owned(item.id) then
+			local lock = Kit.label({
+				Name = "LockedChip",
+				Text = "LOCKED",
+				Size = UDim2.new(0, 110, 0, 24),
+				Position = UDim2.new(0.5, 0, 0, 148),
+				AnchorPoint = Vector2.new(0.5, 0),
+				BackgroundTransparency = 0,
+				BackgroundColor3 = Color3.fromRGB(110, 100, 140),
+				TextColor3 = U.ink,
+				Stroke = 0,
+				Parent = box,
+			})
+			Kit.corner(8).Parent = lock
+		end
+	else
+		-- the item's emblem: its own icon in a ring of its tier's colour (grey
+		-- with a LOCKED tag until owned)
+		local emblem = Kit.new("Frame", {
+			Name = "Emblem",
+			Size = UDim2.new(0, 180, 0, 180),
+			Position = UDim2.new(0.5, 0, 0, 100),
 			AnchorPoint = Vector2.new(0.5, 0),
-			BackgroundTransparency = 0,
-			BackgroundColor3 = Color3.fromRGB(110, 100, 140),
-			TextColor3 = U.ink,
-			Stroke = 0,
+			BackgroundColor3 = Color3.fromRGB(40, 18, 96),
+			Parent = box,
+		})
+		Kit.corner(90).Parent = emblem
+		Kit.stroke(tierColor(item.rarity), 8, true).Parent = emblem
+		local big = Kit.icon(Collection.iconFor(item), {
+			Size = UDim2.new(1.05, 0, 1.05, 0),
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			ZIndex = 3,
 			Parent = emblem,
 		})
-		Kit.corner(8).Parent = lock
+		Kit.setIconLocked(big, not owned(item.id))
+		if not owned(item.id) then
+			local lock = Kit.label({
+				Text = "LOCKED",
+				Size = UDim2.new(0, 110, 0, 26),
+				Position = UDim2.new(0.5, 0, 1, 6),
+				AnchorPoint = Vector2.new(0.5, 0),
+				BackgroundTransparency = 0,
+				BackgroundColor3 = Color3.fromRGB(110, 100, 140),
+				TextColor3 = U.ink,
+				Stroke = 0,
+				Parent = emblem,
+			})
+			Kit.corner(8).Parent = lock
+		end
 	end
 	local lines = {}
 	if item.category == "Aura" then
@@ -300,8 +342,8 @@ local function drawItem(stage: Frame)
 		Kit.label({
 			Text = line,
 			FontFace = Kit.BodyHeavy,
-			Size = UDim2.new(0.9, 0, 0, 28),
-			Position = UDim2.new(0.5, 0, 0, 300 + (i - 1) * 32),
+			Size = UDim2.new(0.9, 0, 0, if onStage then 24 else 28),
+			Position = UDim2.new(0.5, 0, 0, if onStage then 88 + (i - 1) * 28 else 300 + (i - 1) * 32),
 			AnchorPoint = Vector2.new(0.5, 0),
 			MaxText = 22,
 			Parent = box,
@@ -345,13 +387,29 @@ local function drawItem(stage: Frame)
 			end,
 		})
 	end
+	if onStage then
+		table.insert(pills, {
+			"FLARE",
+			function()
+				AuraStage.flare()
+			end,
+		})
+		table.insert(pills, {
+			"VIEW",
+			function()
+				viewing = true
+				AuraStage.setOrbit(true)
+				Collection.refresh()
+			end,
+		})
+	end
 	for i, p in pills do
 		Kit.button({
 			Name = "Pill_" .. p[1],
 			Text = p[1],
 			Color = if p[1] == "TARGET" or p[1] == "UNTARGET" then U.gold else U.green,
 			Size = UDim2.new(0, 124, 0, 34),
-			Position = UDim2.new(0.5, (i - (#pills + 1) / 2) * 134, 0, 380),
+			Position = UDim2.new(0.5, (i - (#pills + 1) / 2) * 134, 0, if onStage then 180 else 380),
 			AnchorPoint = Vector2.new(0.5, 0),
 			Parent = box,
 		}, p[2])
@@ -489,6 +547,26 @@ local function drawBottom(stage: Frame)
 			Parent = stage,
 		})
 	end
+	-- not enough gems for the Gem Crate: GET GEMS goes to the store (where
+	-- gems are sold; never where paid random items aren't allowed)
+	if crate.currency == "gems" and (data.gems or 0) < Crates.cost(crateId, 1) and not data.restricted then
+		Kit.button({
+			Name = "GetGems",
+			Icon = "gem",
+			Text = "GET GEMS",
+			Color = U.pink,
+			Shadow = Color3.fromRGB(176, 40, 110),
+			Size = UDim2.new(0, 220, 0, 44),
+			Position = UDim2.new(0.5, 0, 0, if target then 500 else 536),
+			AnchorPoint = Vector2.new(0.5, 0),
+			Parent = stage,
+		}, function()
+			Collection.close()
+			if Collection.onGetGems then
+				Collection.onGetGems()
+			end
+		end)
+	end
 	for i, n in { 1, Crates.MultiOpenCount } do
 		Kit.button({
 			Name = "Roll" .. n,
@@ -541,6 +619,55 @@ function Collection.refresh()
 			c:Destroy()
 		end
 	end
+	local onStage = tab == "Aura" and selected ~= nil
+	(root :: Frame).BackgroundTransparency = if onStage then 1 else 0.12
+	if onStage then
+		AuraStage.show(selected :: string)
+	else
+		viewing = false
+		AuraStage.hide()
+	end
+	if onStage and viewing then
+		-- VIEW: the camera circles you; only the name and BACK stay
+		local item = Collectibles.get(selected)
+		Kit.label({
+			Name = "ViewName",
+			Text = string.upper(item and item.name or ""),
+			Size = UDim2.new(0, 620, 0, 56),
+			Position = UDim2.new(0.5, 0, 0, 24),
+			AnchorPoint = Vector2.new(0.5, 0),
+			TextColor3 = tierColor(item and item.rarity or "Common"),
+			MaxText = 52,
+			Stroke = 4,
+			Parent = stage,
+		})
+		Kit.button({
+			Name = "ViewBack",
+			Text = "BACK",
+			Color = U.disabled,
+			Size = UDim2.new(0, 150, 0, 44),
+			Position = UDim2.new(0.5, -80, 1, -30),
+			AnchorPoint = Vector2.new(0.5, 1),
+			Parent = stage,
+		}, function()
+			viewing = false
+			AuraStage.setOrbit(false)
+			Collection.refresh()
+		end)
+		Kit.button({
+			Name = "ViewFlare",
+			Text = "FLARE",
+			Color = Color3.fromRGB(255, 106, 31),
+			Shadow = Color3.fromRGB(180, 60, 10),
+			Size = UDim2.new(0, 150, 0, 44),
+			Position = UDim2.new(0.5, 80, 1, -30),
+			AnchorPoint = Vector2.new(0.5, 1),
+			Parent = stage,
+		}, function()
+			AuraStage.flare()
+		end)
+		return
+	end
 	drawTabs(stage)
 	drawList(stage)
 	drawItem(stage)
@@ -568,13 +695,19 @@ function Collection.open(category: string?)
 		Collection.layout(cam.ViewportSize.X, cam.ViewportSize.Y)
 	end
 	Kit.sound("pop")
+	viewing = false
 	Collection.refresh()
+	for _, fn in openListeners do
+		task.spawn(fn, tab)
+	end
 end
 
 function Collection.close()
 	if root then
 		(root :: Frame).Visible = false
 	end
+	viewing = false
+	AuraStage.hide()
 	for _, fn in listeners do
 		task.spawn(fn, tab)
 	end

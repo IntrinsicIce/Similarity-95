@@ -72,6 +72,8 @@ Hud.tutorialReward = 0 -- (the one-time reward still on offer, from the data vie
 Hud.onGuide = nil :: (() -> ())?
 Hud.onAdmin = nil :: (() -> ())?
 local collectBtn: TextButton
+local podiumsBtn: TextButton
+local cluesBtn: TextButton
 local questsBtn: TextButton
 local bookBtn: TextButton
 local storeBtn: TextButton
@@ -620,21 +622,51 @@ local function build()
 		ZIndex = 25,
 		Parent = gui,
 	})
-	-- The collection (auras, podium skins, clue styles, the crates) and the
-	-- player's coins and gems, in the lobby.
-	collectBtn = Kit.button({
-		Name = "Collect",
-		Icon = "hud_collection",
-		Text = "COLLECTION",
-		Color = U.gold,
-		Shadow = Color3.fromRGB(190, 140, 20),
-		Size = UDim2.new(0, 190, 0, 50),
-		Position = UDim2.new(0, 40, 1, -16),
-		AnchorPoint = Vector2.new(0, 1),
-		Parent = gui,
-	}, function()
-		emit("openCollection", "Aura")
-	end)
+	-- The collection, one lobby button per kind (owner, 13 Dec: "i need the
+	-- collection in seperate tabs in the lobby"): AURAS, PODIUMS and CLUE
+	-- STYLES each open their own tab (with its crates).
+	local function collectButton(
+		name: string,
+		icon: string,
+		text: string,
+		tabName: string,
+		colour: Color3,
+		shade: Color3,
+		slot: number
+	)
+		return Kit.button({
+			Name = name,
+			Icon = icon,
+			Text = text,
+			Color = colour,
+			Shadow = shade,
+			Size = UDim2.new(0, 190, 0, 50),
+			Position = UDim2.new(0, 40, 1, -16 - 58 * slot),
+			AnchorPoint = Vector2.new(0, 1),
+			Parent = gui,
+		}, function()
+			emit("openCollection", tabName)
+		end)
+	end
+	collectBtn = collectButton("AurasBtn", "hud_auras", "AURAS", "Aura", U.gold, Color3.fromRGB(190, 140, 20), 2)
+	podiumsBtn = collectButton(
+		"PodiumsBtn",
+		"hud_podiums",
+		"PODIUMS",
+		"Podium",
+		Color3.fromRGB(47, 224, 200),
+		Color3.fromRGB(20, 150, 130),
+		1
+	)
+	cluesBtn = collectButton(
+		"CluesBtn",
+		"hud_clues",
+		"CLUE STYLES",
+		"ClueStyle",
+		Color3.fromRGB(143, 99, 255),
+		Color3.fromRGB(90, 56, 190),
+		0
+	)
 	-- Gifts and quests (the board is client/QuestBoard), with a "!" badge.
 	questsBtn = Kit.button({
 		Name = "QuestsBtn",
@@ -643,7 +675,7 @@ local function build()
 		Color = U.pink,
 		Shadow = Color3.fromRGB(190, 50, 120),
 		Size = UDim2.new(0, 190, 0, 50),
-		Position = UDim2.new(0, 40, 1, -16 - 58),
+		Position = UDim2.new(0, 40, 1, -16 - 174),
 		AnchorPoint = Vector2.new(0, 1),
 		Parent = gui,
 	}, function()
@@ -656,7 +688,7 @@ local function build()
 		Color = U.blue,
 		Shadow = U.blueShadow,
 		Size = UDim2.new(0, 190, 0, 50),
-		Position = UDim2.new(0, 40, 1, -16 - 116),
+		Position = UDim2.new(0, 40, 1, -16 - 232),
 		AnchorPoint = Vector2.new(0, 1),
 		Parent = gui,
 	}, function()
@@ -722,7 +754,7 @@ local function build()
 		Color = Color3.fromRGB(255, 106, 31),
 		Shadow = Color3.fromRGB(180, 60, 10),
 		Size = UDim2.new(0, 190, 0, 50),
-		Position = UDim2.new(0, 40, 1, -16 - 174),
+		Position = UDim2.new(0, 40, 1, -16 - 290),
 		AnchorPoint = Vector2.new(0, 1),
 		Parent = gui,
 	}, function()
@@ -952,6 +984,8 @@ local function updateLobbyButtons()
 		skipTutPanel.Visible = false
 	end
 	collectBtn.Visible = inLobby and not labOpen
+	podiumsBtn.Visible = collectBtn.Visible
+	cluesBtn.Visible = collectBtn.Visible
 	questsBtn.Visible = inLobby and not labOpen
 	bookBtn.Visible = inLobby and not labOpen
 	storeBtn.Visible = inLobby and not labOpen
@@ -1159,6 +1193,16 @@ function Hud.showRules()
 				showBanner(line[1], line[2], 4.2)
 			end
 		end)
+	end
+end
+
+-- A full-screen board (the collection) covers the HUD: hide it all, so
+-- nothing shows through (the AURAS tab's backdrop is clear for the stage).
+Hud.covered = false
+function Hud.setCovered(on: boolean)
+	Hud.covered = on
+	if gui then
+		gui.Enabled = not on
 	end
 end
 
@@ -2197,16 +2241,16 @@ function Hud.layout(w: number, h: number)
 	guideBtn.Position = UDim2.new(1, -12 - 96 * k - 8 - 44 * k - 8, 0, 8)
 	scaleOf(adminBtn, k)
 	adminBtn.Position = UDim2.new(1, -12 - 96 * k - 8 - 44 * k - 8 - 44 * k - 8, 0, 8)
-	scaleOf(collectBtn, k)
-	collectBtn.Position = UDim2.new(0, 12 + 28 * k, 1, -16)
-	scaleOf(questsBtn, k)
-	questsBtn.Position = UDim2.new(0, 12 + 28 * k, 1, -16 - 58 * k)
-	scaleOf(bookBtn, k)
-	bookBtn.Position = UDim2.new(0, 12 + 28 * k, 1, -16 - 116 * k)
+	-- the left column, bottom up: CLUE STYLES, PODIUMS, AURAS, QUESTS,
+	-- WORD BOOK, FLARE
+	for i, b in { cluesBtn, podiumsBtn, collectBtn, questsBtn, bookBtn } do
+		scaleOf(b, k)
+		b.Position = UDim2.new(0, 12 + 28 * k, 1, -16 - 58 * (i - 1) * k)
+	end
 	scaleOf(choicePanel, k)
 	choicePanel.Position = UDim2.new(0.5, 0, 1, -16 - 70 * k - 10)
 	scaleOf(flareBtn, k)
-	flareBtn.Position = UDim2.new(0, 12 + 28 * k, 1, -16 - 174 * k)
+	flareBtn.Position = UDim2.new(0, 12 + 28 * k, 1, -16 - 290 * k)
 	scaleOf(storeBtn, k)
 	storeBtn.Position = UDim2.new(1, -12, 1, -16 - (46 + 8) * 2 * k)
 	scaleOf(wallet, k)

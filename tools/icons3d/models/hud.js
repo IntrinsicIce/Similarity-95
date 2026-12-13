@@ -182,4 +182,49 @@ export const models = {
     const arrow = extrude(T, a, 0.2, gloss(T, GREEN), 0.06); arrow.position.set(0.55, -0.2, 0.6); g.add(arrow);
     return { object: g, view: [0.5, 0.2, 1] };
   },
+// AURAS: a little figure standing in a column of aura flame and rings
+  hud_auras(T) {
+    const g = new T.Group();
+    g.add(at(new T.Mesh(new T.CylinderGeometry(1.15, 1.15, 0.14, 48), gloss(T, 0x3b1d8f)), 0, -1.3, 0));
+    g.add(at(ring(T, 1.05, 0.07, glow(T, PINK, 1.1)), 0, -1.2, 0, Math.PI / 2, 0, 0));
+    for (const [w, h, c, z, ei] of [[2.3, 3.0, VIOLET, -0.35, 0.35], [1.7, 2.4, PINK, -0.15, 0.35], [1.1, 1.6, 0xffe9a0, 0.05, 0.8]]) {
+      const f = extrude(T, flameShape(T, w, h, 0.05), 0.2, gloss(T, c, { emissive: c, ei }), 0.06); f.position.set(0, -1.2 + h * 0.45, z); g.add(f); }
+    const body = gloss(T, 0xffffff);
+    g.add(at(rbox(T, 0.62, 0.7, 0.36, 0.12, body), 0, -0.35, 0.35));
+    g.add(at(rbox(T, 0.42, 0.42, 0.42, 0.12, body), 0, 0.22, 0.35));
+    for (const x of [-0.17, 0.17]) g.add(at(rbox(T, 0.24, 0.5, 0.3, 0.08, body), x, -0.95, 0.35));
+    g.add(at(ring(T, 1.0, 0.05, glow(T, CYAN, 1.1)), 0, -0.4, 0.1, 1.3, 0, 0.25));
+    for (const [x, y, s] of [[1.05, 0.9, 0.3], [-1.1, 0.4, 0.22]]) g.add(at(sparkle(T, s, glow(T, 0xfff6c8, 1.2)), x, y, 0.4));
+    return { object: g, view: [0.2, 0.1, 1] };
+  },
+
+  // PODIUMS: a paint roller painting a stripe of colour across a lectern
+  hud_podiums(T) {
+    const g = new T.Group();
+    g.add(at(new T.Mesh(new T.CylinderGeometry(1.1, 1.15, 0.3, 48), gloss(T, 0xe6e2f8)), 0, -1.25, 0));
+    g.add(at(rbox(T, 1.3, 1.6, 1.0, 0.14, gloss(T, 0x2fe0c8)), 0, -0.3, 0));
+    g.add(at(rbox(T, 1.32, 0.45, 1.02, 0.1, gloss(T, PINK)), 0, -0.25, 0.01));
+    g.add(at(rbox(T, 1.6, 0.2, 1.2, 0.08, gloss(T, 0xffffff)), 0, 0.62, 0.05, 0.35, 0, 0));
+    const roller = new T.Group(); roller.position.set(0.85, 0.55, 0.7); roller.rotation.z = -0.5;
+    roller.add(at(new T.Mesh(new T.CylinderGeometry(0.3, 0.3, 1.1, 32), gloss(T, PINK)), 0, 0, 0, 0, 0, Math.PI / 2));
+    roller.add(tube(T, [[0.6, 0, 0], [0.75, 0.3, 0], [0.4, 0.75, 0], [0.4, 1.3, 0]], 0.06, metal(T, 0xd9d9f0, 0.2), 24));
+    roller.add(at(new T.Mesh(new T.CylinderGeometry(0.13, 0.13, 0.7, 20), gloss(T, GOLD)), 0.4, 1.6, 0));
+    g.add(roller);
+    for (const [x, y, z, c] of [[-0.95, 0.6, 0.6, CYAN], [-1.15, 0.1, 0.5, GOLD]]) g.add(at(new T.Mesh(new T.SphereGeometry(0.14, 16, 12), gloss(T, c)), x, y, z));
+    return { object: g, view: [0.4, 0.25, 1] };
+  },
+
+  // CLUE STYLES: a word card flying on little wings with a rainbow trail
+  async hud_clues(T) {
+    const g = new T.Group();
+    const cs = [PINK, GOLD, CYAN];
+    for (let k = 0; k < 3; k++) g.add(tube(T, [[-1.6, -1.0 + k * 0.22, -0.1], [-1.0, -0.55 + k * 0.22, -0.1], [-0.4, -0.25 + k * 0.22, -0.05], [0.1, -0.1 + k * 0.22, 0]], 0.09, glow(T, cs[k], 0.8), 32));
+    const card = new T.Group(); card.position.set(0.35, 0.2, 0.2); card.rotation.z = 0.2;
+    card.add(rbox(T, 1.6, 0.75, 0.18, 0.12, gloss(T, CREAM, { coat: 0.5 })));
+    const t = await text3d(T, "ABC", 0.38, 0.08, gloss(T, PURPLE), 0.02); t.position.z = 0.12; card.add(t);
+    for (const s of [-1, 1]) { const w = extrude(T, starShape(T, 3, 0.55, 0.2), 0.06, gloss(T, 0xffffff, { emissive: 0xb3e0ff, ei: 0.2 }), 0.03); w.position.set(s * 0.25, 0.55, -0.1); w.rotation.set(0.4, s * 0.5, s * 0.5); card.add(w); }
+    g.add(card);
+    for (const [x, y, s] of [[1.3, 1.0, 0.28], [-0.4, 0.9, 0.2]]) g.add(at(sparkle(T, s, glow(T, 0xfff6c8, 1.2)), x, y, 0.4));
+    return { object: g, view: [0.25, 0.15, 1] };
+  },
 };

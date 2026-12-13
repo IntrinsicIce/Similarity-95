@@ -82,9 +82,9 @@ function SculptureFx.attach(atrium: Instance)
 			width1 = 4,
 			length = 10,
 			speed = 4,
-			transparency = 0.45,
+			transparency = 0.7, -- (softer: at 0.45 it read as a blotchy strip against the hall's dome)
 			emission = 0.55,
-			brightness = 1.2,
+			brightness = 0.8,
 			color = Color3.fromRGB(255, 236, 190),
 		})
 		local wisps = {}

@@ -17,6 +17,7 @@ local Collection = require(script:WaitForChild("Collection"))
 local QuestBoard = require(script:WaitForChild("QuestBoard"))
 local BookBoard = require(script:WaitForChild("BookBoard"))
 local Auras = require(script:WaitForChild("Auras"))
+local AuraStage = require(script:WaitForChild("AuraStage"))
 local PodiumFx = require(script:WaitForChild("PodiumFx"))
 local ClueStyles = require(script:WaitForChild("ClueStyles"))
 local Store = require(script:WaitForChild("Store"))
@@ -211,6 +212,24 @@ WorldArt.onKiosk = function(kiosk: string)
 	end
 end
 
+-- the lobby HUD steps aside while the collection is open (the AURAS tab
+-- shows your avatar on the preview stage behind the screen)
+Collection.onOpen(function()
+	Hud.setCovered(true)
+end)
+Collection.onClose(function()
+	Hud.setCovered(false)
+end)
+
+WorldArt.onShowcase = function(id: string)
+	if Hud.state().phase == "lobby" then
+		Collection.openAura(id)
+	end
+end
+Collection.onGetGems = function()
+	Store.open()
+end
+
 Hud.on(function(e, d)
 	if e == "openCollection" then
 		Collection.open(d)
@@ -227,6 +246,10 @@ Hud.on(function(e, d)
 		PadFx.update(d)
 	elseif e == "chamber" then
 		chamberInfo = d.info
+		-- taken to a game: put the collection (and the aura stage's camera) away
+		if Collection.isOpen() then
+			Collection.close()
+		end
 		WorldArt.chamber(d.info)
 		CameraRig.chamber(d.info, d.you)
 		if d.info.model then
@@ -386,6 +409,7 @@ RunService.RenderStepped:Connect(function(dt)
 	ClueStyles.step(dt)
 	PodiumFx.step(dt)
 	Auras.update(dt)
+	AuraStage.update(dt)
 	-- the clue phase's bed swells as its timer runs low
 	local st = Hud.state()
 	if st.phase == "clue" and st.timer then

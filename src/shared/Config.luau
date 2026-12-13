@@ -8,6 +8,18 @@ local Config = {}
 Config.UniverseId = 10786777048
 Config.PlaceId = 120015992370103
 
+-- The aura preview stage (owner, 13 Dec: "i want a preview of the aura"):
+-- built by LobbyBuilder far from everything; the client's AuraStage cuts the
+-- camera there and a copy of your avatar wears the aura you tap.
+Config.AuraStage = {
+	X = 0,
+	Y = 300,
+	Z = -3000,
+	FloorRadius = 20,
+	BackdropRadius = 34,
+	BackdropHeight = 46,
+}
+
 -- The Core's scale (build prompt 5.3, tuned in Phase 1; see CLAUDE.md).
 Config.Scale = {
 	-- The owner's rule (3 Dec): any number of words can score 95%+ if they meet

@@ -240,7 +240,13 @@ end
 
 H.test("the spawn is on the plaza with nothing over it", function()
 	local p = lobby.spawn.CFrame.Position
-	H.truthy(math.abs(p.Y - 0.5) < 0.01, "spawn height " .. p.Y)
+	-- the SpawnLocation is invisible, its top level with the visible spawn pad's
+	local top = p.Y + lobby.spawn.Size.Y / 2
+	local pad = atrium:FindFirstChild("SpawnPad", true)
+	H.truthy(pad ~= nil, "no spawn pad")
+	local padTop = pad.CFrame.Position.Y + pad.Size.X / 2 -- a disc: a cylinder on its side, height along x
+	H.truthy(math.abs(top - padTop) < 0.02, string.format("spawn top %.2f, pad top %.2f", top, padTop))
+	H.eq(lobby.spawn.Transparency, 1, "the SpawnLocation shows (the pad is its look)")
 	local over = overSpawn(atrium, lobby.spawn)
 	H.eq(#over, 0, over[1])
 end)
@@ -272,9 +278,47 @@ H.test("nobody can walk out past the hedges", function()
 end)
 
 H.test("nothing in the Atrium floats", function()
-	local f = floating(atrium, { CoreSculpture = true })
+	-- (the aura preview stage is a camera-only set far away: its own test below)
+	local f = floating(atrium, { CoreSculpture = true, AuraPreview = true })
 	H.eq(#f, 0, f[1])
 end)
+
+H.test(
+	"the aura preview stage: far from the plaza and every chamber, a floor with its art, a full ring of starfield",
+	function()
+		local stage = atrium:FindFirstChild("AuraPreview")
+		H.truthy(stage ~= nil, "no preview stage")
+		local Config = H.shared("Config")
+		local TexIds = H.shared("TexIds")
+		local at = roblox.Vector3.new(Config.AuraStage.X, Config.AuraStage.Y, Config.AuraStage.Z)
+		H.truthy(at.Magnitude > 1000, "the stage is near the plaza")
+		for i = 0, 60 do -- chamber slots (TableService: x = i * spacing, y 400, z 3000)
+			local slot = roblox.Vector3.new(i * Config.Chamber.SlotSpacing, 400, 3000)
+			H.truthy((slot - at).Magnitude > 600, "the stage is near chamber slot " .. i)
+		end
+		local panels, starred = 0, 0
+		for _, d in stage:GetChildren() do
+			if d.Name == "Backdrop" then
+				panels += 1
+				local t = d:FindFirstChildOfClass("Texture")
+				if t and string.find(t.Texture, tostring(TexIds.stg_stars), 1, true) then
+					starred += 1
+				end
+			end
+		end
+		H.eq(panels, 32, "the backdrop isn't a full ring")
+		H.eq(starred, 32, "a backdrop panel has no starfield")
+		local art = stage:FindFirstChild("StageArt")
+		H.truthy(art and art.Transparency == 0, "the floor art is on an invisible part (it would draw over the aura)")
+		local decal = art and art:FindFirstChildOfClass("Decal")
+		H.truthy(decal and string.find(decal.Texture, tostring(TexIds.stg_floor), 1, true), "the floor has no art")
+		local floor = stage:FindFirstChild("StageFloor")
+		H.truthy(
+			floor and math.abs(floor.CFrame.Position.Y + floor.Size.X / 2 - at.Y) < 0.05,
+			"the floor's top isn't at the stage height"
+		)
+	end
+)
 
 H.test("no two horizontal faces in the Atrium share a plane", function()
 	local f = flicker(atrium)
