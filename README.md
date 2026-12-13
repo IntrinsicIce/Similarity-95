@@ -28,37 +28,37 @@ each game.
 6. **Admin:** the ADMIN button (left of "?") or **P**. In Studio everyone is
    an admin (no chat commands: nothing reads chat). Tabs: Give, Powers, Trolls (lobby only), Game (end game, skip,
    time scale, tokens, overlay), Words (score, ban, pull) and Reports.
-7. **Test purchases:** while the store's ids are 0 (not created yet), Studio
-   simulates a purchase; live it says NOT ON SALE YET.
+7. **Test purchases:** the store's items are live (ids in
+   `src/shared/Products.luau`), so BUY opens Roblox's test purchase window in
+   Studio, which costs nothing.
 8. Saving works in Studio only with **Game Settings → Security → Enable
    Studio Access to API Services** (after the game is published).
 
 ## Publishing
 
-The game has no Roblox experience yet. Once:
+The experience is **Hit 95!**: universe 10786777048, start place
+120015992370103 (`Config.UniverseId`, `Config.PlaceId`). Version 5 went live
+on 13 Dec 2026.
 
-1. On **create.roblox.com** → Creations → **Create Experience**. Name it
-   **Hit 95!**. Open it and copy the start place's link (it holds the
-   universe id and the place id).
-2. On **create.roblox.com** → Credentials → API Keys, open the key used for
-   this game and add the new experience under each permission
-   (universe-places write, assets read/write, game passes, developer
-   products, universe write, universe place write).
-3. Send the link. Publishing goes through Open Cloud on your yes:
+1. Publishing goes through Open Cloud, on the owner's yes:
 
-       POST https://apis.roblox.com/universes/v1/{universeId}/places/{placeId}/versions?versionType=Published
+       POST https://apis.roblox.com/universes/v1/10786777048/places/120015992370103/versions?versionType=Published
        headers: x-api-key, Content-Type: application/octet-stream
-       body: Hit95.rbxl
+       body: build/Hit95.rbxl
 
    It answers with the version number. Running servers keep the old version
    until restarted (Creator Dashboard → Servers → Restart).
-4. **Before going public:** the server size (24, as the design says: six tables plus watchers; set
-   it to 24), the genre (Puzzle), the maturity questionnaire, the icon,
-   thumbnails and description, then Public. Watch the server log (F9) for
-   errors on the first games.
-5. **The store** goes on sale only on your yes on the prices: the passes and
-   products are then created with Open Cloud and their ids written into
-   `src/shared/Products.luau`.
+2. **The game page:** the name, description (`docs/DESCRIPTION.md`) and
+   server size (24) are the start place's fields (PATCH
+   `cloud/v2/universes/{u}/places/{p}`); the icon and thumbnails come from
+   `node tools/promo/shoot.js` then `python3 tools/promo/upload.py`.
+3. **The store:** `python3 tools/store/pad_icons.py` then
+   `python3 tools/store/create_items.py 10786777048` (skips items that have
+   an id).
+4. **Left for the owner on the dashboard:** the genre (Puzzle) and the
+   maturity questionnaire. After the first publish, run `filteraudit start`
+   from the admin panel on a live server (about 2.5 hours; it resumes where
+   it stopped). Watch the server log (F9) on the first games.
 
 ## Tools
 
