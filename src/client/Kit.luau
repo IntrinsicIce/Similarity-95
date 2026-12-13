@@ -79,16 +79,79 @@ function Kit.label(props: { [string]: any }): TextLabel
 	return l
 end
 
+-- Comma-formats integers for clean currency/stat displays (e.g. 1,998,870).
+function Kit.formatNum(n: number): string
+	local s = tostring(math.floor(n + 0.5))
+	local out = s
+	while true do
+		local nextStr, count = string.gsub(out, "^(-?%d+)(%d%d%d)", "%1,%2")
+		out = nextStr
+		if count == 0 then
+			break
+		end
+	end
+	return out
+end
+
 function Kit.panel(props: { [string]: any }): Frame
+	local customBg = props.BackgroundColor3
 	local f = Kit.new("Frame", {
-		BackgroundColor3 = U.panel,
+		BackgroundColor3 = customBg or Color3.fromRGB(46, 20, 114),
 		BorderSizePixel = 0,
 	})
 	for k, v in props do
 		(f :: any)[k] = v
 	end
-	Kit.corner(18).Parent = f
-	Kit.stroke(U.ink, 4, true).Parent = f
+	Kit.corner(20).Parent = f
+	-- Rich vertical velvet-cosmos depth gradient
+	Kit.new("UIGradient", {
+		Name = "PanelGrad",
+		Rotation = 90,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+			ColorSequenceKeypoint.new(0.18, Color3.fromRGB(224, 212, 255)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(132, 108, 198)),
+		}),
+	}).Parent =
+		f
+	-- Luminous Showtime gold-to-lavender outer rim stroke
+	local st = Kit.stroke(Color3.fromRGB(190, 150, 255), 3.5, true)
+	Kit.new("UIGradient", {
+		Rotation = 45,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 232, 145)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(185, 140, 255)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 130, 215)),
+		}),
+	}).Parent =
+		st
+	st.Parent = f
+	return f
+end
+
+-- A sleek dark-cosmos glass card with a subtle vertical sheen and glowing
+-- accent border, used across Collection, Store, Quests, and Gacha reveals.
+function Kit.glassCard(props: { [string]: any }, accent: Color3?, strokeThickness: number?): Frame
+	local f = Kit.new("Frame", {
+		BackgroundColor3 = Color3.fromRGB(30, 14, 72),
+		BackgroundTransparency = 0.08,
+		BorderSizePixel = 0,
+	})
+	for k, v in props do
+		(f :: any)[k] = v
+	end
+	Kit.corner(14).Parent = f
+	Kit.new("UIGradient", {
+		Name = "CardGrad",
+		Rotation = 90,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+			ColorSequenceKeypoint.new(0.25, Color3.fromRGB(215, 200, 255)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(145, 125, 205)),
+		}),
+	}).Parent =
+		f
+	Kit.stroke(accent or U.panelHi, strokeThickness or 2.5, true).Parent = f
 	return f
 end
 
@@ -190,8 +253,21 @@ function Kit.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 	local enabled = true
 	b:SetAttribute("Enabled", true)
 	local shift = b:GetAttribute("LabelShift") or 0
+	local strokeObj = b:FindFirstChildOfClass("UIStroke")
+	local iconObj = b:FindFirstChild("Icon") :: ImageLabel?
+	local baseIconPos = if iconObj then iconObj.Position else nil
+	b.MouseEnter:Connect(function()
+		if b:GetAttribute("Enabled") then
+			if strokeObj then
+				strokeObj.Color = Color3.fromRGB(255, 240, 175)
+			end
+			if iconObj and baseIconPos then
+				Kit.tween(iconObj, 0.12, { Position = baseIconPos + UDim2.new(0, 0, 0, -3) }, Enum.EasingStyle.Back)
+			end
+		end
+	end)
 	b.MouseButton1Down:Connect(function()
-		if enabled then
+		if enabled and b:GetAttribute("Enabled") then
 			label.Position = UDim2.new(0.5, shift, 0.5, 3)
 		end
 	end)
@@ -200,6 +276,12 @@ function Kit.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 	end)
 	b.MouseLeave:Connect(function()
 		label.Position = UDim2.new(0.5, shift, 0.5, 0)
+		if strokeObj then
+			strokeObj.Color = U.ink
+		end
+		if iconObj and baseIconPos then
+			Kit.tween(iconObj, 0.12, { Position = baseIconPos })
+		end
 	end)
 	if onClick then
 		b.Activated:Connect(function()
@@ -234,7 +316,9 @@ function Kit.depth(b: GuiObject, color: Color3, shadow: Color3?)
 		local lip = Color3.new(ratio(shadow.R, color.R), ratio(shadow.G, color.G), ratio(shadow.B, color.B))
 		g.Color = ColorSequence.new({
 			ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-			ColorSequenceKeypoint.new(0.8, Color3.new(0.86, 0.86, 0.86)),
+			ColorSequenceKeypoint.new(0.16, Color3.new(0.98, 0.98, 1)),
+			ColorSequenceKeypoint.new(0.52, Color3.new(0.9, 0.9, 0.94)),
+			ColorSequenceKeypoint.new(0.79, Color3.new(0.8, 0.8, 0.85)),
 			ColorSequenceKeypoint.new(0.82, lip),
 			ColorSequenceKeypoint.new(1, lip),
 		})
@@ -284,7 +368,9 @@ end
 
 function Kit.clear(parent: Instance, keepLayouts: boolean?)
 	for _, c in parent:GetChildren() do
-		if not (keepLayouts and (c:IsA("UIListLayout") or c:IsA("UIGridLayout") or c:IsA("UIPadding"))) then
+		local keepChrome = c:IsA("UICorner") or c:IsA("UIStroke") or c:IsA("UIGradient") or c:IsA("UIScale")
+		local keepLay = keepLayouts and (c:IsA("UIListLayout") or c:IsA("UIGridLayout") or c:IsA("UIPadding"))
+		if not keepChrome and not keepLay then
 			c:Destroy()
 		end
 	end

@@ -104,7 +104,7 @@ function TutorialCard.refresh()
 	end
 	local p = panel :: Frame
 	for _, c in p:GetChildren() do
-		if not c:IsA("UICorner") and not c:IsA("UIStroke") and not c:IsA("UIScale") then
+		if not c:IsA("UICorner") and not c:IsA("UIStroke") and not c:IsA("UIScale") and not c:IsA("UIGradient") then
 			c:Destroy()
 		end
 	end
@@ -128,11 +128,11 @@ function TutorialCard.refresh()
 			MaxText = 16,
 		})
 		if coins > 0 then
-			-- the reward sticker
+			-- the reward sticker with luminous gold gradient
 			local sticker = Kit.label({
 				Name = "Reward",
-				Text = string.format("+%d COINS", coins),
-				Size = UDim2.new(0, 260, 0, 64),
+				Text = string.format("★ +%d COINS ★", coins),
+				Size = UDim2.new(0, 286, 0, 64),
 				Position = UDim2.new(0.5, 0, 0, 118),
 				AnchorPoint = Vector2.new(0.5, 0),
 				BackgroundTransparency = 0,
@@ -140,12 +140,17 @@ function TutorialCard.refresh()
 				TextColor3 = U.ink,
 				Rotation = -3,
 				Stroke = 0,
-				MaxText = 40,
+				MaxText = 36,
 				ZIndex = 4,
 				Parent = p,
 			})
 			Kit.corner(16).Parent = sticker
-			Kit.stroke(U.ink, 4, true).Parent = sticker
+			Kit.stroke(Color3.fromRGB(255, 245, 200), 3.5, true).Parent = sticker
+			Kit.new("UIGradient", {
+				Rotation = 90,
+				Color = ColorSequence.new(Color3.fromRGB(255, 245, 160), Color3.fromRGB(255, 185, 28)),
+			}).Parent =
+				sticker
 			if mode == "offer" then
 				label(p, {
 					Name = "Once",

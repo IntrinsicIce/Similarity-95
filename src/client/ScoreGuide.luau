@@ -125,33 +125,27 @@ end
 local function card(p: Frame, i: number, def: any)
 	local cw, ch = 268, 336
 	local x = 24 + (i - 1) * (cw + 18)
-	local c = Kit.new("Frame", {
+	local c = Kit.glassCard({
 		Name = def.key,
 		Size = UDim2.new(0, cw, 0, ch),
 		Position = UDim2.new(0, x, 0, 96),
-		BackgroundColor3 = U.card,
-		BorderSizePixel = 0,
+		BackgroundColor3 = def.color:Lerp(Color3.fromRGB(28, 12, 72), 0.8),
+		BackgroundTransparency = 0.02,
 		ZIndex = 3,
 		Parent = p,
-	})
-	Kit.corner(18).Parent = c
-	Kit.stroke(def.color, 3, true).Parent = c
-	-- a soft glow down the card in its colour
-	local glow = Instance.new("UIGradient")
-	glow.Rotation = 90
-	glow.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(0.78, 0.78, 0.9))
-	glow.Parent = c
+	}, def.color, 3)
 	local badge = Kit.new("Frame", {
 		Name = "Emblem",
-		Size = UDim2.new(0, 120, 0, 92),
+		Size = UDim2.new(0, 124, 0, 94),
 		Position = UDim2.new(0.5, 0, 0, 14),
 		AnchorPoint = Vector2.new(0.5, 0),
-		BackgroundColor3 = U.ink,
+		BackgroundColor3 = Color3.fromRGB(18, 7, 46),
 		BorderSizePixel = 0,
 		ZIndex = 4,
 		Parent = c,
 	})
 	Kit.corner(16).Parent = badge
+	Kit.stroke(def.color, 2, true).Parent = badge
 	Emblems[def.key](badge, def.color)
 	Kit.label({
 		Name = "Title",

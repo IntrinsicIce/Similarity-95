@@ -203,19 +203,34 @@ local function build()
 		Size = UDim2.new(0.56, 0, 0, 34),
 		Position = UDim2.new(0.5, 0, 0, 8),
 		AnchorPoint = Vector2.new(0.5, 0),
-		BackgroundTransparency = 0.05,
-		BackgroundColor3 = U.ink,
+		BackgroundTransparency = 0.08,
+		BackgroundColor3 = Color3.fromRGB(30, 12, 74),
 		TextColor3 = U.text,
 		Text = "STAND ON A PAD BY A DOOR, THEN PRESS PLAY",
 		MaxText = 30,
 		Stroke = 0,
 		Parent = gui,
 	})
-	Kit.corner(14).Parent = goal
-	Kit.stroke(U.panelHi, 3, true).Parent = goal
+	Kit.corner(16).Parent = goal
+	Kit.new("UIGradient", {
+		Rotation = 90,
+		Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(165, 145, 225)),
+	}).Parent =
+		goal
+	local goalStroke = Kit.stroke(U.gold, 3, true)
+	Kit.new("UIGradient", {
+		Rotation = 0,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(175, 130, 255)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 225, 110)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 110, 195)),
+		}),
+	}).Parent =
+		goalStroke
+	goalStroke.Parent = goal
 	Kit.new("UIPadding", {
-		PaddingLeft = UDim.new(0, 14),
-		PaddingRight = UDim.new(0, 14),
+		PaddingLeft = UDim.new(0, 16),
+		PaddingRight = UDim.new(0, 16),
 		PaddingTop = UDim.new(0, 4),
 		PaddingBottom = UDim.new(0, 4),
 	}).Parent =
@@ -539,7 +554,7 @@ local function build()
 		Size = UDim2.new(0, 420, 0, 300),
 		Position = UDim2.new(0.5, 0, 0.5, 20),
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundColor3 = Color3.fromRGB(47, 224, 200),
+		BackgroundColor3 = Color3.fromRGB(52, 24, 128),
 		Visible = false,
 		Parent = gui,
 	})
@@ -793,17 +808,19 @@ local function build()
 		Size = UDim2.new(0, 230, 0, 30),
 		Position = UDim2.new(1, -12, 0, 56),
 		AnchorPoint = Vector2.new(1, 0),
-		BackgroundTransparency = 0.1,
-		BackgroundColor3 = U.ink,
+		BackgroundTransparency = 0.08,
+		BackgroundColor3 = Color3.fromRGB(30, 12, 74),
 		TextColor3 = U.gold,
 		Stroke = 0,
-		MaxText = 20,
+		MaxText = 19,
 		Parent = gui,
 	})
-	Kit.corner(10).Parent = wallet
+	Kit.corner(14).Parent = wallet
+	Kit.stroke(U.gold, 2.5, true).Parent = wallet
+	Kit.new("UIPadding", { PaddingLeft = UDim.new(0, 22), PaddingRight = UDim.new(0, 10) }).Parent = wallet
 	Kit.icon("coin", {
 		Size = UDim2.new(0, 40, 0, 40),
-		Position = UDim2.new(0, -22, 0.5, 0),
+		Position = UDim2.new(0, -34, 0.5, 0),
 		AnchorPoint = Vector2.new(0, 0.5),
 		ZIndex = wallet.ZIndex + 1,
 		Parent = wallet,
@@ -1032,7 +1049,7 @@ end
 
 -- The player's coins and gems (from their save).
 function Hud.setWallet(coins: number, gems: number)
-	wallet.Text = string.format("%d COINS · %d GEMS", coins, gems)
+	wallet.Text = string.format("%s COINS · %s GEMS", Kit.formatNum(coins), Kit.formatNum(gems))
 	wallet:SetAttribute("Coins", coins)
 end
 
@@ -1104,11 +1121,13 @@ function Hud.openLive()
 		})
 	end
 	for i, g in games do
-		local row = Kit.new(
-			"Frame",
-			{ Size = UDim2.new(1, 0, 0, 60), BackgroundColor3 = U.card, LayoutOrder = i, ZIndex = 31, Parent = list }
-		)
-		Kit.corner(12).Parent = row
+		local row = Kit.glassCard({
+			Size = UDim2.new(1, 0, 0, 62),
+			BackgroundColor3 = Color3.fromRGB(36, 16, 86),
+			LayoutOrder = i,
+			ZIndex = 31,
+			Parent = list,
+		}, U.pink, 2)
 		Kit.label({
 			Name = "Title",
 			Text = string.format(
@@ -1273,13 +1292,21 @@ function Hud.openLab()
 	local order = 0
 	local function addRow(text: string, color: Color3)
 		order -= 1
-		Kit.label({
-			Text = text,
-			Size = UDim2.new(1, -10, 0, 26),
-			TextColor3 = color,
+		local rowCard = Kit.glassCard({
+			Size = UDim2.new(1, -10, 0, 30),
+			BackgroundColor3 = color:Lerp(Color3.fromRGB(26, 11, 66), 0.84),
 			LayoutOrder = order,
 			ZIndex = 27,
 			Parent = results,
+		}, color, 1.5)
+		Kit.label({
+			Text = text,
+			Size = UDim2.new(1, -16, 1, -4),
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			TextColor3 = color,
+			ZIndex = 28,
+			Parent = rowCard,
 		})
 	end
 	local function start(word: string?)
@@ -1375,17 +1402,15 @@ function Hud.showRewards(d: any)
 	if old then
 		old:Destroy()
 	end
-	local box = Kit.new("Frame", {
+	local box = Kit.glassCard({
 		Name = "Rewards",
 		Size = UDim2.new(0.42, -10, 0, 250),
 		Position = UDim2.new(1, -14, 0, 70),
 		AnchorPoint = Vector2.new(1, 0),
-		BackgroundColor3 = Color3.fromRGB(40, 18, 96),
+		BackgroundColor3 = Color3.fromRGB(42, 18, 98),
 		ZIndex = 31,
 		Parent = resultsPanel,
-	})
-	Kit.corner(14).Parent = box
-	Kit.stroke(U.gold, 3, true).Parent = box
+	}, U.gold, 3)
 	local total = Kit.label({
 		Name = "Total",
 		Text = "+0 COINS",
@@ -1507,26 +1532,34 @@ function Hud.openSettings()
 		{ key = "shake", label = "CAMERA SHAKE", on = "FULL", off = "REDUCED" },
 	}
 	for i, r in rows do
-		local y = 64 + (i - 1) * 56
+		local y = 64 + (i - 1) * 58
+		local rowCard = Kit.glassCard({
+			Size = UDim2.new(1, -32, 0, 50),
+			Position = UDim2.new(0, 16, 0, y),
+			BackgroundColor3 = Color3.fromRGB(34, 15, 80),
+			ZIndex = 41,
+			Parent = settingsPanel,
+		}, if settings[r.key] then U.green else Color3.fromRGB(110, 92, 168), 2)
 		Kit.label({
 			Text = r.label,
-			Size = UDim2.new(0.55, 0, 0, 40),
-			Position = UDim2.new(0, 20, 0, y),
+			Size = UDim2.new(0.55, 0, 0, 38),
+			Position = UDim2.new(0, 14, 0.5, 0),
+			AnchorPoint = Vector2.new(0, 0.5),
 			TextXAlignment = Enum.TextXAlignment.Left,
-			ZIndex = 41,
-			MaxText = 26,
-			Parent = settingsPanel,
+			ZIndex = 42,
+			MaxText = 22,
+			Parent = rowCard,
 		})
 		local b
 		b = Kit.button({
 			Name = "Toggle_" .. r.key,
 			Text = if settings[r.key] then r.on else r.off,
 			Color = if settings[r.key] then U.green else U.disabled,
-			Size = UDim2.new(0, 140, 0, 42),
-			Position = UDim2.new(1, -20, 0, y),
-			AnchorPoint = Vector2.new(1, 0),
-			ZIndex = 42,
-			Parent = settingsPanel,
+			Size = UDim2.new(0, 134, 0, 38),
+			Position = UDim2.new(1, -8, 0.5, 0),
+			AnchorPoint = Vector2.new(1, 0.5),
+			ZIndex = 43,
+			Parent = rowCard,
 		}, function()
 			settings[r.key] = not settings[r.key]
 			Net.invoke("settings.set", { music = settings.music, sfx = settings.sfx, shake = settings.shake })
@@ -1614,14 +1647,13 @@ function renderClues()
 	end
 	for i, c in clues do
 		local band = bandOf(c.score)
-		local card = Kit.new("Frame", {
+		local bCol = Kit.bandColor(band)
+		local card = Kit.glassCard({
 			Size = UDim2.new(1, 0, 0, 56),
-			BackgroundColor3 = U.card,
+			BackgroundColor3 = bCol:Lerp(Color3.fromRGB(28, 12, 70), 0.8),
 			LayoutOrder = i,
 			Parent = clueList,
-		})
-		Kit.corner(14).Parent = card
-		Kit.stroke(if c.score >= 95 then U.gold else U.panelHi, 3, true).Parent = card
+		}, if c.score >= 95 then U.gold else bCol, if c.score >= 95 then 3.5 else 2.5)
 		Kit.label({
 			Text = c.word,
 			Size = UDim2.new(0.62, 0, 0, 24),
@@ -1724,12 +1756,23 @@ local function renderScores()
 		Color3.fromRGB(255, 225, 31),
 	}
 	for i, s in sorted do
-		local row = Kit.new(
-			"Frame",
-			{ Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = U.card, LayoutOrder = i, Parent = scoreList }
-		)
-		Kit.corner(12).Parent = row
-		Kit.stroke(colors[s.color] or U.panelHi, 3, true).Parent = row
+		local pCol = colors[s.color] or U.panelHi
+		local row = Kit.glassCard({
+			Size = UDim2.new(1, 0, 0, 42),
+			BackgroundColor3 = if i == 1
+				then pCol:Lerp(Color3.fromRGB(36, 16, 86), 0.72)
+				else Color3.fromRGB(32, 14, 78),
+			LayoutOrder = i,
+			Parent = scoreList,
+		}, if i == 1 then U.gold else pCol, if i == 1 then 3 else 2.5)
+		local stripe = Kit.new("Frame", {
+			Size = UDim2.new(0, 5, 1, -10),
+			Position = UDim2.new(0, 3, 0, 5),
+			BackgroundColor3 = pCol,
+			BorderSizePixel = 0,
+			Parent = row,
+		})
+		Kit.corner(3).Parent = stripe
 		local tag, tagColor = nil, U.gold
 		if state.turn and state.turn.setter == s.key then
 			tag, tagColor = "SETTER", U.pink
@@ -1810,13 +1853,22 @@ local function renderPractice(board: { any })
 		Parent = practiceBoard,
 	})
 	for i, e in board do
-		Kit.label({
-			Text = string.format("%d. %s  %.1f%%", i, string.upper(e.name), e.score),
-			Size = UDim2.new(1, -24, 0, 28),
+		local bCol = Kit.bandColor(bandOf(e.score))
+		local row = Kit.glassCard({
+			Size = UDim2.new(1, -20, 0, 28),
 			Position = UDim2.new(0.5, 0, 0, 10 + i * 32),
 			AnchorPoint = Vector2.new(0.5, 0),
-			TextXAlignment = Enum.TextXAlignment.Left,
+			BackgroundColor3 = bCol:Lerp(Color3.fromRGB(24, 10, 62), 0.82),
 			Parent = practiceBoard,
+		}, if i == 1 then U.gold else bCol, if i == 1 then 2 else 1.5)
+		Kit.label({
+			Text = string.format("%d. %s  %.1f%%", i, string.upper(e.name), e.score),
+			Size = UDim2.new(1, -14, 1, -4),
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			TextColor3 = if i == 1 then U.gold else U.text,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Parent = row,
 		})
 	end
 end
@@ -1840,7 +1892,18 @@ local function renderResults(res: any)
 	slam.Scale = 2.4
 	slam.Parent = title
 	Kit.tween(slam, 0.45, { Scale = 1 }, Enum.EasingStyle.Back)
+	local medalCols = { U.gold, Color3.fromRGB(205, 218, 240), Color3.fromRGB(235, 152, 84) }
 	for i, r in res.rows do
+		local mCol = medalCols[r.place] or U.panelHi
+		local rowCard = Kit.glassCard({
+			Size = UDim2.new(0.56, -22, 0, 38),
+			Position = UDim2.new(0, 70, 0, 70 + (i - 1) * 44),
+			BackgroundColor3 = if r.place == 1
+				then U.gold:Lerp(Color3.fromRGB(46, 20, 110), 0.72)
+				else Color3.fromRGB(34, 15, 82),
+			ZIndex = 31,
+			Parent = resultsPanel,
+		}, if r.key == myKey then U.gold else mCol, if r.place == 1 then 3 else 2)
 		local row = Kit.label({
 			Text = string.format(
 				"%d.  %s%s  %d",
@@ -1849,23 +1912,18 @@ local function renderResults(res: any)
 				if r.key == myKey then " (YOU!)" else "",
 				r.points
 			),
-			Size = UDim2.new(0.56, -20, 0, 34),
-			Position = UDim2.new(0, 20, 0, 70 + (i - 1) * 40),
-			AnchorPoint = Vector2.new(0, 0),
+			Size = UDim2.new(1, -18, 1, -6),
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			AnchorPoint = Vector2.new(0.5, 0.5),
 			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = if r.key == myKey then U.gold else U.text,
-			ZIndex = 31,
-			Parent = resultsPanel,
+			TextColor3 = if r.key == myKey or r.place == 1 then U.gold else U.text,
+			ZIndex = 32,
+			Parent = rowCard,
 		})
-		row.Position = UDim2.new(0, 80, 0, 70 + (i - 1) * 40)
 		row.TextTransparency = 1
 		task.delay(0.15 * i, function()
-			Kit.tween(
-				row,
-				0.35,
-				{ Position = UDim2.new(0, 20, 0, 70 + (i - 1) * 40), TextTransparency = 0 },
-				Enum.EasingStyle.Back
-			)
+			Kit.tween(rowCard, 0.35, { Position = UDim2.new(0, 16, 0, 70 + (i - 1) * 44) }, Enum.EasingStyle.Back)
+			Kit.tween(row, 0.3, { TextTransparency = 0 })
 		end)
 	end
 	local stats = {}

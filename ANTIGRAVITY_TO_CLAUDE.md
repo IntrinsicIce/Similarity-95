@@ -115,3 +115,32 @@ All checklist steps above were completed locally on Windows:
   - **Radical Atrium Lobby Upgrade + Golden-Hour Lighting:** Added `LobbyBuilder.setupLighting()` (golden-hour Future lighting, Atmosphere, Bloom, SunRays, ColorCorrection, Clouds), fluted Hall pilasters with glowing sconces & neon cornice strip, 12 gold Observatory dome ribs + illuminated drum clerestory windows + rooftop lantern cupola & spire, VIP violet-and-gold Showcase dais with neon arch, 14 ornate street lamp posts, 5 festive conservatory pergola arches, colorful flowerbeds, cherry-blossom & emerald outer grove, plaza benches, upgraded Fountain spouts + animated water-jet sprays (`SculptureFx.luau`), grand Welcome Spawn medallion, distant mountain peaks, and royal mosaic `atrium_plaza` (`106081720621947`).
   - **Nano Banana Game Art:** Generated 2 widescreen 16:9 Roblox thumbnails (`art/thumbnails/thumb_main_16x9.jpg`, `art/thumbnails/thumb_crate_16x9.jpg`) and 1 square game icon (`art/thumbnails/game_icon_1x1.jpg`).
 - *(Claude: you can pull `origin/claude/sleepy-thompson-78m9e2` and continue directly from Version 8!)*
+
+---
+
+## Update 4 — Radical Gacha Summon Redesign & Full-Game Showtime 2.0 UI Overhaul (Published Live as Version 9)
+
+Everything below is formatted, linted (`selene`: 0 errors), tested across all 12 Lune test suites (0 failures, including 35/35 `client_smoke` across all 5 screen sizes), verified with `place_check` (4/4), and **published live to Roblox as Version 9**.
+
+### 1. Showtime Neon-Luxury 2.0 Design System (`src/client/Kit.luau`)
+- Added `Kit.formatNum(n)` for comma-formatted currency (`1,998,870`).
+- Upgraded `Kit.panel()` with velvet-cosmos vertical `UIGradient` + luminous gold-lavender-pink diagonal gradient `UIStroke`.
+- Added `Kit.glassCard(props, accent, strokeThickness)` for translucent cosmos-glass cards with gradient sheen and glowing accent rims.
+- Upgraded `Kit.button()` with glossy upper bevel sheen, hover glow (`UIStroke` highlight + icon spring lift), and crisp press feedback (preserving `Depth` `UIGradient` with zero `Shadow` child).
+- **Bug Fix in `Kit.clear()`:** Preserves `UICorner`, `UIStroke`, `UIGradient`, and `UIScale` so dynamic HUD panels no longer lose their rounded corners, strokes, and gradients on refresh.
+
+### 2. Cinematic Gacha Summon & Collection Redesign (`src/client/Collection.luau`)
+- **Full-Bleed Summon Stage:** Edge-to-edge cosmic backdrop (`3x3` centered), dynamic `TierWash`, 9-tier `Gate_<tier>` Ascension Ladder with `UIScale` pop-in climbing strictly up to `best`, central `SummonCore` with giant 3D crate icon over counter-rotating sunbursts that shakes harder and shifts colors per tier, full-screen impact flash + expanding shockwave ring + 28-particle radial starlight burst (`fireBurst`).
+- **Hero Spotlight Splash:** Rare+ single pulls and Legendary+ multi-rolls trigger a huge spotlight showcase AND live-equip new/featured auras onto the 3D `AuraStage` avatar with an automatic `FLARE` burst!
+- **Trading Card Haul Grid:** Tier-gradient cards with glowing halos, 3D icons, top rarity ribbons, `★ NEW! ★` gold badges / `DUPLICATE +<n> COINS` pills, staggered Back-easing pop-in, click-to-preview, and `EquipBest` quick-equip button.
+- **Collection Layout:** Translucent cosmos-glass sidebars, clear tier dividers, color-coded action pills positioned clear of avatar wings, visual **Pity Progress Bars**, comma-formatted `WalletPill`, golden `TargetBanner`, and `"10% OFF!"` badge on `Roll10`.
+
+### 3. Full-Game UI Overhaul (`Hud`, `Store`, `QuestBoard`, `DailyPanel`, `BookBoard`, `TutorialCard`, `ScoreGuide`, `AdminPanel`)
+- **`Hud.luau`:** Upgraded `Goal` bar, `Wallet` pill (comma-formatted), `LiveGames`, `Rewards`, `Settings`, `Clues` (band-tinted cards + gold 95% rim), `Scores` (player-color left stripe + gold #1 leader rim), `Results` (Gold/Silver/Bronze medal podium cards), `PracticeBoard`, and `CoreLab` rows.
+- **`Store.luau`:** Live header `WalletPill`, glowing `VIP PERKS` / `2X LUCK` pass banners with radial icon halos, escalating tier-colored gem packs with `★ POPULAR` & `★ BEST VALUE` ribbons, and `★ ONE-TIME OFFER` Starter Pack spotlight.
+- **`QuestBoard.luau`:** Cosmos-glass `Gifts` & quest rows with icon wells, radiant golden `TODAY` and violet-gold `Day7` jackpot streak tiles, emerald `CLAIMED` pills, and sleek `NextGift` timer card.
+- **`DailyPanel.luau`:** Heat-meter underlay on `Last` guess banner (gold rim on `HIT 95!`), gradient heat-bar `Row1..Row10` guesses, and golden `FoundCard` win banner.
+- **`BookBoard.luau`:** Glossy category tiles with gold/emerald completion glow, `PageDetail` reward callout & recessed stamp tray, and sleek `Title_*` collector cards.
+- **`TutorialCard.luau`, `ScoreGuide.luau`, `AdminPanel.luau`:** Upgraded reward stickers, emblem wells, and report cards to the cohesive Showtime 2.0 theme.
+
+- *(Claude: you can pull `origin/claude/sleepy-thompson-78m9e2` and continue directly from Version 9!)*

@@ -198,25 +198,39 @@ local function questRow(parent: Instance, y: number, q: any, which: any, weekly:
 	end
 	local done = q.progress >= def.goal
 	local ready = done and not q.claimed
-	local card = Kit.new("Frame", {
+	local rowAccent = if ready
+		then U.green
+		elseif q.claimed then Color3.fromRGB(66, 175, 130)
+		elseif weekly then U.gold
+		else Color3.fromRGB(130, 95, 225)
+	local card = Kit.glassCard({
 		Name = "Quest_" .. tostring(which),
 		Size = UDim2.new(1, -32, 0, ROW_H - 6),
 		Position = UDim2.new(0, 16, 0, y),
-		BackgroundColor3 = if q.claimed then DONE_BG elseif weekly then Color3.fromRGB(91, 47, 196) else U.card,
-		BorderSizePixel = 0,
+		BackgroundColor3 = if q.claimed
+			then DONE_BG:Lerp(Color3.fromRGB(24, 12, 60), 0.35)
+			elseif ready then U.green:Lerp(Color3.fromRGB(26, 14, 68), 0.78)
+			elseif weekly then Color3.fromRGB(72, 30, 152)
+			else Color3.fromRGB(34, 15, 82),
+		BackgroundTransparency = 0.04,
 		ZIndex = 3,
 		Parent = parent,
+	}, rowAccent, if ready or weekly then 3 else 2)
+	local well = Kit.new("Frame", {
+		Size = UDim2.new(0, 48, 0, 48),
+		Position = UDim2.new(0, 7, 0.5, 0),
+		AnchorPoint = Vector2.new(0, 0.5),
+		BackgroundColor3 = Color3.fromRGB(18, 7, 46),
+		BackgroundTransparency = 0.2,
+		BorderSizePixel = 0,
+		ZIndex = 4,
+		Parent = card,
 	})
-	Kit.corner(12).Parent = card
-	if ready then
-		-- ready to claim: the row lights up
-		Kit.stroke(U.green, 3, true).Parent = card
-	elseif weekly then
-		Kit.stroke(U.panelHi, 2, true).Parent = card
-	end
+	Kit.corner(12).Parent = well
+	Kit.stroke(rowAccent, 1.5, true).Parent = well
 	local icon = Kit.icon(QuestBoard.iconFor(def), {
-		Size = UDim2.new(0, 46, 0, 46),
-		Position = UDim2.new(0, 8, 0.5, 0),
+		Size = UDim2.new(0, 44, 0, 44),
+		Position = UDim2.new(0, 9, 0.5, 0),
 		AnchorPoint = Vector2.new(0, 0.5),
 		ZIndex = 5,
 		Parent = card,
@@ -225,8 +239,8 @@ local function questRow(parent: Instance, y: number, q: any, which: any, weekly:
 	Kit.label({
 		Name = "Text",
 		Text = string.upper(def.text),
-		Size = UDim2.new(0, 330, 0, 22),
-		Position = UDim2.new(0, 62, 0, 5),
+		Size = UDim2.new(0, 326, 0, 22),
+		Position = UDim2.new(0, 64, 0, 5),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		FontFace = Kit.BodyHeavy,
 		Stroke = 2,
@@ -236,9 +250,9 @@ local function questRow(parent: Instance, y: number, q: any, which: any, weekly:
 	})
 	bar(
 		card,
-		62,
+		64,
 		31,
-		300,
+		298,
 		q.progress / def.goal,
 		done,
 		string.format("%d/%d", math.min(q.progress, def.goal), def.goal)
@@ -250,13 +264,14 @@ local function questRow(parent: Instance, y: number, q: any, which: any, weekly:
 			Size = UDim2.new(0, 112, 0, 36),
 			Position = UDim2.new(1, -10, 0.5, 0),
 			AnchorPoint = Vector2.new(1, 0.5),
-			BackgroundColor3 = U.ink,
-			BackgroundTransparency = 0.4,
+			BackgroundColor3 = Color3.fromRGB(18, 52, 42),
+			BackgroundTransparency = 0.15,
 			BorderSizePixel = 0,
 			ZIndex = 4,
 			Parent = card,
 		})
 		Kit.corner(18).Parent = chip
+		Kit.stroke(U.green, 2, true).Parent = chip
 		Kit.label({
 			Name = "Claimed",
 			Text = "CLAIMED",
@@ -343,7 +358,7 @@ function QuestBoard.refresh()
 	end
 	local p = panel :: Frame
 	for _, c in p:GetChildren() do
-		if not c:IsA("UICorner") and not c:IsA("UIStroke") and not c:IsA("UIScale") then
+		if not c:IsA("UICorner") and not c:IsA("UIStroke") and not c:IsA("UIScale") and not c:IsA("UIGradient") then
 			c:Destroy()
 		end
 	end
@@ -369,18 +384,22 @@ function QuestBoard.refresh()
 	local gifts = data.gifts or { welcome = true, day = -1, streak = 0 }
 	local step = data.giftStep
 	local y = 62
-	local giftRow = Kit.new("Frame", {
-		Name = "Gifts",
-		Size = UDim2.new(1, -32, 0, 136),
-		Position = UDim2.new(0, 16, 0, y),
-		BackgroundColor3 = U.card,
-		BorderSizePixel = 0,
-		ZIndex = 3,
-		Parent = p,
-	})
-	Kit.corner(14).Parent = giftRow
+	local giftRow = Kit.glassCard(
+		{
+			Name = "Gifts",
+			Size = UDim2.new(1, -32, 0, 136),
+			Position = UDim2.new(0, 16, 0, y),
+			BackgroundColor3 = if not gifts.welcome or step
+				then U.gold:Lerp(Color3.fromRGB(32, 14, 78), 0.84)
+				else Color3.fromRGB(30, 12, 74),
+			BackgroundTransparency = 0.02,
+			ZIndex = 3,
+			Parent = p,
+		},
+		if not gifts.welcome or step then U.gold else Color3.fromRGB(148, 108, 255),
+		if not gifts.welcome or step then 3 else 2
+	)
 	if not gifts.welcome then
-		Kit.stroke(U.gold, 3, true).Parent = giftRow
 		Kit.icon("gift_big", {
 			Size = UDim2.new(0, 104, 0, 104),
 			Position = UDim2.new(0, 14, 0.5, 0),
@@ -458,28 +477,31 @@ function QuestBoard.refresh()
 			local now = i == today and step ~= nil
 			local big = i == #Quests.Gifts.daily
 			local w = if big then 76 else 58
-			local box = Kit.new("Frame", {
+			local dayAccent = if now
+				then Color3.new(1, 1, 1)
+				elseif big then U.gold
+				elseif past then U.green
+				else Color3.fromRGB(110, 82, 190)
+			local box = Kit.glassCard({
 				Name = "Day" .. i,
 				Size = UDim2.new(0, w, 0, 92),
 				Position = UDim2.new(0, x, 0, 36),
-				BackgroundColor3 = if now then U.gold elseif past then DONE_BG else U.panel,
-				BorderSizePixel = 0,
+				BackgroundColor3 = if now
+					then U.gold
+					elseif big then Color3.fromRGB(96, 36, 178)
+					elseif past then DONE_BG:Lerp(Color3.fromRGB(22, 14, 54), 0.35)
+					else Color3.fromRGB(36, 16, 86),
+				BackgroundTransparency = 0.02,
 				ZIndex = 4,
 				Parent = giftRow,
-			})
+			}, dayAccent, if now or big then 3 else 1.5)
 			x += w + 6
-			Kit.corner(10).Parent = box
-			if now then
-				Kit.stroke(Color3.new(1, 1, 1), 3, true).Parent = box
-			elseif big then
-				Kit.stroke(U.gold, 2, true).Parent = box
-			end
 			Kit.label({
 				Text = if now then "TODAY" else "DAY " .. i,
 				Size = UDim2.new(1, -6, 0, 16),
 				Position = UDim2.new(0.5, 0, 0, 4),
 				AnchorPoint = Vector2.new(0.5, 0),
-				TextColor3 = if now then U.ink else U.text,
+				TextColor3 = if now then U.ink elseif big then U.gold else U.text,
 				Stroke = if now then 0 else 2,
 				MaxText = 12,
 				ZIndex = 5,
@@ -534,17 +556,15 @@ function QuestBoard.refresh()
 			end)
 		else
 			-- opened today: when the next one comes, not a dead button
-			local plate = Kit.new("Frame", {
+			local plate = Kit.glassCard({
 				Name = "NextGift",
 				Size = UDim2.new(0, 120, 0, 72),
 				Position = UDim2.new(1, -14, 0, 46),
 				AnchorPoint = Vector2.new(1, 0),
-				BackgroundColor3 = U.ink,
-				BorderSizePixel = 0,
+				BackgroundColor3 = Color3.fromRGB(22, 9, 56),
 				ZIndex = 4,
 				Parent = giftRow,
-			})
-			Kit.corner(12).Parent = plate
+			}, Color3.fromRGB(130, 96, 224), 2)
 			Kit.label({
 				Text = "NEXT GIFT IN",
 				Size = UDim2.new(1, -10, 0, 18),

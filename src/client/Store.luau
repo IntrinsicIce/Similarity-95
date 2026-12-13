@@ -103,20 +103,6 @@ function Store.buy(kind: string, key: string)
 	Store.refresh()
 end
 
-local function card(parent: Instance, x: number, y: number, w: number, h: number, accent: Color3): Frame
-	local c = Kit.new("Frame", {
-		Size = UDim2.new(0, w, 0, h),
-		Position = UDim2.new(0, x, 0, y),
-		BackgroundColor3 = U.card,
-		BorderSizePixel = 0,
-		ZIndex = 3,
-		Parent = parent,
-	})
-	Kit.corner(14).Parent = c
-	Kit.stroke(accent, 2, true).Parent = c
-	return c
-end
-
 -- each item's icon (tools/icons3d/models/store.js), popping over a corner
 Store.Icons = {
 	VIP = "store_vip",
@@ -145,13 +131,46 @@ end
 local function passCard(p: Frame, key: string, x: number, w: number)
 	local def = Products.GamePasses[key]
 	local accent = if key == "VIP" then U.gold else U.green
-	local c = card(p, x, 62, w, 196, accent)
-	c.Name = "Pass_" .. key
+	local c = Kit.glassCard({
+		Name = "Pass_" .. key,
+		Size = UDim2.new(0, w, 0, 196),
+		Position = UDim2.new(0, x, 0, 62),
+		BackgroundColor3 = accent:Lerp(Color3.fromRGB(30, 12, 74), 0.8),
+		BackgroundTransparency = 0.02,
+		ZIndex = 3,
+		Parent = p,
+	}, accent, 3)
+	-- Glowing corner badge ribbon
+	local tag = Kit.label({
+		Text = if key == "VIP" then "★ VIP PERKS" else "★ 2X LUCK",
+		Size = UDim2.new(0, 114, 0, 20),
+		Position = UDim2.new(0, 16, 0, -10),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = accent,
+		TextColor3 = U.ink,
+		Stroke = 0,
+		MaxText = 12,
+		ZIndex = 7,
+		Parent = c,
+	})
+	Kit.corner(10).Parent = tag
+	-- Radial halo behind icon
+	local halo = Kit.new("Frame", {
+		Size = UDim2.new(0, 56, 0, 56),
+		Position = UDim2.new(1, -9, 0, 7),
+		AnchorPoint = Vector2.new(1, 0),
+		BackgroundColor3 = accent,
+		BackgroundTransparency = 0.72,
+		BorderSizePixel = 0,
+		ZIndex = 4,
+		Parent = c,
+	})
+	Kit.corner(28).Parent = halo
 	cornerIcon(c, key, 58, -8, 6, 1)
 	Kit.label({
 		Text = string.upper(def.name),
-		Size = UDim2.new(1, -32, 0, 34),
-		Position = UDim2.new(0, 16, 0, 10),
+		Size = UDim2.new(1, -82, 0, 34),
+		Position = UDim2.new(0, 16, 0, 12),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = accent,
 		ZIndex = 4,
@@ -159,11 +178,12 @@ local function passCard(p: Frame, key: string, x: number, w: number)
 	})
 	for i, perk in def.perks do
 		Kit.label({
-			Text = "• " .. string.upper(perk),
+			Text = "✦ " .. string.upper(perk),
 			Size = UDim2.new(1, -32, 0, 24),
-			Position = UDim2.new(0, 16, 0, 50 + (i - 1) * 30),
+			Position = UDim2.new(0, 16, 0, 50 + (i - 1) * 29),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			FontFace = Kit.BodyHeavy,
+			TextColor3 = Color3.fromRGB(240, 236, 255),
 			Stroke = 2,
 			MaxText = 13,
 			ZIndex = 4,
@@ -174,9 +194,9 @@ local function passCard(p: Frame, key: string, x: number, w: number)
 	local b = Kit.button({
 		Name = "Buy",
 		Text = if has then "OWNED" else "BUY " .. price(def.price),
-		Color = if has then U.disabled else U.green,
-		Size = UDim2.new(0, 170, 0, 42),
-		Position = UDim2.new(0.5, 0, 1, -12),
+		Color = if has then U.disabled elseif key == "VIP" then U.gold else U.green,
+		Size = UDim2.new(0, 180, 0, 42),
+		Position = UDim2.new(0.5, 0, 1, -10),
 		AnchorPoint = Vector2.new(0.5, 1),
 		ZIndex = 5,
 		Parent = c,
@@ -196,7 +216,7 @@ function Store.refresh()
 	end
 	local p = panel :: Frame
 	for _, c in p:GetChildren() do
-		if not c:IsA("UICorner") and not c:IsA("UIStroke") and not c:IsA("UIScale") then
+		if not c:IsA("UICorner") and not c:IsA("UIStroke") and not c:IsA("UIScale") and not c:IsA("UIGradient") then
 			c:Destroy()
 		end
 	end
@@ -204,13 +224,48 @@ function Store.refresh()
 	Kit.label({
 		Name = "Title",
 		Text = "STORE",
-		Size = UDim2.new(1, -120, 0, 40),
-		Position = UDim2.new(0.5, 0, 0, 12),
-		AnchorPoint = Vector2.new(0.5, 0),
+		Size = UDim2.new(0, 220, 0, 40),
+		Position = UDim2.new(0, 20, 0, 10),
+		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = U.gold,
 		ZIndex = 3,
 		Parent = p,
 	})
+	-- Live currency pill in header
+	if data then
+		local wp = Kit.glassCard({
+			Name = "WalletPill",
+			Size = UDim2.new(0, 290, 0, 34),
+			Position = UDim2.new(1, -16, 0, 13),
+			AnchorPoint = Vector2.new(1, 0),
+			BackgroundColor3 = Color3.fromRGB(22, 8, 56),
+			ZIndex = 4,
+			Parent = p,
+		}, U.gold, 2)
+		Kit.icon("coin", {
+			Size = UDim2.new(0, 24, 0, 24),
+			Position = UDim2.new(0, 8, 0.5, 0),
+			AnchorPoint = Vector2.new(0, 0.5),
+			ZIndex = 5,
+			Parent = wp,
+		})
+		Kit.label({
+			Text = string.format(
+				"%s COINS  ·  %s GEMS",
+				Kit.formatNum(data.coins or 0),
+				Kit.formatNum(data.gems or 0)
+			),
+			Size = UDim2.new(1, -42, 1, -6),
+			Position = UDim2.new(0, 36, 0.5, 0),
+			AnchorPoint = Vector2.new(0, 0.5),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = U.gold,
+			Stroke = 2,
+			MaxText = 15,
+			ZIndex = 5,
+			Parent = wp,
+		})
+	end
 
 	-- the passes (the Lucky pass changes paid random odds: hidden if restricted)
 	if restricted then
@@ -234,30 +289,62 @@ function Store.refresh()
 			Parent = p,
 		})
 	else
-		-- gem packs
+		-- gem packs with escalating tier accents & value badges
+		local gemAccents = {
+			Color3.fromRGB(66, 200, 255),
+			U.pink,
+			Color3.fromRGB(185, 115, 255),
+			U.gold,
+		}
+		local gemBadges = { nil, "★ POPULAR", nil, "★ BEST VALUE" }
 		local gw = (W - 32 - 3 * 12) / 4
 		for i, key in Products.GemOrder do
 			local def = Products.DevProducts[key]
-			local c = card(p, 16 + (i - 1) * (gw + 12), 272, gw, 128, U.pink)
-			c.Name = "Gems_" .. key
-			cornerIcon(c, key, 54, 4, 4, 0)
+			local acc = gemAccents[i] or U.pink
+			local c = Kit.glassCard({
+				Name = "Gems_" .. key,
+				Size = UDim2.new(0, gw, 0, 128),
+				Position = UDim2.new(0, 16 + (i - 1) * (gw + 12), 0, 272),
+				BackgroundColor3 = acc:Lerp(Color3.fromRGB(28, 12, 70), 0.82),
+				BackgroundTransparency = 0.02,
+				ZIndex = 3,
+				Parent = p,
+			}, acc, if i == 4 then 3 else 2.5)
+			if gemBadges[i] then
+				local ribbon = Kit.label({
+					Text = gemBadges[i],
+					Size = UDim2.new(0, 108, 0, 18),
+					Position = UDim2.new(0.5, 0, 0, -9),
+					AnchorPoint = Vector2.new(0.5, 0),
+					BackgroundTransparency = 0,
+					BackgroundColor3 = acc,
+					TextColor3 = U.ink,
+					Stroke = 0,
+					MaxText = 11,
+					ZIndex = 7,
+					Parent = c,
+				})
+				Kit.corner(9).Parent = ribbon
+			end
+			cornerIcon(c, key, 54, 4, 6, 0)
 			Kit.label({
 				Text = string.upper(def.name),
-				Size = UDim2.new(1, -66, 0, 22),
-				Position = UDim2.new(0, 60, 0, 8),
+				Size = UDim2.new(1, -64, 0, 20),
+				Position = UDim2.new(0, 58, 0, 10),
 				TextXAlignment = Enum.TextXAlignment.Left,
 				FontFace = Kit.BodyHeavy,
+				TextColor3 = Color3.fromRGB(225, 218, 255),
 				Stroke = 2,
-				MaxText = 15,
+				MaxText = 14,
 				ZIndex = 4,
 				Parent = c,
 			})
 			Kit.label({
-				Text = tostring(def.gems) .. " GEMS",
-				Size = UDim2.new(1, -66, 0, 28),
-				Position = UDim2.new(0, 60, 0, 30),
+				Text = Kit.formatNum(def.gems) .. " GEMS",
+				Size = UDim2.new(1, -64, 0, 26),
+				Position = UDim2.new(0, 58, 0, 30),
 				TextXAlignment = Enum.TextXAlignment.Left,
-				TextColor3 = U.pink,
+				TextColor3 = acc,
 				ZIndex = 4,
 				Parent = c,
 			})
@@ -265,7 +352,7 @@ function Store.refresh()
 				Kit.label({
 					Text = def.bonus,
 					Size = UDim2.new(1, -16, 0, 16),
-					Position = UDim2.new(0.5, 0, 0, 58),
+					Position = UDim2.new(0.5, 0, 0, 60),
 					AnchorPoint = Vector2.new(0.5, 0),
 					FontFace = Kit.BodyHeavy,
 					TextColor3 = U.green,
@@ -278,7 +365,7 @@ function Store.refresh()
 			Kit.button({
 				Name = "Buy",
 				Text = price(def.price),
-				Color = U.green,
+				Color = if i == 4 then U.gold else U.green,
 				Size = UDim2.new(1, -24, 0, 34),
 				Position = UDim2.new(0.5, 0, 1, -10),
 				AnchorPoint = Vector2.new(0.5, 1),
@@ -291,13 +378,33 @@ function Store.refresh()
 
 		-- the Starter Pack (once per player), with its Epic pick
 		local sp = Products.DevProducts.StarterPack
-		local c = card(p, 16, 414, W - 32, 82, U.gold)
-		c.Name = "Starter"
+		local c = Kit.glassCard({
+			Name = "Starter",
+			Size = UDim2.new(0, W - 32, 0, 82),
+			Position = UDim2.new(0, 16, 0, 414),
+			BackgroundColor3 = U.gold:Lerp(Color3.fromRGB(36, 14, 82), 0.78),
+			BackgroundTransparency = 0.02,
+			ZIndex = 3,
+			Parent = p,
+		}, U.gold, 3)
+		local spTag = Kit.label({
+			Text = "★ ONE-TIME OFFER",
+			Size = UDim2.new(0, 132, 0, 18),
+			Position = UDim2.new(0, 48, 0, -9),
+			BackgroundTransparency = 0,
+			BackgroundColor3 = U.gold,
+			TextColor3 = U.ink,
+			Stroke = 0,
+			MaxText = 11,
+			ZIndex = 7,
+			Parent = c,
+		})
+		Kit.corner(9).Parent = spTag
 		cornerIcon(c, "StarterPack", 62, -18, -18, 0)
 		Kit.label({
 			Text = "STARTER PACK",
 			Size = UDim2.new(0, 260, 0, 26),
-			Position = UDim2.new(0, 48, 0, 10),
+			Position = UDim2.new(0, 48, 0, 12),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = U.gold,
 			MaxText = 20,
@@ -310,6 +417,7 @@ function Store.refresh()
 			Position = UDim2.new(0, 48, 0, 44),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			FontFace = Kit.BodyHeavy,
+			TextColor3 = Color3.fromRGB(238, 232, 255),
 			Stroke = 2,
 			MaxText = 13,
 			ZIndex = 4,

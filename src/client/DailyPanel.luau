@@ -153,7 +153,7 @@ function DailyPanel.refresh()
 	end
 	local p = panel :: Frame
 	for _, c in p:GetChildren() do
-		if not c:IsA("UICorner") and not c:IsA("UIStroke") and not c:IsA("UIScale") then
+		if not c:IsA("UICorner") and not c:IsA("UIStroke") and not c:IsA("UIScale") and not c:IsA("UIGradient") then
 			c:Destroy()
 		end
 	end
@@ -224,16 +224,25 @@ function DailyPanel.refresh()
 			DailyPanel.send()
 		end)
 	else
-		Kit.label({
-			Name = "Found",
-			Text = string.format("+%d COINS · A NEW WORD TOMORROW", v.reward or Config.DailyWord.Coins),
-			Size = UDim2.new(1, -40, 0, 40),
-			Position = UDim2.new(0.5, 0, 0, 88),
+		local winCard = Kit.glassCard({
+			Name = "FoundCard",
+			Size = UDim2.new(1, -40, 0, 50),
+			Position = UDim2.new(0.5, 0, 0, 84),
 			AnchorPoint = Vector2.new(0.5, 0),
-			TextColor3 = U.gold,
-			MaxText = 22,
+			BackgroundColor3 = U.gold:Lerp(Color3.fromRGB(34, 14, 82), 0.78),
 			ZIndex = 3,
 			Parent = p,
+		}, U.gold, 3)
+		Kit.label({
+			Name = "Found",
+			Text = string.format("★ +%d COINS · A NEW WORD TOMORROW ★", v.reward or Config.DailyWord.Coins),
+			Size = UDim2.new(1, -24, 1, -8),
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			TextColor3 = U.gold,
+			MaxText = 22,
+			ZIndex = 4,
+			Parent = winCard,
 		})
 	end
 
@@ -241,16 +250,24 @@ function DailyPanel.refresh()
 	local y = 144
 	if last and not v.found then
 		local key, label = bandOf(last.score)
-		local card = Kit.new("Frame", {
+		local bCol = Kit.bandColor(key)
+		local card = Kit.glassCard({
 			Name = "Last",
-			Size = UDim2.new(1, -40, 0, 46),
+			Size = UDim2.new(1, -40, 0, 48),
 			Position = UDim2.new(0, 20, 0, y),
-			BackgroundColor3 = U.card,
-			BorderSizePixel = 0,
+			BackgroundColor3 = bCol:Lerp(Color3.fromRGB(28, 12, 72), 0.78),
 			ZIndex = 3,
 			Parent = p,
+		}, if last.hit95 then U.gold else bCol, if last.hit95 then 3.5 else 2.5)
+		local meter = Kit.new("Frame", {
+			Size = UDim2.new(math.clamp(last.score / 100, 0.04, 1), 0, 1, 0),
+			BackgroundColor3 = bCol,
+			BackgroundTransparency = 0.72,
+			BorderSizePixel = 0,
+			ZIndex = 3,
+			Parent = card,
 		})
-		Kit.corner(12).Parent = card
+		Kit.corner(12).Parent = meter
 		Kit.label({
 			Text = last.word,
 			Size = UDim2.new(0.5, -10, 1, -8),
@@ -268,7 +285,7 @@ function DailyPanel.refresh()
 			Position = UDim2.new(1, -14, 0.5, 0),
 			AnchorPoint = Vector2.new(1, 0.5),
 			TextXAlignment = Enum.TextXAlignment.Right,
-			TextColor3 = Kit.bandColor(key),
+			TextColor3 = if last.hit95 then U.gold else bCol,
 			MaxText = 28,
 			ZIndex = 4,
 			Parent = card,
@@ -312,25 +329,33 @@ function DailyPanel.refresh()
 	for i = 1, math.min(DailyPanel.Rows, #list) do
 		local g = list[i]
 		local key = bandOf(g.s)
-		local row = Kit.new("Frame", {
-			Name = "Row" .. i,
-			Size = UDim2.new(1, -40, 0, 24),
-			Position = UDim2.new(0, 20, 0, y + (i - 1) * 27),
-			BackgroundColor3 = U.ink,
-			BorderSizePixel = 0,
-			ZIndex = 3,
-			Parent = p,
-		})
-		Kit.corner(8).Parent = row
+		local bCol = Kit.bandColor(key)
+		local row = Kit.glassCard(
+			{
+				Name = "Row" .. i,
+				Size = UDim2.new(1, -40, 0, 24),
+				Position = UDim2.new(0, 20, 0, y + (i - 1) * 27),
+				BackgroundColor3 = Color3.fromRGB(22, 9, 56),
+				BackgroundTransparency = 0.06,
+				ZIndex = 3,
+				Parent = p,
+			},
+			if g.s >= 95 then U.gold elseif i == 1 then bCol else Color3.fromRGB(85, 58, 160),
+			if g.s >= 95 then 2.5 else 1.5
+		)
 		local fill = Kit.new("Frame", {
-			Size = UDim2.new(math.clamp(g.s / 100, 0.02, 1), 0, 1, 0),
-			BackgroundColor3 = Kit.bandColor(key),
-			BackgroundTransparency = 0.45,
+			Size = UDim2.new(math.clamp(g.s / 100, 0.03, 1), 0, 1, 0),
+			BackgroundColor3 = bCol,
+			BackgroundTransparency = 0.4,
 			BorderSizePixel = 0,
 			ZIndex = 3,
 			Parent = row,
 		})
-		Kit.corner(8).Parent = fill
+		Kit.corner(10).Parent = fill
+		Kit.new("UIGradient", {
+			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(180, 180, 210)),
+		}).Parent =
+			fill
 		Kit.label({
 			Text = g.w .. (if g.hint then " (HINT)" else ""),
 			Size = UDim2.new(0.7, 0, 1, -4),
@@ -349,6 +374,7 @@ function DailyPanel.refresh()
 			Position = UDim2.new(1, -10, 0.5, 0),
 			AnchorPoint = Vector2.new(1, 0.5),
 			TextXAlignment = Enum.TextXAlignment.Right,
+			TextColor3 = if g.s >= 95 then U.gold else Color3.new(1, 1, 1),
 			Stroke = 2,
 			MaxText = 15,
 			ZIndex = 4,

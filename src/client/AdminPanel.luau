@@ -117,16 +117,14 @@ local function refreshReports()
 	local list = ui.reportList
 	Kit.clear(list, true)
 	for i, r in AdminPanel.reports do
-		local row = Kit.new("Frame", {
+		local row = Kit.glassCard({
 			Name = "Report" .. i,
 			Size = UDim2.new(1, -8, 0, 60),
-			BackgroundColor3 = U.card,
-			BorderSizePixel = 0,
+			BackgroundColor3 = Color3.fromRGB(32, 14, 78),
 			LayoutOrder = i,
 			ZIndex = 4,
 			Parent = list,
-		})
-		Kit.corner(12).Parent = row
+		}, U.pink, 2)
 		Kit.label({
 			Text = string.format("%s + %s", r.secret, r.clue),
 			Size = UDim2.new(0, 330, 0, 26),

@@ -129,30 +129,40 @@ local function bookPage(p: Frame)
 		local col, row = (i - 1) % 3, (i - 1) // 3
 		local have, total = BookBoard.page(c.id)
 		local done = total > 0 and have >= total
+		local sel = c.id == selected
 		local tile = Kit.new("TextButton", {
 			Name = "Page_" .. c.id,
 			Text = "",
 			AutoButtonColor = false,
 			Size = UDim2.new(0, tileW, 0, tileH),
 			Position = UDim2.new(0, 16 + col * (tileW + gap), 0, 112 + row * (tileH + gap)),
-			BackgroundColor3 = if c.id == selected
-				then U.panelHi
-				elseif done then Color3.fromRGB(40, 140, 90)
-				else U.card,
+			BackgroundColor3 = if sel
+				then Color3.fromRGB(92, 42, 188)
+				elseif done then Color3.fromRGB(34, 124, 84)
+				else Color3.fromRGB(34, 14, 82),
 			BorderSizePixel = 0,
 			ZIndex = 3,
 			Parent = p,
 		})
-		Kit.corner(10).Parent = tile
-		if c.id == selected then
-			Kit.stroke(U.gold, 3, true).Parent = tile
-		end
+		Kit.corner(12).Parent = tile
+		Kit.new("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(178, 162, 224)),
+		}).Parent =
+			tile
+		Kit.stroke(
+			if sel then U.gold elseif done then U.green else Color3.fromRGB(110, 78, 200),
+			if sel then 3 elseif done then 2.5 else 1.5,
+			true
+		).Parent =
+			tile
 		small(tile, {
 			Text = c.name,
 			Size = UDim2.new(1, -12, 0, 20),
 			Position = UDim2.new(0, 8, 0, 5),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			FontFace = Kit.Display,
+			TextColor3 = if sel then U.gold else U.text,
 			MaxText = 17,
 			ZIndex = 4,
 		})
@@ -162,7 +172,7 @@ local function bookPage(p: Frame)
 			Position = UDim2.new(1, -8, 0, 7),
 			AnchorPoint = Vector2.new(1, 0),
 			TextXAlignment = Enum.TextXAlignment.Right,
-			TextColor3 = U.gold,
+			TextColor3 = if done then U.green else U.gold,
 			MaxText = 14,
 			ZIndex = 4,
 		})
@@ -176,21 +186,21 @@ local function bookPage(p: Frame)
 	-- the selected page
 	local c = Titles.CategoryById[selected]
 	local have, total, words = BookBoard.page(selected)
-	local side = Kit.new("Frame", {
+	local pageDone = total > 0 and have >= total
+	local side = Kit.glassCard({
 		Name = "PageDetail",
 		Size = UDim2.new(0, 262, 0, 384),
 		Position = UDim2.new(1, -16, 0, 112),
 		AnchorPoint = Vector2.new(1, 0),
-		BackgroundColor3 = U.card,
-		BorderSizePixel = 0,
+		BackgroundColor3 = Color3.fromRGB(30, 12, 74),
+		BackgroundTransparency = 0.02,
 		ZIndex = 3,
 		Parent = p,
-	})
-	Kit.corner(12).Parent = side
+	}, if pageDone then U.green else U.gold, 2.5)
 	Kit.label({
 		Text = c.name,
 		Size = UDim2.new(1, -20, 0, 30),
-		Position = UDim2.new(0, 10, 0, 8),
+		Position = UDim2.new(0, 10, 0, 10),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = U.gold,
 		ZIndex = 4,
@@ -199,21 +209,33 @@ local function bookPage(p: Frame)
 	small(side, {
 		Text = string.format("%d OF %d STAMPED", have, total),
 		Size = UDim2.new(1, -20, 0, 18),
-		Position = UDim2.new(0, 10, 0, 40),
+		Position = UDim2.new(0, 10, 0, 42),
 		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = if pageDone then U.green else Color3.fromRGB(220, 210, 255),
 		MaxText = 15,
 		ZIndex = 4,
 	})
-	small(side, {
+	local rewBox = Kit.new("Frame", {
+		Size = UDim2.new(1, -20, 0, 38),
+		Position = UDim2.new(0, 10, 0, 64),
+		BackgroundColor3 = Color3.fromRGB(48, 18, 108),
+		BorderSizePixel = 0,
+		ZIndex = 4,
+		Parent = side,
+	})
+	Kit.corner(8).Parent = rewBox
+	Kit.stroke(U.pink, 1.5, true).Parent = rewBox
+	small(rewBox, {
 		Name = "Reward",
 		Text = string.format("FINISH IT: +%d COINS AND THE TITLE %s", Titles.categoryBonus(total), c.title),
-		Size = UDim2.new(1, -20, 0, 34),
-		Position = UDim2.new(0, 10, 0, 62),
+		Size = UDim2.new(1, -12, 1, -4),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextWrapped = true,
 		TextColor3 = U.pink,
-		MaxText = 14,
-		ZIndex = 4,
+		MaxText = 13,
+		ZIndex = 5,
 	})
 	-- the stamped words, wrapped; the height is worked out here (about 8 px a
 	-- letter at size 15) so the list scrolls without AutomaticSize
@@ -222,17 +244,27 @@ local function bookPage(p: Frame)
 		else "Guess a word from this page in a game to stamp it here."
 	local lines = math.max(1, math.ceil(#text * 8.2 / 232) + 1)
 	local textH = lines * 19
+	local listTray = Kit.new("Frame", {
+		Size = UDim2.new(1, -20, 1, -118),
+		Position = UDim2.new(0, 10, 0, 108),
+		BackgroundColor3 = Color3.fromRGB(18, 7, 46),
+		BackgroundTransparency = 0.25,
+		BorderSizePixel = 0,
+		ZIndex = 4,
+		Parent = side,
+	})
+	Kit.corner(10).Parent = listTray
 	local list = Kit.new("ScrollingFrame", {
 		Name = "Words",
-		Size = UDim2.new(1, -20, 1, -110),
-		Position = UDim2.new(0, 10, 0, 102),
+		Size = UDim2.new(1, -12, 1, -12),
+		Position = UDim2.new(0, 6, 0, 6),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
 		ClipsDescendants = true,
 		CanvasSize = UDim2.new(0, 0, 0, textH),
-		ZIndex = 4,
-		Parent = side,
+		ZIndex = 5,
+		Parent = listTray,
 	})
 	Kit.new("TextLabel", {
 		Name = "WordList",
@@ -245,13 +277,13 @@ local function bookPage(p: Frame)
 		TextYAlignment = Enum.TextYAlignment.Top,
 		TextColor3 = if #words > 0 then U.text else U.muted,
 		Text = text,
-		ZIndex = 5,
+		ZIndex = 6,
 		Parent = list,
 	})
 end
 
 local function titlesPage(p: Frame)
-	local colW, rowH = 352, 50
+	local colW, rowH = 352, 54
 	-- owned titles first, then the closest to earning
 	local list = table.clone(Titles.All)
 	local function key(t: any): number
@@ -285,20 +317,26 @@ local function titlesPage(p: Frame)
 		local have, goal = BookBoard.progress(t)
 		local owned = data and data.titles and data.titles[t.id] == true
 		local worn = data and data.title == t.id
-		local card = Kit.new("Frame", {
-			Name = "Title_" .. t.id,
-			Size = UDim2.new(0, colW, 0, rowH - 4),
-			Position = UDim2.new(0, 4 + col * (colW + 16), 0, row * rowH),
-			BackgroundColor3 = if worn then U.panelHi else U.card,
-			BorderSizePixel = 0,
-			ZIndex = 3,
-			Parent = scroll,
-		})
-		Kit.corner(10).Parent = card
+		local card = Kit.glassCard(
+			{
+				Name = "Title_" .. t.id,
+				Size = UDim2.new(0, colW, 0, rowH - 6),
+				Position = UDim2.new(0, 4 + col * (colW + 16), 0, row * rowH),
+				BackgroundColor3 = if worn
+					then Color3.fromRGB(82, 36, 174)
+					elseif owned then Color3.fromRGB(42, 18, 98)
+					else Color3.fromRGB(26, 11, 64),
+				BackgroundTransparency = 0.04,
+				ZIndex = 3,
+				Parent = scroll,
+			},
+			if worn then U.gold elseif owned then Color3.fromRGB(162, 124, 255) else Color3.fromRGB(88, 66, 152),
+			if worn then 3 else 1.8
+		)
 		Kit.label({
 			Text = t.name,
 			Size = UDim2.new(0, 222, 0, 20),
-			Position = UDim2.new(0, 10, 0, 3),
+			Position = UDim2.new(0, 10, 0, 4),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = if owned then U.gold else U.muted,
 			MaxText = 17,
@@ -310,7 +348,7 @@ local function titlesPage(p: Frame)
 			Size = UDim2.new(0, 222, 0, 15),
 			Position = UDim2.new(0, 10, 0, 26),
 			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = U.muted,
+			TextColor3 = if owned then Color3.fromRGB(220, 212, 255) else U.muted,
 			Stroke = 1,
 			MaxText = 12,
 			ZIndex = 4,
@@ -321,8 +359,8 @@ local function titlesPage(p: Frame)
 			Text = if worn then "TAKE OFF" elseif owned then "WEAR" else "LOCKED",
 			Color = if worn then U.disabled elseif owned then U.green else U.disabled,
 			Shadow = if owned and not worn then Color3.fromRGB(30, 160, 70) else nil,
-			Size = UDim2.new(0, 112, 0, 32),
-			Position = UDim2.new(1, -8, 0.5, -2),
+			Size = UDim2.new(0, 112, 0, 34),
+			Position = UDim2.new(1, -8, 0.5, -1),
 			AnchorPoint = Vector2.new(1, 0.5),
 			ZIndex = 5,
 			Parent = card,
@@ -350,7 +388,7 @@ function BookBoard.refresh()
 	end
 	local p = panel :: Frame
 	for _, c in p:GetChildren() do
-		if not c:IsA("UICorner") and not c:IsA("UIStroke") and not c:IsA("UIScale") then
+		if not c:IsA("UICorner") and not c:IsA("UIStroke") and not c:IsA("UIScale") and not c:IsA("UIGradient") then
 			c:Destroy()
 		end
 	end
