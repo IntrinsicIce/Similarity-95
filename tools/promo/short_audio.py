@@ -1,6 +1,6 @@
 """The short's soundtrack (/brag-slim): original music and effects written as
 one piece on one grid (120 BPM, a beat = 0.5 s, C major), timed to the scenes
-in tools/promo/short.html. Writes a 22 s stereo WAV.
+in tools/promo/short.html. Writes a 23 s stereo WAV.
 
     python3 tools/promo/short_audio.py brag-output/work/music.wav
 """
@@ -10,7 +10,7 @@ import wave
 import numpy as np
 
 SR = 44100
-DUR = 22.0
+DUR = 23.0
 BEAT = 0.5
 N = int(SR * DUR)
 L = np.zeros(N)
@@ -277,9 +277,9 @@ music(land, T_OUTRO)
 whoosh(T_OUTRO, 0.2)
 boom(T_OUTRO + 0.5)
 crash(T_OUTRO + 0.5, 0.35)
-music(T_OUTRO, 21.0)
-chord_hit(21.0, [60, 64, 67, 72], 0.15, 1.0)
-kick(21.0)
+music(T_OUTRO, 22.0)
+chord_hit(22.0, [60, 64, 67, 72], 0.15, 1.0)
+kick(22.0)
 
 # ---------------------------------------------------------------- master
 mix = np.stack([L, R], 1)

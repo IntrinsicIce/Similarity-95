@@ -1,0 +1,1 @@
+[1:a]aresample=44100,pan=stereo|c0=c0|c1=c0,asplit=2[vo][sc];[0:a]volume=0.7[m];[sc]volume=2[sc2];[m][sc2]sidechaincompress=threshold=0.03:ratio=4:attack=15:release=300:makeup=1[duck];[vo]highpass=f=90,acompressor=threshold=0.1:ratio=3:attack=5:release=80,volume=1.8[v]

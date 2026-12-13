@@ -131,6 +131,7 @@ const ROLL = ["aura_marquee", "aura_jackpot", "aura_storm_cell", "aura_phoenix_s
 const SIDE = [["aura_limitless", "SOVEREIGN", GOLD], ["aura_supernova", "CELESTIAL", PINK], ["aura_core_crown", "DIVINE", TEAL], ["aura_nebula_crown", "MYTHIC", "#b07cff"]];
 const OUTRO = ["podium_galaxy", "crate_aura", "clue_rocket", "podium_lava", "aura_phoenix_script", "clue_firework"];
 const ICONS = [...new Set([...ROLL, ...SIDE.map((a) => a[0]), ...OUTRO])];
+const CAPS = await (await fetch("/brag-output/work/captions.json")).json();
 const bgImg = {};
 await Promise.all(["c3_wide_hq", "c2_guesser_to_setter_hq"].map((n) => new Promise((res) => { const i = new Image(); i.onload = res; i.onerror = res; i.src = `/brag-output/work/bg/${n}.jpg`; bgImg[n] = i; })));
 const img = {};
@@ -262,7 +263,7 @@ function scoreReadout(cx, cy, value, band, label, s = 1, labelS = 0) {
 
 // ------------------------------------------------------------------ the timeline
 // beats are 0.5 s (120 BPM); every scene change lands on a beat
-const T = { clues: 2.5, hit: 9.0, guess: 11.0, roll: 16.0, outro: 19.0, end: 22.0 };
+const T = { clues: 2.5, hit: 9.0, guess: 11.0, roll: 16.0, outro: 19.0, end: 23.0 };
 const CLUE_LEN = 1.6;
 function drawIcon(n, cx, cy, size, alpha = 1, rot = 0) {
   const im = img[n]; if (!im || !im.naturalWidth || size <= 0) return;
@@ -276,6 +277,34 @@ function questionCard(cx, cy, s, t) {
   x.fillStyle = DEEP; rr(x, -cw / 2, -ch / 2 + 14, cw, ch, 44); x.fill(); x.fillStyle = "#fff"; rr(x, -cw / 2, -ch / 2, cw, ch, 44); x.fill();
   x.fillStyle = PINK; rr(x, -cw / 2 + 14, -ch / 2 + 14, cw - 28, ch - 28, 34); x.fill();
   x.font = "900 230px Rubik"; x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = 30; x.lineJoin = "round"; x.strokeStyle = INK; x.strokeText("? ? ?", 0, 14); x.fillStyle = "#fff"; x.fillText("? ? ?", 0, 14);
+  x.restore();
+}
+// burned-in captions: the voiceover line in chunks of up to 4 words, the word being said in gold
+function captions(t) {
+  const c = CAPS.find((l) => t >= l.start - 0.08 && t < l.end + 0.35); if (!c) return;
+  const size = 64, cy = 1548; x.save(); x.font = `900 ${size}px Rubik`; x.textBaseline = "middle";
+  const gap = size * 0.3, chunks = [];
+  // break after punctuation, otherwise into even groups of at most 4
+  const per = Math.ceil(c.words.length / Math.ceil(c.words.length / 4));
+  c.words.forEach((w, i) => { const last = chunks[chunks.length - 1]; const prev = c.words[i - 1]; if (!last || last.length >= per || /[!?.,]$/.test(prev.w)) chunks.push([w]); else last.push(w); });
+  let ci = 0; for (let k = 1; k < chunks.length; k++) if (t >= chunks[k][0].s - 0.05) ci = k;
+  const words = chunks[ci], c0 = ci === 0 ? c.start - 0.08 : words[0].s - 0.05;
+  const inS = outBack(lin(t, c0, c0 + 0.14)), out = ci === chunks.length - 1 ? 1 - lin(t, c.end + 0.2, c.end + 0.35) : 1;
+  const ws = words.map((w) => x.measureText(w.w).width);
+  const total = ws.reduce((p, q) => p + q, 0) + gap * (ws.length - 1), k = Math.min(1, 900 / total);
+  x.translate(540, cy); x.scale(k * (0.8 + 0.2 * inS), k * (0.8 + 0.2 * inS)); x.globalAlpha = clamp(out) * clamp(inS * 1.5);
+  const pw = total + 70, ph = size * 1.5;
+  x.fillStyle = "rgba(18,7,58,0.85)"; rr(x, -pw / 2, -ph / 2, pw, ph, ph / 2); x.fill();
+  x.lineWidth = 5; x.strokeStyle = "rgba(255,255,255,0.9)"; x.stroke();
+  let px = -total / 2;
+  words.forEach((w, i) => {
+    const on = t >= w.s && (i < words.length - 1 ? t < words[i + 1].s : t < w.e + 0.1), said = t >= w.s;
+    const sc = on ? 1 + 0.14 * (1 - lin(t, w.s, w.s + 0.12)) : 1;
+    x.save(); x.translate(px + ws[i] / 2, 3); x.scale(sc, sc);
+    x.lineWidth = 12; x.lineJoin = "round"; x.strokeStyle = INK; x.textAlign = "center"; x.strokeText(w.w, 0, 0);
+    x.fillStyle = on ? GOLD : said ? "#ffffff" : "rgba(255,255,255,0.6)"; x.fillText(w.w, 0, 0); x.restore();
+    px += ws[i] + gap;
+  });
   x.restore();
 }
 window.renderAt = (t) => {
@@ -312,7 +341,7 @@ window.renderAt = (t) => {
     // top caption: what's happening, then the call to play along
     if (t < T.clues + 3.2) pill("THE AI SCORES EVERY CLUE", 540, 300, 44, GOLD, pop(t, T.clues + 0.1, 0.3), -0.02);
     else pill("GOT IT YET? COMMENT IT!", 540, 300, 44, PINK, pop(t, T.clues + 3.2, 0.3), -0.02, "#fff");
-    if (sent && t < c0 + 0.75) { const u = outCubic(lin(t, c0 + 0.5, c0 + 0.75)); bigText(clue.word, 540, 1480 + (560 - 1480) * u, 70, ["#ffffff", "#e8dcff"], 1 - u * 0.7); }
+    if (sent && t < c0 + 0.75) { const u = outCubic(lin(t, c0 + 0.5, c0 + 0.75)); bigText(clue.word, 540, 1395 + (560 - 1395) * u, 70, ["#ffffff", "#e8dcff"], 1 - u * 0.7); }
     if (t >= c0 + 0.6) {
       const band = count >= 1 ? clue.band : value >= 85 ? "hot" : value >= 50 ? "warm" : "cold";
       scoreReadout(540, 850, value, band, count >= 1 ? clue.label : "...", 1, pop(t, landAt, 0.25));
@@ -320,11 +349,11 @@ window.renderAt = (t) => {
     const shown = i + (t >= landAt ? 1 : 0);
     for (let k = 0; k < shown; k++) {
       const age = shown - 1 - k, y = 1130 + age * 112;
-      if (y > 1370) continue;
+      if (y > 1260) continue;
       clueCard(540, y, 0.9 * (k === shown - 1 && t < landAt + 0.4 && k === i ? pop(t, landAt, 0.3) : 1), CLUES[k], CLUES[k].score, age === 0 ? 1 : 0.8);
     }
     if (clue.tag && t >= landAt) pill(clue.tag, 800, 1060, 34, BAND.hot, pop(t, landAt + 0.1, 0.25), 0.08);
-    clueBox(1480, sent ? "" : typed, !sent && Math.floor(t * 4) % 2 === 0, pop(t, T.clues, 0.3));
+    clueBox(1395, sent ? "" : typed, !sent && Math.floor(t * 4) % 2 === 0, pop(t, T.clues, 0.3));
     jolt(landAt, i === 3 ? 0 : 6, 0.2);
   } else if (t < T.guess) {
     // 3 HIT 95!: flash, rays, the slam, LOCKED IN!, confetti
@@ -336,7 +365,7 @@ window.renderAt = (t) => {
     x.save(); x.translate(shake[0], shake[1]);
     bigText("HIT 95!", 540, 1010, 220, ["#fff7c0", GOLD, "#ff9a1e"], slam(t, h0 + 0.05, 0.22, 2.8), -0.04);
     pill("LOCKED IN!", 540, 1190, 54, "#3df58e", pop(t, h0 + 0.4, 0.3), -0.03);
-    clueCard(540, 1370, pop(t, h0 + 0.6, 0.3), CLUES[3], CLUES[3].score, 1, 1);
+    clueCard(540, 1340, pop(t, h0 + 0.6, 0.3), CLUES[3], CLUES[3].score, 1, 1);
     x.restore();
     confetti(t, h0 + 0.05, 540, 640);
     flash(1 - lin(t, h0, h0 + 0.3));
@@ -384,28 +413,28 @@ window.renderAt = (t) => {
     background(t, t >= landAt ? 1 - lin(t, landAt + 0.4, T.outro) : 0);
     bigText("ROLL FOR", 540, 300, 76, ["#ffffff", "#e8dcff"], pop(t, r0, 0.25), -0.02);
     bigText("22 AURAS", 540, 410, 120, ["#fff7c0", GOLD, "#ff9a1e"], pop(t, r0 + 0.12, 0.25), -0.02);
-    if (t >= landAt) rays(540, 830, t, 1 - lin(t, landAt + 2, T.outro) * 0.5, 18, 800);
+    if (t >= landAt) rays(540, 790, t, 1 - lin(t, landAt + 2, T.outro) * 0.5, 18, 800);
     // the reel: index grows fast then slows (ease-out) and stops on the last item
     const u = outCubic(lin(t, r0 + 0.2, landAt)), idx = Math.min(ROLL.length - 1, Math.floor(u * (ROLL.length - 1) + 0.0001));
     const name = t >= landAt ? "aura_the_95" : ROLL[idx];
     const bounce = t >= landAt ? slam(t, landAt, 0.25, 1.6) : 1;
     // a glowing plate behind
-    const pg = x.createRadialGradient(540, 830, 0, 540, 830, 330); pg.addColorStop(0, t >= landAt ? "rgba(255,230,140,0.9)" : "rgba(200,160,255,0.55)"); pg.addColorStop(1, "rgba(255,220,120,0)");
-    x.fillStyle = pg; x.fillRect(200, 480, 680, 700);
-    drawIcon(name, 540, 830, 520 * bounce * pop(t, r0 + 0.1, 0.3), 1, t >= landAt ? Math.sin(t * 2) * 0.05 : 0);
+    const pg = x.createRadialGradient(540, 790, 0, 540, 790, 330); pg.addColorStop(0, t >= landAt ? "rgba(255,230,140,0.9)" : "rgba(200,160,255,0.55)"); pg.addColorStop(1, "rgba(255,220,120,0)");
+    x.fillStyle = pg; x.fillRect(200, 440, 680, 700);
+    drawIcon(name, 540, 790, 480 * bounce * pop(t, r0 + 0.1, 0.3), 1, t >= landAt ? Math.sin(t * 2) * 0.05 : 0);
     if (t >= landAt) {
       jolt(landAt, 26, 0.35);
       x.save(); x.translate(shake[0], shake[1]);
-      bigText("THE 95", 540, 1170, 120, ["#fff7c0", GOLD, "#ff9a1e"], slam(t, landAt, 0.2, 2.2), -0.03);
-      pill("SOVEREIGN!", 540, 1310, 52, GOLD, pop(t, landAt + 0.2, 0.3), -0.04);
+      bigText("THE 95", 540, 1100, 120, ["#fff7c0", GOLD, "#ff9a1e"], slam(t, landAt, 0.2, 2.2), -0.03);
+      pill("SOVEREIGN!", 540, 1230, 52, GOLD, pop(t, landAt + 0.2, 0.3), -0.04);
       x.restore();
       SIDE.forEach(([n, tier, col], k) => {
         const s = pop(t, landAt + 0.45 + k * 0.1, 0.3); if (s <= 0) return;
-        const px = 175 + k * 243, py = 1450;
-        drawIcon(n, px, py, 190 * s, 1, Math.sin(t * 3 + k) * 0.06);
-        pill(tier, px, py + 105, 24, col, s, 0, INK);
+        const px = 170 + k * 225, py = 1350;
+        drawIcon(n, px, py, 170 * s, 1, Math.sin(t * 3 + k) * 0.06);
+        pill(tier, px, py + 92, 24, col, s, 0, INK);
       });
-      confetti(t, landAt, 540, 830, 90, 21);
+      confetti(t, landAt, 540, 790, 90, 21);
     }
     flash(t >= landAt ? 0.9 * (1 - lin(t, landAt, landAt + 0.25)) : 0.5 * (1 - lin(t, r0, r0 + 0.15)));
   } else {
@@ -423,9 +452,10 @@ window.renderAt = (t) => {
     bigText("HIT 95!", 540, 1080, 230, ["#fff7c0", GOLD, "#ff9a1e"], slam(t, o0 + 0.5, 0.22, 2.6), -0.04);
     x.restore();
     pill("FREE ON ROBLOX", 540, 1270, 60, "#3df58e", pop(t, o0 + 1.0, 0.3), -0.02);
-    bigText("CAN YOU HIT 95%?", 540, 1420, 72, ["#ffffff", "#e8dcff"], pop(t, o0 + 1.5, 0.3));
+    bigText("CAN YOU HIT 95%?", 540, 1400, 72, ["#ffffff", "#e8dcff"], pop(t, o0 + 2.3, 0.3));
     flash(0.6 * (1 - lin(t, o0, o0 + 0.15)));
   }
+  captions(t);
   renderer.render(world, camera);
 };
 window.ready = true;
