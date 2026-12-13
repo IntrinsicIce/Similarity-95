@@ -297,6 +297,12 @@ do
 	QuestBoard.layout(1280, 720)
 	fs.writeFile(outDir .. "/12b_streak.html", Preview.html(M.unwrap(qg), 1280, 720, BACK))
 	table.insert(index, "12b_streak 1280 720")
+	view.gifts = { welcome = true, day = 6, streak = 1 }
+	view.giftStep = nil
+	view.quests.list[2].progress = 1
+	QuestBoard.setData(view)
+	fs.writeFile(outDir .. "/12c_opened.html", Preview.html(M.unwrap(qg), 1280, 720, BACK))
+	table.insert(index, "12c_opened 1280 720")
 end
 
 -- The store (and as it shows where paid random items aren't allowed).

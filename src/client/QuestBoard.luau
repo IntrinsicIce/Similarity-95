@@ -24,7 +24,7 @@ local messageColor = U.gold
 QuestBoard.autoOpened = false
 QuestBoard.lastClaim = nil :: any
 
-local W, H = 640, 520
+local W, H = 680, 596
 
 function QuestBoard.isOpen(): boolean
 	return root ~= nil and (root :: Frame).Visible
@@ -78,26 +78,101 @@ local function claimedAll(): boolean
 	return data == nil or not data.claimWaiting
 end
 
-local function bar(parent: Instance, x: number, y: number, w: number, frac: number, done: boolean)
+local GREEN_DEEP = Color3.fromRGB(30, 160, 70)
+local DONE_BG = Color3.fromRGB(38, 118, 92)
+local GEM_PINK = Color3.fromRGB(255, 120, 200)
+
+-- Each quest kind has its own icon (tools/icons3d/models/quests.js).
+function QuestBoard.iconFor(def: any): string
+	return "q_" .. tostring(def.stat)
+end
+
+local function bar(parent: Instance, x: number, y: number, w: number, frac: number, done: boolean, count: string)
 	local back = Kit.new("Frame", {
 		Name = "Bar",
-		Size = UDim2.new(0, w, 0, 12),
+		Size = UDim2.new(0, w, 0, 18),
 		Position = UDim2.new(0, x, 0, y),
 		BackgroundColor3 = U.ink,
 		BorderSizePixel = 0,
 		ZIndex = 4,
 		Parent = parent,
 	})
-	Kit.corner(6).Parent = back
-	local fill = Kit.new("Frame", {
-		Name = "Fill",
-		Size = UDim2.new(math.clamp(frac, 0, 1), 0, 1, 0),
-		BackgroundColor3 = if done then U.green else U.gold,
-		BorderSizePixel = 0,
-		ZIndex = 5,
+	Kit.corner(9).Parent = back
+	if frac > 0 then
+		local fill = Kit.new("Frame", {
+			Name = "Fill",
+			Size = UDim2.new(math.clamp(frac, 0.06, 1), 0, 1, 0),
+			BackgroundColor3 = if done then U.green else U.gold,
+			BorderSizePixel = 0,
+			ZIndex = 5,
+			Parent = back,
+		})
+		Kit.corner(9).Parent = fill
+		Kit.new("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(200, 200, 200)),
+		}).Parent =
+			fill
+	end
+	Kit.label({
+		Name = "Count",
+		Text = count,
+		Size = UDim2.new(1, -12, 1, 0),
+		Position = UDim2.new(0, 6, 0, 0),
+		TextXAlignment = Enum.TextXAlignment.Center,
+		FontFace = Kit.BodyHeavy,
+		Stroke = 2,
+		MaxText = 14,
+		ZIndex = 6,
 		Parent = back,
 	})
-	Kit.corner(6).Parent = fill
+end
+
+-- a reward as icons and numbers: (coin) 60  (gem) 5
+local function rewardChip(parent: Instance, reward: any, x: number, y: number, h: number, anchorRight: boolean): Frame
+	local chip = Kit.new("Frame", {
+		Name = "Reward",
+		BackgroundTransparency = 1,
+		Size = UDim2.new(0, 150, 0, h),
+		Position = UDim2.new(0, x, 0, y),
+		AnchorPoint = Vector2.new(if anchorRight then 1 else 0, 0),
+		ZIndex = 4,
+		Parent = parent,
+	})
+	Kit.new("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = if anchorRight then Enum.HorizontalAlignment.Right else Enum.HorizontalAlignment.Left,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 4),
+	}).Parent =
+		chip
+	local order = 0
+	local function part(icon: string, amount: number, color: Color3)
+		order += 1
+		Kit.icon(icon, { Size = UDim2.new(0, h, 0, h), LayoutOrder = order, ZIndex = 5, Parent = chip })
+		order += 1
+		local text = tostring(amount)
+		Kit.label({
+			Name = "Amount_" .. icon,
+			Text = text,
+			Size = UDim2.new(0, 12 + #text * math.floor(h * 0.5), 0, h),
+			LayoutOrder = order,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = color,
+			Stroke = 2,
+			MaxText = math.floor(h * 0.8),
+			ZIndex = 5,
+			Parent = chip,
+		})
+	end
+	if reward.coins and reward.coins > 0 then
+		part("coin", reward.coins, U.gold)
+	end
+	if reward.gems and reward.gems > 0 then
+		part("gem", reward.gems, GEM_PINK)
+	end
+	return chip
 end
 
 local function claim(action: string, which: any)
@@ -114,27 +189,44 @@ local function claim(action: string, which: any)
 	QuestBoard.refresh()
 end
 
+local ROW_H = 62
+
 local function questRow(parent: Instance, y: number, q: any, which: any, weekly: boolean)
 	local def = Quests.ById[q.id]
 	if not def then
 		return
 	end
 	local done = q.progress >= def.goal
+	local ready = done and not q.claimed
 	local card = Kit.new("Frame", {
 		Name = "Quest_" .. tostring(which),
-		Size = UDim2.new(1, -32, 0, 52),
+		Size = UDim2.new(1, -32, 0, ROW_H - 6),
 		Position = UDim2.new(0, 16, 0, y),
-		BackgroundColor3 = if weekly then Color3.fromRGB(91, 47, 196) else U.card,
+		BackgroundColor3 = if q.claimed then DONE_BG elseif weekly then Color3.fromRGB(91, 47, 196) else U.card,
 		BorderSizePixel = 0,
 		ZIndex = 3,
 		Parent = parent,
 	})
 	Kit.corner(12).Parent = card
+	if ready then
+		-- ready to claim: the row lights up
+		Kit.stroke(U.green, 3, true).Parent = card
+	elseif weekly then
+		Kit.stroke(U.panelHi, 2, true).Parent = card
+	end
+	local icon = Kit.icon(QuestBoard.iconFor(def), {
+		Size = UDim2.new(0, 46, 0, 46),
+		Position = UDim2.new(0, 8, 0.5, 0),
+		AnchorPoint = Vector2.new(0, 0.5),
+		ZIndex = 5,
+		Parent = card,
+	})
+	Kit.setIconLocked(icon, q.claimed)
 	Kit.label({
 		Name = "Text",
 		Text = string.upper(def.text),
-		Size = UDim2.new(0, 340, 0, 22),
-		Position = UDim2.new(0, 12, 0, 5),
+		Size = UDim2.new(0, 330, 0, 22),
+		Position = UDim2.new(0, 62, 0, 5),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		FontFace = Kit.BodyHeavy,
 		Stroke = 2,
@@ -142,50 +234,47 @@ local function questRow(parent: Instance, y: number, q: any, which: any, weekly:
 		ZIndex = 4,
 		Parent = card,
 	})
-	bar(card, 12, 32, 250, q.progress / def.goal, done)
-	Kit.label({
-		Name = "Count",
-		Text = string.format("%d/%d", q.progress, def.goal),
-		Size = UDim2.new(0, 70, 0, 18),
-		Position = UDim2.new(0, 270, 0, 29),
-		TextXAlignment = Enum.TextXAlignment.Left,
-		FontFace = Kit.BodyHeavy,
-		Stroke = 2,
-		MaxText = 15,
-		ZIndex = 4,
-		Parent = card,
-	})
-	Kit.label({
-		Name = "Reward",
-		Text = string.upper(Quests.describe(def.reward)),
-		Size = UDim2.new(0, 124, 0, 22),
-		Position = UDim2.new(1, -244, 0.5, 0),
-		AnchorPoint = Vector2.new(0, 0.5),
-		TextColor3 = U.gold,
-		Stroke = 2,
-		MaxText = 16,
-		ZIndex = 4,
-		Parent = card,
-	})
+	bar(
+		card,
+		62,
+		31,
+		300,
+		q.progress / def.goal,
+		done,
+		string.format("%d/%d", math.min(q.progress, def.goal), def.goal)
+	)
+	rewardChip(card, def.reward, 376, 14, 26, false)
 	if q.claimed then
-		Kit.label({
-			Name = "Claimed",
-			Text = "CLAIMED",
-			Size = UDim2.new(0, 104, 0, 36),
+		local chip = Kit.new("Frame", {
+			Name = "ClaimedChip",
+			Size = UDim2.new(0, 112, 0, 36),
 			Position = UDim2.new(1, -10, 0.5, 0),
 			AnchorPoint = Vector2.new(1, 0.5),
-			TextColor3 = U.green,
-			MaxText = 18,
+			BackgroundColor3 = U.ink,
+			BackgroundTransparency = 0.4,
+			BorderSizePixel = 0,
 			ZIndex = 4,
 			Parent = card,
 		})
-	else
-		local b = Kit.button({
+		Kit.corner(18).Parent = chip
+		Kit.label({
+			Name = "Claimed",
+			Text = "CLAIMED",
+			Size = UDim2.new(1, -10, 1, -8),
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			TextColor3 = U.green,
+			MaxText = 17,
+			ZIndex = 5,
+			Parent = chip,
+		})
+	elseif ready then
+		Kit.button({
 			Name = "Claim",
-			Text = "CLAIM",
+			Text = "CLAIM!",
 			Color = U.green,
-			Shadow = Color3.fromRGB(30, 160, 70),
-			Size = UDim2.new(0, 104, 0, 38),
+			Shadow = GREEN_DEEP,
+			Size = UDim2.new(0, 112, 0, 40),
 			Position = UDim2.new(1, -10, 0.5, -2),
 			AnchorPoint = Vector2.new(1, 0.5),
 			ZIndex = 5,
@@ -193,10 +282,59 @@ local function questRow(parent: Instance, y: number, q: any, which: any, weekly:
 		}, function()
 			claim("quest.claim", which)
 		end)
-		if not done then
-			Kit.setEnabled(b, false)
-		end
+	else
+		-- still to do: how far there is to go, not a dead button
+		local left = def.goal - q.progress
+		Kit.label({
+			Name = "ToGo",
+			Text = left .. " TO GO",
+			Size = UDim2.new(0, 112, 0, 30),
+			Position = UDim2.new(1, -10, 0.5, 0),
+			AnchorPoint = Vector2.new(1, 0.5),
+			TextColor3 = U.muted,
+			Stroke = 2,
+			MaxText = 16,
+			ZIndex = 4,
+			Parent = card,
+		})
 	end
+end
+
+local function sectionHeader(parent: Instance, y: number, text: string, timer: string)
+	Kit.label({
+		Text = text,
+		Size = UDim2.new(0.6, 0, 0, 24),
+		Position = UDim2.new(0, 22, 0, y),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = U.gold,
+		Stroke = 2,
+		MaxText = 18,
+		ZIndex = 3,
+		Parent = parent,
+	})
+	local pill = Kit.new("Frame", {
+		Name = "Timer",
+		Size = UDim2.new(0, 150, 0, 24),
+		Position = UDim2.new(1, -18, 0, y),
+		AnchorPoint = Vector2.new(1, 0),
+		BackgroundColor3 = U.ink,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+		Parent = parent,
+	})
+	Kit.corner(12).Parent = pill
+	Kit.label({
+		Text = timer,
+		Size = UDim2.new(1, -12, 1, -4),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		TextColor3 = U.muted,
+		FontFace = Kit.BodyHeavy,
+		Stroke = 1,
+		MaxText = 14,
+		ZIndex = 4,
+		Parent = pill,
+	})
 end
 
 function QuestBoard.refresh()
@@ -209,10 +347,17 @@ function QuestBoard.refresh()
 			c:Destroy()
 		end
 	end
+	-- the title with the board's own icon
+	Kit.icon("hud_quests", {
+		Size = UDim2.new(0, 56, 0, 56),
+		Position = UDim2.new(0.5, -196, 0, 4),
+		ZIndex = 4,
+		Parent = p,
+	})
 	Kit.label({
 		Name = "Title",
 		Text = "GIFTS & QUESTS",
-		Size = UDim2.new(1, -120, 0, 40),
+		Size = UDim2.new(0, 330, 0, 42),
 		Position = UDim2.new(0.5, 0, 0, 10),
 		AnchorPoint = Vector2.new(0.5, 0),
 		TextColor3 = U.gold,
@@ -223,10 +368,10 @@ function QuestBoard.refresh()
 	-- Gifts: the welcome gift until it's opened, then the daily streak.
 	local gifts = data.gifts or { welcome = true, day = -1, streak = 0 }
 	local step = data.giftStep
-	local y = 60
+	local y = 62
 	local giftRow = Kit.new("Frame", {
 		Name = "Gifts",
-		Size = UDim2.new(1, -32, 0, 112),
+		Size = UDim2.new(1, -32, 0, 136),
 		Position = UDim2.new(0, 16, 0, y),
 		BackgroundColor3 = U.card,
 		BorderSizePixel = 0,
@@ -235,32 +380,42 @@ function QuestBoard.refresh()
 	})
 	Kit.corner(14).Parent = giftRow
 	if not gifts.welcome then
+		Kit.stroke(U.gold, 3, true).Parent = giftRow
+		Kit.icon("gift_big", {
+			Size = UDim2.new(0, 104, 0, 104),
+			Position = UDim2.new(0, 14, 0.5, 0),
+			AnchorPoint = Vector2.new(0, 0.5),
+			ZIndex = 5,
+			Parent = giftRow,
+		})
 		Kit.label({
 			Text = "WELCOME TO HIT 95!",
-			Size = UDim2.new(0, 360, 0, 34),
-			Position = UDim2.new(0, 16, 0, 16),
+			Size = UDim2.new(0, 300, 0, 34),
+			Position = UDim2.new(0, 130, 0, 18),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = U.gold,
 			ZIndex = 4,
 			Parent = giftRow,
 		})
+		rewardChip(giftRow, Quests.Gifts.welcome, 130, 58, 30, false)
 		Kit.label({
-			Text = string.upper(Quests.describe(Quests.Gifts.welcome))
-				.. ": ENOUGH FOR YOUR FIRST AURA CRATE AFTER A GAME",
-			Size = UDim2.new(0, 360, 0, 40),
-			Position = UDim2.new(0, 16, 0, 56),
+			Text = "ENOUGH FOR YOUR FIRST AURA CRATE AFTER A GAME",
+			Size = UDim2.new(0, 300, 0, 32),
+			Position = UDim2.new(0, 130, 0, 94),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextWrapped = true,
 			FontFace = Kit.BodyHeavy,
 			Stroke = 2,
-			MaxText = 16,
+			MaxText = 14,
 			ZIndex = 4,
 			Parent = giftRow,
 		})
 		Kit.button({
 			Name = "OpenWelcome",
 			Text = "OPEN GIFT",
-			Size = UDim2.new(0, 190, 0, 50),
+			Color = U.green,
+			Shadow = GREEN_DEEP,
+			Size = UDim2.new(0, 170, 0, 54),
 			Position = UDim2.new(1, -16, 0.5, 0),
 			AnchorPoint = Vector2.new(1, 0.5),
 			ZIndex = 5,
@@ -269,11 +424,12 @@ function QuestBoard.refresh()
 			claim("gift.claim", "welcome")
 		end)
 	else
-		-- seven boxes: days already opened in this streak, today, days to come
+		-- seven days: opened ones, today, days to come; day 7 is the big one
 		local today = step or ((gifts.streak - 1) % #Quests.Gifts.daily + 1)
 		Kit.label({
-			Text = if step then "DAILY GIFT: DAY " .. step else "DAILY GIFT: COME BACK TOMORROW",
-			Size = UDim2.new(0, 380, 0, 26),
+			Name = "GiftTitle",
+			Text = if step then "DAILY GIFT: DAY " .. step else "DAILY GIFT",
+			Size = UDim2.new(0, 300, 0, 26),
 			Position = UDim2.new(0, 14, 0, 6),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = U.gold,
@@ -281,115 +437,164 @@ function QuestBoard.refresh()
 			ZIndex = 4,
 			Parent = giftRow,
 		})
-		local boxW = 54
+		Kit.label({
+			Name = "Streak",
+			Text = if gifts.streak > 0
+				then "STREAK: " .. gifts.streak .. (if gifts.streak == 1 then " DAY" else " DAYS")
+				else "",
+			Size = UDim2.new(0, 200, 0, 22),
+			Position = UDim2.new(0, 246, 0, 8),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = U.muted,
+			FontFace = Kit.BodyHeavy,
+			Stroke = 2,
+			MaxText = 15,
+			ZIndex = 4,
+			Parent = giftRow,
+		})
+		local x = 14
 		for i, reward in Quests.Gifts.daily do
 			local past = i < today or (i == today and not step)
+			local now = i == today and step ~= nil
+			local big = i == #Quests.Gifts.daily
+			local w = if big then 76 else 58
 			local box = Kit.new("Frame", {
 				Name = "Day" .. i,
-				Size = UDim2.new(0, boxW, 0, 64),
-				Position = UDim2.new(0, 14 + (i - 1) * (boxW + 6), 0, 38),
-				BackgroundColor3 = if i == today and step
-					then U.gold
-					elseif past then Color3.fromRGB(40, 140, 90)
-					else U.panel,
+				Size = UDim2.new(0, w, 0, 92),
+				Position = UDim2.new(0, x, 0, 36),
+				BackgroundColor3 = if now then U.gold elseif past then DONE_BG else U.panel,
 				BorderSizePixel = 0,
 				ZIndex = 4,
 				Parent = giftRow,
 			})
+			x += w + 6
 			Kit.corner(10).Parent = box
+			if now then
+				Kit.stroke(Color3.new(1, 1, 1), 3, true).Parent = box
+			elseif big then
+				Kit.stroke(U.gold, 2, true).Parent = box
+			end
 			Kit.label({
-				Text = "DAY " .. i,
+				Text = if now then "TODAY" else "DAY " .. i,
 				Size = UDim2.new(1, -6, 0, 16),
 				Position = UDim2.new(0.5, 0, 0, 4),
 				AnchorPoint = Vector2.new(0.5, 0),
-				Stroke = 2,
+				TextColor3 = if now then U.ink else U.text,
+				Stroke = if now then 0 else 2,
 				MaxText = 12,
 				ZIndex = 5,
 				Parent = box,
 			})
+			local ic = Kit.icon(if big then "gift_big" else "gift_daily", {
+				Size = UDim2.new(0, 40, 0, 40),
+				Position = UDim2.new(0.5, 0, 0, 21),
+				AnchorPoint = Vector2.new(0.5, 0),
+				ZIndex = 5,
+				Parent = box,
+			})
+			Kit.setIconLocked(ic, past)
 			Kit.label({
 				Text = if past then "DONE" else tostring(reward.coins),
-				Size = UDim2.new(1, -6, 0, 24),
-				Position = UDim2.new(0.5, 0, 0, 22),
+				Size = UDim2.new(1, -6, 0, 18),
+				Position = UDim2.new(0.5, 0, 0, 62),
 				AnchorPoint = Vector2.new(0.5, 0),
+				TextColor3 = if past then U.green elseif now then U.text else U.gold,
 				Stroke = 2,
-				MaxText = 20,
+				MaxText = 17,
 				ZIndex = 5,
 				Parent = box,
 			})
 			if reward.gems and not past then
 				Kit.label({
 					Text = "+" .. reward.gems .. " GEMS",
-					Size = UDim2.new(1, -4, 0, 12),
-					Position = UDim2.new(0.5, 0, 0, 48),
+					Size = UDim2.new(1, -4, 0, 11),
+					Position = UDim2.new(0.5, 0, 0, 79),
 					AnchorPoint = Vector2.new(0.5, 0),
-					TextColor3 = U.pink,
+					TextColor3 = GEM_PINK,
 					Stroke = 1,
-					MaxText = 11,
+					MaxText = 10,
 					ZIndex = 5,
 					Parent = box,
 				})
 			end
 		end
-		local b = Kit.button({
-			Name = "OpenDaily",
-			Text = if step then "OPEN" else "OPENED",
-			Size = UDim2.new(0, 130, 0, 50),
-			Position = UDim2.new(1, -14, 0, 44),
-			AnchorPoint = Vector2.new(1, 0),
-			ZIndex = 5,
-			Parent = giftRow,
-		}, function()
-			claim("gift.claim", "daily")
-		end)
-		if not step then
-			Kit.setEnabled(b, false)
+		if step then
+			Kit.button({
+				Name = "OpenDaily",
+				Text = "OPEN!",
+				Color = U.green,
+				Shadow = GREEN_DEEP,
+				Size = UDim2.new(0, 120, 0, 56),
+				Position = UDim2.new(1, -14, 0, 54),
+				AnchorPoint = Vector2.new(1, 0),
+				ZIndex = 5,
+				Parent = giftRow,
+			}, function()
+				claim("gift.claim", "daily")
+			end)
+		else
+			-- opened today: when the next one comes, not a dead button
+			local plate = Kit.new("Frame", {
+				Name = "NextGift",
+				Size = UDim2.new(0, 120, 0, 72),
+				Position = UDim2.new(1, -14, 0, 46),
+				AnchorPoint = Vector2.new(1, 0),
+				BackgroundColor3 = U.ink,
+				BorderSizePixel = 0,
+				ZIndex = 4,
+				Parent = giftRow,
+			})
+			Kit.corner(12).Parent = plate
+			Kit.label({
+				Text = "NEXT GIFT IN",
+				Size = UDim2.new(1, -10, 0, 18),
+				Position = UDim2.new(0.5, 0, 0, 10),
+				AnchorPoint = Vector2.new(0.5, 0),
+				TextColor3 = U.muted,
+				FontFace = Kit.BodyHeavy,
+				Stroke = 1,
+				MaxText = 14,
+				ZIndex = 5,
+				Parent = plate,
+			})
+			Kit.label({
+				Name = "NextGiftTime",
+				Text = Util.formatDuration(Util.secondsUntilReset()),
+				Size = UDim2.new(1, -10, 0, 30),
+				Position = UDim2.new(0.5, 0, 0, 32),
+				AnchorPoint = Vector2.new(0.5, 0),
+				TextColor3 = U.gold,
+				MaxText = 24,
+				ZIndex = 5,
+				Parent = plate,
+			})
 		end
 	end
 
 	-- Quests: today's three, then the week's.
-	y += 122
-	Kit.label({
-		Text = "TODAY'S QUESTS · NEW IN " .. Util.formatDuration(Util.secondsUntilReset()),
-		Size = UDim2.new(1, -40, 0, 22),
-		Position = UDim2.new(0, 20, 0, y),
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = U.muted,
-		Stroke = 2,
-		MaxText = 16,
-		ZIndex = 3,
-		Parent = p,
-	})
-	y += 26
+	y += 146
+	sectionHeader(p, y, "TODAY'S QUESTS", "NEW IN " .. Util.formatDuration(Util.secondsUntilReset()))
+	y += 30
 	for i, q in (data.quests and data.quests.list) or {} do
 		questRow(p, y, q, i, false)
-		y += 58
+		y += ROW_H
 	end
 	if data.weekly and data.weekly.id ~= "" then
-		Kit.label({
-			Text = "THIS WEEK · NEW IN " .. Util.formatDuration(Util.secondsUntilWeekReset()),
-			Size = UDim2.new(1, -40, 0, 22),
-			Position = UDim2.new(0, 20, 0, y + 2),
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = U.muted,
-			MaxText = 16,
-			Stroke = 2,
-			ZIndex = 3,
-			Parent = p,
-		})
-		questRow(p, y + 28, data.weekly, "weekly", true)
+		y += 4
+		sectionHeader(p, y, "THIS WEEK", "NEW IN " .. Util.formatDuration(Util.secondsUntilWeekReset()))
+		questRow(p, y + 30, data.weekly, "weekly", true)
 	end
 
 	Kit.label({
 		Name = "Message",
 		Text = message,
-		Size = UDim2.new(0, 400, 0, 22),
-		Position = UDim2.new(0, 20, 1, -14),
+		Size = UDim2.new(0, 400, 0, 24),
+		Position = UDim2.new(0, 22, 1, -18),
 		AnchorPoint = Vector2.new(0, 1),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = messageColor,
 		Stroke = 2,
-		MaxText = 18,
+		MaxText = 20,
 		ZIndex = 3,
 		Parent = p,
 	})
@@ -397,7 +602,7 @@ function QuestBoard.refresh()
 		Name = "CloseQuests",
 		Text = "CLOSE",
 		Color = U.disabled,
-		Size = UDim2.new(0, 130, 0, 40),
+		Size = UDim2.new(0, 130, 0, 42),
 		Position = UDim2.new(1, -16, 1, -12),
 		AnchorPoint = Vector2.new(1, 1),
 		ZIndex = 5,

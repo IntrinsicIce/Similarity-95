@@ -888,7 +888,24 @@ H.test("gifts and quests: the badge, the board opens itself once for a gift, cla
 	H.eq(calls[#calls].action, "quest.claim")
 	H.eq(calls[#calls].payload.which, 1)
 	local row2 = qg:FindFirstChild("Quest_2", true)
-	H.truthy(not row2:FindFirstChild("Claim"):GetAttribute("Enabled"), "an unfinished quest can be claimed")
+	H.eq(row2:FindFirstChild("Claim"), nil, "an unfinished quest has a CLAIM button")
+	H.truthy(M.countText(row2, "2 TO GO") >= 1, "an unfinished quest doesn't say how far is left")
+	local first = qg:FindFirstChild("Quest_1", true)
+	H.truthy(
+		first:FindFirstChild("Icon") and first.Icon:GetAttribute("Icon") == "q_games",
+		"a quest without its own icon"
+	)
+	-- every quest kind has its own uploaded icon
+	local IconIds = H.shared("IconIds")
+	local Quests = H.shared("Quests")
+	local seen = {}
+	for _, list in { Quests.Daily, Quests.Weekly } do
+		for _, def in list do
+			local name = QuestBoard.iconFor(def)
+			H.truthy(IconIds.url(name) ~= nil, "no uploaded icon " .. name)
+			seen[def.stat] = name
+		end
+	end
 	-- the daily streak once the welcome gift is open
 	view.gifts = { welcome = true, day = 5, streak = 3 }
 	view.giftStep = 4
@@ -896,6 +913,14 @@ H.test("gifts and quests: the badge, the board opens itself once for a gift, cla
 	task.wait(0.05)
 	H.truthy(M.countText(qg, "DAILY GIFT: DAY 4") >= 1, "the streak isn't shown")
 	H.truthy(qg:FindFirstChild("Day7", true), "no 7-day row")
+	H.truthy(qg:FindFirstChild("OpenDaily", true) ~= nil, "no OPEN! with today's gift waiting")
+	-- opened today: a countdown to the next one, not a dead OPENED button
+	view.giftStep = nil
+	view.gifts = { welcome = true, day = 6, streak = 4 }
+	M.push("data", view)
+	task.wait(0.05)
+	H.eq(qg:FindFirstChild("OpenDaily", true), nil, "a dead OPEN button after today's gift")
+	H.truthy(qg:FindFirstChild("NextGiftTime", true) ~= nil, "no time to the next gift")
 	-- the board fits every screen; it closes; it doesn't open itself again
 	for _, sz in { { 1280, 720 }, { 667, 375 }, { 2560, 1080 } } do
 		QuestBoard.layout(sz[1], sz[2])
@@ -1383,6 +1408,13 @@ H.test("buttons draw their depth with their own gradient, not a strip (the owner
 			n += 1
 			H.truthy(g:FindFirstChild("Shadow") == nil, g.Name .. " still has a shadow strip under it")
 			H.truthy(g:FindFirstChild("Depth") ~= nil, g.Name .. " has no depth gradient")
+			-- the lip is the button's own colour, darker: a grey CLOSE once
+			-- carried the gold button's lip (a yellow strip in the owner's
+			-- screenshot)
+			local U = H.load("src/client/Kit").Colors
+			if g.BackgroundColor3 == U.disabled and g:GetAttribute("Enabled") ~= false then
+				H.truthy(g:GetAttribute("ShadowColor") ~= U.buttonShadow, g.Name .. " is grey with a gold lip")
+			end
 		end
 	end
 	H.truthy(n >= 8, "no kit buttons found")

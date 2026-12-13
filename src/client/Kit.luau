@@ -124,7 +124,11 @@ end
 -- fills the button instead of text.
 function Kit.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
 	local color = props.Color or U.button
-	local shadow = props.Shadow or U.buttonShadow
+	-- the lip is a darker shade of the button's own colour (grey buttons once
+	-- took the gold button's lip: a yellow strip under CLOSE in the owner's
+	-- screenshot)
+	local shadow = props.Shadow
+		or if color == U.button then U.buttonShadow else Color3.new(color.R * 0.62, color.G * 0.62, color.B * 0.62)
 	props.Color = nil
 	props.Shadow = nil
 	local text = props.Text or ""

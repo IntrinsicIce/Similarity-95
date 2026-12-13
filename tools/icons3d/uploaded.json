@@ -139,6 +139,14 @@
   "id": "93865166200534",
   "sha": "689bb0a97b65daec17152a69ac0c7ced7c2abeaf6a749a33e7bcbe8af3d734b7"
  },
+ "gift_big": {
+  "id": "97726038372679",
+  "sha": "603568eaef88a2b2e8d577f03ad0fdc66a340073e79d54552ea2ef526c0b8914"
+ },
+ "gift_daily": {
+  "id": "116036663373419",
+  "sha": "68852b57fd76634a305f8907eed30910e1eeb7776f667ed5b51c337e63800ce4"
+ },
  "hud_admin": {
   "id": "92932948076843",
   "sha": "be115783256ba50801f407cc634757e410f8a4283b1c5c23bd292525d0a29f2c"
@@ -258,6 +266,50 @@
  "podium_vip_podium": {
   "id": "115056560909887",
   "sha": "451bfcae5ff84d69dba7ffd2e93c49b9581bc53f57c8709744633d47568d6cdd"
+ },
+ "q_correct": {
+  "id": "102464338299685",
+  "sha": "228cb1d654f7935f8643c5df34c31dafe87fad71ae11ff644bb2bea94a25253d"
+ },
+ "q_defended": {
+  "id": "134496632186344",
+  "sha": "643dfb8f183a56ffcee35733fa856c824891f3848196cde876f93309324d083d"
+ },
+ "q_firstClue95": {
+  "id": "77570545582657",
+  "sha": "cd3ba09b27e13ec8e714dbd7fe9799779857c162593f9583493115edea0389c8"
+ },
+ "q_fullDefence": {
+  "id": "134185414921141",
+  "sha": "0a326778585b9b340923f51605f91e66afe2bd5e20ef624ccaa0881a4422eef2"
+ },
+ "q_games": {
+  "id": "135259069658012",
+  "sha": "d26da54a02f55ba6d0d082346378831f7f3e439ec141c42f5d44441504de1dfe"
+ },
+ "q_hits95": {
+  "id": "127239960979824",
+  "sha": "8cd45c9ee805744dc2f7a970a9fdc2370c45af3658dabe7508622a53d011af15"
+ },
+ "q_podium": {
+  "id": "122808042624208",
+  "sha": "9f44af74990156342cd18f04d57e7d548cf9d661e06703c8a4d5c27b61fa6a10"
+ },
+ "q_quick95": {
+  "id": "134839115649060",
+  "sha": "5b12f9b2d98f9a8e02ed53026e4c71875933581b6796489ef2bfcbcd5a3e4ca8"
+ },
+ "q_stage1": {
+  "id": "98057135087401",
+  "sha": "dca2e42c6c2a6afe3277783cdc01889bcefbf75ce1847c0a0c315a78383b41ad"
+ },
+ "q_tokensKept": {
+  "id": "107615432419997",
+  "sha": "060fe1054f74ee9a54844c4b1f9e4d4806d6953ab3dadf90409df53a77fb73ac"
+ },
+ "q_wins": {
+  "id": "117208419422354",
+  "sha": "07597153200143b4373fe67c3ed47dda33d46eda4e8881a6a5cef9fb7aa389ec"
  },
  "store_gems_l": {
   "id": "125780341441920",
