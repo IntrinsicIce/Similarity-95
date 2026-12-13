@@ -21,94 +21,125 @@ export type Look = {
 	frame: Color3,
 	lift: Color3,
 	material: Enum.Material?,
+	topMaterial: Enum.Material?,
+	frameMaterial: Enum.Material?,
+	reflectance: number?,
 	tex: string?, -- the surface sheet
-	fx: string?, -- the signature effect (PodiumFx), top tiers only
+	fx: string?, -- live 3D podium effect (PodiumFx)
 }
 
 PodiumLooks.Looks = {
 	bubblegum = {
 		body = rgb(255, 150, 210),
 		top = rgb(255, 92, 176),
-		frame = rgb(150, 30, 100),
+		frame = rgb(255, 196, 232),
 		lift = rgb(255, 196, 228),
+		reflectance = 0.14,
 		tex = "pod_bubblegum",
+		fx = "bubblegum",
 	},
 	candy_stripe = {
 		body = rgb(255, 250, 252),
 		top = rgb(255, 59, 92),
-		frame = rgb(170, 20, 50),
+		frame = rgb(255, 226, 234),
 		lift = rgb(255, 228, 234),
+		reflectance = 0.12,
 		tex = "pod_candy_stripe",
+		fx = "candy_stripe",
 	},
 	ocean = {
 		body = rgb(42, 125, 255),
-		top = rgb(20, 200, 255),
+		top = rgb(20, 220, 255),
 		frame = rgb(10, 40, 120),
 		lift = rgb(150, 210, 255),
+		topMaterial = Enum.Material.Neon,
+		reflectance = 0.16,
 		tex = "pod_ocean",
+		fx = "ocean",
 	},
 	retro_arcade = {
 		body = rgb(30, 22, 82),
 		top = rgb(255, 79, 168),
-		frame = rgb(12, 8, 48),
+		frame = rgb(63, 224, 255),
 		lift = rgb(60, 44, 140),
+		frameMaterial = Enum.Material.Neon,
 		tex = "pod_retro_arcade",
+		fx = "retro_arcade",
 	},
 	neon_grid = {
 		body = rgb(18, 10, 36),
 		top = rgb(63, 224, 255),
 		frame = rgb(255, 79, 168),
 		lift = rgb(30, 18, 60),
+		topMaterial = Enum.Material.Neon,
+		frameMaterial = Enum.Material.Neon,
 		tex = "pod_neon_grid",
+		fx = "neon_grid",
 	},
 	frost = {
 		body = rgb(220, 242, 255),
-		top = rgb(160, 220, 255),
-		frame = rgb(70, 130, 200),
+		top = rgb(160, 232, 255),
+		frame = rgb(110, 196, 255),
 		lift = rgb(235, 248, 255),
 		material = Enum.Material.Glass,
+		topMaterial = Enum.Material.Neon,
+		reflectance = 0.24,
 		tex = "pod_frost",
+		fx = "frost",
 	},
 	lava = {
 		body = rgb(40, 34, 46),
 		top = rgb(255, 106, 0),
-		frame = rgb(20, 16, 24),
+		frame = rgb(255, 74, 18),
 		lift = rgb(60, 50, 66),
+		topMaterial = Enum.Material.Neon,
+		frameMaterial = Enum.Material.Neon,
 		tex = "pod_lava",
 		fx = "lava",
 	},
 	galaxy = {
 		body = rgb(48, 24, 130),
 		top = rgb(170, 90, 255),
-		frame = rgb(12, 6, 48),
+		frame = rgb(110, 220, 255),
 		lift = rgb(70, 40, 160),
+		topMaterial = Enum.Material.Neon,
+		frameMaterial = Enum.Material.Neon,
 		tex = "pod_galaxy",
 		fx = "galaxy",
 	},
 	gold_rush = {
 		body = rgb(255, 214, 90),
-		top = rgb(255, 190, 40),
-		frame = rgb(150, 90, 0),
+		top = rgb(255, 210, 56),
+		frame = rgb(255, 235, 130),
 		lift = rgb(255, 226, 130),
 		material = Enum.Material.Metal,
+		topMaterial = Enum.Material.Metal,
+		frameMaterial = Enum.Material.Neon,
+		reflectance = 0.28,
 		tex = "pod_gold_rush",
 		fx = "gold_rush",
 	},
 	royal = {
 		body = rgb(180, 18, 58),
 		top = rgb(255, 207, 74),
-		frame = rgb(80, 4, 24),
+		frame = rgb(255, 218, 96),
 		lift = rgb(140, 10, 44),
 		material = Enum.Material.Fabric,
+		topMaterial = Enum.Material.Metal,
+		frameMaterial = Enum.Material.Metal,
+		reflectance = 0.18,
 		tex = "pod_royal",
 		fx = "royal",
 	},
 	vip_podium = {
 		body = rgb(30, 30, 40),
-		top = rgb(255, 207, 74),
-		frame = rgb(8, 8, 12),
+		top = rgb(255, 215, 84),
+		frame = rgb(255, 215, 84),
 		lift = rgb(24, 24, 32),
 		material = Enum.Material.Glass,
+		topMaterial = Enum.Material.Metal,
+		frameMaterial = Enum.Material.Neon,
+		reflectance = 0.28,
 		tex = "pod_vip_podium",
 		fx = "vip_podium",
 	},
@@ -182,6 +213,7 @@ function PodiumLooks.apply(folder: Instance, id: string?)
 	if body then
 		body.Color = look.body
 		body.Material = look.material or Enum.Material.SmoothPlastic
+		body.Reflectance = look.reflectance or 0
 		if look.tex then
 			for _, face in SIDES do
 				texture(body, look.tex, face, 3.2)
@@ -190,12 +222,16 @@ function PodiumLooks.apply(folder: Instance, id: string?)
 	end
 	if top then
 		top.Color = look.top
+		top.Material = look.topMaterial or Enum.Material.SmoothPlastic
+		top.Reflectance = look.reflectance or 0
 	end
 	if frame then
 		frame.Color = look.frame
+		frame.Material = look.frameMaterial or Enum.Material.SmoothPlastic
 	end
 	if lift then
 		lift.Color = look.lift
+		lift.Reflectance = (look.reflectance or 0) * 0.6
 		if look.tex then
 			disc(lift, look.tex)
 		end

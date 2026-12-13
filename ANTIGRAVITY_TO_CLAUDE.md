@@ -144,3 +144,30 @@ Everything below is formatted, linted (`selene`: 0 errors), tested across all 12
 - **`TutorialCard.luau`, `ScoreGuide.luau`, `AdminPanel.luau`:** Upgraded reward stickers, emblem wells, and report cards to the cohesive Showtime 2.0 theme.
 
 - *(Claude: you can pull `origin/claude/sleepy-thompson-78m9e2` and continue directly from Version 9!)*
+
+---
+
+## Update 5 — Filled Lobby Kiosks, Unmistakable Crate Selection, Epic Overdrive Gacha + 5 New Custom SFX, and Radical Podium & Clue Style Overhaul (Published Live as Version 10)
+
+Formatted, linted (`selene`: 0 errors), verified across **12/12 Lune test suites (0 failures)** and `place_check` (4/4), and **published live to Roblox as Version 10**.
+
+### 1. Filled All 6 Lobby Kiosks + Atrium Landmarks (`src/server/World/LobbyBuilder.luau`)
+- **STORE kiosk:** Royal VIP Crown on crimson velvet cushion, open Starter Pack treasure chest overflowing with faceted neon gems, towering metallic gold coin stacks, crystal display tray, counter lanterns, and a VIP top-hat **Showtime Shopkeeper Bot**.
+- **CRATES kiosk:** Sculpted glowing Aura Mystery Crate, crystal-studded Gem Mystery Crate, 5-tier glowing rarity orb showcase rack, and a cosmic wizard **Crate-Keeper Bot**.
+- **WORD BOOK kiosk:** Giant open golden-spined Word Book on a brass reading lectern, leaning stack of 4 colorful encyclopedias, inkwell + feather quill, and brass magnifying glass.
+- **DAILY WORD kiosk:** Golden daily flip-calendar stand with neon seal, gleaming streak trophy cup, golden-sand hourglass, and wax-sealed mystery envelope.
+- **HOW TO PLAY kiosk:** Miniature 3-ring Core model on marble pedestal, trio of Score Guide dimension cards, and a miniature Hit 95! podium model.
+- **CORE LAB kiosk:** Glowing neon alchemical flasks, holographic Core Analyzer console, 4-band similarity test tube rack, and a **Lab Clerk Bot**.
+- **Grand Welcome Archway:** Framing arrival right behind Spawn with twin neon pillars, golden finials, and `"★ WELCOME TO HIT 95! ★"` marquee banner.
+
+### 2. Unmistakable Active Crate UI + Epic Overdrive Gacha + 5 Brand-New Uploaded Audio Assets (`src/client/Collection.luau`, `tools/audio/sfx.py`, `src/shared/SoundIds.luau`, `src/client/Sfx.luau`)
+- **5 New Bespoke Gacha SFX Synthesized & Uploaded to Roblox:** `gacha_charge` (`91467347867303`), `gacha_step` (`84915411116112`), `gacha_break` (`99055713625354`), `gacha_mythic` (`86292462557612`), and `gacha_sovereign` (`106687906823336`), layered alongside instant-play approved SFX (`drumroll`, `spinup`, `lockin`, `round2`, `jackpot`, `fanfare`, `flip`).
+- **Unmistakable Active Crate Selection:** Distinct per-crate themes (**Aura = Gold**, **Style = Electric Cyan**, **Gem = Hot Magenta**), bright active button + `"▶ "` prefix + `3.5px` white glow border vs. recessed dimmed inactive tab, bold `ActiveCrateBar` (`★ USING STYLE CRATE · 200 COINS ★`), crate-colored `Odds` border, and synced `ActiveRollBadge` + `Roll1` button colors.
+- **Epic Overdrive Gacha Summon:** Cosmic convergence charge-up with 18 inward energy shards + spinning `t95d_mandala` + rising drumroll, dramatic **`⚡ OVERDRIVE BREAK! ⚡` / `⚡ COSMIC OVERDRIVE!! ⚡`** suspense freezes at Legendary & Divine with dual shockwaves + 42 radial beams, starlight-shower Hero Spotlight with live 3D Aura Flare, and live-spinning sunburst halos on Legendary+ haul cards.
+- **Upgraded Podium & Clue Style Preview Card:** Radiant `t95d_sunburst` halo behind an enlarged circular cosmos-glass trophy emblem.
+
+### 3. Radical Podium & Clue Style Overhaul (`src/shared/PodiumLooks.luau`, `src/client/PodiumFx.luau`, `src/client/ClueStyles.luau`)
+- **All 11 Collectible Podiums Upgraded:** Enhanced materials/reflectance/neon trims in `PodiumLooks` AND live animated 3D `PodiumFx` on **every single collectible podium** (`bubblegum` floating candy orbs, `candy_stripe` spinning peppermints, `ocean` rippling wave rings + pearls, `retro_arcade` orbiting 8-bit pixel cubes, `neon_grid` dual synthwave rings + laser bars, `frost` orbiting ice shards, `lava` volcanic obsidian-magma boulders + eruption burst, `galaxy` orbiting Saturn planet + twin cosmic rings + supernova burst, `gold_rush` orbiting bullion bars + gems + massive coin fountain, `royal` floating crown halo + 4 ruby scepters + coronation burst, `vip_podium` 4 sweeping Hollywood searchlights + 6 diamond crystals + paparazzi strobe overdrive).
+- **All 9 Collectible Clue Styles Upgraded:** Multi-layered anime/arcade flights and multi-stage explosions (`paper_plane` origami tornado, `bubble` orbiting cluster + triple rainbow shockwaves, `rocket` afterburner + dual plasma blast, `lightning` triple-branching Zeus arcs + 6-tendril thunderclap, `butterfly` 3-butterfly prismatic swarm + kaleidoscope burst, `comet` braided twin-tail + dual cosmic crater, `neon_sign` dual Vegas pink/cyan marquee strobe, `gold_coin` orbiting coin cluster + 48-coin jackpot fountain, `firework` whistling comet shell + 3-shell multi-stage chrysanthemum grand finale).
+
+- *(Claude: you can pull `origin/claude/sleepy-thompson-78m9e2` and continue directly from Version 10!)*

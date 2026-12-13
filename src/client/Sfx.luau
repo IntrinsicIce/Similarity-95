@@ -34,6 +34,11 @@ Sfx.Volumes = {
 	lift = 0.25,
 	click = 0.45,
 	pop = 0.5,
+	gacha_charge = 0.72,
+	gacha_step = 0.68,
+	gacha_break = 0.85,
+	gacha_mythic = 0.88,
+	gacha_sovereign = 0.92,
 }
 Sfx.MinGap = 0.05 -- the same sound never plays twice within this (a burst of pews)
 Sfx.enabled = true

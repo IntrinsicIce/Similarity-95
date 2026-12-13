@@ -338,6 +338,840 @@ local function flowerBed(parent: Instance, cf: CFrame, flowerCol: Color3, accent
 	end
 end
 
+-- Friendly sculpted Showtime Bot shopkeeper standing behind a kiosk counter.
+local function kioskClerk(parent: Instance, cf: CFrame, accent: Color3, hatKind: string)
+	local bcf = cf * CFrame.new(-1.8, 0, 2.6) * CFrame.Angles(0, math.rad(12), 0)
+	local function p(
+		name: string,
+		size: Vector3,
+		offset: CFrame,
+		color: Color3,
+		mat: Enum.Material?,
+		shape: Enum.PartType?
+	)
+		return part(parent, {
+			Name = name,
+			Shape = shape or Enum.PartType.Block,
+			Size = size,
+			CFrame = bcf * offset,
+			Color = color,
+			Material = mat or Enum.Material.SmoothPlastic,
+			CanCollide = false,
+		})
+	end
+	-- Pedestal mat + legs
+	p(
+		"ClerkBase",
+		Vector3.new(0.24, 2.2, 2.2),
+		CFrame.new(0, 0.12, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		P.white,
+		nil,
+		Enum.PartType.Cylinder
+	)
+	for _, lx in { -0.42, 0.42 } do
+		p("ClerkLeg", Vector3.new(0.55, 1.5, 0.6), CFrame.new(lx, 0.98, 0), P.dome)
+	end
+	-- Torso + colorful vest + bowtie
+	p("ClerkTorso", Vector3.new(1.65, 1.85, 1.0), CFrame.new(0, 2.6, 0), P.white)
+	p("ClerkVest", Vector3.new(1.72, 1.45, 1.06), CFrame.new(0, 2.52, 0), accent)
+	p("ClerkBow", Vector3.new(0.55, 0.24, 0.22), CFrame.new(0, 3.25, -0.56), P.gold, Enum.Material.Neon)
+	-- Arms resting cheerfully toward the counter
+	p(
+		"ClerkArmL",
+		Vector3.new(0.48, 1.45, 0.48),
+		CFrame.new(-1.12, 2.75, -0.25) * CFrame.Angles(math.rad(36), 0, math.rad(10)),
+		P.white
+	)
+	p(
+		"ClerkArmR",
+		Vector3.new(0.48, 1.45, 0.48),
+		CFrame.new(1.12, 2.95, -0.2) * CFrame.Angles(math.rad(55), 0, math.rad(-22)),
+		P.white
+	)
+	-- Friendly round head + glowing visor eyes
+	p(
+		"ClerkHead",
+		Vector3.new(1.35, 1.3, 1.3),
+		CFrame.new(0, 4.18, 0),
+		Color3.fromRGB(255, 232, 206),
+		nil,
+		Enum.PartType.Ball
+	)
+	p("ClerkVisor", Vector3.new(1.02, 0.42, 0.3), CFrame.new(0, 4.24, -0.54), Color3.fromRGB(24, 18, 56))
+	for _, ex in { -0.24, 0.24 } do
+		p(
+			"ClerkEye",
+			Vector3.new(0.22, 0.22, 0.16),
+			CFrame.new(ex, 4.26, -0.68),
+			Color3.fromRGB(115, 245, 255),
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+	end
+	if hatKind == "tophat" then
+		-- Golden VIP Top Hat
+		p(
+			"HatBrim",
+			Vector3.new(0.2, 1.75, 1.75),
+			CFrame.new(0, 4.86, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			P.gold,
+			nil,
+			Enum.PartType.Cylinder
+		)
+		p(
+			"HatCrown",
+			Vector3.new(1.05, 1.15, 1.15),
+			CFrame.new(0, 5.45, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			Color3.fromRGB(36, 16, 86),
+			nil,
+			Enum.PartType.Cylinder
+		)
+		p(
+			"HatBand",
+			Vector3.new(0.24, 1.2, 1.2),
+			CFrame.new(0, 5.08, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			P.gold,
+			Enum.Material.Neon,
+			Enum.PartType.Cylinder
+		)
+	elseif hatKind == "wizard" then
+		-- Cosmic Crate-Keeper Crown Cap
+		p(
+			"HatBase",
+			Vector3.new(0.26, 1.55, 1.55),
+			CFrame.new(0, 4.88, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			P.violet,
+			nil,
+			Enum.PartType.Cylinder
+		)
+		p(
+			"HatMid",
+			Vector3.new(0.55, 1.1, 1.1),
+			CFrame.new(0, 5.26, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			P.violet,
+			nil,
+			Enum.PartType.Cylinder
+		)
+		p(
+			"HatOrb",
+			Vector3.new(0.5, 0.5, 0.5),
+			CFrame.new(0, 5.68, 0),
+			Color3.fromRGB(255, 120, 225),
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+	else
+		-- Scholar / Lab Cap
+		p(
+			"HatCap",
+			Vector3.new(0.28, 1.45, 1.45),
+			CFrame.new(0, 4.86, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			accent,
+			nil,
+			Enum.PartType.Cylinder
+		)
+		p(
+			"HatGem",
+			Vector3.new(0.36, 0.36, 0.36),
+			CFrame.new(0, 5.1, -0.3),
+			P.gold,
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+	end
+end
+
+-- Rich bespoke 3D countertop displays & props for each of the 6 Atrium kiosks.
+-- Countertop surface is at Y = 3.925 (Top center 3.75 + half-height 0.175);
+-- every prop base embeds slightly at Y = 3.90 so nothing floats, and all flat
+-- tops sit at distinct heights so zero horizontal faces z-fight.
+local function decorateKiosk(parent: Instance, cf: CFrame, name: string, colour: Color3)
+	local folder = Instance.new("Folder")
+	folder.Name = name .. "Props"
+	folder.Parent = parent
+	local Y = 3.92
+
+	local function prop(
+		pName: string,
+		size: Vector3,
+		offset: CFrame,
+		col: Color3,
+		mat: Enum.Material?,
+		shape: Enum.PartType?,
+		refl: number?
+	)
+		return part(folder, {
+			Name = pName,
+			Shape = shape or Enum.PartType.Block,
+			Size = size,
+			CFrame = cf * offset,
+			Color = col,
+			Material = mat or Enum.Material.SmoothPlastic,
+			Reflectance = refl or 0,
+			CanCollide = false,
+		})
+	end
+
+	-- Twin warm brass counter-corner lantern bollards flanking the display
+	for _, sx in { -3.85, 3.85 } do
+		prop(
+			"LanternStem",
+			Vector3.new(0.9, 0.24, 0.24),
+			CFrame.new(sx, Y + 0.43, -1.9) * CFrame.Angles(0, 0, math.rad(90)),
+			P.gold,
+			Enum.Material.Metal,
+			Enum.PartType.Cylinder,
+			0.15
+		)
+		prop(
+			"LanternBulb",
+			Vector3.new(0.55, 0.55, 0.55),
+			CFrame.new(sx, Y + 1.02, -1.9),
+			colour,
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+	end
+
+	if name == "Store" then
+		-- 1. Royal VIP Crown on crimson velvet cushion (left)
+		prop(
+			"Cushion",
+			Vector3.new(1.75, 0.48, 1.6),
+			CFrame.new(-2.35, Y + 0.22, -0.25) * CFrame.Angles(0, math.rad(14), 0),
+			Color3.fromRGB(168, 22, 62),
+			Enum.Material.Fabric
+		)
+		prop(
+			"CrownBand",
+			Vector3.new(0.46, 1.22, 1.22),
+			CFrame.new(-2.35, Y + 0.66, -0.25) * CFrame.Angles(0, 0, math.rad(90)),
+			P.gold,
+			Enum.Material.Metal,
+			Enum.PartType.Cylinder,
+			0.22
+		)
+		for j = 0, 4 do
+			local a = j * (math.pi * 2 / 5)
+			prop(
+				"CrownSpike",
+				Vector3.new(0.22, 0.62, 0.22),
+				CFrame.new(-2.35 + math.cos(a) * 0.48, Y + 1.12, -0.25 + math.sin(a) * 0.48),
+				P.gold,
+				Enum.Material.Metal,
+				nil,
+				0.22
+			)
+			prop(
+				"CrownJewel",
+				Vector3.new(0.24, 0.24, 0.24),
+				CFrame.new(-2.35 + math.cos(a) * 0.48, Y + 1.48, -0.25 + math.sin(a) * 0.48),
+				if j % 2 == 0 then Color3.fromRGB(255, 72, 168) else Color3.fromRGB(72, 232, 255),
+				Enum.Material.Neon,
+				Enum.PartType.Ball
+			)
+		end
+
+		-- 2. Open Treasure Chest overflowing with Gems & Gold (center)
+		prop(
+			"ChestBox",
+			Vector3.new(2.2, 1.05, 1.45),
+			CFrame.new(-0.05, Y + 0.5, -0.55),
+			Color3.fromRGB(116, 62, 34),
+			Enum.Material.WoodPlanks
+		)
+		prop(
+			"ChestTrim",
+			Vector3.new(2.3, 0.22, 1.54),
+			CFrame.new(-0.05, Y + 0.96, -0.55),
+			P.gold,
+			Enum.Material.Metal,
+			nil,
+			0.2
+		)
+		prop(
+			"ChestLid",
+			Vector3.new(2.2, 0.42, 1.35),
+			CFrame.new(-0.05, Y + 1.48, 0.12) * CFrame.Angles(math.rad(-62), 0, 0),
+			Color3.fromRGB(116, 62, 34),
+			Enum.Material.WoodPlanks
+		)
+		prop(
+			"ChestClasp",
+			Vector3.new(0.42, 0.48, 0.22),
+			CFrame.new(-0.05, Y + 0.88, -1.28),
+			P.gold,
+			Enum.Material.Neon
+		)
+		-- Overflowing neon gem cluster inside chest
+		local gems = {
+			{ -0.45, 1.18, -0.5, 255, 76, 178, 0.55 },
+			{ 0.02, 1.3, -0.58, 76, 234, 255, 0.65 },
+			{ 0.46, 1.22, -0.48, 198, 92, 255, 0.52 },
+			{ -0.18, 1.12, -0.85, 255, 214, 62, 0.45 },
+		}
+		for _, g in gems do
+			prop(
+				"ChestGem",
+				Vector3.new(g[7] * 0.72, g[7] * 1.15, g[7] * 0.72),
+				CFrame.new(g[1], Y + g[2], g[3]) * CFrame.Angles(math.rad(18), math.rad(35), math.rad(-14)),
+				Color3.fromRGB(g[4], g[5], g[6]),
+				Enum.Material.Neon
+			)
+		end
+
+		-- 3. Towering Gold Coin Stacks & Sparkling Gem Display Tray (right)
+		local stacks = { { 1.85, 0.62, -0.95 }, { 2.5, 0.96, -0.55 }, { 3.05, 0.48, -0.9 } }
+		for _, st in stacks do
+			prop(
+				"CoinStack",
+				Vector3.new(st[2], 0.64, 0.64),
+				CFrame.new(st[1], Y + st[2] / 2 - 0.02, st[3]) * CFrame.Angles(0, 0, math.rad(90)),
+				P.gold,
+				Enum.Material.Metal,
+				Enum.PartType.Cylinder,
+				0.28
+			)
+		end
+		prop(
+			"GemTray",
+			Vector3.new(1.5, 0.22, 1.25),
+			CFrame.new(2.35, Y + 0.1, 0.45) * CFrame.Angles(0, math.rad(-12), 0),
+			Color3.fromRGB(36, 16, 86)
+		)
+		prop(
+			"BigCrystal",
+			Vector3.new(0.55, 1.25, 0.55),
+			CFrame.new(2.35, Y + 0.78, 0.45) * CFrame.Angles(math.rad(12), math.rad(28), math.rad(8)),
+			Color3.fromRGB(255, 86, 188),
+			Enum.Material.Neon
+		)
+		prop(
+			"SideCrystal",
+			Vector3.new(0.36, 0.85, 0.36),
+			CFrame.new(2.75, Y + 0.56, 0.32) * CFrame.Angles(math.rad(-15), math.rad(10), math.rad(-24)),
+			Color3.fromRGB(72, 224, 255),
+			Enum.Material.Neon
+		)
+
+		kioskClerk(folder, cf, P.gold, "tophat")
+	elseif name == "Crates" then
+		-- 1. Sculpted Aura Mystery Crate (left)
+		prop(
+			"AuraCrate",
+			Vector3.new(1.75, 1.55, 1.75),
+			CFrame.new(-2.15, Y + 0.76, -0.35) * CFrame.Angles(0, math.rad(16), 0),
+			Color3.fromRGB(76, 32, 168)
+		)
+		prop(
+			"AuraLid",
+			Vector3.new(1.88, 0.34, 1.88),
+			CFrame.new(-2.15, Y + 1.62, -0.35) * CFrame.Angles(0, math.rad(16), 0),
+			P.gold,
+			Enum.Material.Metal,
+			nil,
+			0.2
+		)
+		prop(
+			"AuraSeam",
+			Vector3.new(1.82, 0.18, 1.82),
+			CFrame.new(-2.15, Y + 1.38, -0.35) * CFrame.Angles(0, math.rad(16), 0),
+			Color3.fromRGB(255, 224, 88),
+			Enum.Material.Neon
+		)
+		prop(
+			"AuraStar",
+			Vector3.new(0.65, 0.65, 0.65),
+			CFrame.new(-2.15, Y + 2.08, -0.35) * CFrame.Angles(math.rad(45), math.rad(45), 0),
+			P.gold,
+			Enum.Material.Neon
+		)
+
+		-- 2. Sculpted Gem Mystery Crate (right)
+		prop(
+			"GemCrate",
+			Vector3.new(1.75, 1.55, 1.75),
+			CFrame.new(2.15, Y + 0.76, -0.35) * CFrame.Angles(0, math.rad(-18), 0),
+			Color3.fromRGB(48, 16, 118)
+		)
+		prop(
+			"GemLid",
+			Vector3.new(1.88, 0.34, 1.88),
+			CFrame.new(2.15, Y + 1.62, -0.35) * CFrame.Angles(0, math.rad(-18), 0),
+			Color3.fromRGB(255, 76, 178)
+		)
+		prop(
+			"GemSeam",
+			Vector3.new(1.82, 0.18, 1.82),
+			CFrame.new(2.15, Y + 1.38, -0.35) * CFrame.Angles(0, math.rad(-18), 0),
+			Color3.fromRGB(110, 238, 255),
+			Enum.Material.Neon
+		)
+		prop(
+			"GemTop",
+			Vector3.new(0.55, 0.92, 0.55),
+			CFrame.new(2.15, Y + 2.18, -0.35) * CFrame.Angles(0, math.rad(45), 0),
+			Color3.fromRGB(255, 92, 206),
+			Enum.Material.Neon
+		)
+
+		-- 3. Rarity Tier Orb Showcase Rack (center front)
+		prop("OrbRack", Vector3.new(2.6, 0.32, 0.95), CFrame.new(0, Y + 0.14, -1.15), Color3.fromRGB(30, 12, 74))
+		local tierCols = {
+			Color3.fromRGB(60, 160, 255),
+			Color3.fromRGB(180, 90, 255),
+			Color3.fromRGB(255, 196, 40),
+			Color3.fromRGB(255, 80, 120),
+			Color3.fromRGB(110, 235, 255),
+		}
+		for idx, tc in tierCols do
+			local ox = (idx - 3) * 0.48
+			prop(
+				"OrbStem",
+				Vector3.new(0.28 + (idx == 3 and 0.22 or 0), 0.14, 0.14),
+				CFrame.new(ox, Y + 0.38, -1.15) * CFrame.Angles(0, 0, math.rad(90)),
+				P.gold,
+				nil,
+				Enum.PartType.Cylinder
+			)
+			prop(
+				"TierOrb",
+				Vector3.new(0.42, 0.42, 0.42),
+				CFrame.new(ox, Y + 0.66 + (idx == 3 and 0.22 or 0), -1.15),
+				tc,
+				Enum.Material.Neon,
+				Enum.PartType.Ball
+			)
+		end
+
+		kioskClerk(folder, cf, P.violet, "wizard")
+	elseif name == "WordBook" then
+		-- 1. Giant Open Golden-Spined Word Book on brass lectern (center)
+		prop(
+			"BookStand",
+			Vector3.new(2.2, 0.52, 1.45),
+			CFrame.new(0.05, Y + 0.24, -0.55),
+			P.gold,
+			Enum.Material.Metal,
+			nil,
+			0.15
+		)
+		prop(
+			"BookCover",
+			Vector3.new(2.65, 0.18, 1.85),
+			CFrame.new(0.05, Y + 0.68, -0.55) * CFrame.Angles(math.rad(-22), 0, 0),
+			Color3.fromRGB(34, 84, 210)
+		)
+		prop(
+			"PageLeft",
+			Vector3.new(1.18, 0.16, 1.66),
+			CFrame.new(-0.56, Y + 0.84, -0.52) * CFrame.Angles(math.rad(-22), 0, math.rad(-8)),
+			Color3.fromRGB(255, 249, 232)
+		)
+		prop(
+			"PageRight",
+			Vector3.new(1.18, 0.16, 1.66),
+			CFrame.new(0.66, Y + 0.84, -0.52) * CFrame.Angles(math.rad(-22), 0, math.rad(8)),
+			Color3.fromRGB(255, 249, 232)
+		)
+		prop(
+			"Bookmark",
+			Vector3.new(0.24, 0.14, 1.75),
+			CFrame.new(0.05, Y + 0.86, -0.62) * CFrame.Angles(math.rad(-22), 0, 0),
+			Color3.fromRGB(255, 76, 134),
+			Enum.Material.Neon
+		)
+
+		-- 2. Stacked Colorful Encyclopedias (left)
+		local books = {
+			{ 0.34, 0, Color3.fromRGB(255, 92, 114), 1.65 },
+			{ 0.32, 12, Color3.fromRGB(255, 196, 48), 1.52 },
+			{ 0.32, -8, Color3.fromRGB(58, 212, 165), 1.46 },
+			{ 0.30, 18, Color3.fromRGB(154, 96, 255), 1.38 },
+		}
+		local by = Y
+		for _, bk in books do
+			prop(
+				"StackBook",
+				Vector3.new(bk[4], bk[1], 1.15),
+				CFrame.new(-2.45, by + bk[1] / 2 - 0.01, -0.25) * CFrame.Angles(0, math.rad(bk[2]), 0),
+				bk[3]
+			)
+			by += bk[1] - 0.01
+		end
+
+		-- 3. Inkwell, Feather Quill & Brass Magnifier (right)
+		prop(
+			"InkPot",
+			Vector3.new(0.56, 0.56, 0.56),
+			CFrame.new(2.25, Y + 0.26, -0.45) * CFrame.Angles(0, 0, math.rad(90)),
+			Color3.fromRGB(28, 22, 66),
+			Enum.Material.Glass,
+			Enum.PartType.Cylinder
+		)
+		prop(
+			"Quill",
+			Vector3.new(0.14, 1.55, 0.34),
+			CFrame.new(2.45, Y + 1.05, -0.35) * CFrame.Angles(math.rad(12), math.rad(18), math.rad(-26)),
+			Color3.fromRGB(255, 245, 220)
+		)
+		prop(
+			"MagHandle",
+			Vector3.new(0.95, 0.22, 0.22),
+			CFrame.new(2.65, Y + 0.14, -1.25) * CFrame.Angles(0, math.rad(-32), 0),
+			P.gold,
+			Enum.Material.Metal
+		)
+		prop(
+			"MagRim",
+			Vector3.new(0.24, 0.92, 0.92),
+			CFrame.new(2.05, Y + 0.14, -1.55) * CFrame.Angles(0, 0, math.rad(90)),
+			P.gold,
+			Enum.Material.Metal,
+			Enum.PartType.Cylinder
+		)
+		prop(
+			"MagLens",
+			Vector3.new(0.16, 0.72, 0.72),
+			CFrame.new(2.05, Y + 0.28, -1.55) * CFrame.Angles(0, 0, math.rad(90)),
+			Color3.fromRGB(110, 232, 255),
+			Enum.Material.Neon,
+			Enum.PartType.Cylinder
+		)
+	elseif name == "DailyWord" then
+		-- 1. Golden Daily Flip-Calendar Stand (center)
+		prop("CalBase", Vector3.new(2.3, 0.26, 1.3), CFrame.new(-0.1, Y + 0.11, -0.55), P.dome)
+		prop(
+			"CalBoard",
+			Vector3.new(2.15, 1.75, 0.24),
+			CFrame.new(-0.1, Y + 0.98, -0.42) * CFrame.Angles(math.rad(-16), 0, 0),
+			Color3.fromRGB(255, 250, 240)
+		)
+		prop(
+			"CalHeader",
+			Vector3.new(2.18, 0.44, 0.28),
+			CFrame.new(-0.1, Y + 1.64, -0.6) * CFrame.Angles(math.rad(-16), 0, 0),
+			P.coral
+		)
+		prop(
+			"CalSeal",
+			Vector3.new(0.76, 0.76, 0.18),
+			CFrame.new(-0.1, Y + 0.92, -0.56) * CFrame.Angles(math.rad(-16), 0, 0),
+			P.gold,
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+
+		-- 2. Golden Streak Trophy Cup (left)
+		prop(
+			"TrophyBase",
+			Vector3.new(0.36, 1.15, 1.15),
+			CFrame.new(-2.35, Y + 0.16, -0.3) * CFrame.Angles(0, 0, math.rad(90)),
+			Color3.fromRGB(48, 22, 108),
+			nil,
+			Enum.PartType.Cylinder
+		)
+		prop(
+			"TrophyStem",
+			Vector3.new(0.55, 0.34, 0.34),
+			CFrame.new(-2.35, Y + 0.58, -0.3) * CFrame.Angles(0, 0, math.rad(90)),
+			P.gold,
+			Enum.Material.Metal,
+			Enum.PartType.Cylinder,
+			0.25
+		)
+		prop(
+			"TrophyCup",
+			Vector3.new(0.95, 1.15, 1.15),
+			CFrame.new(-2.35, Y + 1.28, -0.3) * CFrame.Angles(0, 0, math.rad(90)),
+			P.gold,
+			Enum.Material.Metal,
+			Enum.PartType.Cylinder,
+			0.28
+		)
+		prop(
+			"TrophyStar",
+			Vector3.new(0.56, 0.56, 0.56),
+			CFrame.new(-2.35, Y + 1.88, -0.3),
+			Color3.fromRGB(255, 240, 140),
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+
+		-- 3. Golden-Sand Hourglass + Mystery Envelope (right)
+		prop(
+			"HgBot",
+			Vector3.new(0.18, 1.05, 1.05),
+			CFrame.new(2.2, Y + 0.08, -0.15) * CFrame.Angles(0, 0, math.rad(90)),
+			P.gold,
+			Enum.Material.Metal,
+			Enum.PartType.Cylinder
+		)
+		prop(
+			"HgGlassB",
+			Vector3.new(0.68, 0.68, 0.68),
+			CFrame.new(2.2, Y + 0.48, -0.15),
+			Color3.fromRGB(255, 212, 74),
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+		prop(
+			"HgGlassT",
+			Vector3.new(0.68, 0.68, 0.68),
+			CFrame.new(2.2, Y + 1.12, -0.15),
+			Color3.fromRGB(210, 242, 255),
+			Enum.Material.Glass,
+			Enum.PartType.Ball
+		)
+		prop(
+			"HgTop",
+			Vector3.new(0.18, 1.05, 1.05),
+			CFrame.new(2.2, Y + 1.52, -0.15) * CFrame.Angles(0, 0, math.rad(90)),
+			P.gold,
+			Enum.Material.Metal,
+			Enum.PartType.Cylinder
+		)
+		for _, hx in { -0.4, 0.4 } do
+			prop(
+				"HgPillar",
+				Vector3.new(1.48, 0.1, 0.1),
+				CFrame.new(2.2 + hx, Y + 0.8, -0.15) * CFrame.Angles(0, 0, math.rad(90)),
+				P.gold,
+				Enum.Material.Metal,
+				Enum.PartType.Cylinder
+			)
+		end
+		prop(
+			"Envelope",
+			Vector3.new(1.35, 0.16, 0.92),
+			CFrame.new(2.15, Y + 0.08, -1.25) * CFrame.Angles(0, math.rad(-14), 0),
+			Color3.fromRGB(255, 248, 232)
+		)
+		prop(
+			"WaxSeal",
+			Vector3.new(0.32, 0.12, 0.32),
+			CFrame.new(2.15, Y + 0.19, -1.25),
+			P.coral,
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+	elseif name == "Rules" then
+		-- 1. Mini 3-Ring Core Display Model (center)
+		prop(
+			"CorePed",
+			Vector3.new(0.45, 1.4, 1.4),
+			CFrame.new(0, Y + 0.2, -0.5) * CFrame.Angles(0, 0, math.rad(90)),
+			P.white,
+			nil,
+			Enum.PartType.Cylinder
+		)
+		prop(
+			"CoreStem",
+			Vector3.new(1.25, 0.24, 0.24),
+			CFrame.new(0, Y + 0.95, -0.5) * CFrame.Angles(0, 0, math.rad(90)),
+			P.gold,
+			Enum.Material.Metal,
+			Enum.PartType.Cylinder
+		)
+		prop(
+			"MiniCore",
+			Vector3.new(1.05, 1.05, 1.05),
+			CFrame.new(0, Y + 1.68, -0.5),
+			P.gold,
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+		local rColors = { P.coral, P.teal, P.gold }
+		local rAngles = {
+			CFrame.Angles(math.rad(68), 0, 0),
+			CFrame.Angles(0, 0, math.rad(62)),
+			CFrame.Angles(math.rad(14), math.rad(30), 0),
+		}
+		for j = 1, 3 do
+			local mr = Meshes.ring(0.88 + j * 0.14, 0.1)
+			mr.Name = "MiniCoreRing" .. j
+			mr.Color = rColors[j]
+			mr.Material = Enum.Material.Neon
+			mr.CFrame = cf * CFrame.new(0, Y + 1.68, -0.5) * rAngles[j]
+			mr.Parent = folder
+		end
+
+		-- 2. Three Score-Dimension Cards Trio (left)
+		local dimCols = { Color3.fromRGB(255, 95, 174), Color3.fromRGB(61, 214, 255), Color3.fromRGB(255, 210, 63) }
+		for j, dc in dimCols do
+			prop(
+				"RuleCard" .. j,
+				Vector3.new(0.74, 1.05, 0.18),
+				CFrame.new(-3.0 + (j - 1) * 0.78, Y + 0.52, -0.2 - (j - 2) * 0.12)
+					* CFrame.Angles(math.rad(-14), math.rad((2 - j) * 14), 0),
+				dc,
+				Enum.Material.Neon
+			)
+		end
+
+		-- 3. Miniature Hit 95! Podium Model (right)
+		prop(
+			"MiniLift",
+			Vector3.new(0.28, 1.35, 1.35),
+			CFrame.new(2.35, Y + 0.12, -0.35) * CFrame.Angles(0, 0, math.rad(90)),
+			P.white,
+			nil,
+			Enum.PartType.Cylinder
+		)
+		prop("MiniLectern", Vector3.new(0.82, 1.12, 0.64), CFrame.new(2.35, Y + 0.78, -0.45), P.white)
+		prop(
+			"MiniBand",
+			Vector3.new(0.88, 0.24, 0.7),
+			CFrame.new(2.35, Y + 0.86, -0.45),
+			Color3.fromRGB(62, 224, 122),
+			Enum.Material.Neon
+		)
+		prop(
+			"MiniTop",
+			Vector3.new(0.94, 0.18, 0.78),
+			CFrame.new(2.35, Y + 1.4, -0.45) * CFrame.Angles(math.rad(16), 0, 0),
+			P.gold
+		)
+	elseif name == "CoreLab" then
+		-- 1. Glowing Alchemical Lab Flasks (left)
+		prop(
+			"FlaskBase1",
+			Vector3.new(0.92, 0.92, 0.92),
+			CFrame.new(-2.55, Y + 0.44, -0.2),
+			Color3.fromRGB(62, 240, 226),
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+		prop(
+			"FlaskNeck1",
+			Vector3.new(0.75, 0.34, 0.34),
+			CFrame.new(-2.55, Y + 1.15, -0.2) * CFrame.Angles(0, 0, math.rad(90)),
+			Color3.fromRGB(215, 245, 255),
+			Enum.Material.Glass,
+			Enum.PartType.Cylinder
+		)
+		prop(
+			"FlaskBase2",
+			Vector3.new(0.74, 0.74, 0.74),
+			CFrame.new(-1.75, Y + 0.36, -0.65),
+			Color3.fromRGB(255, 88, 188),
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+		prop(
+			"FlaskNeck2",
+			Vector3.new(0.58, 0.28, 0.28),
+			CFrame.new(-1.75, Y + 0.92, -0.65) * CFrame.Angles(0, 0, math.rad(90)),
+			Color3.fromRGB(215, 245, 255),
+			Enum.Material.Glass,
+			Enum.PartType.Cylinder
+		)
+
+		-- 2. Holographic Core Analyzer Console (center)
+		prop("LabDesk", Vector3.new(2.3, 0.46, 1.35), CFrame.new(0.05, Y + 0.21, -0.55), Color3.fromRGB(32, 20, 74))
+		prop(
+			"LabScreen",
+			Vector3.new(2.05, 1.25, 0.16),
+			CFrame.new(0.05, Y + 1.02, -0.18) * CFrame.Angles(math.rad(-14), 0, 0),
+			Color3.fromRGB(54, 232, 220),
+			Enum.Material.Neon
+		)
+		prop("LabKeys", Vector3.new(1.75, 0.14, 0.56), CFrame.new(0.05, Y + 0.48, -0.88), Color3.fromRGB(220, 238, 255))
+
+		-- 3. Four-Band Similarity Test Tube Rack (right)
+		prop(
+			"RackBase",
+			Vector3.new(1.85, 0.22, 0.65),
+			CFrame.new(2.35, Y + 0.1, -0.35) * CFrame.Angles(0, math.rad(-14), 0),
+			P.white
+		)
+		local vials = {
+			Color3.fromRGB(80, 175, 255),
+			Color3.fromRGB(80, 230, 130),
+			Color3.fromRGB(255, 118, 72),
+			Color3.fromRGB(255, 214, 52),
+		}
+		for idx, vc in vials do
+			local vx = 2.35 + (idx - 2.5) * 0.4
+			prop(
+				"Vial" .. idx,
+				Vector3.new(0.88 + idx * 0.08, 0.24, 0.24),
+				CFrame.new(vx, Y + 0.58 + idx * 0.04, -0.35) * CFrame.Angles(0, 0, math.rad(90)),
+				vc,
+				Enum.Material.Neon,
+				Enum.PartType.Cylinder
+			)
+		end
+
+		kioskClerk(folder, cf, P.teal, "scholar")
+	end
+end
+
+-- Grand Golden Welcome Archway behind the Spawn Medallion, framing arrival.
+local function welcomeArch(parent: Instance, cf: CFrame)
+	for _, s in { -1, 1 } do
+		local x = s * 10.6
+		part(parent, {
+			Name = "WelcomePlinth",
+			Size = Vector3.new(3.2, 1.8, 3.2),
+			CFrame = cf * CFrame.new(x, 0.9, 0),
+			Color = P.white,
+		})
+		part(parent, {
+			Name = "WelcomeCol",
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(16.2, 2.0, 2.0),
+			CFrame = cf * CFrame.new(x, 9.8, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			Color = P.hall,
+		})
+		part(parent, {
+			Name = "WelcomeRing",
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(0.65, 2.5, 2.5),
+			CFrame = cf * CFrame.new(x, 18.0, 0) * CFrame.Angles(0, 0, math.rad(90)),
+			Color = P.gold,
+			Reflectance = 0.18,
+		})
+		part(parent, {
+			Name = "WelcomeOrb",
+			Shape = Enum.PartType.Ball,
+			Size = Vector3.new(2.1, 2.1, 2.1),
+			CFrame = cf * CFrame.new(x, 19.6, 0),
+			Color = Color3.fromRGB(255, 232, 130),
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+		})
+	end
+	part(parent, {
+		Name = "WelcomeBeam",
+		Size = Vector3.new(23.8, 2.0, 2.2),
+		CFrame = cf * CFrame.new(0, 18.8, 0),
+		Color = P.dome,
+	})
+	part(parent, {
+		Name = "WelcomeGoldTop",
+		Size = Vector3.new(24.6, 0.7, 2.5),
+		CFrame = cf * CFrame.new(0, 20.1, 0),
+		Color = P.gold,
+		Reflectance = 0.18,
+	})
+	part(parent, {
+		Name = "WelcomeNeon",
+		Size = Vector3.new(20.4, 0.42, 0.4),
+		CFrame = cf * CFrame.new(0, 18.8, -1.15),
+		Color = Color3.fromRGB(115, 250, 245),
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+	})
+	local banner = Meshes.round(Vector3.new(14.6, 3.2, 0.6), true)
+	banner.Name = "WelcomeSign"
+	banner.Color = Color3.fromRGB(42, 15, 92)
+	banner.CFrame = cf * CFrame.new(0, 18.8, -1.25)
+	banner.CanCollide = false
+	banner.Parent = parent
+	banner:SetAttribute("StandSign", "★ WELCOME TO HIT 95! ★")
+end
+
 function LobbyBuilder.build(parent: Instance): Lobby
 	local model = Instance.new("Model")
 	model.Name = "Atrium"
@@ -714,6 +1548,8 @@ function LobbyBuilder.build(parent: Instance): Lobby
 			Material = Enum.Material.Neon,
 			CanCollide = false,
 		})
+		-- Rich bespoke 3D countertop merchandise & friendly kiosk clerks!
+		decorateKiosk(model, cf, k.name, k.colour)
 		local base = part(model, {
 			Name = k.name,
 			Size = Vector3.new(8, 4, 4.6),
@@ -820,6 +1656,8 @@ function LobbyBuilder.build(parent: Instance): Lobby
 	for _, a in { 174, 214, 245, 4 } do
 		bench(decor, facing(polar(a, 58.5, 0), Vector3.zero))
 	end
+	-- Grand Golden Welcome Archway framing arrival behind Spawn
+	welcomeArch(decor, facing(polar(270, 62.5, 0), Vector3.zero))
 
 	-- The plaza's edge: a ring of clipped hedges punctuated by marble garden piers
 	-- with gold finials (and invisible wall over them so nobody leaves the grounds).

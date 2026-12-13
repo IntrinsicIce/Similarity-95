@@ -16,6 +16,7 @@ local Crates = require(Shared:WaitForChild("Crates") :: any)
 local Net = require(Shared:WaitForChild("Net") :: any)
 local TexIds = require(Shared:WaitForChild("TexIds") :: any)
 local Kit = require(script.Parent:WaitForChild("Kit") :: any)
+local Sfx = require(script.Parent:WaitForChild("Sfx") :: any)
 local AuraStage = require(script.Parent:WaitForChild("AuraStage") :: any)
 
 local Collection = {}
@@ -364,16 +365,30 @@ local function drawItem(stage: Frame)
 			Kit.stroke(Color3.fromRGB(165, 150, 210), 2, true).Parent = lock
 		end
 	else
-		-- Podiums & Clue Styles: glowing glass emblem with radial halo behind the 3D icon
+		-- Podiums & Clue Styles: glowing cosmic showroom pedestal with radial sunburst!
+		local auraGlow = Kit.new("ImageLabel", {
+			Name = "PreviewSunburst",
+			Size = UDim2.new(0, 290, 0, 290),
+			Position = UDim2.new(0.5, 0, 0, 188),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundTransparency = 1,
+			Image = texUrl("t95d_sunburst"),
+			ImageColor3 = tCol,
+			ImageTransparency = 0.42,
+			ZIndex = 1,
+			Parent = box,
+		})
+		local _ = auraGlow
 		local emblem = Kit.glassCard({
 			Name = "Emblem",
-			Size = UDim2.new(0, 186, 0, 186),
-			Position = UDim2.new(0.5, 0, 0, 96),
+			Size = UDim2.new(0, 198, 0, 198),
+			Position = UDim2.new(0.5, 0, 0, 88),
 			AnchorPoint = Vector2.new(0.5, 0),
-			BackgroundColor3 = tCol:Lerp(Color3.fromRGB(30, 12, 74), 0.78),
+			BackgroundColor3 = tCol:Lerp(Color3.fromRGB(26, 10, 68), 0.72),
+			ZIndex = 2,
 			Parent = box,
-		}, tCol, 5)
-		Kit.corner(93).Parent = emblem
+		}, tCol, 4.5)
+		Kit.corner(99).Parent = emblem
 		local big = Kit.icon(Collection.iconFor(item), {
 			Size = UDim2.new(1.06, 0, 1.06, 0),
 			Position = UDim2.new(0.5, 0, 0.5, 0),
@@ -386,13 +401,14 @@ local function drawItem(stage: Frame)
 			local lock = Kit.label({
 				Text = "LOCKED",
 				Size = UDim2.new(0, 112, 0, 26),
-				Position = UDim2.new(0.5, 0, 1, 8),
+				Position = UDim2.new(0.5, 0, 1, 6),
 				AnchorPoint = Vector2.new(0.5, 0),
 				BackgroundTransparency = 0,
 				BackgroundColor3 = Color3.fromRGB(92, 82, 128),
 				TextColor3 = Color3.new(1, 1, 1),
 				Stroke = 0,
 				MaxText = 15,
+				ZIndex = 4,
 				Parent = emblem,
 			})
 			Kit.corner(10).Parent = lock
@@ -505,17 +521,30 @@ local function drawItem(stage: Frame)
 	end
 end
 
--- The right: sleek glass crate & odds panel with crisp dark cards + pity bars.
+local function crateTheme(id: string): (Color3, Color3)
+	if id == "gem" then
+		return Color3.fromRGB(255, 68, 174), Color3.fromRGB(168, 28, 108)
+	elseif id == "style" then
+		return Color3.fromRGB(48, 212, 255), Color3.fromRGB(16, 124, 176)
+	end
+	return U.gold, U.buttonShadow
+end
+
+-- The right: unmistakable color-coded crate selector, active banner & pity bars.
 local function drawOdds(stage: Frame)
+	local activeCol = crateTheme(crateId)
+	local activeCrate = Crates.ById[crateId]
+	local activeUnit = if activeCrate and activeCrate.currency == "gems" then "GEMS" else "COINS"
+
 	local panel = Kit.glassCard({
 		Name = "Odds",
-		Size = UDim2.new(0, 292, 0, 566),
+		Size = UDim2.new(0, 296, 0, 568),
 		Position = UDim2.new(1, -18, 0, 76),
 		AnchorPoint = Vector2.new(1, 0),
-		BackgroundColor3 = Color3.fromRGB(22, 10, 56),
-		BackgroundTransparency = 0.16,
+		BackgroundColor3 = activeCol:Lerp(Color3.fromRGB(20, 9, 52), 0.88),
+		BackgroundTransparency = 0.12,
 		Parent = stage,
-	}, Color3.fromRGB(150, 110, 255), 2.5)
+	}, activeCol, 3.5)
 
 	local crates = {}
 	for _, c in Crates.forTab(tab) do
@@ -525,44 +554,91 @@ local function drawOdds(stage: Frame)
 	end
 	for i, c in crates do
 		local active = c.id == crateId
-		Kit.button({
+		local col, sh = crateTheme(c.id)
+		local b = Kit.button({
 			Name = "Crate_" .. c.id,
-			Text = string.upper(c.name),
-			Color = if active then U.pink else Color3.fromRGB(54, 30, 118),
-			Shadow = if active then Color3.fromRGB(168, 34, 102) else Color3.fromRGB(28, 12, 68),
-			Size = UDim2.new(1 / #crates, -10, 0, 36),
-			Position = UDim2.new((i - 1) / #crates, 5, 0, 10),
+			Text = (if active then "▶ " else "") .. string.upper(c.name),
+			Color = if active then col else Color3.fromRGB(28, 14, 66),
+			Shadow = if active then sh else Color3.fromRGB(16, 7, 40),
+			Size = UDim2.new(1 / #crates, -10, 0, 38),
+			Position = UDim2.new((i - 1) / #crates, 5, 0, 8),
 			Parent = panel,
 		}, function()
 			crateId = c.id
 			Collection.refresh()
 		end)
+		if active then
+			local st = b:FindFirstChildOfClass("UIStroke")
+			if st then
+				st.Color = Color3.new(1, 1, 1)
+				st.Thickness = 3.5
+			end
+		else
+			b.BackgroundTransparency = 0.25
+			local lbl = b:FindFirstChild("Label")
+			if lbl and lbl:IsA("TextLabel") then
+				lbl.TextColor3 = Color3.fromRGB(145, 134, 186)
+			end
+		end
 	end
 	for i, l in { 1, 2 } do
 		local active = luckView == l
-		Kit.button({
+		local lb = Kit.button({
 			Name = "Luck_" .. l,
 			Text = if l == 1 then "REGULAR" else "2x LUCKY",
-			Color = if active then (if l == 1 then U.green else U.gold) else Color3.fromRGB(54, 30, 118),
+			Color = if active then (if l == 1 then U.green else U.gold) else Color3.fromRGB(28, 14, 66),
 			Shadow = if active
 				then (if l == 1 then Color3.fromRGB(24, 155, 68) else U.buttonShadow)
-				else Color3.fromRGB(28, 12, 68),
-			Size = UDim2.new(0.5, -10, 0, 30),
+				else Color3.fromRGB(16, 7, 40),
+			Size = UDim2.new(0.5, -10, 0, 28),
 			Position = UDim2.new((i - 1) * 0.5, 5, 0, 52),
 			Parent = panel,
 		}, function()
 			luckView = l
 			Collection.refresh()
 		end)
+		if not active then
+			lb.BackgroundTransparency = 0.28
+			local lbl = lb:FindFirstChild("Label")
+			if lbl and lbl:IsA("TextLabel") then
+				lbl.TextColor3 = Color3.fromRGB(145, 134, 186)
+			end
+		end
 	end
+
+	-- Unmistakable Active Crate Indicator Strip!
+	local activeStrip = Kit.new("Frame", {
+		Name = "ActiveCrateBar",
+		Size = UDim2.new(1, -16, 0, 24),
+		Position = UDim2.new(0, 8, 0, 86),
+		BackgroundColor3 = activeCol,
+		BorderSizePixel = 0,
+		Parent = panel,
+	})
+	Kit.corner(8).Parent = activeStrip
+	Kit.label({
+		Text = string.format(
+			"★ USING %s · %s %s ★",
+			string.upper(activeCrate and activeCrate.name or crateId),
+			Kit.formatNum(Crates.cost(crateId, 1)),
+			activeUnit
+		),
+		Size = UDim2.new(1, -10, 1, -2),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		TextColor3 = U.ink,
+		Stroke = 0,
+		MaxText = 13,
+		Parent = activeStrip,
+	})
 
 	local pity = data.pity[crateId] or {}
 	local target = if Crates.canTarget(crateId, data.auraTarget) then data.auraTarget else nil
 	local oddsList = Crates.odds(crateId, luckView, 1, target)
-	local rowStep = math.min(50, math.floor(468 / math.max(#oddsList, 1)))
-	local rowH = rowStep - 6
+	local rowStep = math.min(48, math.floor(446 / math.max(#oddsList, 1)))
+	local rowH = rowStep - 5
 	for i, t in oddsList do
-		local y = 92 + (i - 1) * rowStep
+		local y = 116 + (i - 1) * rowStep
 		local tCol = tierColor(t.tier)
 		local at = Crates.pityAt(crateId, t.tier)
 		local banner = Kit.new("Frame", {
@@ -694,7 +770,7 @@ local function drawBottom(stage: Frame)
 		local tPill = Kit.glassCard({
 			Name = "TargetBanner",
 			Size = UDim2.new(0, 520, 0, 30),
-			Position = UDim2.new(0.5, 0, 0, 544),
+			Position = UDim2.new(0.5, 0, 0, 518),
 			AnchorPoint = Vector2.new(0.5, 0),
 			BackgroundColor3 = Color3.fromRGB(48, 26, 102),
 			BackgroundTransparency = 0.08,
@@ -728,7 +804,7 @@ local function drawBottom(stage: Frame)
 			Color = U.pink,
 			Shadow = Color3.fromRGB(176, 40, 110),
 			Size = UDim2.new(0, 220, 0, 44),
-			Position = UDim2.new(0.5, 0, 0, if target then 494 else 532),
+			Position = UDim2.new(0.5, 0, 0, if target then 468 else 504),
 			AnchorPoint = Vector2.new(0.5, 0),
 			Parent = stage,
 		}, function()
@@ -739,13 +815,34 @@ local function drawBottom(stage: Frame)
 		end)
 	end
 
+	-- Clear Active Crate badge right over the Roll Dock so you ALWAYS know which crate you're opening
+	local cCol, cShadow = crateTheme(crateId)
+	local rollTag = Kit.glassCard({
+		Name = "ActiveRollBadge",
+		Size = UDim2.new(0, 292, 0, 26),
+		Position = UDim2.new(0.5, 0, 0, 554),
+		AnchorPoint = Vector2.new(0.5, 0),
+		BackgroundColor3 = cCol:Lerp(Color3.fromRGB(24, 10, 62), 0.72),
+		Parent = stage,
+	}, cCol, 2)
+	Kit.label({
+		Text = "OPENING: " .. string.upper(crate.name),
+		Size = UDim2.new(1, -16, 1, -4),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		TextColor3 = cCol:Lerp(Color3.new(1, 1, 1), 0.25),
+		Stroke = 2,
+		MaxText = 15,
+		Parent = rollTag,
+	})
+
 	for i, n in { 1, Crates.MultiOpenCount } do
 		local b = Kit.button({
 			Name = "Roll" .. n,
 			Icon = "crate_" .. crateId,
 			Text = string.format("ROLL x%d · %s %s", n, Kit.formatNum(Crates.cost(crateId, n)), unit),
-			Color = if n == 1 then U.button else U.pink,
-			Shadow = if n == 1 then U.buttonShadow else Color3.fromRGB(170, 32, 102),
+			Color = if n == 1 then cCol else U.pink,
+			Shadow = if n == 1 then cShadow else Color3.fromRGB(170, 32, 102),
 			Size = UDim2.new(0, 286, 0, 62),
 			Position = UDim2.new(0.5, (i - 1.5) * 308, 0, 586),
 			AnchorPoint = Vector2.new(0.5, 0),
@@ -1047,43 +1144,55 @@ function Collection.reveal(results: { any }, count: number)
 		table.insert(gates, { frame = g, stroke = gst, scale = gsc, label = glbl, col = tierColor(tier) })
 	end
 
-	-- Central Animated Summon Core (shown during the tier climb)
+	-- Central Animated Summon Core (shown during the cosmic charge & tier climb)
 	local summonCore = Kit.new("Frame", {
 		Name = "SummonCore",
-		Size = UDim2.new(0, 420, 0, 420),
+		Size = UDim2.new(0, 480, 0, 480),
 		Position = UDim2.new(0.5, 0, 0.54, 0),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 1,
 		ZIndex = 52,
 		Parent = cover,
 	})
+	local mandala = Kit.new("ImageLabel", {
+		Name = "SummonMandala",
+		Size = UDim2.new(0, 440, 0, 440),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundTransparency = 1,
+		Image = texUrl("t95d_mandala"),
+		ImageColor3 = crateTheme(crateId),
+		ImageTransparency = 0.42,
+		ZIndex = 51,
+		Parent = summonCore,
+	})
 	local raysOut = Kit.new("ImageLabel", {
 		Name = "RaysOut",
-		Size = UDim2.new(0, 460, 0, 460),
+		Size = UDim2.new(0, 520, 0, 520),
 		Position = UDim2.new(0.5, 0, 0.5, 0),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 1,
 		Image = texUrl("t95d_sunburst"),
 		ImageColor3 = Color3.fromRGB(160, 130, 255),
-		ImageTransparency = 0.45,
+		ImageTransparency = 0.4,
 		ZIndex = 52,
 		Parent = summonCore,
 	})
 	local raysIn = Kit.new("ImageLabel", {
 		Name = "RaysIn",
-		Size = UDim2.new(0, 310, 0, 310),
+		Size = UDim2.new(0, 340, 0, 340),
 		Position = UDim2.new(0.5, 0, 0.5, 0),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 1,
 		Image = texUrl("t95a_rays"),
 		ImageColor3 = Color3.fromRGB(255, 225, 130),
-		ImageTransparency = 0.55,
+		ImageTransparency = 0.48,
 		ZIndex = 53,
 		Parent = summonCore,
 	})
 	local crateImg = Kit.icon("crate_" .. crateId, {
 		Name = "SummonCrate",
-		Size = UDim2.new(0, 210, 0, 210),
+		Size = UDim2.new(0, 224, 0, 224),
 		Position = UDim2.new(0.5, 0, 0.5, 0),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		ZIndex = 54,
@@ -1093,45 +1202,67 @@ function Collection.reveal(results: { any }, count: number)
 	crateScale.Parent = crateImg
 	local climbBanner = Kit.label({
 		Name = "ClimbBanner",
-		Text = "SUMMONING...",
-		Size = UDim2.new(0, 620, 0, 56),
-		Position = UDim2.new(0.5, 0, 0, 124),
+		Text = "✦ SUMMONING... ✦",
+		Size = UDim2.new(0, 740, 0, 58),
+		Position = UDim2.new(0.5, 0, 0, 118),
 		AnchorPoint = Vector2.new(0.5, 0),
-		TextColor3 = U.gold,
+		TextColor3 = crateTheme(crateId),
 		Stroke = 4,
-		MaxText = 42,
+		MaxText = 44,
 		ZIndex = 55,
 		Parent = cover,
 	})
 
-	-- Smooth spin connection for rays (cleaned up automatically when cover destroys)
+	-- Smooth spin loop for summon rays, mandala & Legendary+ card halos
+	local spinHalos: { ImageLabel } = {}
+	local drumLoop: Sound? = nil
+	local function stopDrum()
+		if drumLoop then
+			pcall(function()
+				(drumLoop :: Sound):Stop()(drumLoop :: Sound):Destroy()
+			end)
+			drumLoop = nil
+		end
+	end
 	local spinConn: RBXScriptConnection? = nil
 	if Collection.TimeScale > 0 then
 		spinConn = RunService.RenderStepped:Connect(function(dt)
 			if not cover.Parent then
+				stopDrum()
 				if spinConn then
 					spinConn:Disconnect()
 					spinConn = nil
 				end
 				return
 			end
+			if mandala.Parent then
+				mandala.Rotation = (mandala.Rotation + dt * 22) % 360
+			end
 			if raysOut.Parent then
-				raysOut.Rotation = (raysOut.Rotation + dt * 32) % 360
+				raysOut.Rotation = (raysOut.Rotation + dt * 38) % 360
 			end
 			if raysIn.Parent then
-				raysIn.Rotation = (raysIn.Rotation - dt * 52) % 360
+				raysIn.Rotation = (raysIn.Rotation - dt * 64) % 360
+			end
+			for _, h in spinHalos do
+				if h.Parent then
+					h.Rotation = (h.Rotation + dt * 28) % 360
+				end
 			end
 		end)
 		cover.AncestryChanged:Connect(function(_, parent)
-			if not parent and spinConn then
-				spinConn:Disconnect()
-				spinConn = nil
+			if not parent then
+				stopDrum()
+				if spinConn then
+					spinConn:Disconnect()
+					spinConn = nil
+				end
 			end
 		end)
 	end
 
-	-- Screen impact flash + expanding ring + radial starlight particle burst
-	local function fireBurst(col: Color3, intensity: number)
+	-- Screen impact flash + dual concentric shockwaves + radial starlight burst
+	local function fireBurst(col: Color3, intensity: number, doubleRing: boolean?)
 		if Collection.TimeScale <= 0 or not cover.Parent then
 			return
 		end
@@ -1139,47 +1270,59 @@ function Collection.reveal(results: { any }, count: number)
 			Size = UDim2.new(3, 0, 3, 0),
 			Position = UDim2.new(0.5, 0, 0.5, 0),
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundColor3 = col:Lerp(Color3.new(1, 1, 1), 0.55),
-			BackgroundTransparency = 1 - math.clamp(intensity, 0.25, 0.85),
+			BackgroundColor3 = col:Lerp(Color3.new(1, 1, 1), 0.6),
+			BackgroundTransparency = 1 - math.clamp(intensity, 0.25, 0.92),
 			BorderSizePixel = 0,
 			ZIndex = 70,
 			Parent = cover,
 		})
-		Kit.tween(flash, 0.45 * Collection.TimeScale, { BackgroundTransparency = 1 })
-		task.delay(0.5 * Collection.TimeScale, function()
+		Kit.tween(flash, 0.48 * Collection.TimeScale, { BackgroundTransparency = 1 })
+		task.delay(0.52 * Collection.TimeScale, function()
 			if flash.Parent then
 				flash:Destroy()
 			end
 		end)
-		-- Expanding shockwave ring
-		local ring = Kit.new("ImageLabel", {
-			Size = UDim2.new(0, 80, 0, 80),
-			Position = UDim2.new(0.5, 0, 0.52, 0),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			Image = texUrl("t95d_ring"),
-			ImageColor3 = col,
-			ImageTransparency = 0.05,
-			ZIndex = 65,
-			Parent = cover,
-		})
-		Kit.tween(
-			ring,
-			0.55 * Collection.TimeScale,
-			{ Size = UDim2.new(0, 920, 0, 920), ImageTransparency = 1 },
-			Enum.EasingStyle.Quad
-		)
-		task.delay(0.6 * Collection.TimeScale, function()
-			if ring.Parent then
-				ring:Destroy()
-			end
-		end)
-		-- 28 radial starlight particles bursting from the summon core
-		local sparks = if intensity >= 0.65 then 28 else 16
+		-- Expanding primary shockwave ring (plus secondary offset ring on big hits!)
+		local ringCount = if doubleRing then 2 else 1
+		for r = 1, ringCount do
+			local delayS = (r - 1) * 0.08 * Collection.TimeScale
+			task.delay(delayS, function()
+				if not cover.Parent then
+					return
+				end
+				local ring = Kit.new("ImageLabel", {
+					Size = UDim2.new(0, 70, 0, 70),
+					Position = UDim2.new(0.5, 0, 0.52, 0),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundTransparency = 1,
+					Image = texUrl("t95d_ring"),
+					ImageColor3 = if r == 2 then Color3.new(1, 1, 1) else col,
+					ImageTransparency = 0.02,
+					ZIndex = 65,
+					Parent = cover,
+				})
+				Kit.tween(
+					ring,
+					0.56 * Collection.TimeScale,
+					{
+						Size = UDim2.new(0, if r == 2 then 1120 else 960, 0, if r == 2 then 1120 else 960),
+						ImageTransparency = 1,
+					},
+					Enum.EasingStyle.Quad
+				)
+				task.delay(0.62 * Collection.TimeScale, function()
+					if ring.Parent then
+						ring:Destroy()
+					end
+				end)
+			end)
+		end
+		-- Up to 42 radial starlight particles erupting from the summon core
+		local sparks = if intensity >= 0.75 then 42 elseif intensity >= 0.5 then 28 else 16
 		for k = 1, sparks do
-			local a = (k / sparks) * math.pi * 2 + (k % 3) * 0.14
-			local dist = 220 + (k % 5) * 95
-			local sz = 14 + (k % 4) * 8
+			local a = (k / sparks) * math.pi * 2 + (k % 3) * 0.12
+			local dist = 240 + (k % 5) * 110
+			local sz = 14 + (k % 4) * 9
 			local sp = Kit.new("ImageLabel", {
 				Size = UDim2.new(0, sz, 0, sz),
 				Position = UDim2.new(0.5, 0, 0.52, 0),
@@ -1192,14 +1335,46 @@ function Collection.reveal(results: { any }, count: number)
 				ZIndex = 66,
 				Parent = cover,
 			})
-			Kit.tween(sp, (0.55 + (k % 4) * 0.1) * Collection.TimeScale, {
+			Kit.tween(sp, (0.52 + (k % 4) * 0.11) * Collection.TimeScale, {
 				Position = UDim2.new(0.5, math.cos(a) * dist, 0.52, math.sin(a) * dist),
 				Size = UDim2.new(0, 4, 0, 4),
 				ImageTransparency = 1,
 			}, Enum.EasingStyle.Quad)
-			task.delay(0.95 * Collection.TimeScale, function()
+			task.delay(0.98 * Collection.TimeScale, function()
 				if sp.Parent then
 					sp:Destroy()
+				end
+			end)
+		end
+	end
+
+	-- Inward cosmic energy convergence shards at the start of the summon!
+	local function fireConverge(col: Color3)
+		if Collection.TimeScale <= 0 or not cover.Parent then
+			return
+		end
+		for k = 1, 18 do
+			local a = (k / 18) * math.pi * 2
+			local r0 = 360 + (k % 3) * 80
+			local shard = Kit.new("ImageLabel", {
+				Size = UDim2.new(0, 22, 0, 22),
+				Position = UDim2.new(0.5, math.cos(a) * r0, 0.54, math.sin(a) * r0),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundTransparency = 1,
+				Image = texUrl("t95d_mote"),
+				ImageColor3 = if k % 2 == 0 then col else Color3.new(1, 1, 1),
+				ImageTransparency = 0.1,
+				ZIndex = 53,
+				Parent = cover,
+			})
+			Kit.tween(shard, 0.38 * Collection.TimeScale, {
+				Position = UDim2.new(0.5, 0, 0.54, 0),
+				Size = UDim2.new(0, 4, 0, 4),
+				ImageTransparency = 1,
+			}, Enum.EasingStyle.Quad)
+			task.delay(0.42 * Collection.TimeScale, function()
+				if shard.Parent then
+					shard:Destroy()
 				end
 			end)
 		end
@@ -1323,19 +1498,22 @@ function Collection.reveal(results: { any }, count: number)
 				card
 			Kit.stroke(tCol, if high then 4.5 else 3, true).Parent = card
 
-			-- Radiant halo glow behind the 3D item icon!
-			Kit.new("ImageLabel", {
+			-- Radiant halo glow behind the 3D item icon (spins live for Legendary+!)
+			local haloImg = Kit.new("ImageLabel", {
 				Name = "IconHalo",
-				Size = UDim2.new(0, math.floor(iconSz * 1.55), 0, math.floor(iconSz * 1.55)),
+				Size = UDim2.new(0, math.floor(iconSz * 1.58), 0, math.floor(iconSz * 1.58)),
 				Position = UDim2.new(0.5, 0, 0, if single then 116 else 64),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				BackgroundTransparency = 1,
 				Image = texUrl(if high then "t95d_sunburst" else "t95d_glow"),
 				ImageColor3 = tCol,
-				ImageTransparency = if high then 0.2 else 0.35,
+				ImageTransparency = if high then 0.16 else 0.34,
 				ZIndex = 55,
 				Parent = card,
 			})
+			if high then
+				table.insert(spinHalos, haloImg)
+			end
 			-- Crisp 3D Item Icon!
 			if item then
 				Kit.icon(Collection.iconFor(item), {
@@ -1415,15 +1593,17 @@ function Collection.reveal(results: { any }, count: number)
 				Kit.sound("click")
 			end)
 
-			-- Staggered spring-pop entrance animation
+			-- Staggered spring-pop entrance animation with tactile card-flip sound cascade
 			if Collection.TimeScale > 0 then
 				local sc = Kit.new("UIScale", { Scale = 0.05 })
 				sc.Parent = card
-				task.delay((i - 1) * 0.045 * Collection.TimeScale, function()
+				task.delay((i - 1) * 0.055 * Collection.TimeScale, function()
 					if sc.Parent then
 						Kit.tween(sc, 0.28 * Collection.TimeScale, { Scale = 1 }, Enum.EasingStyle.Back)
 						if high then
 							Kit.sound("score", { pitch = 1.15 + (rk - 5) * 0.08 })
+						elseif i <= 5 or i % 2 == 1 then
+							Kit.sound("flip", { pitch = 0.92 + i * 0.03, volume = 0.6 })
 						end
 					end
 				end)
@@ -1522,28 +1702,60 @@ function Collection.reveal(results: { any }, count: number)
 			Parent = cover,
 		})
 		heroOverlay = hero
+		local heroMandala = Kit.new("ImageLabel", {
+			Size = UDim2.new(0, 520, 0, 520),
+			Position = UDim2.new(0.5, 0, 0.48, 0),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundTransparency = 1,
+			Image = texUrl("t95d_mandala"),
+			ImageColor3 = bestCol:Lerp(Color3.new(1, 1, 1), 0.25),
+			ImageTransparency = 0.34,
+			ZIndex = 60,
+			Parent = hero,
+		})
 		local heroRays = Kit.new("ImageLabel", {
-			Size = UDim2.new(0, 560, 0, 560),
-			Position = UDim2.new(0.5, 0, 0.5, 0),
+			Size = UDim2.new(0, 660, 0, 660),
+			Position = UDim2.new(0.5, 0, 0.48, 0),
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundTransparency = 1,
 			Image = texUrl("t95d_sunburst"),
 			ImageColor3 = bestCol,
-			ImageTransparency = 0.25,
+			ImageTransparency = 0.18,
 			ZIndex = 60,
 			Parent = hero,
 		})
 		local hIcon = Kit.icon(Collection.iconFor(bestItem), {
-			Size = UDim2.new(0, 210, 0, 210),
+			Size = UDim2.new(0, 232, 0, 232),
 			Position = UDim2.new(0.5, 0, 0.48, 0),
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			ZIndex = 62,
 			Parent = hero,
 		})
-		local hScale = Kit.new("UIScale", { Scale = 0.1 })
+		local hScale = Kit.new("UIScale", { Scale = 0.08 })
 		hScale.Parent = hIcon
-		Kit.tween(hScale, 0.35 * Collection.TimeScale, { Scale = 1.08 }, Enum.EasingStyle.Back)
-		Kit.tween(heroRays, 1.5 * Collection.TimeScale, { Rotation = 90 })
+		Kit.tween(hScale, 0.38 * Collection.TimeScale, { Scale = 1.1 }, Enum.EasingStyle.Back)
+		Kit.tween(heroRays, 1.9 * Collection.TimeScale, { Rotation = 120 })
+		Kit.tween(heroMandala, 1.9 * Collection.TimeScale, { Rotation = -95 })
+		-- Celebratory starlight shower across the Hero Spotlight
+		for k = 1, 22 do
+			local sx = (k / 23) + ((k % 3) - 1) * 0.025
+			local sz = 10 + (k % 4) * 6
+			local star = Kit.new("ImageLabel", {
+				Size = UDim2.new(0, sz, 0, sz),
+				Position = UDim2.new(sx, 0, -0.05, 0),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundTransparency = 1,
+				Image = texUrl("t95d_mote"),
+				ImageColor3 = if k % 2 == 0 then Color3.new(1, 1, 1) else bestCol,
+				ImageTransparency = 0.05,
+				ZIndex = 61,
+				Parent = hero,
+			})
+			Kit.tween(star, (1.1 + (k % 5) * 0.18) * Collection.TimeScale, {
+				Position = UDim2.new(sx + ((k % 2 == 0) and 0.04 or -0.04), 0, 1.05, 0),
+				ImageTransparency = 1,
+			}, Enum.EasingStyle.Quad)
+		end
 		Kit.label({
 			Text = string.format("✦ %s AWAKENED! ✦", string.upper(bestTierName)),
 			Size = UDim2.new(0, 780, 0, 48),
@@ -1609,6 +1821,7 @@ function Collection.reveal(results: { any }, count: number)
 		Parent = cover,
 	}, function()
 		skipped = true
+		stopDrum()
 		for i = 1, best do
 			lightGate(i, false)
 		end
@@ -1619,45 +1832,101 @@ function Collection.reveal(results: { any }, count: number)
 	end)
 
 	task.spawn(function()
-		-- Climb the 9-tier Ascension Ladder up to the real result (never past it!)
+		-- Phase 1: Cosmic Convergence Charge-Up + Drumroll Tension
+		if Collection.TimeScale > 0 and not skipped and cover.Parent then
+			Kit.sound("gacha_charge")
+			Kit.sound("spinup", { pitch = 0.92, volume = 0.7 })
+			drumLoop = Sfx.loop("drumroll")
+			if drumLoop then
+				(drumLoop :: Sound).Volume = 0.45
+				(drumLoop :: Sound):Play()
+			end
+			fireConverge(crateTheme(crateId))
+			crateScale.Scale = 0.72
+			Kit.tween(crateScale, 0.36 * Collection.TimeScale, { Scale = 1.06 }, Enum.EasingStyle.Back)
+			task.wait(0.36 * Collection.TimeScale)
+		end
+
+		-- Phase 2: Climb the 9-tier Ascension Ladder up to the real result (never past it!)
 		for i = 1, best do
 			if skipped or not cover.Parent then
+				stopDrum()
 				return
 			end
 			local tierName = Collectibles.Tiers[i]
 			local col = tierColor(tierName)
 			local dramatic = i >= Collectibles.rank("Legendary")
+
+			-- Dramatic OVERDRIVE BREAK suspense freeze on Legendary (5) and Divine (7)!
+			if Collection.TimeScale > 0 and (i == 5 or i == 7) then
+				climbBanner.Text = if i == 7 then "⚡ COSMIC OVERDRIVE!! ⚡" else "⚡ OVERDRIVE BREAK! ⚡"
+				climbBanner.TextColor3 = Color3.new(1, 1, 1)
+				Kit.tween(crateScale, 0.18 * Collection.TimeScale, { Scale = 0.86 }, Enum.EasingStyle.Quad)
+				Kit.sound("whoosh", { pitch = if i == 7 then 1.35 else 1.1 })
+				task.wait(0.22 * Collection.TimeScale)
+				if skipped or not cover.Parent then
+					stopDrum()
+					return
+				end
+				Kit.sound("gacha_break", { pitch = if i == 7 then 1.15 else 1.0 })
+				Kit.sound("round2", { pitch = if i == 7 then 1.18 else 1.0 })
+				fireBurst(col, if i == 7 then 0.85 else 0.62, true)
+			end
+
 			lightGate(i, dramatic)
-			climbBanner.Text = string.upper(tierName) .. "!"
+			climbBanner.Text = string.format("✦ %s! ✦", string.upper(tierName))
 			climbBanner.TextColor3 = col
+			mandala.ImageColor3 = col
 			raysOut.ImageColor3 = col
-			raysIn.ImageColor3 = col:Lerp(Color3.new(1, 1, 1), 0.4)
+			raysIn.ImageColor3 = col:Lerp(Color3.new(1, 1, 1), 0.45)
+			if drumLoop then
+				(drumLoop :: Sound).PlaybackSpeed = 0.95 + i * 0.08
+			end
 			if Collection.TimeScale > 0 then
 				-- Crate pulses bigger and shakes harder with every tier climb!
-				local amp = 4 + i * 3.5
+				local amp = 5 + i * 4.2
 				local sgn = if i % 2 == 0 then 1 else -1
-				crateScale.Scale = 1 + i * 0.045
-				crateImg.Rotation = sgn * (4 + i * 1.6)
-				crateImg.Position = UDim2.new(0.5, sgn * amp, 0.5, -amp * 0.35)
+				crateScale.Scale = 1.02 + i * 0.055
+				crateImg.Rotation = sgn * (5 + i * 1.9)
+				summonCore.Position = UDim2.new(0.5, sgn * amp, 0.54, -amp * 0.35)
 				Kit.tween(
-					crateImg,
+					summonCore,
 					0.14 * Collection.TimeScale,
-					{ Position = UDim2.new(0.5, 0, 0.5, 0), Rotation = 0 },
+					{ Position = UDim2.new(0.5, 0, 0.54, 0) },
 					Enum.EasingStyle.Back
 				)
+				Kit.tween(crateImg, 0.14 * Collection.TimeScale, { Rotation = 0 }, Enum.EasingStyle.Back)
 			end
-			Kit.sound("click", { pitch = 0.78 + i * 0.1 })
+			Kit.sound("gacha_step", { pitch = 0.82 + i * 0.095 })
+			Kit.sound("lockin", { pitch = 0.85 + i * 0.08, volume = 0.5 })
 			if dramatic and Collection.TimeScale > 0 then
-				Kit.sound("soclose", { pitch = 0.9 + (i - 5) * 0.12 })
-				fireBurst(col, 0.32)
+				Kit.sound("soclose", { pitch = 0.92 + (i - 5) * 0.12 })
+				if i ~= 5 and i ~= 7 then
+					fireBurst(col, 0.45, i >= 8)
+				end
 			end
-			local stepWait = 0.16 + 0.065 * i + (if i >= 5 then 0.12 else 0) + (if i >= 7 then 0.14 else 0)
+			local stepWait = 0.15 + 0.06 * i + (if i >= 5 then 0.12 else 0) + (if i >= 7 then 0.16 else 0)
 			task.wait(stepWait * Collection.TimeScale)
 		end
+
+		-- Phase 3: Final Shatter Impact + Tiered Symphonic Reveal Audio!
+		stopDrum()
 		if not skipped and cover.Parent then
-			fireBurst(bestCol, if best >= Collectibles.rank("Legendary") then 0.85 else 0.5)
-			if best >= Collectibles.rank("Legendary") then
+			local isCosmic = best >= Collectibles.rank("Divine")
+			local isLegend = best >= Collectibles.rank("Legendary")
+			fireBurst(bestCol, if isCosmic then 0.92 elseif isLegend then 0.82 else 0.52, isLegend)
+			if isCosmic then
+				Kit.sound("gacha_sovereign")
+				Kit.sound("jackpot", { pitch = 1.06 })
+				Kit.sound("fanfare", { volume = 0.65 })
+			elseif isLegend then
+				Kit.sound("gacha_mythic")
 				Kit.sound("jackpot")
+			elseif best >= Collectibles.rank("Rare") then
+				Kit.sound("gacha_break", { pitch = 1.15, volume = 0.7 })
+				Kit.sound("stage")
+			else
+				Kit.sound("pop")
 			end
 			showHeroSpotlight()
 		end

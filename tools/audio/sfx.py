@@ -276,7 +276,88 @@ def pop():
     return tone(380 * (1 + 2 * np.exp(-t * 35)), t) * env(t, 0.001, 0.05) + highpass(noise(len(t)), 0.5) * env(t, 0.0005, 0.005) * 0.3
 
 
+def gacha_charge():
+    t = t_of(1.15)
+    prog = t / t[-1]
+    sub = tone(55 + 165 * (prog ** 2.2), t, "saw") * 0.45
+    sub = lowpass(sub, 0.04 + 0.28 * prog) * (0.3 + 0.7 * prog)
+    air = lowpass(noise(len(t)), 0.03 + 0.32 * (prog ** 1.6)) * (prog ** 1.4) * 0.45
+    x = sub + air
+    notes = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5, 1567.98]
+    for i, f in enumerate(notes):
+        s = int((0.1 + i * 0.13) * SR)
+        tt = t_of(min(0.35, 1.15 - (0.1 + i * 0.13)))
+        if len(tt) > 0:
+            x[s:s + len(tt)] += bell(f, tt, 0.22) * (0.25 + 0.06 * i)
+    return x * np.minimum(1.0, (1.15 - t) / 0.04)
+
+
+def gacha_step():
+    t = t_of(0.32)
+    thump = tone(180 * np.exp(-t * 24) + 58, t) * env(t, 0.001, 0.07) * 0.65
+    chime = (bell(880, t, 0.18) + 0.55 * bell(1318.5, t, 0.16)) * 0.75
+    spark = highpass(noise(len(t)), 0.45) * env(t, 0.0005, 0.018) * 0.25
+    return thump + chime + spark
+
+
+def gacha_break():
+    t = t_of(0.95)
+    drop = tone(155 * np.exp(-t * 7.5) + 36, t) * env(t, 0.002, 0.45) * 0.95
+    crack = highpass(noise(len(t)), 0.32) * env(t, 0.0005, 0.055) * 0.8
+    shatter = np.zeros_like(t)
+    for i, f in enumerate([1760, 2093, 2637, 3136, 3520, 4186]):
+        s = int(i * 0.022 * SR)
+        tt = t_of(0.42)
+        e = min(len(t), s + len(tt))
+        shatter[s:e] += bell(f, tt[: e - s], 0.24) * 0.32
+    swell = lowpass(chord([261.63, 392.0, 523.25, 659.25], t, "saw"), 0.08 + 0.3 * (t / t[-1])) * env(t, 0.04, 0.42) * 0.55
+    return drop + crack + shatter + swell
+
+
+def gacha_mythic():
+    t = t_of(1.95)
+    x = np.zeros_like(t)
+    # Booming bass impact + majestic brass major-9th fanfare
+    x += tone(120 * np.exp(-t * 9) + 44, t) * env(t, 0.002, 0.5) * 0.85
+    ch1 = lowpass(chord([261.63, 329.63, 392.0, 493.88, 587.33], t, "saw"), 0.26) * env(t, 0.02, 0.9, 0.35) * 0.65
+    x += ch1
+    arp = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5, 1567.98, 2093.0]
+    for i, f in enumerate(arp):
+        s = int((0.05 + i * 0.085) * SR)
+        tt = t_of(min(1.1, 1.95 - (0.05 + i * 0.085)))
+        if len(tt) > 0:
+            x[s:s + len(tt)] += bell(f, tt, 0.55) * 0.38
+    return x
+
+
+def gacha_sovereign():
+    t = t_of(2.55)
+    x = np.zeros_like(t)
+    # Colossal cosmic shockwave drop
+    x += tone(140 * np.exp(-t * 5.5) + 34, t) * env(t, 0.003, 0.75) * 0.95
+    x += highpass(noise(len(t)), 0.25) * env(t, 0.001, 0.14) * 0.55
+    # Shimmering cosmic choir / cathedral chord swell (D major add9 -> radiant lift)
+    choir = (
+        chord([293.66, 369.99, 440.0, 587.33, 659.25, 880.0], t, "tri") * 0.55
+        + lowpass(chord([146.83, 293.66, 440.0, 587.33], t, "saw"), 0.18 + 0.14 * np.sin(np.pi * t / t[-1])) * 0.45
+    )
+    x += choir * env(t, 0.18, 1.4, 0.55) * 0.72
+    # Blazing crystalline celestial cascade
+    arp = [587.33, 739.99, 880.0, 1174.66, 1318.5, 1479.98, 1760.0, 2349.32, 2959.96]
+    for i, f in enumerate(arp):
+        s = int((0.08 + i * 0.11) * SR)
+        tt = t_of(min(1.3, 2.55 - (0.08 + i * 0.11)))
+        if len(tt) > 0:
+            x[s:s + len(tt)] += bell(f, tt, 0.75) * 0.34
+    return x
+
+
 if __name__ == "__main__":
-    for name in ["key", "whoosh", "spinup", "score", "jackpot", "soclose", "corepick", "lockin", "drumroll", "flip",
-                 "correct", "wrong", "stage", "round2", "fanfare", "envelope", "lots", "lift", "click", "pop"]:
+    all_names = [
+        "key", "whoosh", "spinup", "score", "jackpot", "soclose", "corepick", "lockin", "drumroll", "flip",
+        "correct", "wrong", "stage", "round2", "fanfare", "envelope", "lots", "lift", "click", "pop",
+        "gacha_charge", "gacha_step", "gacha_break", "gacha_mythic", "gacha_sovereign",
+    ]
+    only = sys.argv[2:] if len(sys.argv) > 2 else all_names
+    for name in only:
         write(name, globals()[name]())
