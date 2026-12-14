@@ -538,6 +538,7 @@ window.renderAt = (t) => {
     x.restore();
     pill("FREE ON ROBLOX", 540, 1000, 52, GREEN, pop(t, wordAt("name", 6), 0.3), -0.02);
     if (t >= L.ask.end + 0.3) { bigText("COULD YOU", 540, 1240, 88, ["#ffffff", "#e8dcff"], pop(t, L.ask.end + 0.3, 0.3)); bigText("HIT 95?", 540, 1350, 110, ["#fff7c0", GOLD, "#ff9a1e"], pop(t, L.ask.end + 0.4, 0.3)); }
+    pill("FOLLOW @coralcorpgames", 540, 290, 42, PINK, pop(t, o0 + 0.9, 0.3), -0.02, "#fff");
     flash(0.6 * (1 - lin(t, o0, o0 + 0.15)));
   }
   if (!window.noCaptions) captions(t); else q.clearRect(0, 0, W, H);
