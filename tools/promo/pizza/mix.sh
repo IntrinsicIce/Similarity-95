@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Mix + mux "Don't Say Pizza": run after vo.py, audio.py and `render.js full`.
+#   bash tools/promo/pizza/mix.sh -> output/pizza/hit95_pizza_with_music.mp4, output/pizza/hit95_pizza_voice_only.mp4
+set -euo pipefail
+W=output/pizza/work; MUSIC=${MUSIC:-assets/numbers_temporex.mp3}; GAIN=${MUSIC_GAIN:-0.22}
+DUR=$(ffprobe -v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 $W/video.mp4)
+FADE=$(python3 -c "print(f'{$DUR-0.8:.4f}')")
+echo "video $DUR s"
+ffmpeg -v error -y -i $W/voice_processed.wav -i $W/sfx.wav -stream_loop -1 -i "$MUSIC" -filter_complex "
+[2:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,highpass=f=40,volume=$GAIN[m];
+[0:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:$DUR,asplit=2[v][vsc];
+[m][vsc]sidechaincompress=threshold=0.08:ratio=2.5:attack=20:release=300:makeup=1[md];
+[md]afade=t=out:st=$FADE:d=0.8[mf];
+[1:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:$DUR[s];
+[v][s][mf]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]" \
+  -map "[out]" -ar 48000 -ac 2 -c:a pcm_s16le $W/mix_music.wav
+ffmpeg -v error -y -i $W/voice_processed.wav -i $W/sfx.wav -filter_complex "
+[0:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:$DUR[v];
+[1:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:$DUR[s];
+[v][s]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]" \
+  -map "[out]" -ar 48000 -ac 2 -c:a pcm_s16le $W/mix_voice.wav
+for pair in "mix_music:hit95_pizza_with_music" "mix_voice:hit95_pizza_voice_only"; do
+  a=${pair%%:*}; o=${pair##*:}
+  ffmpeg -v error -y -i $W/video.mp4 -i $W/$a.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 -t $DUR -movflags +faststart output/pizza/$o.mp4
+  echo "wrote output/pizza/$o.mp4"
+done
