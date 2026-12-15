@@ -11,12 +11,12 @@ ffmpeg -v error -y -i $W/voice_processed.wav -i $W/sfx.wav -stream_loop -1 -i "$
 [m][vsc]sidechaincompress=threshold=0.08:ratio=2.5:attack=20:release=300:makeup=1[md];
 [md]afade=t=out:st=$FADE:d=0.8[mf];
 [1:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:$DUR[s];
-[v][s][mf]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]" \
+[v][s][mf]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.72:attack=2:release=40:level=disabled[out]" \
   -map "[out]" -ar 48000 -ac 2 -c:a pcm_s16le $W/mix_music.wav
 ffmpeg -v error -y -i $W/voice_processed.wav -i $W/sfx.wav -filter_complex "
 [0:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:$DUR[v];
 [1:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:$DUR[s];
-[v][s]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]" \
+[v][s]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.72:attack=2:release=40:level=disabled[out]" \
   -map "[out]" -ar 48000 -ac 2 -c:a pcm_s16le $W/mix_voice.wav
 for pair in "mix_music:${SLUG}_with_music" "mix_voice:${SLUG}_voice_only"; do
   a=${pair%%:*}; o=${pair##*:}
