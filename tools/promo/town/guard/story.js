@@ -92,7 +92,7 @@ export default {
     if (t >= T.eyes && t < T.old) { hud.fillStyle = `rgba(0,0,10,${0.35 * lin(t, T.eyes, T.eyes + 0.4)})`; hud.fillRect(0, 0, W, H); }
     if (t >= T.forty && t < T.hand) { bub(FO.oldm, 1.6, t < T.swap ? "40 YEARS ON GUARD..." : "NOBODY EVER\nSWAPPED WITH ME.", T.forty + 0.1, T.hand, 30); }
     if (t >= T.hand && t < T.ago) { if (t >= T.sleep + 0.3) { const [x, y] = project(FO.oldm.headGrp, 0.4); zzz(clamp(x, 100, 600), y, t, T.sleep + 0.3); } if (t >= T.noW) bub(hero, 1.5, "WAIT—", T.noW, T.ago, 34); }
-    if (t >= T.ago && t < T.out) { if (t >= T.agoW && t < T.agoW + 1.6) stamp("40 YEARS LATER", W / 2, 360, C.gold, pop(t, T.agoW, 0.3), -0.04, 52); if (t >= T.wantW - 0.3) bub(FO.oldm, 1.6, "WANT A LANTERN?", T.wantW - 0.3, T.out, 32); }
+    if (t >= T.ago && t < T.out) { if (t >= T.agoW && t < T.agoW + 1.6) stamp("40 YEARS LATER", W / 2, 840, C.gold, pop(t, T.agoW, 0.3), -0.04, 52); if (t >= T.wantW - 0.3) bub(FO.oldm, 1.6, "WANT A LANTERN?", T.wantW - 0.3, T.out, 32); }
   },
   cues: (T) => [
     [0, "hum", 0.15, 0, T.dad], ...[T.races, T.dad, T.mom, T.sis, T.lose, T.sit, T.old, T.forty, T.hand, T.ago, T.heykid].map((c) => [c - 0.12, "whoosh", 0.28]), [T.out - 0.1, "whoosh_big", 0.35],
