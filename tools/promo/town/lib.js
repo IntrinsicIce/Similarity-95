@@ -23,6 +23,7 @@ const vmix = (a, b, k) => a.clone().lerp(b, k);
 // ---------- renderer ----------
 const R = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, preserveDrawingBuffer: true });
 R.setPixelRatio(1); R.setSize(W, H, false);
+window.AUDIT = new URLSearchParams(location.search).has("audit"); window.DRIFT = {}; if (window.AUDIT) R.render = () => {};
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.06;
 R.outputColorSpace = THREE.SRGBColorSpace;
@@ -312,7 +313,7 @@ function makeChar(o) {
     root, torso, legs, armLPiv, armRPiv, headGrp, hat, hairMats, o,
     setFace(m) { if (m !== mood) { faceMat.map = faceTex(m, extra); faceMat.needsUpdate = true; mood = m; } },
     setHair(cols, glow = 0) { hairMats.forEach((mt, i) => { const cc = Array.isArray(cols) ? cols[i % cols.length] : cols; mt.color.set(cc); mt.emissive.set(cc); mt.emissiveIntensity = glow; }); },
-    pose(p = {}) { armLPiv.rotation.set(p.lx || 0, 0, p.lz || 0); armRPiv.rotation.set(p.rx || 0, 0, p.rz || 0); headGrp.rotation.set(p.hx || 0, p.hy || 0, p.hz || 0); legs[0].rotation.x = p.leg || 0; legs[1].rotation.x = -(p.leg || 0); },
+    pose(p = {}) { this._posed = true; armLPiv.rotation.set(p.lx || 0, 0, p.lz || 0); armRPiv.rotation.set(p.rx || 0, 0, p.rz || 0); headGrp.rotation.set(p.hx || 0, p.hy || 0, p.hz || 0); legs[0].rotation.x = p.leg || 0; legs[1].rotation.x = -(p.leg || 0); },
     walk(t, sp = 9, ph = 0, amt = 0.6) { const s = Math.sin(t * sp + ph); legs[0].rotation.x = s * amt; legs[1].rotation.x = -s * amt; armLPiv.rotation.x = -s * amt * 0.8; armRPiv.rotation.x = s * amt * 0.8; root.position.y = Math.abs(Math.cos(t * sp + ph)) * 0.12; },
     clap(t, ph = 0) { const k = Math.sin(t * 16 + ph); armLPiv.rotation.set(-1.25, 0, -0.35 - 0.25 * k); armRPiv.rotation.set(-1.25, 0, 0.35 + 0.25 * k); },
     wave(t, ph = 0) { armRPiv.rotation.set(0, 0, 2.6 + Math.sin(t * 9 + ph) * 0.35); },
@@ -321,7 +322,7 @@ function makeChar(o) {
   c.setHair(o.hair || "#000");
   return c;
 }
-const idle = (c, t, ph = 0) => { c.headGrp.rotation.z += Math.sin(t * 1.6 + ph) * 0.04; c.torso.scale.y = 1 + Math.sin(t * 2.2 + ph) * 0.01; };
+const idle = (c, t, ph = 0) => { const sw = Math.sin(t * 1.6 + ph) * 0.04; if (c._posed) { c._sway = 0; c._oldAcc = 0; } c.headGrp.rotation.z += sw - (c._sway || 0); c._sway = sw; c._oldAcc = (c._oldAcc || 0) + sw; c._posed = false; if (window.AUDIT && c.root.visible && c.root.parent && Math.abs(c._oldAcc) > 0.25) { const k = c.o && (c.o.shirt + '/' + c.o.hair); window.DRIFT[k] = window.DRIFT[k] || [t, t]; window.DRIFT[k][1] = t; } c.torso.scale.y = 1 + Math.sin(t * 2.2 + ph) * 0.01; };
 
 // palette for the town's lie-coloured hair
 const HC = { pink: "#FF5FAE", green: "#3FD45A", blue: "#3D9BFF", purple: "#9B5CFF", orange: "#FF8A2A", yellow: "#FFD93B", teal: "#22D3C2", red: "#FF4545", lilac: "#D78BFF", brown: "#7A4A26", black: "#1C1418", grey: "#9CA0AA" };

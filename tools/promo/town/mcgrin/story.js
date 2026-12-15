@@ -1,17 +1,17 @@
 // "In this town, your shadow does what you're actually thinking." (Coral Corp reel)
 const NAT = ["#7A4A26", "#1C1418", "#E8C25A", "#B5651D", "#3A2418", "#C9A27A"];
 let ST, FA, TW, hero, ava, mayor, zoe, ollie, shMayor, shHero, shZoe, ground1;
-// ---------- shadows: a flat dark copy of a character, posed on its own ----------
-const SH_M = new THREE.MeshBasicMaterial({ color: "#0A0612", transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, fog: false });
-function shade(opts, extra) {
+// ---------- shadows: real sun shadows. A character whose shadow "thinks" differently has an invisible double
+// at the same spot that casts the shadow instead (it never draws, only casts), so every shadow lines up with the light.
+const INVIS = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+const SH_M = INVIS;
+function puppet(opts, extra) {
   const c = makeChar(opts); if (extra) extra(c);
-  c.root.traverse((o) => { if (o.isMesh) { o.material = SH_M; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 5; } });
-  const holder = new THREE.Group(); holder.add(c.root); holder.scale.z = 0.02; const g = new THREE.Group(); g.add(holder); c.g = g; c.holder = holder; return c;
+  c.root.traverse((o) => { if (o.isMesh) { o.material = INVIS; o.castShadow = true; o.receiveShadow = false; } });
+  c.g = c.root; return c;
 }
-// lay a shadow on the ground from a foot point, head pointing toward angle a (radians, 0 = +z), stretched by len
-function onGround(sh, p, a, len = 2.2, y = 0.32) { sh.g.position.set(p.x, y, p.z); sh.g.rotation.set(0, a, 0); sh.holder.rotation.set(Math.PI / 2, 0, 0); sh.holder.scale.set(1, len, 0.02); }
-// stand a shadow on a wall: wall point p (feet), facing direction ry, size k
-function onWall(sh, p, ry, k = 1.6) { sh.g.position.copy(p); sh.g.rotation.set(0, ry, 0); sh.holder.rotation.set(0, 0, 0); sh.holder.scale.set(k, k, 0.02); }
+function castOn(c, on) { if (c._cast === on) return; c._cast = on; c.root.traverse((o) => { if (o.isMesh && o.material !== INVIS) o.castShadow = on; }); }
+function place(p, c) { p.root.position.copy(c.root.position); p.root.rotation.set(0, c.root.rotation.y, 0); }
 const SUNSET = ctex(16, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#3A2E7A"); gr.addColorStop(0.45, "#E2668A"); gr.addColorStop(0.75, "#FF9A4A"); gr.addColorStop(1, "#FFD08A"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
 const NIGHTSKY = ctex(512, 1024, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#050A1E"); gr.addColorStop(0.6, "#13204A"); gr.addColorStop(1, "#2A3A6A"); g.fillStyle = gr; g.fillRect(0, 0, w, h); const r = rng(4); g.fillStyle = "#FFF"; for (let i = 0; i < 140; i++) { g.globalAlpha = 0.4 + r() * 0.6; g.beginPath(); g.arc(r() * w, r() * h * 0.55, 0.8 + r() * 1.4, 0, 7); g.fill(); } g.globalAlpha = 1; });
 // time of day for a set: "noon" | "sunset" | "night"
@@ -20,7 +20,7 @@ function setTime(E, mode) {
   if (!E.sky0) { E.sky0 = E.S.background; E.fog0 = E.S.fog.color.clone(); }
   const s = E.sun;
   if (mode === "noon") { E.S.background = E.sky0; E.S.fog.color.copy(E.fog0); E.hemi.color.set("#CFE8FF"); E.hemi.groundColor.set("#7A9A5A"); E.hemi.intensity = 1.25; s.color.set("#FFF6E4"); s.intensity = 2.8; s.castShadow = true; (E.clouds || []).forEach((c) => (c.visible = true)); }
-  if (mode === "sunset") { E.S.background = SUNSET; E.S.fog.color.set("#F2A27A"); E.hemi.color.set("#FFB08A"); E.hemi.groundColor.set("#5A3A5A"); E.hemi.intensity = 0.95; s.color.set("#FF9A5A"); s.intensity = 2.2; s.castShadow = false; (E.clouds || []).forEach((c) => (c.visible = true)); }
+  if (mode === "sunset") { E.S.background = SUNSET; E.S.fog.color.set("#F2A27A"); E.hemi.color.set("#FFB08A"); E.hemi.groundColor.set("#5A3A5A"); E.hemi.intensity = 0.42; s.color.set("#FFA466"); s.intensity = 2.9; s.castShadow = true; (E.clouds || []).forEach((c) => (c.visible = true)); }
   if (mode === "night") { E.S.background = NIGHTSKY; E.S.fog.color.set("#0E1734"); E.hemi.color.set("#6A7FC0"); E.hemi.groundColor.set("#1A2030"); E.hemi.intensity = 0.5; s.color.set("#9FB4FF"); s.intensity = 0.5; s.castShadow = false; (E.clouds || []).forEach((c) => (c.visible = false)); }
 }
 const WHITESUIT = ctex(256, 256, (g, w, h) => { g.fillStyle = "#F6F4F0"; g.fillRect(0, 0, w, h); speck(g, w, h, 0.05, 3, 900); g.fillStyle = "#DCD8D0"; g.beginPath(); g.moveTo(w / 2 - 46, 0); g.lineTo(w / 2, 110); g.lineTo(w / 2 + 46, 0); g.fill(); g.fillStyle = "#87CEEB"; g.fillRect(w / 2 - 22, 0, 44, 60); g.fillStyle = "#D7263D"; g.beginPath(); g.moveTo(w / 2 - 10, 12); g.lineTo(w / 2 + 10, 12); g.lineTo(w / 2 + 7, 100); g.lineTo(w / 2, 112); g.lineTo(w / 2 - 7, 100); g.fill(); g.fillStyle = "#FFC93C"; g.beginPath(); g.arc(70, 150, 12, 0, 7); g.fill(); });
@@ -45,7 +45,9 @@ function buildStreet() {
   const E = envStreet(), S = E.S;
   for (const g of S.children) if (g.isGroup && Math.abs(Math.abs(g.position.x) - 3.7) < 0.1 && (Math.abs(g.position.z + 21) < 0.1 || Math.abs(g.position.z + 6.5) < 0.1)) g.position.z -= 80;
   E.dog.position.set(-7.4, 0.3, -70);
-  const walkers = [[-6.2, -6, 0], [6.4, -10, 0], [-6.6, -14, 0], [6.2, -18, 0], [-6.4, -22, 0], [6.6, -26, 0]].map(([x, z, r], i) => { const o = { shirt: ["tee#3D9BFF", "stripe#5B4BD6", "tee#FFB13D", "tee#22B8A8", "stripe#D7263D", "tee#F25C9B"][i] }; const c = townie(60 + i, NAT[i % 6], o).at(x, 0.3, z, r); c.sh = shade(c.o); S.add(c.root); S.add(c.sh.g); return c; });
+  S.traverse((o) => { if (o.isInstancedMesh && (o.geometry.type === "IcosahedronGeometry" || o.geometry.type === "ConeGeometry")) o.castShadow = false; }); // leafy crowns don't shade the house fronts
+
+  const walkers = [[-6.2, -6, 0], [6.4, -10, 0], [-6.6, -14, 0], [6.2, -18, 0], [-6.4, -22, 0], [6.6, -26, 0]].map(([x, z, r], i) => { const o = { shirt: ["tee#3D9BFF", "stripe#5B4BD6", "tee#FFB13D", "tee#22B8A8", "stripe#D7263D", "tee#F25C9B"][i] }; const c = townie(60 + i, NAT[i % 6], o).at(x, 0.3, z, r); c.home = [x, z]; c.sh = puppet(c.o); castOn(c, false); S.add(c.root); S.add(c.sh.g); return c; });
   // signs for the closing montage
   const parkSign = new THREE.Group(); S.add(parkSign); parkSign.position.set(8.0, 0.3, 9.0); M(new THREE.CylinderGeometry(0.1, 0.1, 3.4, 8), std({ color: "#6A4A30" }), [-1.2, 1.7, 0], null, parkSign); M(new THREE.CylinderGeometry(0.1, 0.1, 3.4, 8), std({ color: "#6A4A30" }), [1.2, 1.7, 0], null, parkSign);
   M(rb(3.4, 1.4, 0.16, 0.05), std({ color: "#3FAE4A" }), [0, 3.0, 0], null, parkSign); M(new THREE.PlaneGeometry(3.1, 1.1), basic("#FFF", { map: signTex(["CITY PARK"], "#3FAE4A", "#FFF8F2", 512, 180, 90) }), [0, 3.0, 0.09], null, parkSign, false);
@@ -61,8 +63,14 @@ function buildFair() {
   const crowd = Array.from({ length: 18 }, (_, i) => { const r = rng(500 + i); const o = { shirt: ["tee#3D9BFF", "stripe#5B4BD6", "tee#FFB13D", "tee#22B8A8", "stripe#D7263D", "tee#F25C9B", "tee#7A4FD6", "tee#3FAE4A", "stripe#1F6FBF"][i % 9] }; const c = townie(80 + i, NAT[i % 6], o).at((i % 9 - 4) * 2.1 + (r() - 0.5) * 0.6, 0, 2.4 + Math.floor(i / 9) * 2.6 + r() * 0.5, Math.PI + (r() - 0.5) * 0.4); c.ph = i; S.add(c.root); return c; });
   const tower = clockTower(S, -14, -13, 1);
   const glow = M(new THREE.PlaneGeometry(14, 7.6), new THREE.MeshBasicMaterial({ color: "#FFB070", transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), [0, 5.2, -11.16], null, S, false); glow.renderOrder = 1;
-  const coins = Array.from({ length: 10 }, () => M(new THREE.CircleGeometry(0.3, 16), SH_M, [0, -50, 0], null, S, false));
-  const paper = [0, 1].map(() => M(new THREE.PlaneGeometry(1.4, 1.6), SH_M, [0, -50, 0], null, S, false));
+  const coins = Array.from({ length: 10 }, () => M(new THREE.CylinderGeometry(0.32, 0.32, 0.06, 16), INVIS, [0, -50, 0], [Math.PI / 2, 0, 0], S));
+  const half = (sg) => { const sh = new THREE.Shape(); const P = [[0, 0], [0.2, 0], [0.2, 0.5], [1.2, 0.5], [0.6, 1.25], [1.0, 1.25], [0.45, 2.0], [0.75, 2.0], [0, 2.9]]; sh.moveTo(0, 0); for (const [x, y] of P) sh.lineTo(x * sg, y); return new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: false }); };
+  const paper = [-1, 1].map((sg) => M(half(sg), INVIS, [0, -50, 0], null, S));
+  crowd.forEach((c) => castOn(c, false));
+  // a light canvas over the navy backdrop so shadows read on it (lit material, receives shadows)
+  S.traverse((o) => { if (o.isMesh && o.geometry.type === "PlaneGeometry" && Math.abs(o.geometry.parameters.width - 5.6) < 0.01) o.visible = false; });
+  const canvasT = ctex(1024, 340, (g, w, h) => { g.fillStyle = "#F7EBD6"; g.fillRect(0, 0, w, h); const r = rng(9); g.fillStyle = "#F1D58A"; for (let i = 0; i < 26; i++) { star(g, r() * w, 70 + r() * (h - 80), 8 + r() * 10); g.fill(); } g.fillStyle = "#1E3A8A"; g.fillRect(0, 0, w, 58); g.font = "900 40px Montserrat"; g.fillStyle = "#FFD866"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("MAYOR McGRIN  \u2605  SPEECH DAY", w / 2, 31); });
+  M(new THREE.PlaneGeometry(14.6, 4.9), std({ map: canvasT, roughness: 0.85 }), [0, 3.65, -11.17], null, S, false).receiveShadow = true;
   return { ...E, crowd, tower, coins, paper, glow };
 }
 function buildTower() {
@@ -91,8 +99,8 @@ export default {
     mayor = makeChar(mo); reshirt(mayor, WHITESUIT); mayor.sash = sash(mayor); mayor.sash.visible = true;
     zoe = makeChar({ shirt: "stripe#FFB13D", pants: "denim", skin: "#F0B892", hair: "#E8C25A", hairStyle: { long: true, bang: 1 }, scale: 0.82 });
     ollie = makeChar({ shirt: "tee#7A4FD6", pants: "khaki", skin: "#C98A5E", hair: HC.green, hairStyle: { bang: 0, spiky: true }, scale: 0.82 });
-    shMayor = shade(mo); shHero = shade(CAST.hero, (c) => { M(new THREE.CylinderGeometry(0.75, 0.6, 0.6, 5, 1, true), SH_M, [0, 1.55, 0], null, c.headGrp); for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; M(new THREE.ConeGeometry(0.16, 0.5, 6), SH_M, [Math.cos(a) * 0.65, 2.05, Math.sin(a) * 0.65], null, c.headGrp); } const bag = M(new THREE.SphereGeometry(0.6, 12, 10), SH_M, [0, -2.3, 0.2], null, c.armRPiv); c.bag = bag; }); shHero.crownParts = true;
-    shZoe = shade({ shirt: "stripe#FFB13D", pants: "denim", skin: "#F0B892", hair: "#E8C25A", hairStyle: { long: true, bang: 1 }, scale: 0.82 });
+    shMayor = puppet(mo); shHero = puppet(CAST.hero, (c) => { M(new THREE.CylinderGeometry(0.75, 0.6, 0.6, 5, 1, true), SH_M, [0, 1.55, 0], null, c.headGrp); for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; M(new THREE.ConeGeometry(0.16, 0.5, 6), SH_M, [Math.cos(a) * 0.65, 2.05, Math.sin(a) * 0.65], null, c.headGrp); } const bag = M(new THREE.SphereGeometry(0.6, 12, 10), SH_M, [0, -2.3, 0.2], null, c.armRPiv); c.bag = bag; }); shHero.crownParts = true;
+    shZoe = puppet({ shirt: "stripe#FFB13D", pants: "denim", skin: "#F0B892", hair: "#E8C25A", hairStyle: { long: true, bang: 1 }, scale: 0.82 });
     for (const c of [shMayor, shHero, shZoe]) c.root.visible = true;
   },
   warm: (T) => [0.5, T.mc + 0.3, T.sneak + 0.3, T.stage + 0.3],
@@ -105,7 +113,7 @@ export default {
   overlay(t, T) {
     const bub = (c, dy, s, t0, size = 30, dx = 0) => { const [x, y] = project(c.headGrp, dy); bubble(s, clamp(x + dx, 170, 550), clamp(y, 260, 900), pop(t, t0, 0.3), size); };
     if (t >= T.shW && t < T.hide) stamp("SHADOWS DON'T LIE", W / 2, 380, C.cyan, pop(t, T.shW + 0.3, 0.3), -0.04, 50);
-    if (t >= T.zoe && t < T.mc) { if (t >= T.zoe + 0.3) bub(zoe, 1.6, "I LOVE YOUR HAIRCUT!", T.zoe + 0.3, 30, -40); if (t >= T.herW) pill("HA HA HA", W / 2 + 130, 520, "#FF5A4E", C.ink, 34, pop(t, T.herW, 0.3)); }
+    if (t >= T.zoe && t < T.mc) { if (t >= T.zoe + 0.3) bub(zoe, 1.6, "I LOVE YOUR HAIRCUT!", T.zoe + 0.3, 30, -40); if (t >= T.herW) pill("HA HA HA", W / 2 + 170, 290, "#FF5A4E", C.ink, 34, pop(t, T.herW, 0.3)); }
     if (t >= T.mc && t < T.noon) { if (t >= T.noW) stamp("NO SHADOW?!", W / 2, 360, "#FF5A4E", pop(t, T.noW, 0.3), -0.05, 56, C.cream); }
     if (t >= T.noon && t < T.closed) { if (t >= T.twelveW || t >= T.par) pill("12:00", W / 2, 420, C.gold, C.ink, 56, t < T.par ? pop(t, T.twelveW, 0.3) : 1); }
     if (t >= T.closed && t < T.truth) { if (t >= T.goldW) stamp("GOLD POOL", W / 2, 380, C.gold, pop(t, T.goldW, 0.3), -0.04, 56); }
@@ -136,13 +144,19 @@ const sh = (s, S) => { S.add(s.g); s.g.visible = true; return s; };
 function street(t, T) {
   const S = ST.S; hideAll(); const noon = t >= T.par && t < T.truth;
   setTime(ST, noon ? "noon" : "sunset");
-  ST.walkers.forEach((c, i) => { const z = mix(-6 - i * 4, -2 - i * 4, (t * 0.05 + i * 0.1) % 1); c.at(c.root.position.x, 0.3, c.root.position.z, 0); c.walk(t, 7, i, 0.5); c.setFace(i % 2 ? "neutral" : "happy"); idle(c, t, i); c.sh.g.visible = !noon; if (!noon) { onGround(c.sh, c.root.position, 0, 2.6); c.sh.pose({ lz: i === 1 ? 2.6 + Math.sin(t * 6) * 0.4 : 0, rz: i === 3 ? -2.4 : 0, hx: i === 3 ? -0.5 : 0 }); c.sh.walk(t, 7, i, 0.5); if (i === 1) c.sh.armLPiv.rotation.z = 2.6 + Math.sin(t * 6) * 0.4; } });
-  ST.parkSign.visible = ST.lib.visible = ST.pool.visible = true; ST.closed1.visible = t >= T.closed + 0.25; ST.closed2.visible = t >= T.libW + 0.2;
-  if (t < T.zoe) shot(t, 0, T.zoe, V(3.2, 4.6, 0.8), V(3.8, 4.0, -1.4), V(6.4, 0.8, -9), V(6.4, 1.2, -11));
+  ST.walkers.forEach((c, i) => { const z = mix(-6 - i * 4, -2 - i * 4, (t * 0.05 + i * 0.1) % 1); c.at(c.home[0], 0.3, c.home[1], 0); c.walk(t, 7, i, 0.5); c.setFace(i % 2 ? "neutral" : "happy"); idle(c, t, i); c.sh.g.visible = true; place(c.sh, c); if (noon) { c.sh.pose({}); c.sh.walk(t, 7, i, 0.5); } else { c.sh.pose({ lz: i === 1 ? 2.6 + Math.sin(t * 6) * 0.4 : 0, rz: i === 3 ? -2.4 : 0, hx: i === 3 ? -0.5 : 0 }); c.sh.walk(t, 7, i, 0.5); if (i === 1) c.sh.armLPiv.rotation.z = 2.6 + Math.sin(t * 6) * 0.4; } });
+  if (t < T.zoe) {
+    const [a, b] = [ST.walkers[1], ST.walkers[3]]; a.at(9.0, 0.3, -14.0, -Math.PI / 2 - 0.5); b.at(8.6, 0.3, -16.6, -Math.PI / 2 + 0.5);
+    for (const c of [a, b]) { c.pose({ lz: 0.15, rz: -0.15 }); c.setFace("happy"); place(c.sh, c); }
+    const d = Math.sin(t * 7); a.sh.pose({ lz: 2.6 + d * 0.4, rz: -2.6 + d * 0.4, hz: d * 0.15 }); a.sh.root.position.y = 0.3 + Math.abs(d) * 0.25;
+    b.sh.pose({ rx: -1.9, lx: -0.4, hx: -0.4 }); b.sh.root.rotation.z = Math.sin(t * 16) * 0.05;
+  }
+  ST.parkSign.visible = ST.lib.visible = ST.pool.visible = true; ST.bush.visible = t >= T.truth; ST.closed1.visible = t >= T.closed + 0.25; ST.closed2.visible = t >= T.libW + 0.2;
+  if (t < T.zoe) shot(t, 0, T.zoe, V(-0.6, 5.4, -14.0), V(0.4, 5.2, -14.0), V(10.0, 3.6, -13.4), V(10.0, 3.6, -13.6));
   else if (t < T.mc) {
     // Zoe and Ollie on the lawn, her shadow laughing on the house wall
     show(zoe, S).at(9.0, 0.3, -1.6, -Math.PI / 2 - 0.55); show(ollie, S).at(8.6, 0.3, -3.8, -Math.PI / 2 + 0.55); zoe.setFace("happy"); ollie.setFace("happy"); zoe.pose({ rx: -0.5 }); ollie.pose({ lz: 0.2, rz: -0.2 }); idle(zoe, t); idle(ollie, t, 1);
-    sh(shZoe, S); onWall(shZoe, V(11.75, 0.3, 0.5), -Math.PI / 2, 1.2); ST.walkers.forEach((c) => (c.sh.g.visible = false)); const lk = t >= T.herW - 0.4 ? 1 : 0; shZoe.pose({ rx: -2.0 * lk + -0.5 * (1 - lk), lx: -0.6 * lk, hx: -0.5 * lk }); shZoe.root.rotation.z = lk * Math.sin(t * 18) * 0.06; shZoe.root.position.y = lk * Math.abs(Math.sin(t * 9)) * 0.2;
+    sh(shZoe, S); place(shZoe, zoe); castOn(zoe, false); const lk = t >= T.herW - 0.4 ? 1 : 0; shZoe.pose({ rx: -2.0 * lk + -0.5 * (1 - lk), lx: -0.6 * lk, hx: -0.5 * lk }); shZoe.root.rotation.z = lk * Math.sin(t * 18) * 0.06; shZoe.root.position.y = 0.3 + lk * Math.abs(Math.sin(t * 9)) * 0.2;
     shot(t, T.zoe, T.mc, V(0.2, 5.2, -1.2), V(1.0, 5.0, -1.2), V(10.0, 3.6, -1.0));
   } else if (t < T.closed) {
     // noon parade down the street: no shadow under the mayor
@@ -154,11 +168,11 @@ function street(t, T) {
     else { mayor.at(11.0, 0.85, 6.0, 0); mayor.root.rotation.set(-Math.PI / 2 + 0.15, 0, 0); mayor.pose({ lz: 1.2, rz: -1.2 }); mayor.setFace("happy"); shot(t, T.goldW - 0.1, T.truth, V(8.2, 10.0, 12.6), V(8.6, 9.4, 11.6), V(11.0, 0.8, 6.0)); }
   } else {
     // me behind a bush, waiting for the sun
-    show(hero, S).at(6.4, 0.3, -4.2, Math.PI - 0.3); hero.setFace("locked_in"); hero.pose({}); hero.root.position.y = 0.3 - 1.0 + Math.sin(t * 2) * 0.1; idle(hero, t);
+    show(hero, S).at(6.4, 0.3, -4.2, Math.PI - 0.3); castOn(hero, true); hero.setFace("locked_in"); hero.pose({}); hero.root.position.y = 0.3 - 1.0 + Math.sin(t * 2) * 0.1; idle(hero, t);
     if (t >= T.sunW) setTime(ST, "sunset");
     shot(t, T.truth, T.sneak, V(5.2, 3.4, -9.6), V(5.6, 3.3, -8.8), V(6.4, 2.6, -3.0));
   }
-  follow(ST.sun, V(4, 0, -6), noon ? [2, 40, 3] : [-30, 7, -40]); R.render(S, cam);
+  const zs = t >= T.zoe && t < T.mc; follow(ST.sun, zs ? V(9, 0, -1) : t < T.zoe ? V(9, 0, -14) : V(4, 0, -12), noon ? [0.5, 40, 0.8] : zs ? [-30, 11, -24] : t < T.zoe ? [-30, 11, -24] : [-24, 14, -30]); R.render(S, cam);
 }
 function tower(t, T) {
   const S = TW.S; hideAll(); show(hero, S); show(ava, S);
@@ -174,13 +188,13 @@ function tower(t, T) {
 }
 function fair(t, T) {
   const S = FA.S; hideAll(); FA.coins.forEach((c) => (c.position.y = -50)); FA.paper.forEach((p) => (p.position.y = -50));
-  const night = t >= T.sneak && t < T.stage, noon = t < T.stage; setTime(FA, night ? "night" : noon ? "noon" : "sunset"); FA.glow.material.opacity = noon ? 0 : 0.28;
+  const night = t >= T.sneak && t < T.stage, noon = t < T.stage; setTime(FA, night ? "night" : noon ? "noon" : "sunset"); FA.glow.material.opacity = 0;
   FA.crowd.forEach((c, i) => { c.root.visible = !night; const shocked = t >= T.saw && t < T.made; const cheer = t >= T.mayorW && t < T.speech; c.setFace(shocked ? "shocked" : cheer || (noon && !night) ? "happy" : t >= T.crownW ? "shocked" : "neutral"); c.pose(cheer ? { lz: 0.5, rz: -0.5 } : {}); c.headGrp.rotation.x = t >= T.myW && t < T.out ? 0.5 : 0; c.root.position.y = cheer ? Math.abs(Math.sin(t * 8 + i)) * 0.4 : 0; idle(c, t, i); });
   // the clock: noon until we turn it back; it really reads 6 at the speech
   const clockH = t < T.sneak ? 12 + (t - T.mc) * 0.002 : t < T.stage ? 23.9 : 12 + (t - T.stage) * 0.01; FA.tower.set(clockH);
   if (t < T.sneak) {
     // noon speech: mayor grinning, no shadow at all
-    show(mayor, S).at(0, 1.2, -7.0, 0); mayor.setFace("happy"); mayor.pose({ rz: -2.4 + Math.sin(t * 5) * 0.3 }); idle(mayor, t);
+    show(mayor, S).at(0, 1.2, -7.0, 0); castOn(mayor, true); mayor.setFace("happy"); mayor.pose({ rz: -2.4 + Math.sin(t * 5) * 0.3 }); idle(mayor, t);
     if (t < T.noon) shot(t, T.mc, T.noon, V(0.0, 5.0, 1.4), V(0.0, 5.2, -1.4), V(0.0, 4.6, -7.0));
     else shot(t, T.noon, T.par, V(-6.0, 9.0, 4.0), V(-8.0, 13.0, 2.0), V(-14, 12.5, -13));
   } else if (t < T.stage) {
@@ -192,25 +206,25 @@ function fair(t, T) {
     // the speech at "noon", really 6 p.m.
     const gone = t >= T.ran; const mk = ease(lin(t, T.ran + 0.1, T.leftW + 0.2));
     show(mayor, S); mayor.root.visible = t < T.made; mayor.at(mix(1.6, -9, mk), 1.2, -7.0, mk > 0 ? -Math.PI / 2 : 0); if (mk > 0) mayor.walk(t, 18, 0, 1.2); else mayor.pose({ rz: t < T.low ? -2.4 + Math.sin(t * 5) * 0.3 : 0 });
-    mayor.setFace(t >= T.saw ? "shocked" : "happy"); idle(mayor, t);
+    mayor.setFace(t >= T.saw ? "shocked" : "happy"); idle(mayor, t); castOn(mayor, false);
     // his shadow, huge on the backdrop: it stays put when he runs
-    sh(shMayor, S); shMayor.g.visible = t < T.made; const grow = ease(lin(t, T.low, T.strW + 0.5)); onWall(shMayor, V(mix(-1.4, -2.8, grow), 1.2, -11.12), 0, mix(0.8, 1.3, grow));
-    if (t < T.stuff) shMayor.pose({ rz: -2.4 + Math.sin(t * 5) * 0.3 });
-    else if (t < T.tearW) { const s1 = Math.sin(t * 9); shMayor.pose({ rx: -0.8 + s1 * 0.5, lx: -0.8 - s1 * 0.5 }); FA.coins.forEach((c, i) => { const k = ((t - T.stuff) * 1.6 + i / 10) % 1; c.position.set(-2.8 + (i % 2 ? 1 : -1) * (2.4 - k * 1.8), 1.2 + 7.2 - k * 3.4, -11.08); }); }
-    else if (t < T.laughW) { const k = ease(lin(t, T.tearW, T.tearW + 0.4)); shMayor.pose({ lx: -1.6, rx: -1.6, lz: -k * 0.9, rz: k * 0.9 }); FA.paper.forEach((p, i) => p.position.set(-2.8 + (i ? 1 : -1) * (0.9 + k * 1.4), 1.2 + 5.2, -11.08)); }
-    else { shMayor.pose({ lz: 0.4, rz: -0.4, hx: -0.5 }); shMayor.root.position.y = Math.abs(Math.sin(t * 10)) * 0.15; shMayor.root.rotation.z = Math.sin(t * 14) * 0.04; }
+    sh(shMayor, S); shMayor.g.visible = t < T.made; shMayor.root.position.set(1.6, 1.2, -7.0); shMayor.root.rotation.set(0, 0, 0);
+    if (t < T.stuff) shMayor.pose({ rz: t < T.low ? -2.4 + Math.sin(t * 5) * 0.3 : 0 });
+    else if (t < T.tearW) { const s1 = Math.sin(t * 9); shMayor.pose({ rx: -0.8 + s1 * 0.8, lx: -0.8 - s1 * 0.8 }); FA.coins.forEach((c, i) => { const k = ((t - T.stuff) * 1.6 + i / 10) % 1, sd = i % 2 ? 1 : -1; c.position.set(1.6 + sd * (2.2 - k * 1.1), 1.2 + 5.4 - k * 2.9, -6.0 - k * 0.6); }); }
+    else if (t < T.laughW) { const k = ease(lin(t, T.tearW, T.tearW + 0.45)); shMayor.pose({ lx: -1.5 * (1 - k), rx: -1.5 * (1 - k), lz: 1.5 * k, rz: -1.5 * k }); FA.paper.forEach((p, i) => { const sd = i ? 1 : -1; p.scale.setScalar(0.85); p.position.set(1.6 + sd * (0.04 + k * 2.9), 1.2 + 3.0 + k * 0.4, -6.0 - k * 0.8); p.rotation.set(0, 0, -sd * k * 0.35); }); }
+    else { shMayor.pose({ lz: 0.4, rz: -0.4, hx: -0.5 }); shMayor.root.position.y = 1.2 + Math.abs(Math.sin(t * 10)) * 0.15; shMayor.root.rotation.z = Math.sin(t * 14) * 0.04; }
     // me on stage as the new mayor, and my shadow
     if (t >= T.made) { show(hero, S).at(1.4, 1.2, -6.4, 0); hero.sash.visible = true; hero.setFace(t >= T.crownW ? "smirk" : "happy"); hero.pose(t >= T.mayorW && t < T.speech ? { lx: -2.6, rx: -2.6 } : {}); idle(hero, t); if (hero.fl) hero.fl.visible = false;
-      sh(shHero, S); onWall(shHero, V(-2.8, 1.2, -11.12), 0, 1.3); shHero.headGrp.children.forEach((m) => { if (m.geometry && (m.geometry.type === "CylinderGeometry" || m.geometry.type === "ConeGeometry")) m.visible = t >= T.crown - 0.05; }); if (shHero.bag) shHero.bag.visible = t >= T.crown - 0.05;
+      sh(shHero, S); place(shHero, hero); castOn(hero, false); shHero.headGrp.children.forEach((m) => { if (m.geometry && (m.geometry.type === "CylinderGeometry" || m.geometry.type === "ConeGeometry")) m.visible = t >= T.crown - 0.05; }); if (shHero.bag) shHero.bag.visible = t >= T.crown - 0.05;
       if (t >= T.crown - 0.05) { const rub = Math.sin(t * 12) * 0.25; shHero.pose({ lx: -1.2 + rub, rx: -1.2 - rub, lz: -0.5, rz: 0.5, hx: 0.1 }); } else shHero.pose(t >= T.mayorW && t < T.speech ? { lx: -2.6, rx: -2.6 } : {}); }
     if (t < T.low) shot(t, T.stage, T.low, V(-1.2, 5.6, 2.0), V(-0.8, 5.2, 0.6), V(0, 4.0, -7.0));
-    else if (t < T.stuff) shot(t, T.low, T.stuff, V(0.6, 7.4, 1.6), V(0.0, 8.6, 3.2), V(0.0, 4.6, -8), V(-0.8, 5.0, -10));
-    else if (t < T.saw) shot(t, T.stuff, T.saw, V(3.6, 5.6, 0.6), V(3.0, 5.8, -0.4), V(-1.4, 5.0, -10));
+    else if (t < T.stuff) shot(t, T.low, T.stuff, V(-4.6, 4.2, 0.4), V(-5.6, 4.4, 1.0), V(0.0, 4.3, -8.8), V(-0.6, 4.3, -9.4));
+    else if (t < T.saw) shot(t, T.stuff, T.saw, V(-5.6, 4.2, 0.6), V(-5.2, 4.2, 0.0), V(-0.6, 4.3, -9.2));
     else if (t < T.ran) shot(t, T.saw, T.ran, V(0, 7.2, -3.8), V(0, 6.8, -3.0), V(0, 3.0, 4.2));
-    else if (t < T.made) shot(t, T.ran, T.made, V(-1.0, 6.0, 2.4), V(-1.4, 6.0, 1.0), V(-2.6, 5.2, -11));
+    else if (t < T.made) shot(t, T.ran, T.made, V(-0.6, 6.0, 2.4), V(-0.4, 5.8, 1.0), V(0.0, 4.4, -11));
     else if (t < T.look) shot(t, T.made, T.look, V(0.0, 5.4, 1.6), V(0.0, 5.2, 0.4), V(0, 4.2, -7.0));
     else if (t < T.crown) shot(t, T.look, T.crown, V(0, 9.0, 10.0), V(0, 8.4, 8.6), V(0, 2.6, 0));
-    else shot(t, T.crown, T.out + 2, V(0.6, 5.4, 2.2), V(0.0, 5.8, 0.6), V(-1.6, 5.0, -11));
+    else shot(t, T.crown, T.out + 2, V(-0.8, 5.8, 2.6), V(-0.6, 5.8, 1.2), V(-0.2, 4.4, -10));
   }
-  follow(FA.sun, V(0, 2, -6), noon ? [2, 40, 3] : [6, 6, 40]); R.render(S, cam);
+  const el = mix(15, 8, ease(lin(t, T.low, T.strW + 0.5))); FA.crowd.forEach((c) => castOn(c, noon)); follow(FA.sun, V(0, 2, -8), noon ? [0.4, 40, 0.6] : [13, el, 30]); R.render(S, cam);
 }

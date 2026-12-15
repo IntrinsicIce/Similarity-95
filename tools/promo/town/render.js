@@ -36,7 +36,7 @@ function serve() {
   const page = await browser.newPage();
   page.on("pageerror", (e) => { console.error("page error:", e.message); process.exit(1); });
   page.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) console.error("console:", m.text()); });
-  await page.goto(`http://127.0.0.1:${server.address().port}/tools/promo/town/scene.html?r=${SLUG}${process.env.DBG ? "&dbg=1" : ""}`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/tools/promo/town/scene.html?r=${SLUG}${process.env.DBG ? "&dbg=1" : ""}${mode === "audit" ? "&audit=1" : ""}`);
   await page.waitForFunction("window.ready === true", { timeout: 600000 });
   const total = await page.evaluate(() => window.TOTAL); fs.writeFileSync(path.join(WORK, "cues.json"), JSON.stringify(await page.evaluate(() => window.CUES)));
   const shot = async (t, opts) => { await page.evaluate((tt) => window.renderAt(tt), t); return page.screenshot(opts); };
@@ -60,6 +60,10 @@ for i, f in enumerate(fs):
 o.save(sys.argv[1])`, sheet, ...files]);
       console.log("sheet", sheet);
     }
+  } else if (mode === "audit") {
+    // run every frame without drawing; list characters whose head tilt would have piled up under the old idle()
+    const drift = await page.evaluate((n) => { for (let i = 0; i < n; i++) window.renderAt(i / 30); return window.DRIFT; }, Math.round(total * FPS));
+    console.log("DRIFT", JSON.stringify(drift));
   } else if (mode === "full") {
     const n = Math.round(total * FPS), out = path.join(WORK, "video.mp4");
     const ff = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", String(FPS), "-i", "-",
