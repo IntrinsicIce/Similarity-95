@@ -1,0 +1,17 @@
+0.35|In this town, the last person to fall asleep has to guard the town until morning.
+0.35|So every night, everyone races to bed.
+0.3|My dad fell asleep in his soup.
+0.3|My mom fell asleep standing up.
+0.35|My sister fell asleep mid-sentence.
+0.5|And I always lose.
+0.4|So every night, I sit by the forest with a lantern.
+0.5|Last night, something moved in the trees.
+0.6|Two glowing eyes.
+0.5|It was an old man, with a lantern just like mine.
+0.4|He said he'd been guarding the forest for forty years.
+0.4|Nobody ever came to swap with him.
+0.4|He handed me his lantern...
+0.5|and fell asleep before I could say no.
+0.9|That was forty years ago.
+0.6|Hey, kid. Want a lantern?
+0.0|Follow for more.
