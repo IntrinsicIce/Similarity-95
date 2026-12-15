@@ -848,4 +848,17 @@ function envOutdoor(seed = 5, fog = 0.0065) { const S = new THREE.Scene(); daySk
 // rotate a character on the spot to face a point
 function face(c, x, z) { c.root.rotation.y = Math.atan2(x - c.root.position.x, z - c.root.position.z); }
 
-Object.assign(window, { THREE, RoundedBoxGeometry, H, BRICK,Bag,C,CAPFONT,CAST,CLAP,CLOUD,CURT,DOORS,DOTT,GRASS,HC,HG,HOUSE_COLS,M,OAK,PANTS,PICKET,PLANKS,R,RAINBOW,ROOFS,SKINS,SKY,TEES,V,W,addCar,addFence,addHouse,addLamp,addMailbox,addTree,addWindow,back,basic,btn,bubble,burst,cam,clamp,collar,confetti,ctex,dashed,daySky,eOut,ease,envFair,envKitchen,envSchool,envStreet,ext,faceTex,follow,glassCache,glassTex,ground,heart,hearts,hg,htext,hud,hudStar,i2,idle,keyLight,legTex,lieTag,lin,makeCap,makeChar,makeHair,makeTopHat,mix,pill,plaid,pop,project,rb,rng,roundRect,rr,shade,shirtTex,shirtTex2,sidewalkTex,signTex,speck,stamp,star,std,texCache,townie,vignette,vmix,wedge, ACCOL, buildCaptions, caption, outroCard, flash, glowAfter, setCam, shot, tagAt, counter, boot, bare, tint, reshirt, rainbowTex, held, rainHUD, envOutdoor, face });
+// a dog (scale it; head and tail returned for animation)
+function makeDog(S, col = "#C8894A") {
+  const dog = new THREE.Group(); if (S) S.add(dog); const fur = std({ color: col, roughness: 0.8 }), dark = std({ color: "#5A3A22", roughness: 0.8 });
+  M(rb(0.9, 0.8, 1.7, 0.2), fur, [0, 1.1, 0], null, dog); const head = new THREE.Group(); head.position.set(0, 1.75, 0.95); dog.add(head);
+  M(rb(0.8, 0.8, 0.8, 0.2), fur, [0, 0, 0], null, head); M(rb(0.5, 0.36, 0.4, 0.12), std({ color: "#E8C49A" }), [0, -0.15, 0.47], null, head);
+  M(new THREE.SphereGeometry(0.1, 8, 6), basic("#111"), [0, -0.03, 0.69], null, head); for (const s of [-1, 1]) { M(rb(0.18, 0.5, 0.3, 0.06), dark, [s * 0.42, 0.15, -0.1], null, head); M(new THREE.SphereGeometry(0.08, 8, 6), basic("#111"), [s * 0.2, 0.2, 0.41], null, head, false); }
+  const legs = [[-0.3, 0.6], [0.3, 0.6], [-0.3, -0.6], [0.3, -0.6]].map(([x, z]) => { const p = new THREE.Group(); p.position.set(x, 0.8, z); dog.add(p); M(rb(0.24, 0.8, 0.24, 0.06), fur, [0, -0.4, 0], null, p); return p; });
+  const tail = M(rb(0.14, 0.7, 0.14, 0.05), dark, [0, 1.5, -0.9], null, dog);
+  return { dog, head, tail, legs, step(t, sp = 12) { legs.forEach((l, i) => (l.rotation.x = Math.sin(t * sp + (i % 2) * Math.PI + (i > 1 ? Math.PI : 0)) * 0.5)); tail.rotation.z = Math.sin(t * 14) * 0.5; } };
+}
+// music notes rising from a point on the HUD
+function notes(x, y, t0, t, col = C.cream) { for (let i = 0; i < 5; i++) { const k = ((t - t0) * 0.9 + i / 5) % 1; if (t < t0) return; const nx = x + Math.sin(k * 6 + i) * 30 + (i - 2) * 22, ny = y - k * 170; hud.globalAlpha = 1 - k; htext(i % 2 ? "\u266A" : "\u266B", nx, ny, 40, col, { stroke: 8, font: "sans-serif" }); } hud.globalAlpha = 1; }
+
+Object.assign(window, { THREE, RoundedBoxGeometry, H, BRICK,Bag,C,CAPFONT,CAST,CLAP,CLOUD,CURT,DOORS,DOTT,GRASS,HC,HG,HOUSE_COLS,M,OAK,PANTS,PICKET,PLANKS,R,RAINBOW,ROOFS,SKINS,SKY,TEES,V,W,addCar,addFence,addHouse,addLamp,addMailbox,addTree,addWindow,back,basic,btn,bubble,burst,cam,clamp,collar,confetti,ctex,dashed,daySky,eOut,ease,envFair,envKitchen,envSchool,envStreet,ext,faceTex,follow,glassCache,glassTex,ground,heart,hearts,hg,htext,hud,hudStar,i2,idle,keyLight,legTex,lieTag,lin,makeCap,makeChar,makeHair,makeTopHat,mix,pill,plaid,pop,project,rb,rng,roundRect,rr,shade,shirtTex,shirtTex2,sidewalkTex,signTex,speck,stamp,star,std,texCache,townie,vignette,vmix,wedge, ACCOL, buildCaptions, caption, outroCard, flash, glowAfter, setCam, shot, tagAt, counter, boot, bare, tint, reshirt, rainbowTex, held, rainHUD, envOutdoor, face, makeDog, notes });

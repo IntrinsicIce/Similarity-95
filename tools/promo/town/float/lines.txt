@@ -1,0 +1,15 @@
+0.35|In this town, the happier you are, the higher you float.
+0.3|Eat an ice cream? You float a little.
+0.3|Win a prize? You float a lot.
+0.45|Fall in love? Better hold on to something.
+0.4|My grumpy neighbour hasn't left the ground in fifty years.
+0.35|So I made it my mission to make him float.
+0.3|I baked him cookies.
+0.45|One inch.
+0.3|I sang him a song.
+0.45|He sank two inches.
+0.35|Then I gave him a puppy.
+0.45|He went straight up.
+0.45|He never came back down.
+0.6|So now I walk his puppy.
+0.0|Follow for more.
