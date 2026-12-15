@@ -339,6 +339,11 @@ const CAST = {
   mom: { shirt: "apron", pants: "#3E4A7C", skin: "#FFD0A8", hair: HC.lilac, hairStyle: { bang: -1, long: true, bun: true } },
   teacher: { shirt: "cardigan", pants: "#5A4A3A", skin: "#C98A5E", hair: HC.teal, hairStyle: { bang: 1, long: true, bun: true }, extra: "glasses" },
   mayor: { shirt: "suit", pants: "black", skin: "#F0B892", hair: HC.brown, hairStyle: { bang: -1 }, extra: "stache", hat: true, scale: 1.06 },
+  // recurring cast for the reels
+  max: { shirt: "tee#3FAE4A", pants: "khaki", skin: "#C98A5E", hair: HC.black, hairStyle: { bang: -1, spiky: true }, scale: 0.82 },
+  goldbag: { shirt: "suit", pants: "black", skin: "#F0B892", hair: "#C9C9D0", hairStyle: { bang: -1 }, extra: "stache", hat: true, scale: 1.12 },
+  guard: { shirt: "tee#1E2433", pants: "black", skin: "#8A5A3C", hair: HC.black, hairStyle: { bang: 0 }, extra: "glasses", scale: 1.1 },
+  grandma: { shirt: "cardigan", pants: "#6A5A7A", skin: "#F2C9A8", hair: "#E8E8EE", hairStyle: { bang: -1, long: true, bun: true }, extra: "glasses", scale: 0.88 },
 };
 
 // ---------- shared props ----------
