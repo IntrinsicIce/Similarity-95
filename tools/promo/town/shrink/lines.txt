@@ -11,4 +11,6 @@
 0.35|She's the tallest person in town.
 0.5|Then she saw a mouse.
 0.6|Now they're best friends.
+0.5|Everyone keeps asking why the whole town got so jumpy this year.
+1.5|I have no idea.
 0.0|Follow for more.

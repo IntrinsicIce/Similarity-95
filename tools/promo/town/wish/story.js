@@ -1,6 +1,6 @@
 // "In this town, you get one wish every year, on your birthday." (Coral Corp reel)
 const NAT = ["#7A4A26", "#1C1418", "#E8C25A", "#B5651D", "#3A2418", "#C9A27A"];
-let ST, KI, hero;
+let ST, KI, hero, OLD;
 
 // ---------- props ----------
 const FLAME = basic("#FFB23C", { toneMapped: false }), FLAME2 = basic("#FFF2B0", { toneMapped: false });
@@ -84,12 +84,15 @@ export default {
   times: (B, wd, st) => ({
     wishW: wd(1, 6), sis: st(2), pupW: wd(2, 5), fr: st(3), poolW: wd(3, 6), may: st(4), stW: wd(4, 6), feb: st(5), febW: wd(5, 4), four: st(6), fourW: wd(6, 7),
     wait: st(7), waitW: wd(7, 2), today: st(8), blowW: wd(8, 3), more: st(9), moreW: wd(9, 4), now: st(10), dayW: wd(10, 4),
-    bf: st(11, 0.1), bfW: wd(11, 0), lu: st(12, 0.1), luW: wd(12, 0), di: st(13, 0.1), diW: wd(13, 0), pl: st(14, 0.1), plW: wd(14, 1), out: st(15, 0.2),
+    bf: st(11, 0.1), bfW: wd(11, 0), lu: st(12, 0.1), luW: wd(12, 0), di: st(13, 0.1), diW: wd(13, 0), nb: st(14, 0.1), older: st(15, 0.1), olderW: wd(15, 4), twelve: st(16, 0.12), twW: wd(16, 1), old: st(17, 0.12), oldW: wd(17, 2), out: st(18, 0.2), pl: st(14, 0.1),
   }),
-  build() { ST = buildStreet(); KI = buildKitchen(); hero = makeChar(CAST.hero); partyHat(hero, "#FF5472"); },
+  build() { ST = buildStreet(); KI = buildKitchen(); hero = makeChar(CAST.hero); partyHat(hero, "#FF5472");
+    OLD = makeChar({ ...CAST.hero, hair: "#F2F2F6", extra: "glasses" }); partyHat(OLD, "#FF5472"); KI.S.add(OLD.root);
+    const wh = std({ color: "#F4F4F8", roughness: 0.9 }); M(rb(1.15, 0.95, 0.35, 0.15), wh, [0, 0.0, 0.62], null, OLD.headGrp); M(new THREE.ConeGeometry(0.5, 0.9, 12), wh, [0, -0.6, 0.62], [Math.PI, 0, 0], OLD.headGrp);
+    const cane = new THREE.Group(); cane.position.set(1.5, 3.9, 0); OLD.root.add(cane); M(new THREE.CylinderGeometry(0.07, 0.07, 4.2, 8), std({ color: "#7A4A26", roughness: 0.6 }), [0, -2.4, 0.5], [0.12, 0, 0], cane); M(new THREE.TorusGeometry(0.25, 0.07, 6, 12, Math.PI), std({ color: "#7A4A26" }), [0, -0.2, 0.25], [0, Math.PI / 2, 0], cane); },
   warm: (T) => [0.5, T.feb + 0.3],
-  badges: (T) => [[0, "IN THIS TOWN...", C.cream, C.ink], [T.sis, "MY SISTER", "#FF7AC0", C.ink], [T.fr, "MY BEST FRIEND", C.cyan, C.ink], [T.may, "THE MAYOR", C.gold, C.ink], [T.feb, "ME", "#FF5A4E", C.ink], [T.today, "FINALLY", C.gold, C.ink], [T.now, "NOW", C.cyan, C.ink], [T.bf, "7:00 AM", C.tang, C.ink], [T.lu, "12:00 PM", C.gold, C.ink], [T.di, "6:00 PM", "#B78CFF", C.ink], [T.pl, "DAY 214", "#FF5A4E", C.ink]],
-  cuts: (T) => [T.sis, T.fr, T.may, T.feb, T.wait, T.today, T.now, T.bf, T.lu, T.di, T.pl],
+  badges: (T) => [[0, "IN THIS TOWN...", C.cream, C.ink], [T.sis, "MY SISTER", "#FF7AC0", C.ink], [T.fr, "MY BEST FRIEND", C.cyan, C.ink], [T.may, "THE MAYOR", C.gold, C.ink], [T.feb, "ME", "#FF5A4E", C.ink], [T.today, "FINALLY", C.gold, C.ink], [T.now, "NOW", C.cyan, C.ink], [T.bf, "7:00 AM", C.tang, C.ink], [T.lu, "12:00 PM", C.gold, C.ink], [T.di, "6:00 PM", "#B78CFF", C.ink], [T.nb, "DAY 81", "#FF5A4E", C.ink], [T.twelve, "ME, AGE 12", C.cream, C.ink]],
+  cuts: (T) => [T.sis, T.fr, T.may, T.feb, T.wait, T.today, T.now, T.bf, T.lu, T.di, T.nb, T.twelve, T.old],
   frame(t, T) { return t < T.feb ? street(t, T) : kitchen(t, T); },
   overlay(t, T) {
     const poof = (obj, dy, t0, col = C.gold, n = 14) => { if (t < t0) return; const [x, y] = project(obj, dy); burst(x, y, col, t0, t, n, 170); if (t < t0 + 0.6) hudStar(x, y, 40 * (1 - lin(t, t0, t0 + 0.6)), "#FFFFFF"); };
@@ -106,7 +109,9 @@ export default {
     if (t >= T.bf && t < T.lu) { hud.fillStyle = "rgba(255,200,120,.12)"; hud.fillRect(0, 0, W, H); slam(T.bfW + 0.1, "CAKE #1"); }
     if (t >= T.lu && t < T.di) slam(T.luW + 0.1, "CAKE #2");
     if (t >= T.di && t < T.pl) { hud.fillStyle = "rgba(30,30,90,.22)"; hud.fillRect(0, 0, W, H); slam(T.diW + 0.1, "CAKE #3"); }
-    if (t >= T.pl && t < T.out) { hud.fillStyle = "rgba(30,30,90,.22)"; hud.fillRect(0, 0, W, H); const [x, y] = project(KI.mom.headGrp, 1.6); if (t >= T.plW) bubble("SURPRISE!", clamp(x, 160, 560), y, pop(t, T.plW, 0.3), 34); }
+    if (t >= T.nb && t < T.twelve) { hud.fillStyle = `rgba(20,20,60,${0.22 + 0.15 * lin(t, T.nb, T.older)})`; hud.fillRect(0, 0, W, H); if (t >= T.older) { const n = Math.min(81, Math.floor((t - T.older) * 40)); counter("BIRTHDAYS: " + (1 + n), W / 2, 380, C.gold, 1, 40); for (let i = 0; i < 4; i++) { const k = ((t - T.older) * 1.6 + i / 4) % 1; hud.globalAlpha = 1 - k; htext("+1 YEAR", 200 + i * 110, 820 - k * 260, 30, C.cream, { stroke: 7 }); } hud.globalAlpha = 1; } }
+    if (t >= T.twelve && t < T.old && t >= T.twW) pill("AGE: 12", W / 2, 380, C.cyan, C.ink, 44, pop(t, T.twW, 0.3));
+    if (t >= T.old && t < T.out) { if (t >= T.oldW) stamp("LOOKS: 93", W / 2, 380, "#FF5A4E", pop(t, T.oldW, 0.3), -0.06, 66, C.cream); const [x, y] = project(KI.mom.headGrp, 1.6); if (t >= T.oldW + 0.7) bubble("CAKE?", clamp(x, 160, 560), y, pop(t, T.oldW + 0.7, 0.3), 34); }
   },
   cues: (T) => [
     [0, "birds", 0.8, 0, T.feb], ...[T.sis, T.fr, T.may, T.feb, T.wait, T.today, T.now, T.bf, T.lu, T.di, T.pl].map((c) => [c - 0.12, "whoosh", 0.3]), [T.out - 0.1, "whoosh_big", 0.35],
@@ -118,7 +123,7 @@ export default {
     [T.today + 0.2, "chime", 0.3, 0, [523.3, 659.3, 784]], [T.blowW, "hiss", 0.4], [T.blowW + 0.15, "whoosh", 0.3], [T.moreW, "win", 0.45], [T.moreW, "sparkle", 0.45], [T.moreW + 0.1, "applause", 0.4, 0, T.now + 0.4],
     ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => [T.now + 0.15 + i * 0.14, "tick", 0.3, 0, 2600]), [T.dayW, "ding", 0.3, 0, 1046],
     [T.bfW + 0.1, "thump", 0.55, 0, 90], [T.bfW + 0.2, "chime", 0.25, 0, [523.3, 659.3, 784]], [T.luW + 0.1, "thump", 0.55, 0, 90], [T.luW + 0.2, "chime", 0.22, 0, [493.9, 587.3, 740]],
-    [T.diW + 0.1, "thump", 0.6, 0, 80], [T.diW + 0.25, "sad", 0.35], [T.plW, "boing", 0.35], [T.plW + 0.2, "pop", 0.35, 0, 600], [T.plW + 0.3, "applause", 0.35, 0, T.out],
+    [T.diW + 0.1, "thump", 0.6, 0, 80], [T.diW + 0.25, "sad", 0.35], [T.nb, "hum", 0.3, 0, T.twelve], [T.olderW, "rise", 0.6, 0, T.twelve - 0.1], ...Array.from({ length: 10 }, (_, i) => [T.older + 0.1 + i * 0.18, "tick", 0.3, 0, 2200 + i * 80]), [T.twW, "ding", 0.35, 0, 880], [T.old - 0.1, "whoosh_big", 0.4], [T.oldW, "boom", 0.45], [T.oldW + 0.1, "minor", 0.4], [T.oldW + 0.7, "pop", 0.3, 0, 600], [T.oldW + 0.9, "wobble", 0.25],
     ...[0, 1, 2].map((i) => [T.out + 0.25 + i * 0.25, "pop", 0.4, 0, 700 + 250 * i]),
   ],
 };
@@ -171,13 +176,17 @@ function kitchen(t, T) {
     [mom, dad, sis].forEach((c, i) => { if (t >= T.blowW + 0.1) c.clap(t, i); else c.pose({}); c.setFace("happy"); });
   } else { // cake, cake, cake
     hero.at(-1.0, 0, -1.85, 0); const n = t >= T.di ? 3 : t >= T.lu ? 2 : 1, tired = n >= 3 || t >= T.pl;
-    hero.pose(t >= T.pl ? { lx: -1.1, rx: -1.1, lz: 0.4, rz: -0.4, hx: 0.55 } : { lx: -0.3, rx: -0.3, hx: 0.1 }); hero.setFace(t >= T.pl ? "crying" : n === 1 ? "smirk" : n === 2 ? "worried" : "crying");
+    hero.pose(t >= T.twelve ? { lx: -0.2, rx: -0.2 } : t >= T.nb ? { lx: -1.1, rx: -1.1, lz: 0.4, rz: -0.4, hx: 0.25 } : { lx: -0.3, rx: -0.3, hx: 0.1 }); hero.setFace(t >= T.twelve ? "smirk" : t >= T.nb ? "worried" : n === 1 ? "smirk" : n === 2 ? "worried" : "crying");
     const lands = [T.bfW + 0.1, T.luW + 0.1, T.diW + 0.1];
-    piles.forEach((p, i) => { p.visible = i < 3 ? t >= lands[i] - 0.15 : t >= T.plW; const drop = i < 3 ? 1 - eOut(lin(t, lands[i] - 0.15, lands[i])) : 0; p.position.set([-3.0, 1.0, -3.0][i] ?? 0, [3.08, 3.08, 3.92][i] + drop * 3, 0.5); if (i === 3) p.position.set(-3.5, 3.7, 0.9); p.lit(true, t + i); });
-    mom.at(-4.8, 0, 0.4, 0.9); mom.pose(t >= T.pl ? { lx: -1.3, rx: -1.3, lz: -0.1, rz: 0.1 } : { rz: 0.3 }); mom.setFace("happy");
+    piles.forEach((p, i) => { p.visible = i < 3 ? t >= lands[i] - 0.15 : t >= T.oldW + 0.5; const drop = i < 3 ? 1 - eOut(lin(t, lands[i] - 0.15, lands[i])) : 0; p.position.set([-3.0, 1.0, -3.0][i] ?? 0, [3.08, 3.08, 3.92][i] + drop * 3, 0.5); if (i === 3) p.position.set(-3.5, 3.7, 0.9); p.lit(true, t + i); });
+    mom.at(-4.8, 0, 0.4, 0.9); mom.pose(t >= T.oldW + 0.5 ? { lx: -1.3, rx: -1.3, lz: -0.1, rz: 0.1 } : { rz: 0.3 }); mom.setFace("happy");
     dad.at(-4.8, 0, -1.9, 0.45); dad.pose({ rz: 2.4 }); dad.setFace("happy"); sis.at(2.8, 0, 1.6, -0.7); sis.clap(t, 2); sis.setFace("happy");
-    if (t < T.pl) shot(t, T.bf, T.pl, V(-1.0, 6.4, 8.8), V(-1.0, 6.1, 8.0), V(-1.0, 4.4, -0.8));
-    else shot(t, T.pl, T.out, V(0.8, 5.8, 6.8), V(0.6, 5.6, 6.0), V(-1.8, 4.2, -0.8));
+    if (t < T.nb) shot(t, T.bf, T.nb, V(-1.0, 6.4, 8.8), V(-1.0, 6.1, 8.0), V(-1.0, 4.4, -0.8));
+    else if (t < T.twelve) shot(t, T.nb, T.twelve, V(-1.0, 6.2, 8.0), V(-1.0, 5.4, 5.4), V(-1.0, 4.6, -1.0));
+    else if (t < T.old) shot(t, T.twelve, T.old, V(-0.8, 5.0, 3.2), V(-0.9, 5.0, 2.6), V(-1.0, 4.7, -1.85));
+    else shot(t, T.old, T.out, V(2.0, 5.4, 9.6), V(1.8, 5.0, 8.6), V(0.2, 3.6, 1.2));
+    const oldOn = t >= T.old; OLD.root.visible = oldOn; hero.root.visible = !oldOn;
+    if (oldOn) { OLD.at(0.9, 0, 2.7, -0.25); OLD.root.rotation.x = 0.12; OLD.pose({ rx: -0.5, rz: 0.15, lx: 0.2, hx: 0.25, hz: Math.sin(t * 3) * 0.05 }); OLD.setFace(t >= T.oldW ? "worried" : "neutral"); OLD.root.position.y = Math.sin(t * 18) * 0.02; }
   }
   idle(hero, t); [mom, dad, sis].forEach((c, i) => idle(c, t, i));
   R.render(KI.S, cam);

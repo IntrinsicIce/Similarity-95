@@ -11,5 +11,8 @@
 0.4|Cake for breakfast.
 0.25|Cake for lunch.
 0.25|Cake for dinner.
-0.45|Please. No more cake.
+0.45|But here's the thing nobody told me.
+0.35|Every birthday makes you one year older.
+0.6|I'm twelve.
+0.5|I look ninety-three.
 0.0|Follow for more.

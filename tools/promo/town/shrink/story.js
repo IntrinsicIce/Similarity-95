@@ -1,6 +1,6 @@
 // "In this town, every time you get scared, you shrink." (Coral Corp reel)
 const NAT = ["#7A4A26", "#1C1418", "#E8C25A", "#B5651D", "#3A2418", "#C9A27A"];
-let SC, KI, ST;
+let SC, KI, ST, GH;
 const GRAN = { shirt: "cardigan", pants: "#5A4A3A", skin: "#F0C8A8", hair: "#E8E8EE", hairStyle: { bang: -1, bun: true }, extra: "glasses" };
 
 // shrink a character from its base scale by factor f over k (0..1)
@@ -64,6 +64,11 @@ function buildStreet() {
   const dog = makeDog(S, "#3A2A22"); dog.dog.position.set(1.6, 0, -13.6); dog.dog.rotation.y = -2.2;
   const man = townie(40, NAT[1], { shirt: "tee#3D9BFF" }).at(2.6, 0, -16.4, -0.6); S.add(man.root);
   const tiny = [[-6.7, -6, 0.6], [6.6, -9, -0.6], [-5.8, -11, 0.3], [5.4, -14, -0.3], [-6.4, -20, 0.2], [6.8, -24, -0.2], [3.0, -7.4, 0.1], [-3.0, -8.4, 0.1]].map(([x, z, r], i) => { const c = townie(50 + i, NAT[i % 6]).at(x, x < -5 || x > 5 ? 0.3 : 0, z, r); c.root.scale.setScalar(0.28); S.add(c.root); return c; });
+  GH = makeChar(CAST.hero).at(7.0, 0, -26, -0.5); GH.root.scale.setScalar(0.82 * 4.6); S.add(GH.root);
+  const mask = new THREE.Group(); GH.headGrp.add(mask); const gm = std({ color: "#5FCB3A", roughness: 0.6 });
+  M(rb(1.5, 1.45, 0.5, 0.2), gm, [0, 0.62, 0], null, mask); for (const sx of [-1, 1]) { M(new THREE.SphereGeometry(0.2, 12, 10), basic("#FFF25A"), [sx * 0.32, 0.82, 0.26], null, mask, false); M(new THREE.SphereGeometry(0.09, 8, 6), basic("#111"), [sx * 0.32, 0.82, 0.42], null, mask, false); M(new THREE.ConeGeometry(0.18, 0.5, 6), std({ color: "#3E8A24" }), [sx * 0.5, 1.45, 0], [0, 0, sx * -0.4], mask); }
+  M(rb(0.9, 0.3, 0.1, 0.05), basic("#2A0A0A"), [0, 0.3, 0.26], null, mask, false); for (let i = 0; i < 5; i++) M(new THREE.ConeGeometry(0.07, 0.16, 4), basic("#FFFFFF"), [-0.32 + i * 0.16, 0.42, 0.3], [Math.PI, 0, 0], mask, false);
+  GH.mask = mask;
   const ms = mouse(); S.add(ms); E.dog.position.set(30, 0, 40);
   return { ...E, gran, dog, man, tiny, ms };
 }
@@ -73,12 +78,12 @@ export default {
   times: (B, wd, st) => ({
     shW: wd(1, 9), test: st(2), testW: wd(2, 5), cls: st(3), clsW: wd(3, 3), grd: st(4, 0.1), grdW: wd(4, 4), bill: st(5), billW: wd(5, 5), lad: st(6), ladW: wd(6, 4),
     bro: st(7), broW: wd(7, 6), doll: st(8), dollW: wd(8, 4), cat: st(9), catW: wd(9, 2), gran: st(10), granW: wd(10, 4), tall: st(11), tallW: wd(11, 2),
-    ms: st(12), msW: wd(12, 4), bff: st(13), bffW: wd(13, 2), out: st(14, 0.2),
+    ms: st(12), msW: wd(12, 4), bff: st(13), bffW: wd(13, 2), ask: st(14, 0.1), askW: wd(14, 9), idea: st(15, 0.12), ideaW: wd(15, 3), out: st(16, 0.2),
   }),
   build() { SC = buildSchool(); KI = buildKitchen(); ST = buildStreet(); },
   warm: (T) => [0.5, T.bill + 0.3, T.gran + 0.3],
-  badges: (T) => [[0, "IN THIS TOWN...", C.cream, C.ink], [T.test, "MY TEACHER", C.cyan, C.ink], [T.grd, "OUR GRADES", "#FF5A4E", C.ink], [T.bill, "MY DAD", C.tang, C.ink], [T.bro, "MY LITTLE BROTHER", C.gold, C.ink], [T.cat, "THE CAT", C.tang, C.ink], [T.gran, "MY GRANDMA", "#B78CFF", C.ink], [T.ms, "UH OH", "#FF5A4E", C.ink], [T.bff, "NOW", "#FF7AC0", C.ink]],
-  cuts: (T) => [T.test, T.cls, T.grd, T.bill, T.lad, T.bro, T.doll, T.cat, T.gran, T.tall, T.ms, T.bff],
+  badges: (T) => [[0, "IN THIS TOWN...", C.cream, C.ink], [T.test, "MY TEACHER", C.cyan, C.ink], [T.grd, "OUR GRADES", "#FF5A4E", C.ink], [T.bill, "MY DAD", C.tang, C.ink], [T.bro, "MY LITTLE BROTHER", C.gold, C.ink], [T.cat, "THE CAT", C.tang, C.ink], [T.gran, "MY GRANDMA", "#B78CFF", C.ink], [T.ms, "UH OH", "#FF5A4E", C.ink], [T.bff, "NOW", "#FF7AC0", C.ink], [T.ask, "THE WHOLE TOWN", C.cyan, C.ink], [T.idea, "ME", C.gold, C.ink]],
+  cuts: (T) => [T.test, T.cls, T.grd, T.bill, T.lad, T.bro, T.doll, T.cat, T.gran, T.tall, T.ms, T.bff, T.ask, T.idea],
   frame(t, T) { if (t < T.bill) return school(t, T); if (t < T.gran) return kitchen(t, T); return street(t, T); },
   overlay(t, T) {
     const shrinkFx = (obj, t0, dy = 0.5) => { if (t < t0 || t > t0 + 0.8) return; const [x, y] = project(obj, dy); burst(x, y, C.cyan, t0, t, 10, 120); };
@@ -94,7 +99,9 @@ export default {
     if (t >= T.gran && t < T.tall) { shrinkFx(ST.man.headGrp, T.granW - 0.1); if (t >= T.granW) { const [x, y] = project(ST.gran.headGrp, 1.4); bubble("CUTE DOG.", clamp(x, 150, 570), y, pop(t, T.granW + 0.2, 0.3), 30); } }
     if (t >= T.tall && t < T.ms && t >= T.tallW) stamp("TALLEST IN TOWN", W / 2, 360, C.gold, pop(t, T.tallW, 0.3), -0.04, 50);
     if (t >= T.ms && t < T.bff) { if (t >= T.msW) { const [x, y] = project(ST.ms, 0.6); pill("SQUEAK", clamp(x + 60, 120, 600), y - 70, C.cream, C.ink, 26, pop(t, T.msW, 0.3)); } if (t >= T.msW + 0.35) stamp("EEEEK!", W / 2, 360, "#FF5A4E", pop(t, T.msW + 0.35, 0.3), 0.06, 70, C.cream); }
-    if (t >= T.bff && t < T.out) { hearts(T.bff + 0.2, T.out, t); if (t >= T.bffW) stamp("BEST FRIENDS", W / 2, 360, "#FF7AC0", pop(t, T.bffW, 0.3), -0.05, 54); }
+    if (t >= T.ask && t < T.idea) { ST.tiny.slice(0, 5).forEach((c, i) => { if (t < T.ask + 0.2 + i * 0.25) return; const [x, y] = project(c.headGrp, 0.6); pill(i === 1 ? "WHY?!" : i === 3 ? "WHO DID THIS?" : "?", clamp(x, 120, 600), clamp(y, 280, 900), [C.cream, C.cyan, C.tang, "#FF7AC0", C.cream][i], C.ink, 26, pop(t, T.ask + 0.2 + i * 0.25, 0.3)); }); }
+    if (t >= T.idea && t < T.out) { if (t >= T.idea + 0.3 && t < T.ideaW + 0.5) tagAt(GH.root, 15, "NEVER SCARED", T.idea + 0.3, t, C.gold, -170, -40, 26); if (t >= T.ideaW + 0.7) stamp("BOO!", W / 2, 400, "#7AD04A", pop(t, T.ideaW + 0.7, 0.25), -0.08, 110); }
+    if (t >= T.bff && t < T.ask) { hearts(T.bff + 0.2, T.ask, t); if (t >= T.bffW) stamp("BEST FRIENDS", W / 2, 360, "#FF7AC0", pop(t, T.bffW, 0.3), -0.05, 54); }
   },
   cues: (T) => [
     [0, "birds", 0.8, 0, T.bill], ...[T.test, T.grd, T.bill, T.lad, T.bro, T.doll, T.cat, T.gran, T.tall, T.ms, T.bff].map((c) => [c - 0.12, "whoosh", 0.3]), [T.out - 0.1, "whoosh_big", 0.35],
@@ -105,7 +112,7 @@ export default {
     [T.broW - 0.15, "boing", 0.4], [T.broW - 0.1, "pop", 0.35, 0, 600], [T.broW + 0.05, "whoosh_down", 0.4], [T.dollW, "chime", 0.25, 0, [784, 988, 1175]],
     [T.catW, "growl", 0.4], [T.catW + 0.1, "gasp", 0.3], [T.gran + 0.2, "bark", 0.5], [T.gran + 0.6, "bark", 0.45], [T.granW - 0.1, "whoosh_down", 0.35], [T.granW + 0.2, "pop", 0.25],
     [T.tall - 0.1, "rise", 0.7, 0, T.tallW], [T.tallW, "boom", 0.5], [T.msW, "chirp", 0.4], [T.msW + 0.35, "gasp", 0.5], [T.msW + 0.4, "whoosh_down", 0.6],
-    [T.bffW, "sparkle", 0.35], [T.bff + 0.3, "chirp", 0.3], ...[0, 1, 2].map((i) => [T.out + 0.25 + i * 0.25, "pop", 0.4, 0, 700 + 250 * i]),
+    [T.bffW, "sparkle", 0.35], [T.bff + 0.3, "chirp", 0.3], [T.ask, "hum", 0.25, 0, T.idea], ...[0, 1, 2, 3, 4].map((i) => [T.ask + 0.2 + i * 0.25, "pop", 0.25, (i - 2) * 0.2, 900 + i * 90]), [T.idea - 0.1, "whoosh_big", 0.4], [T.idea + 0.1, "boom", 0.5], [T.ideaW + 0.7, "growl", 0.6], [T.ideaW + 0.75, "boom", 0.5], [T.ideaW + 0.85, "gasp", 0.45], [T.ideaW + 0.9, "whoosh_down", 0.4], ...[0, 1, 2].map((i) => [T.out + 0.25 + i * 0.25, "pop", 0.4, 0, 700 + 250 * i]),
   ],
 };
 
@@ -165,7 +172,14 @@ function street(t, T) {
   if (t < T.tall) shot(t, T.gran, T.tall, V(1.4, 5.4, -6.6), V(1.0, 5.0, -7.8), V(0.2, 3.4, -15.2));
   else if (t < T.ms) shot(t, T.tall, T.ms, V(2.2, 2.0, 9.0), V(2.4, 1.4, 13.0), V(-1.0, 10.0, -16), V(-1.0, 13.0, -16));
   else if (t < T.bff) { const k = lin(t, T.msW + 0.35, T.msW + 1.0); setCam(vmix(V(0.6, 3.6, 3.6), V(1.2, 1.4, -11.0), ease(k)), vmix(V(-0.4, 6.0, -15), V(-0.4, 0.4, -15.6), ease(k))); }
-  else shot(t, T.bff, T.out, V(-0.3, 0.9, -13.6), V(-0.4, 0.8, -14.0), V(-0.5, 0.4, -16.0));
+  else if (t < T.ask) shot(t, T.bff, T.ask, V(-0.3, 0.9, -13.6), V(-0.4, 0.8, -14.0), V(-0.5, 0.4, -16.0));
+  else if (t < T.idea) shot(t, T.ask, T.idea, V(1.6, 2.0, -2.8), V(1.0, 2.4, -4.0), V(0.4, 0.8, -12.0));
+  else { shot(t, T.idea, T.out, V(-2.4, 2.6, 12.0), V(-1.6, 3.0, 9.6), V(4.6, 12.0, -24), V(5.6, 13.5, -25)); }
+  GH.root.visible = t >= T.idea; if (GH.root.visible) { const boo = t >= T.ideaW + 0.6; const k = ease(lin(t, T.ideaW + 0.55, T.ideaW + 0.8));
+    GH.mask.position.set(0, boo ? 0 : -1.6, boo ? 0.42 : -0.2); GH.mask.rotation.set(boo ? 0 : 0.4, 0, 0); GH.mask.visible = true;
+    GH.pose(boo ? { lx: -1.6 - k * 0.6, rx: -1.6 - k * 0.6, lz: -0.6, rz: 0.6, hx: 0.2 * k } : { lx: 0.5, rx: 0.5, lz: 0.2, rz: -0.2 }); GH.setFace("smirk"); GH.root.rotation.x = boo ? 0.15 * k : 0; idle(GH, t);
+    if (!boo) { GH.mask.position.set(0, -1.9, -0.9); } }
+  if (t >= T.ideaW + 0.8) tiny.forEach((c, i) => c.root.scale.setScalar(0.28 * mix(1, 0.5, ease(lin(t, T.ideaW + 0.8 + i * 0.04, T.ideaW + 1.2 + i * 0.04))))); else tiny.forEach((c) => c.root.scale.setScalar(0.28));
   follow(ST.sun, focus);
   R.render(ST.S, cam);
 }
