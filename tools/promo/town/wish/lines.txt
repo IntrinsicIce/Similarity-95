@@ -1,0 +1,15 @@
+0.35|In this town, you get one wish every year, on your birthday.
+0.35|My sister wished for a puppy.
+0.35|My best friend wished for a pool.
+0.4|The mayor wished for a bigger mustache.
+0.5|But my birthday is February twenty-ninth.
+0.3|So I only get a wish every four years.
+0.4|I waited one thousand, four hundred and sixty days.
+0.45|Today, I finally blew out the candles.
+0.35|And I wished for more birthdays.
+0.5|Now it's my birthday every single day.
+0.4|Cake for breakfast.
+0.25|Cake for lunch.
+0.25|Cake for dinner.
+0.45|Please. No more cake.
+0.0|Follow for more.
