@@ -128,6 +128,22 @@ def snore(dur=1.6):
 def zap():
     n = int(0.4 * SR); t = np.arange(n) / SR
     return tone(1800 * np.exp(-t * 6) + 200, 0.4, "saw") * np.exp(-t / 0.12) * 0.5
+def laugh(f0=170, n=6, rate=6.2):  # cartoon "ha-ha-ha": voiced pulses through two vowel formants
+    dur = n / rate + 0.25; N = int(dur * SR); t = np.arange(N) / SR
+    f = f0 * (1 + 0.08 * np.sin(2 * np.pi * 0.7 * t)) * np.exp(-t * 0.25)
+    ph = 2 * np.pi * np.cumsum(f) / SR; src = sum(np.sin(k * ph) / k for k in range(1, 18)) + 0.25 * rs.randn(N)
+    from scipy.signal import lfilter
+    def bp(x, fc, q):
+        w = 2 * np.pi * fc / SR; al = np.sin(w) / (2 * q); b = [al, 0, -al]; a = [1 + al, -2 * np.cos(w), 1 - al]; return lfilter(b, a, x)
+    y = bp(src, 750, 4) + 0.7 * bp(src, 1250, 5) + 0.3 * bp(src, 2600, 6)
+    gate = np.zeros(N)
+    for i in range(n):
+        a0 = i / rate; k = (t - a0) / (0.6 / rate); m = (k > 0) & (k < 1); gate[m] = np.maximum(gate[m], np.sin(np.pi * k[m]) ** 0.7 * (1 - 0.06 * i))
+    y = y * gate; return y / (np.abs(y).max() + 1e-9) * 0.8
+def stone():  # petrify: gritty crackle + low grind
+    n = int(0.7 * SR); t = np.arange(n) / SR; x = rs.randn(n) * (rs.rand(n) < 0.08) * 1.6
+    g = lowpass(rs.randn(n), 300) * 2.5
+    return (x + g) * np.exp(-t / 0.25) * 0.6
 def wobble(dur=0.8):
     n = int(dur * SR); t = np.arange(n) / SR
     return np.sin(2 * np.pi * np.cumsum(500 + 300 * np.sin(2 * np.pi * 7 * t)) / SR) * np.sin(np.pi * t / dur) * 0.6
@@ -138,7 +154,7 @@ def sad():  # trombone wah-wah-wahhh
         g = lowpass(tone(fv, dd, "saw"), 1100) * env(n, 0.03, 0.8) * np.minimum(1, (n - np.arange(n)) / (0.05 * SR)); i = int(k * 0.45 * SR); s[i:i + n] += g[: len(s) - i]
     return s * 0.7
 
-LIB = dict(whoosh=lambda a: whoosh(0.3), whoosh_big=lambda a: whoosh(0.5), whoosh_down=lambda a: whoosh(0.35, False), pop=lambda a: pop(0.1, a or 700),
+LIB = dict(laugh=lambda a: laugh(*(a or [170, 6, 6.2])), stone=lambda a: stone(), whoosh=lambda a: whoosh(0.3), whoosh_big=lambda a: whoosh(0.5), whoosh_down=lambda a: whoosh(0.35, False), pop=lambda a: pop(0.1, a or 700),
     thump=lambda a: thump(0.22, a or 120), boom=lambda a: thump(0.4, 70), buzz=lambda a: buzz(), ding=lambda a: ding(a or 880, 0.8), tick=lambda a: tick(a or 2400),
     scratch=lambda a: scratch(), growl=lambda a: growl(), sparkle=lambda a: sparkle(a or 1200), chirp=lambda a: chirp(), clap=lambda a: clap(), boing=lambda a: boing(0.6),
     gasp=lambda a: gasp(), crash=lambda a: noise(1.4, 9000, 0.5), hiss=lambda a: noise(0.35, 6000, 0.12), crunch=lambda a: crunch(), coin=lambda a: coin(),

@@ -1,0 +1,17 @@
+0.35|In this town, if you don't laugh at a joke, you turn to stone.
+0.3|So everybody laughs at everything.
+0.35|Even my dad's terrible jokes.
+0.3|Why did the cookie go to the doctor?
+0.45|It felt crummy.
+0.4|We laughed so hard, the whole street heard us.
+0.3|Mister Jenkins never laughed.
+0.4|Now he's a statue in the park.
+0.45|The pigeons love him.
+0.35|Then it was my turn to tell a joke at the town fair.
+0.3|What do you call a sleeping dinosaur?
+0.5|A dino snore.
+0.7|Silence.
+0.45|The whole town turned to stone.
+0.35|Except my dad.
+0.6|He's still laughing.
+0.0|Follow for more.
