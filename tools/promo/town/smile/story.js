@@ -222,7 +222,7 @@ function fair(t, T) {
   if (t < T.me) {
     show(gold, S).at(2.0, 1.2, -5.4, 0); gold.setFace("neutral"); gold.pose({ lz: 0.25, rz: -0.25 }); idle(gold, t);
     guards.forEach((g, i) => { show(g, S).at(i ? 4.6 : -0.6, 1.2, -7.4, 0); g.setFace("neutral"); g.pose({ lx: -1.0, rx: -1.0, lz: -0.6, rz: 0.6 }); idle(g, t, i); });
-    shot(t, T.gb, T.me, V(2.0, 4.4, 5.6), V(2.0, 4.9, 1.6), V(2.0, 4.4, -6.8));
+    shot(t, T.gb, T.me, V(2.6, 5.2, 1.5), V(2.2, 5.0, -0.6), V(2.0, 4.6, -5.4));
   } else if (t < T.free) {
     show(gold, S).at(2.4, 1.2, -6.4, -0.3); gold.setFace(t >= T.gbSmileW ? "happy" : t >= T.gbs + 0.2 ? "worried" : "neutral"); gold.pose(t >= T.gbSmileW && t < T.river ? { lz: 0.4, rz: -0.4 } : { lz: 0.25, rz: -0.25 }); idle(gold, t);
     if (t >= T.gbSmileW - 0.2 && t < T.gbSmileW + 0.3) gold.headGrp.rotation.z += Math.sin(t * 40) * 0.05;
