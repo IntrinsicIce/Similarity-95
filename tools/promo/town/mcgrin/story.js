@@ -141,9 +141,9 @@ function street(t, T) {
   if (t < T.zoe) shot(t, 0, T.zoe, V(3.2, 4.6, 0.8), V(3.8, 4.0, -1.4), V(6.4, 0.8, -9), V(6.4, 1.2, -11));
   else if (t < T.mc) {
     // Zoe and Ollie on the lawn, her shadow laughing on the house wall
-    show(zoe, S).at(9.4, 0.3, 0.6, Math.PI); show(ollie, S).at(9.4, 0.3, -2.0, 0); zoe.setFace("happy"); ollie.setFace("happy"); zoe.pose({ rx: -0.5 }); ollie.pose({ lz: 0.2, rz: -0.2 }); idle(zoe, t); idle(ollie, t, 1);
-    sh(shZoe, S); onWall(shZoe, V(11.75, 0.3, 1.8), -Math.PI / 2, 1.3); const lk = t >= T.herW - 0.4 ? 1 : 0; shZoe.pose({ rx: -2.0 * lk + -0.5 * (1 - lk), lx: -0.6 * lk, hx: -0.5 * lk }); shZoe.root.rotation.z = lk * Math.sin(t * 18) * 0.06; shZoe.root.position.y = lk * Math.abs(Math.sin(t * 9)) * 0.2;
-    shot(t, T.zoe, T.mc, V(1.6, 5.0, -1.4), V(2.2, 4.8, -1.4), V(10.6, 4.4, 0.4));
+    show(zoe, S).at(9.0, 0.3, -1.6, -Math.PI / 2 - 0.55); show(ollie, S).at(8.6, 0.3, -3.8, -Math.PI / 2 + 0.55); zoe.setFace("happy"); ollie.setFace("happy"); zoe.pose({ rx: -0.5 }); ollie.pose({ lz: 0.2, rz: -0.2 }); idle(zoe, t); idle(ollie, t, 1);
+    sh(shZoe, S); onWall(shZoe, V(11.75, 0.3, 0.5), -Math.PI / 2, 1.2); ST.walkers.forEach((c) => (c.sh.g.visible = false)); const lk = t >= T.herW - 0.4 ? 1 : 0; shZoe.pose({ rx: -2.0 * lk + -0.5 * (1 - lk), lx: -0.6 * lk, hx: -0.5 * lk }); shZoe.root.rotation.z = lk * Math.sin(t * 18) * 0.06; shZoe.root.position.y = lk * Math.abs(Math.sin(t * 9)) * 0.2;
+    shot(t, T.zoe, T.mc, V(0.2, 5.2, -1.2), V(1.0, 5.0, -1.2), V(10.0, 3.6, -1.0));
   } else if (t < T.closed) {
     // noon parade down the street: no shadow under the mayor
     show(mayor, S).at(0.6, 0.3, mix(-18, -10, lin(t, T.par, T.closed)), 0); mayor.walk(t, 6, 0, 0.5); mayor.armRPiv.rotation.z = 2.6 + Math.sin(t * 6) * 0.3; mayor.setFace("happy"); idle(mayor, t);
@@ -194,7 +194,7 @@ function fair(t, T) {
     show(mayor, S); mayor.root.visible = t < T.made; mayor.at(mix(1.6, -9, mk), 1.2, -7.0, mk > 0 ? -Math.PI / 2 : 0); if (mk > 0) mayor.walk(t, 18, 0, 1.2); else mayor.pose({ rz: t < T.low ? -2.4 + Math.sin(t * 5) * 0.3 : 0 });
     mayor.setFace(t >= T.saw ? "shocked" : "happy"); idle(mayor, t);
     // his shadow, huge on the backdrop: it stays put when he runs
-    sh(shMayor, S); shMayor.g.visible = t < T.made; const grow = ease(lin(t, T.low, T.strW + 0.5)); onWall(shMayor, V(mix(-1.4, -3.0, grow), 1.2, -11.12), 0, mix(0.8, 1.12, grow));
+    sh(shMayor, S); shMayor.g.visible = t < T.made; const grow = ease(lin(t, T.low, T.strW + 0.5)); onWall(shMayor, V(mix(-1.4, -2.8, grow), 1.2, -11.12), 0, mix(0.8, 1.3, grow));
     if (t < T.stuff) shMayor.pose({ rz: -2.4 + Math.sin(t * 5) * 0.3 });
     else if (t < T.tearW) { const s1 = Math.sin(t * 9); shMayor.pose({ rx: -0.8 + s1 * 0.5, lx: -0.8 - s1 * 0.5 }); FA.coins.forEach((c, i) => { const k = ((t - T.stuff) * 1.6 + i / 10) % 1; c.position.set(-2.8 + (i % 2 ? 1 : -1) * (2.4 - k * 1.8), 1.2 + 7.2 - k * 3.4, -11.08); }); }
     else if (t < T.laughW) { const k = ease(lin(t, T.tearW, T.tearW + 0.4)); shMayor.pose({ lx: -1.6, rx: -1.6, lz: -k * 0.9, rz: k * 0.9 }); FA.paper.forEach((p, i) => p.position.set(-2.8 + (i ? 1 : -1) * (0.9 + k * 1.4), 1.2 + 5.2, -11.08)); }
@@ -204,9 +204,9 @@ function fair(t, T) {
       sh(shHero, S); onWall(shHero, V(-2.8, 1.2, -11.12), 0, 1.3); shHero.headGrp.children.forEach((m) => { if (m.geometry && (m.geometry.type === "CylinderGeometry" || m.geometry.type === "ConeGeometry")) m.visible = t >= T.crown - 0.05; }); if (shHero.bag) shHero.bag.visible = t >= T.crown - 0.05;
       if (t >= T.crown - 0.05) { const rub = Math.sin(t * 12) * 0.25; shHero.pose({ lx: -1.2 + rub, rx: -1.2 - rub, lz: -0.5, rz: 0.5, hx: 0.1 }); } else shHero.pose(t >= T.mayorW && t < T.speech ? { lx: -2.6, rx: -2.6 } : {}); }
     if (t < T.low) shot(t, T.stage, T.low, V(-1.2, 5.6, 2.0), V(-0.8, 5.2, 0.6), V(0, 4.0, -7.0));
-    else if (t < T.stuff) shot(t, T.low, T.stuff, V(0.4, 5.2, 2.0), V(0.0, 6.4, 1.2), V(0.0, 4.8, -9), V(-1.6, 5.6, -11));
-    else if (t < T.saw) shot(t, T.stuff, T.saw, V(1.8, 6.2, 1.0), V(1.2, 6.2, 0.0), V(-2.4, 5.6, -11));
-    else if (t < T.ran) shot(t, T.saw, T.ran, V(0, 8.6, 12.0), V(0, 8.0, 10.0), V(0, 3.0, 2.0));
+    else if (t < T.stuff) shot(t, T.low, T.stuff, V(0.6, 7.4, 1.6), V(0.0, 8.6, 3.2), V(0.0, 4.6, -8), V(-0.8, 5.0, -10));
+    else if (t < T.saw) shot(t, T.stuff, T.saw, V(3.6, 5.6, 0.6), V(3.0, 5.8, -0.4), V(-1.4, 5.0, -10));
+    else if (t < T.ran) shot(t, T.saw, T.ran, V(0, 7.2, -3.8), V(0, 6.8, -3.0), V(0, 3.0, 4.2));
     else if (t < T.made) shot(t, T.ran, T.made, V(-1.0, 6.0, 2.4), V(-1.4, 6.0, 1.0), V(-2.6, 5.2, -11));
     else if (t < T.look) shot(t, T.made, T.look, V(0.0, 5.4, 1.6), V(0.0, 5.2, 0.4), V(0, 4.2, -7.0));
     else if (t < T.crown) shot(t, T.look, T.crown, V(0, 9.0, 10.0), V(0, 8.4, 8.6), V(0, 2.6, 0));
