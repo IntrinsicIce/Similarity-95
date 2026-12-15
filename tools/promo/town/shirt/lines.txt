@@ -1,0 +1,16 @@
+0.35|In this town, you can only eat food that matches the colour of your shirt.
+0.3|Red shirt? Tomatoes.
+0.3|Green shirt? Salad.
+0.4|Rainbow shirt? You can eat whatever you want.
+0.35|But my mom only buys me white shirts.
+0.45|So I've eaten plain rice every single day of my life.
+0.35|Then the town fair opened a chocolate stand.
+0.35|I needed a brown shirt. Fast.
+0.35|So I rolled down the muddiest hill in town.
+0.45|Brown shirt. Brown pants. Brown face.
+0.35|The chocolate man shrugged and handed me the biggest bar I'd ever seen.
+0.3|I opened my mouth.
+0.4|And then it started raining.
+0.5|White shirt.
+0.6|Rice.
+0.0|Follow for more.
