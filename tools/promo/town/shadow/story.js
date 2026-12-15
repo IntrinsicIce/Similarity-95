@@ -1,216 +1,167 @@
-// "In this town, your shadow does what you're actually thinking." (Coral Corp reel)
+// "In this town, your shadow does what you actually want to do." (Coral Corp reel)
+// Shadows are flattened black copies of each character lying on the ground, posed on their own;
+// those characters cast no real shadow, so the fake one is the only one you see.
 const NAT = ["#7A4A26", "#1C1418", "#E8C25A", "#B5651D", "#3A2418", "#C9A27A"];
-let ST, FA, TW, hero, ava, mayor, zoe, ollie, shMayor, shHero, shZoe, ground1;
-// ---------- shadows: a flat dark copy of a character, posed on its own ----------
-const SH_M = new THREE.MeshBasicMaterial({ color: "#0A0612", transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, fog: false });
-function shade(opts, extra) {
-  const c = makeChar(opts); if (extra) extra(c);
-  c.root.traverse((o) => { if (o.isMesh) { o.material = SH_M; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 5; } });
-  const holder = new THREE.Group(); holder.add(c.root); holder.scale.z = 0.02; const g = new THREE.Group(); g.add(holder); c.g = g; c.holder = holder; return c;
-}
-// lay a shadow on the ground from a foot point, head pointing toward angle a (radians, 0 = +z), stretched by len
-function onGround(sh, p, a, len = 2.2, y = 0.32) { sh.g.position.set(p.x, y, p.z); sh.g.rotation.set(0, a, 0); sh.holder.rotation.set(Math.PI / 2, 0, 0); sh.holder.scale.set(1, len, 0.02); }
-// stand a shadow on a wall: wall point p (feet), facing direction ry, size k
-function onWall(sh, p, ry, k = 1.6) { sh.g.position.copy(p); sh.g.rotation.set(0, ry, 0); sh.holder.rotation.set(0, 0, 0); sh.holder.scale.set(k, k, 0.02); }
-const SUNSET = ctex(16, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#3A2E7A"); gr.addColorStop(0.45, "#E2668A"); gr.addColorStop(0.75, "#FF9A4A"); gr.addColorStop(1, "#FFD08A"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
-const NIGHTSKY = ctex(512, 1024, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#050A1E"); gr.addColorStop(0.6, "#13204A"); gr.addColorStop(1, "#2A3A6A"); g.fillStyle = gr; g.fillRect(0, 0, w, h); const r = rng(4); g.fillStyle = "#FFF"; for (let i = 0; i < 140; i++) { g.globalAlpha = 0.4 + r() * 0.6; g.beginPath(); g.arc(r() * w, r() * h * 0.55, 0.8 + r() * 1.4, 0, 7); g.fill(); } g.globalAlpha = 1; });
-// time of day for a set: "noon" | "sunset" | "night"
-function setTime(E, mode) {
-  if (!E.hemi) E.S.traverse((o) => { if (o.isHemisphereLight) E.hemi = o; if (o.isSprite) (E.clouds = E.clouds || []).push(o); });
-  if (!E.sky0) { E.sky0 = E.S.background; E.fog0 = E.S.fog.color.clone(); }
-  const s = E.sun;
-  if (mode === "noon") { E.S.background = E.sky0; E.S.fog.color.copy(E.fog0); E.hemi.color.set("#CFE8FF"); E.hemi.groundColor.set("#7A9A5A"); E.hemi.intensity = 1.25; s.color.set("#FFF6E4"); s.intensity = 2.8; s.castShadow = true; (E.clouds || []).forEach((c) => (c.visible = true)); }
-  if (mode === "sunset") { E.S.background = SUNSET; E.S.fog.color.set("#F2A27A"); E.hemi.color.set("#FFB08A"); E.hemi.groundColor.set("#5A3A5A"); E.hemi.intensity = 0.95; s.color.set("#FF9A5A"); s.intensity = 2.2; s.castShadow = false; (E.clouds || []).forEach((c) => (c.visible = true)); }
-  if (mode === "night") { E.S.background = NIGHTSKY; E.S.fog.color.set("#0E1734"); E.hemi.color.set("#6A7FC0"); E.hemi.groundColor.set("#1A2030"); E.hemi.intensity = 0.5; s.color.set("#9FB4FF"); s.intensity = 0.5; s.castShadow = false; (E.clouds || []).forEach((c) => (c.visible = false)); }
-}
-const WHITESUIT = ctex(256, 256, (g, w, h) => { g.fillStyle = "#F6F4F0"; g.fillRect(0, 0, w, h); speck(g, w, h, 0.05, 3, 900); g.fillStyle = "#DCD8D0"; g.beginPath(); g.moveTo(w / 2 - 46, 0); g.lineTo(w / 2, 110); g.lineTo(w / 2 + 46, 0); g.fill(); g.fillStyle = "#87CEEB"; g.fillRect(w / 2 - 22, 0, 44, 60); g.fillStyle = "#D7263D"; g.beginPath(); g.moveTo(w / 2 - 10, 12); g.lineTo(w / 2 + 10, 12); g.lineTo(w / 2 + 7, 100); g.lineTo(w / 2, 112); g.lineTo(w / 2 - 7, 100); g.fill(); g.fillStyle = "#FFC93C"; g.beginPath(); g.arc(70, 150, 12, 0, 7); g.fill(); });
-const SASH = signTex(["MAYOR"], "#D7263D", "#FFD866", 512, 96, 70);
-function sash(c) { const m = M(new THREE.PlaneGeometry(0.55, 2.7), basic("#FFFFFF", { map: SASH }), [0, 3.0, 0.53], [0, 0, 0.62], c.root, false); m.material.map.center.set(0.5, 0.5); m.material.map.rotation = Math.PI / 2; m.visible = false; return m; }
-// clock tower prop with moving hands
-function clockTower(S, x, z, s = 1) {
-  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); S.add(g); const wall = std({ color: "#E8D6B8", roughness: 0.8 }), trim = std({ color: "#8A5A3C" });
-  M(rb(5, 16, 5, 0.1), wall, [0, 8, 0], null, g); M(rb(5.6, 0.6, 5.6, 0.1), trim, [0, 16.2, 0], null, g); M(new THREE.ConeGeometry(4.2, 5, 4), std({ color: "#3D5A8A", roughness: 0.6 }), [0, 19, 0], [0, Math.PI / 4, 0], g);
-  const face = ctex(256, 256, (c, w, h) => { c.fillStyle = "#FFF8EA"; c.beginPath(); c.arc(128, 128, 124, 0, 7); c.fill(); c.lineWidth = 10; c.strokeStyle = "#1E2433"; c.stroke(); c.fillStyle = "#1E2433"; c.font = "900 30px Montserrat"; c.textAlign = "center"; c.textBaseline = "middle"; for (let i = 1; i <= 12; i++) { const a = (i / 12) * Math.PI * 2; c.fillText(String(i), 128 + Math.sin(a) * 96, 128 - Math.cos(a) * 96); } });
-  M(new THREE.CircleGeometry(1.8, 32), basic("#FFFFFF", { map: face }), [0, 13, 2.52], null, g, false);
-  const hr = new THREE.Group(), mn = new THREE.Group(); hr.position.set(0, 13, 2.56); mn.position.set(0, 13, 2.58); g.add(hr); g.add(mn);
-  M(new THREE.BoxGeometry(0.16, 0.95, 0.04), basic("#1E2433"), [0, 0.42, 0], null, hr, false); M(new THREE.BoxGeometry(0.1, 1.4, 0.04), basic("#1E2433"), [0, 0.65, 0], null, mn, false);
-  M(rb(1.6, 2.6, 0.2, 0.06), trim, [0, 1.3, 2.52], null, g);
-  return { g, set(hours) { mn.rotation.z = -((hours % 1) * Math.PI * 2); hr.rotation.z = -((hours % 12) / 12) * Math.PI * 2; } };
-}
-function gear(S, x, y, z, r, teeth, col) { const g = new THREE.Group(); g.position.set(x, y, z); S.add(g); const m = std({ color: col, metalness: 0.7, roughness: 0.35 }); M(new THREE.CylinderGeometry(r, r, 0.5, 32), m, [0, 0, 0], [Math.PI / 2, 0, 0], g); for (let i = 0; i < teeth; i++) { const a = (i / teeth) * Math.PI * 2; M(new THREE.BoxGeometry(0.5, 0.6, 0.5), m, [Math.cos(a) * (r + 0.2), Math.sin(a) * (r + 0.2), 0], [0, 0, a], g); } M(new THREE.CylinderGeometry(0.3, 0.3, 0.8, 12), std({ color: "#3A3A44" }), [0, 0, 0], [Math.PI / 2, 0, 0], g); return g; }
-function flashlight(c, S) { const g = new THREE.Group(); M(new THREE.CylinderGeometry(0.14, 0.18, 0.8, 10), std({ color: "#333" }), [0, 0, 0], null, g); g.position.set(0, -2.0, 0.3); g.rotation.x = 1.4; c.armRPiv.add(g); const l = new THREE.SpotLight("#FFF2C8", 30, 26, 0.45, 0.5, 1.4); l.position.set(0, 0.5, 0); const tg = new THREE.Object3D(); tg.position.set(0, 6, 0); g.add(l); g.add(tg); l.target = tg; M(new THREE.ConeGeometry(1.2, 5, 16, 1, true), new THREE.MeshBasicMaterial({ color: "#FFF6D0", transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }), [0, 2.9, 0], [Math.PI, 0, 0], g, false); return g; }
+const SHM = new THREE.MeshBasicMaterial({ color: window.DBG ? "#FF0000" : "#05060E", transparent: true, opacity: window.DBG ? 1 : 0.76, depthWrite: false });
+let ST, SC, KI, hero, girl;
 
-// ---------- sets ----------
-function buildStreet() {
+function shadowOf(c, S, yaw0 = 0.25) {
+  const sc = makeChar({ ...c.o, hat: false, extra: "" }), s = c.o.scale || 1;
+  sc.root.traverse((m) => { if (m.isMesh) { m.material = SHM; m.castShadow = false; m.receiveShadow = false; m.renderOrder = 1; } });
+  c.root.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+  const yaw = new THREE.Group(), flat = new THREE.Group(); yaw.add(flat); flat.add(sc.root); flat.rotation.x = Math.PI / 2; sc.root.scale.set(s * 1.05, s * 1.3, s * 0.02); S.add(yaw);
+  const sh = { sc, yaw, c, yaw0, place(lift = 0.045) { yaw.position.set(c.root.position.x, c.root.position.y + lift, c.root.position.z); yaw.rotation.y = sh.yaw0; } };
+  return sh;
+}
+function makeDog(S) {
+  const dog = new THREE.Group(); S.add(dog); const fur = std({ color: "#C8894A", roughness: 0.8 }), dark = std({ color: "#5A3A22", roughness: 0.8 });
+  M(rb(0.9, 0.8, 1.7, 0.2), fur, [0, 1.1, 0], null, dog); const head = new THREE.Group(); head.position.set(0, 1.75, 0.95); dog.add(head);
+  M(rb(0.8, 0.8, 0.8, 0.2), fur, [0, 0, 0], null, head); M(rb(0.5, 0.36, 0.4, 0.12), std({ color: "#E8C49A" }), [0, -0.15, 0.47], null, head);
+  M(new THREE.SphereGeometry(0.1, 8, 6), basic("#111"), [0, -0.03, 0.69], null, head); for (const s of [-1, 1]) { M(rb(0.18, 0.5, 0.3, 0.06), dark, [s * 0.42, 0.15, -0.1], null, head); M(new THREE.SphereGeometry(0.08, 8, 6), basic("#111"), [s * 0.2, 0.2, 0.41], null, head, false); }
+  for (const [x, z] of [[-0.3, 0.6], [0.3, 0.6], [-0.3, -0.6], [0.3, -0.6]]) M(rb(0.24, 0.8, 0.24, 0.06), fur, [x, 0.4, z], null, dog);
+  const tail = M(rb(0.14, 0.7, 0.14, 0.05), dark, [0, 1.5, -0.9], null, dog);
+  return { dog, head, tail };
+}
+function paperStack(g) { for (let i = 0; i < 6; i++) M(rb(1.0, 0.05, 1.3, 0.02), std({ color: i % 2 ? "#FFFFFF" : "#F4F1E8" }), [(i % 2) * 0.05, i * 0.07, 0], [0, i * 0.08, 0], g); }
+
+function buildStreetSet() {
   const E = envStreet(), S = E.S;
-  for (const g of S.children) if (g.isGroup && Math.abs(Math.abs(g.position.x) - 3.7) < 0.1 && (Math.abs(g.position.z + 21) < 0.1 || Math.abs(g.position.z + 6.5) < 0.1)) g.position.z -= 80;
-  E.dog.position.set(-7.4, 0.3, -70);
-  const walkers = [[-6.2, -6, 0], [6.4, -10, 0], [-6.6, -14, 0], [6.2, -18, 0], [-6.4, -22, 0], [6.6, -26, 0]].map(([x, z, r], i) => { const o = { shirt: ["tee#3D9BFF", "stripe#5B4BD6", "tee#FFB13D", "tee#22B8A8", "stripe#D7263D", "tee#F25C9B"][i] }; const c = townie(60 + i, NAT[i % 6], o).at(x, 0.3, z, r); c.sh = shade(c.o); S.add(c.root); S.add(c.sh.g); return c; });
-  // signs for the closing montage
-  const parkSign = new THREE.Group(); S.add(parkSign); parkSign.position.set(8.0, 0.3, 9.0); M(new THREE.CylinderGeometry(0.1, 0.1, 3.4, 8), std({ color: "#6A4A30" }), [-1.2, 1.7, 0], null, parkSign); M(new THREE.CylinderGeometry(0.1, 0.1, 3.4, 8), std({ color: "#6A4A30" }), [1.2, 1.7, 0], null, parkSign);
-  M(rb(3.4, 1.4, 0.16, 0.05), std({ color: "#3FAE4A" }), [0, 3.0, 0], null, parkSign); M(new THREE.PlaneGeometry(3.1, 1.1), basic("#FFF", { map: signTex(["CITY PARK"], "#3FAE4A", "#FFF8F2", 512, 180, 90) }), [0, 3.0, 0.09], null, parkSign, false);
-  const closedT = signTex(["CLOSED"], "#D7263D", "#FFF8F2", 512, 160, 110); const closed1 = M(new THREE.PlaneGeometry(2.6, 0.8), basic("#FFF", { map: closedT }), [0, 3.0, 0.2], [0, 0, -0.18], parkSign, false);
-  const lib = new THREE.Group(); S.add(lib); lib.position.set(-9.0, 0.3, -2.0); lib.rotation.y = Math.PI / 2; M(rb(6, 4.4, 0.4, 0.06), std({ color: "#C9A27A" }), [0, 2.2, 0], null, lib); M(rb(1.6, 2.8, 0.1, 0.04), std({ color: "#6A4A30" }), [0, 1.4, 0.24], null, lib);
-  M(new THREE.PlaneGeometry(4.6, 1.0), basic("#FFF", { map: signTex(["LIBRARY"], "#1F6FBF", "#FFF8F2", 512, 110, 80) }), [0, 3.7, 0.22], null, lib, false); const closed2 = M(new THREE.PlaneGeometry(2.6, 0.8), basic("#FFF", { map: closedT }), [0, 2.2, 0.32], [0, 0, 0.15], lib, false);
-  const pool = new THREE.Group(); S.add(pool); pool.position.set(11.0, 0, 6.0); M(rb(7, 0.8, 4.6, 0.1), std({ color: "#F2EDE4" }), [0, 0.4, 0], null, pool); M(new THREE.PlaneGeometry(6.4, 4.0), std({ color: "#FFC93C", metalness: 0.9, roughness: 0.15, emissive: "#7A5200", emissiveIntensity: 0.35 }), [0, 0.82, 0], [-Math.PI / 2, 0, 0], pool, false);
-  const bush = M(new THREE.SphereGeometry(1.6, 14, 10), std({ color: "#3E8E3A", roughness: 0.9, flatShading: true }), [6.3, 1.3, -6.0], null, S); bush.scale.set(1.2, 0.85, 1);
-  return { ...E, walkers, parkSign, lib, pool, bush, closed1, closed2 };
+  const nb = townie(3, NAT[3], { shirt: "flannel", pants: "denim", cap: "#2E6A5A" }).at(-10.4, 0, -24.5, 0); S.add(nb.root);
+  const mower = new THREE.Group(); S.add(mower);
+  M(rb(1.4, 0.6, 1.6, 0.15), std({ color: "#D7263D", roughness: 0.4 }), [0, 0.55, 0], null, mower);
+  for (const [x, z] of [[-0.7, 0.6], [0.7, 0.6], [-0.7, -0.6], [0.7, -0.6]]) M(new THREE.CylinderGeometry(0.28, 0.28, 0.18, 14), std({ color: "#222" }), [x, 0.28, z], [0, 0, Math.PI / 2], mower);
+  for (const s of [-1, 1]) M(new THREE.CylinderGeometry(0.05, 0.05, 2.0, 6), std({ color: "#888", metalness: 0.7 }), [s * 0.55, 1.4, -1.25], [-0.8, 0, 0], mower);
+  M(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 6), std({ color: "#222" }), [0, 2.1, -1.9], [0, 0, Math.PI / 2], mower);
+  girl = townie(7, "#1C1418", { shirt: "tee#F25C9B", pants: "#3E4A5C", skin: SKINS[3], hairStyle: { bang: -1, long: true, pony: true } }).at(7.3, 0.3, -37.0, 0); S.add(girl.root);
+  hero = makeChar(CAST.hero); S.add(hero.root);
+  const boxes = new THREE.Group(); boxes.position.set(10.9, 0, -40.2); S.add(boxes);
+  const box = std({ color: "#C8965A", roughness: 0.8 }); [[0, 0.6, 0, 1.2], [1.3, 0.5, 0.2, 1.0], [0.4, 1.7, 0.1, 1.0], [-0.1, 0.45, 1.3, 0.9]].forEach(([x, y, z, s]) => { M(rb(s * 1.2, s, s, 0.05), box, [x, y, z], [0, x, 0], boxes); M(new THREE.PlaneGeometry(s * 1.2, 0.15), std({ color: "#B88A40" }), [x, y + s / 2 + 0.01, z], [-Math.PI / 2, 0, x], boxes, false); });
+  const van = new THREE.Group(); van.position.set(-3.9, 0, -45.5); van.visible = false; S.add(van);
+  M(rb(3.0, 3.6, 7.0, 0.2), std({ color: "#F8F3EA", roughness: 0.5 }), [0, 2.3, 0], null, van); M(rb(2.9, 2.2, 2.2, 0.25), std({ color: "#3D7BC8", roughness: 0.4 }), [0, 1.7, 4.4], null, van);
+  M(new THREE.PlaneGeometry(6.0, 1.2), basic("#FFFFFF", { map: signTex(["MOVING DAY"], "#3D7BC8", "#FFF8F2", 640, 128, 80) }), [-1.52, 2.6, 0], [0, -Math.PI / 2, 0], van, false);
+  for (const z of [-2.4, 2.4, 4.6]) for (const s of [-1, 1]) M(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 16), std({ color: "#222" }), [s * 1.45, 0.55, z], [0, 0, Math.PI / 2], van);
+  const spots = [[-7.2, -58.5], [-4.3, -58.9], [-1.4, -58.4], [1.5, -58.8], [4.4, -58.5], [7.3, -58.9], [-5.8, -66], [-2.9, -66.4], [0.1, -66], [3.0, -66.3]];
+  const crowd = spots.map(([x, z], i) => { const c = townie(30 + i, NAT[i % 6], { shirt: ["tee#3D9BFF", "tee#FFB13D", "stripe#5B4BD6", "tee#22B8A8", "suit", "tee#E2574C", "stripe#2E7D5B", "tee#F25C9B", "cardigan", "tee#7A4FD6"][i], scale: i % 4 === 3 ? 0.78 : 1 }).at(x, 0.02, z, 0); c.ph = i; S.add(c.root); return c; });
+  const shs = { nb: shadowOf(nb, S, Math.PI / 2 - 0.15), girl: shadowOf(girl, S, -Math.PI / 2 - 0.25), hero: shadowOf(hero, S, -Math.PI / 2 + 0.25), crowd: crowd.map((c) => shadowOf(c, S, 0.12)) };
+  return { ...E, nb, mower, crowd, shs };
 }
-function buildFair() {
-  const E = envFair({ award: "MAYOR McGRIN", names: ["POPCORN", "LEMONADE", "CANDY", "VOTE!"] }), S = E.S;
-  const crowd = Array.from({ length: 18 }, (_, i) => { const r = rng(500 + i); const o = { shirt: ["tee#3D9BFF", "stripe#5B4BD6", "tee#FFB13D", "tee#22B8A8", "stripe#D7263D", "tee#F25C9B", "tee#7A4FD6", "tee#3FAE4A", "stripe#1F6FBF"][i % 9] }; const c = townie(80 + i, NAT[i % 6], o).at((i % 9 - 4) * 2.1 + (r() - 0.5) * 0.6, 0, 2.4 + Math.floor(i / 9) * 2.6 + r() * 0.5, Math.PI + (r() - 0.5) * 0.4); c.ph = i; S.add(c.root); return c; });
-  const tower = clockTower(S, -14, -13, 1);
-  const glow = M(new THREE.PlaneGeometry(14, 7.6), new THREE.MeshBasicMaterial({ color: "#FFB070", transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), [0, 5.2, -11.16], null, S, false); glow.renderOrder = 1;
-  const coins = Array.from({ length: 10 }, () => M(new THREE.CircleGeometry(0.3, 16), SH_M, [0, -50, 0], null, S, false));
-  const paper = [0, 1].map(() => M(new THREE.PlaneGeometry(1.4, 1.6), SH_M, [0, -50, 0], null, S, false));
-  return { ...E, crowd, tower, coins, paper, glow };
+function buildSchoolSet() {
+  const E = envSchool(), S = E.S;
+  const tch = makeChar(CAST.teacher).at(1.5, 0.03, -4.5, 0.2); S.add(tch.root); tch.setHair("#3A2418");
+  const st = held(tch, 3.0, 1.2); paperStack(st);
+  const papers = Array.from({ length: 10 }, () => { const m = M(new THREE.PlaneGeometry(0.9, 1.15), SHM, [0, 0.06, 0], [-Math.PI / 2, 0, 0], S, false); m.renderOrder = 1; return m; });
+  const kids = [[HC.yellow, -6, -1.5], [HC.blue, -4, 3.2], [HC.green, 8.5, 1.0], [HC.orange, 6.4, 4.4]].map(([h, x, z], i) => { const c = townie(70 + i, NAT[i], { scale: 0.76 }).at(x, 0.03, z); face(c, 1.5, -4.5); S.add(c.root); return c; });
+  return { ...E, tch, st, papers, kids, sh: shadowOf(tch, S, 1.3) };
 }
-function buildTower() {
-  const S = new THREE.Scene(); S.background = new THREE.Color("#0A0E1C"); S.fog = new THREE.FogExp2("#0A0E1C", 0.02);
-  S.add(new THREE.HemisphereLight("#8A9AD0", "#3A2A30", 1.3)); const lamp = new THREE.PointLight("#FFC27A", 18, 22, 1.4); lamp.position.set(-2, 9, 2); S.add(lamp); const sun = keyLight(S, "#7A8AC0", 0.4, [10, 20, 10], [0, 0, 0], 12, 512); sun.castShadow = false;
-  const brick = std({ map: BRICK, roughness: 0.9, color: "#9A8A88" }); M(new THREE.BoxGeometry(24, 20, 0.5), brick, [0, 10, -6], null, S); M(new THREE.BoxGeometry(0.5, 20, 16), brick, [-9, 10, 0], null, S); M(new THREE.BoxGeometry(0.5, 20, 16), brick, [9, 10, 0], null, S);
-  M(new THREE.PlaneGeometry(24, 20), std({ map: PLANKS, roughness: 0.8 }), [0, 0, 0], [-Math.PI / 2, 0, 0], S, false).receiveShadow = true;
-  const gears = [[-3.6, 7.2, -5.3, 3.0, 18, "#C8A24A"], [2.2, 9.6, -5.2, 2.0, 12, "#B0B4BC"], [5.0, 5.6, -5.3, 1.6, 10, "#C8A24A"], [-0.4, 3.6, -5.2, 1.3, 9, "#B0B4BC"]].map(([x, y, z, r, n, c]) => gear(S, x, y, z, r, n, c));
-  const lever = new THREE.Group(); lever.position.set(0.8, 0, -3.6); S.add(lever); M(rb(1.2, 1.6, 1.0, 0.08), std({ color: "#4A4A54" }), [0, 0.8, 0], null, lever); const arm = new THREE.Group(); arm.position.set(0, 1.6, 0); lever.add(arm); M(new THREE.CylinderGeometry(0.1, 0.1, 2.4, 8), std({ color: "#8A8A94", metalness: 0.6 }), [0, 1.2, 0], null, arm); M(new THREE.SphereGeometry(0.3, 12, 10), std({ color: "#D7263D" }), [0, 2.4, 0], null, arm);
-  const moon = new THREE.PointLight("#9FB4FF", 6, 20, 1.5); moon.position.set(6, 12, 2); S.add(moon);
-  return { S, sun, gears, arm };
+function buildKitchenSet() {
+  const E = envKitchen(), S = E.S;
+  const gran = makeChar({ shirt: "cardigan", pants: "#5A4A6A", skin: "#FFDCC0", hair: "#DADADF", hairStyle: { bang: -1, long: true, bun: true }, extra: "glasses" }).at(3.4, 0, 0.6, -Math.PI / 2 + 0.35); S.add(gran.root);
+  const plate = held(gran, 3.05, 1.2);
+  M(new THREE.CylinderGeometry(0.75, 0.6, 0.08, 28), std({ color: "#FFFFFF", roughness: 0.2 }), [0, 0, 0], null, plate);
+  for (let i = 0; i < 6; i++) M(new THREE.SphereGeometry(0.28, 10, 8), std({ color: i % 2 ? "#7FA03A" : "#5E7A26", roughness: 0.3 }), [Math.cos(i) * 0.3, 0.15, Math.sin(i * 2) * 0.3], null, plate).scale.y = 0.6;
+  const D = makeDog(S); D.dog.position.set(5.6, 0, 6.2); D.dog.rotation.y = -2.2;
+  const dogSh = D.dog.clone(); dogSh.traverse((m) => { if (m.isMesh) { m.material = SHM; m.castShadow = false; m.renderOrder = 1; } }); D.dog.traverse((m) => { if (m.isMesh) m.castShadow = false; });
+  const dsf = new THREE.Group(); dsf.position.set(5.6, 0.04, 6.2); dsf.rotation.y = 0.5; S.add(dsf); const df = new THREE.Group(); df.rotation.x = Math.PI / 2; dsf.add(df); df.add(dogSh); dogSh.position.set(0, 0, 0); dogSh.rotation.set(0, 0, 0); dogSh.scale.set(1, 1.1, 0.02);
+  const food = M(new THREE.CircleGeometry(0.4, 16), SHM, [0, 0.05, 0], [-Math.PI / 2, 0, 0], S, false); food.renderOrder = 1;
+  const fl = S.children.find((m) => m.geometry && m.geometry.parameters && m.geometry.parameters.width === 20 && m.geometry.parameters.height === 16); fl.material = std({ map: ctex(256, 256, (g, w, h) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? "#E9D9BE" : "#FBF6EC"; g.fillRect(i * 64, j * 64, 64, 64); } }, [4, 3]), roughness: 0.4 });
+  return { S, gran, plate, D, food, sh: shadowOf(gran, S, 0.37) };
 }
 
 export default {
-  ACC: { SHADOW: "c", "SHADOW.": "c", "THINKING.": "c", NOBODY: "r", HIDE: "r", ZOE: "p", OLLIE: "o", "LAUGHING.": "r", MCGRIN: "o", "MCGRIN.": "o", "SMILING,": "g", TWELVE: "g", "NOON.": "g", "NOON,": "g", "CLOSED.": "r", GOLD: "g", "TRUTH.": "c", SUN: "o", "DOWN.": "o", AVA: "p", CLOCK: "c", "TOWER.": "c", SIX: "r", "HOURS.": "r", "P.M.": "r", "LOW.": "o", STRETCHED: "c", COINS: "g", "PARK.": "r", WHOLE: "o", RAN: "r", "BEHIND.": "c", "MAYOR.": "g", HUMBLE: "c", "EVERYONE.": "c", "CROWN.": "g", FOLLOW: "c" },
+  ACC: { SHADOW: "v", NAP: "c", HOMEWORK: "g", AIR: "c", COOKING: "n", DOG: "o", FEEL: "r", GIRL: "p", MAYBE: "p", BACKFLIP: "g", COOL: "c", FAINTED: "r", FOLLOW: "c", ACTUALLY: "g", REALLY: "g" },
   times: (B, wd, st) => ({
-    shW: wd(1, 4), hide: st(2), zoe: st(3), loveW: wd(3, 4), herW: wd(3, 7), mc: st(4), smilW: wd(4, 5), noW: wd(4, 7), noon: st(5), twelveW: wd(5, 7), par: st(6), parW: wd(6, 3),
-    closed: st(7), libW: wd(7, 4), goldW: wd(7, 7), truth: st(8), sunW: wd(8, 10), sneak: st(9), avaW: wd(9, 12), turn: st(10), backW: wd(10, 6), stage: st(11), butW: wd(11, 7), sixW: wd(11, 11),
-    low: st(12), strW: wd(12, 6), stuff: st(13), tearW: wd(13, 7), laughW: wd(13, 11), saw: st(14), ran: st(15), leftW: wd(15, 5), made: st(16), mayorW: wd(16, 5), speech: st(17), iW: wd(17, 6), look: st(18), myW: wd(18, 5), crown: st(19), crownW: wd(19, 4), out: st(20, 0.2),
+    nb: st(2), mow: wd(2, 5), nap: st(3), napW: wd(3, 5), tch: st(4), grade: wd(4, 5), thr: st(5), thrW: wd(5, 3),
+    gran: st(6), cook: wd(6, 6), feed: st(7), feedW: wd(7, 3), dogW: wd(7, 7), all: st(8), hide: wd(8, 6),
+    girl: st(9), girlW: wd(9, 3), walk: st(10), ask: wd(10, 4), maybe: st(11), mW: wd(11, 2), flip: st(12), flipW: wd(12, 4),
+    cool: st(13), coolW: wd(13, 2), faint: st(14), fW: wd(14, 2), out: st(15, 0.2),
   }),
-  build() {
-    ST = buildStreet(); FA = buildFair(); TW = buildTower();
-    hero = makeChar(CAST.hero); hero.sash = sash(hero);
-    ava = makeChar({ shirt: "tee#22B8A8", pants: "denim", skin: "#C98A5E", hair: HC.pink, hairStyle: { long: true, pony: true, bang: 1 }, scale: 0.8 });
-    const mo = { shirt: "suit", pants: "#F2F0EA", skin: "#F2C9A8", hair: HC.black, hairStyle: { bang: -1 }, scale: 1.08 };
-    mayor = makeChar(mo); reshirt(mayor, WHITESUIT); mayor.sash = sash(mayor); mayor.sash.visible = true;
-    zoe = makeChar({ shirt: "stripe#FFB13D", pants: "denim", skin: "#F0B892", hair: "#E8C25A", hairStyle: { long: true, bang: 1 }, scale: 0.82 });
-    ollie = makeChar({ shirt: "tee#7A4FD6", pants: "khaki", skin: "#C98A5E", hair: HC.green, hairStyle: { bang: 0, spiky: true }, scale: 0.82 });
-    shMayor = shade(mo); shHero = shade(CAST.hero, (c) => { M(new THREE.CylinderGeometry(0.75, 0.6, 0.6, 5, 1, true), SH_M, [0, 1.55, 0], null, c.headGrp); for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; M(new THREE.ConeGeometry(0.16, 0.5, 6), SH_M, [Math.cos(a) * 0.65, 2.05, Math.sin(a) * 0.65], null, c.headGrp); } const bag = M(new THREE.SphereGeometry(0.6, 12, 10), SH_M, [0, -2.3, 0.2], null, c.armRPiv); c.bag = bag; }); shHero.crownParts = true;
-    shZoe = shade({ shirt: "stripe#FFB13D", pants: "denim", skin: "#F0B892", hair: "#E8C25A", hairStyle: { long: true, bang: 1 }, scale: 0.82 });
-    for (const c of [shMayor, shHero, shZoe]) c.root.visible = true;
-  },
-  warm: (T) => [0.5, T.mc + 0.3, T.sneak + 0.3, T.stage + 0.3],
-  badges: (T) => [[0, "IN THIS TOWN...", C.cream, C.ink], [T.zoe, "ZOE + OLLIE", C.gold, C.ink], [T.mc, "MAYOR McGRIN", C.cream, C.ink], [T.noon, "12:00 NOON", C.gold, C.ink], [T.closed, "THIS YEAR", "#FF5A4E", C.ink], [T.truth, "ME", C.cyan, C.ink], [T.sneak, "THE NIGHT BEFORE", "#9FB4FF", C.ink], [T.stage, "SPEECH DAY", C.gold, C.ink], [T.made, "NEW MAYOR", "#FF7AC0", C.ink], [T.look, "...", C.cream, C.ink]],
-  cuts: (T) => [T.hide, T.zoe, T.mc, T.noon, T.par, T.parW - 0.1, T.closed, T.libW - 0.1, T.goldW - 0.1, T.truth, T.sneak, T.turn, T.stage, T.low, T.stuff, T.saw, T.ran, T.made, T.speech, T.look, T.crown],
+  build() { R.shadowMap.enabled = false; ST = buildStreetSet(); SC = buildSchoolSet(); KI = buildKitchenSet(); },
+  warm: (T) => [0.5, T.tch + 0.3, T.gran + 0.3, T.girl + 0.3],
+  badges: (T) => [[0, "IN THIS TOWN...", C.cream, C.ink], [T.nb, "MY NEIGHBOUR", "#6DEE7E", C.ink], [T.nap, "HIS SHADOW", "#B78CFF", C.ink], [T.tch, "MY TEACHER", C.cyan, C.ink], [T.thr, "HER SHADOW", "#B78CFF", C.ink], [T.gran, "GRANDMA", C.tang, C.ink], [T.feed, "HER SHADOW", "#B78CFF", C.ink], [T.all, "NO SECRETS HERE", C.gold, C.ink], [T.girl, "THE NEW GIRL", "#FF7AC0", C.ink], [T.flip, "HER SHADOW", "#B78CFF", C.ink], [T.cool, "PLAY IT COOL", C.cyan, C.ink], [T.faint, "MY SHADOW", "#B78CFF", C.ink]],
+  cuts: (T) => [T.nb, T.nap, T.tch, T.gran, T.all, T.girl, T.flip, T.faint],
   frame(t, T) {
-    if (t < T.mc) return street(t, T); if (t < T.par) return fair(t, T); if (t < T.sneak) return street(t, T);
-    if (t < T.avaW + 0.6) return fair(t, T); if (t < T.stage) return tower(t, T); return fair(t, T);
+    if (t < T.tch || t >= T.all) return street(t, T);
+    if (t < T.gran) return school(t, T);
+    return kitchen(t, T);
   },
   overlay(t, T) {
-    const bub = (c, dy, s, t0, size = 30, dx = 0) => { const [x, y] = project(c.headGrp, dy); bubble(s, clamp(x + dx, 170, 550), clamp(y, 260, 900), pop(t, t0, 0.3), size); };
-    if (t >= T.shW && t < T.hide) stamp("SHADOWS DON'T LIE", W / 2, 380, C.cyan, pop(t, T.shW + 0.3, 0.3), -0.04, 50);
-    if (t >= T.zoe && t < T.mc) { if (t >= T.zoe + 0.3) bub(zoe, 1.6, "I LOVE YOUR HAIRCUT!", T.zoe + 0.3, 30, -40); if (t >= T.herW) pill("HA HA HA", W / 2 + 130, 520, "#FF5A4E", C.ink, 34, pop(t, T.herW, 0.3)); }
-    if (t >= T.mc && t < T.noon) { if (t >= T.noW) stamp("NO SHADOW?!", W / 2, 360, "#FF5A4E", pop(t, T.noW, 0.3), -0.05, 56, C.cream); }
-    if (t >= T.noon && t < T.closed) { if (t >= T.twelveW || t >= T.par) pill("12:00", W / 2, 420, C.gold, C.ink, 56, t < T.par ? pop(t, T.twelveW, 0.3) : 1); }
-    if (t >= T.closed && t < T.truth) { if (t >= T.goldW) stamp("GOLD POOL", W / 2, 380, C.gold, pop(t, T.goldW, 0.3), -0.04, 56); }
-    if (t >= T.truth && t < T.sneak && t >= T.sunW) pill("WAIT FOR SUNSET", W / 2, 420, C.tang, C.ink, 36, pop(t, T.sunW, 0.3));
-    if (t >= T.turn && t < T.stage) { const k = ease(lin(t, T.turn + 0.3, T.stage - 0.3)); const hh = 12 - 6 * k; pill(`${Math.floor(hh)}:${String(Math.floor((hh % 1) * 60)).padStart(2, "0")}`, W / 2, 420, C.cyan, C.ink, 56, 1); if (t >= T.backW) stamp("-6 HOURS", W / 2, 560, "#FF5A4E", pop(t, T.backW, 0.3), -0.05, 50, C.cream); }
-    if (t >= T.stage && t < T.low) { pill(t < T.butW ? "12:00" : "REALLY 6:00 PM", W / 2, 420, t < T.butW ? C.gold : "#FF5A4E", C.ink, 44, t < T.butW ? 1 : pop(t, T.butW, 0.3)); }
-    if (t >= T.saw && t < T.ran) { hud.globalAlpha = 0.9; htext("!!", W / 2, 520, 120 * pop(t, T.saw, 0.3), "#FF5A4E", { stroke: 12 }); hud.globalAlpha = 1; }
-    if (t >= T.made && t < T.speech && t >= T.mayorW) { stamp("MAYOR!", W / 2, 380, "#FF7AC0", pop(t, T.mayorW, 0.3), -0.05, 70); confetti(T.mayorW, t, 60); }
-    if (t >= T.speech && t < T.look && t >= T.iW - 0.2) bub(hero, 1.6, "I JUST WANT WHAT'S\nBEST FOR EVERYONE :)", T.iW - 0.2, 28);
-    if (t >= T.crown && t < T.out && t >= T.crownW) stamp("...UH OH.", W / 2, 380, "#FF5A4E", pop(t, T.crownW + 0.3, 0.3), -0.05, 60, C.cream);
+    const bub = (c, dy, s, t0, t1, size = 36) => { if (t >= t0 && t < t1) { const [x, y] = project(c.headGrp, dy); bubble(s, x, y, pop(t, t0, 0.3), size); } };
+    const sTag = (sh, label, t0, t1, col = "#B78CFF", dx = 170, ddy = -80) => { if (t >= t0 && t < t1) tagAt(sh.sc.headGrp, 0.6, label, t0, t, col, dx, ddy, 28); };
+    if (t < T.nb) for (const [k, i] of [[0, 1], [1, 4], [2, 8]]) if (t >= 1.2 + k * 0.25) { const [x, y] = project(ST.shs.crowd[i].sc.headGrp, 0.6); pill(["WHEE!", "LOL", "YAY"][k], clamp(x, 110, 610), clamp(y, 260, 900), C.cream, C.ink, 24, pop(t, 1.2 + k * 0.25, 0.25)); }
+    bub(ST.nb, 1.7, "I LOVE\nMOWING!", T.nb + 0.2, T.nap); sTag(ST.shs.nb, "HIS SHADOW", T.nap, T.tch, "#B78CFF", 150, -120);
+    if (t >= T.napW && t < T.tch) { const [x, y] = project(ST.shs.nb.sc.headGrp, 0.3); for (let i = 0; i < 3; i++) { const k = ((t - T.napW) * 0.8 + i / 3) % 1; htext("Z", x + 30 + k * 60 + i * 6, y - 40 - k * 120, 34 + i * 8, C.cream, { stroke: 8 }); } }
+    bub(SC.tch, 1.7, "I LOVE\nGRADING!", T.tch + 0.2, T.thr); sTag(SC.sh, "HER SHADOW", T.thr, T.gran, "#B78CFF", -170, -40);
+    bub(KI.gran, 1.7, "DELICIOUS,\nDEAR!", T.gran + 0.25, T.feed); sTag(KI.sh, "HER SHADOW", T.feed, T.all, "#B78CFF", -170, 60);
+    if (t >= T.dogW && t < T.all) { const [x, y] = project(KI.D.head, 0.6); hudStar(x, y - 30, 18 * pop(t, T.dogW, 0.3), C.gold); pill("NOM", clamp(x + 70, 110, 610), y - 60, C.gold, C.ink, 24, pop(t, T.dogW, 0.3)); }
+    if (t >= T.hide && t < T.girl) stamp("NO SECRETS", W / 2, 360, C.gold, pop(t, T.hide, 0.3), -0.05, 58);
+    if (t >= T.girlW && t < T.walk) tagAt(girl.headGrp, 1.4, "NEW GIRL", T.girlW, t, "#FF7AC0", -150, -90);
+    bub(hero, 1.5, "WANNA\nHANG OUT?", T.ask - 0.1, T.maybe); bub(girl, 1.5, "MAYBE.", T.mW - 0.1, T.flip, 42);
+    sTag(ST.shs.girl, "HER SHADOW", T.flip + 0.1, T.cool, "#FF7AC0", 150, -120); if (t >= T.flipW && t < T.cool) { const [x, y] = project(ST.shs.girl.sc.headGrp, 0.3); burst(x, y, "#FF7AC0", T.flipW, t, 12, 150); stamp("BACKFLIP!", W / 2, 340, "#FF7AC0", pop(t, T.flipW, 0.3), -0.07, 58); }
+    bub(hero, 1.5, "COOL.", T.coolW - 0.05, T.faint, 44);
+    if (t >= T.faint) { sTag(ST.shs.hero, "MY SHADOW", T.faint + 0.05, T.out, "#B78CFF", -160, -110); if (t >= T.fW) { const [x, y] = project(ST.shs.hero.sc.headGrp, 0.2); for (let i = 0; i < 4; i++) { const a = (t - T.fW) * 5 + (i * Math.PI) / 2; hudStar(x + Math.cos(a) * 42, y - 20 + Math.sin(a) * 16, 13, C.gold); } stamp("FAINTED", W / 2, 360, C.red, pop(t, T.fW, 0.3), 0.06, 66, C.cream); } }
   },
   cues: (T) => [
-    [0, "birds", 0.16, 0, T.mc], [T.par, "birds", 0.18, 0, T.sneak],
-    ...[T.hide, T.zoe, T.mc, T.noon, T.par, T.closed, T.truth, T.sneak, T.turn, T.stage, T.low, T.stuff, T.ran, T.made, T.speech, T.look].map((c) => [c - 0.12, "whoosh", 0.26]), [T.out - 0.1, "whoosh_big", 0.35],
-    [T.shW + 0.3, "ding", 0.35], [T.herW, "laugh", 0.4, 0.3, [240, 6, 7]], [T.noW, "minor", 0.35], [T.twelveW, "bell", 0.5, 0, 392], [T.twelveW + 0.6, "bell", 0.4, 0, 392], [T.par, "applause", 0.22, 0, T.closed],
-    [T.closed + 0.3, "thump", 0.4, 0, 120], [T.libW + 0.2, "thump", 0.4, 0, 110], [T.goldW, "splash", 0.45], [T.goldW + 0.1, "coin", 0.4],
-    [T.sneak, "hum", 0.2, 0, T.stage], [T.avaW + 0.6, "rattle", 0.35], [T.turn + 0.2, "rise", 0.35, 0, T.backW], [T.backW, "ticks", 0.35, 0, T.stage], [T.backW, "boom", 0.4],
-    [T.stage, "applause", 0.2, 0, T.low], [T.sixW, "minor", 0.4], [T.strW, "rise", 0.35, 0, T.stuff], [T.stuff + 0.2, "coin", 0.4], [T.stuff + 0.5, "coin", 0.35], [T.tearW, "crunch", 0.5], [T.laughW, "laugh", 0.5, 0, [110, 8, 5]],
-    [T.saw, "gasp", 0.55], [T.ran + 0.2, "whoosh_big", 0.4], [T.leftW, "laugh", 0.3, 0, [110, 6, 5]], [T.mayorW, "win", 0.5], [T.mayorW, "applause", 0.35, 0, T.speech + 1],
-    [T.look + 0.3, "drumroll", 0.3, 0, T.crownW], [T.crownW, "minor", 0.5], [T.crownW + 0.05, "boom", 0.45],
+    [0, "birds", 1, 0, T.tch], [T.tch, "birds", 0.8, 0, T.gran], [T.all, "birds", 1, 0, T.end],
+    ...[T.nb, T.nap, T.tch, T.gran, T.all, T.girl, T.flip, T.faint].map((c) => [c - 0.12, "whoosh", 0.3]), [T.out - 0.1, "whoosh_big", 0.35],
+    ...[0, 1, 2].map((k) => [1.2 + k * 0.25, "pop", 0.25, (k - 1) * 0.5, 600 + k * 150]), [T.nb + 0.2, "pop", 0.3], [T.mow, "wobble", 0.2], [T.napW, "snore", 0.5],
+    [T.tch + 0.2, "pop", 0.3], [T.thrW, "whoosh", 0.35], ...Array.from({ length: 6 }, (_, i) => [T.thrW + 0.05 + i * 0.07, "pop", 0.18, (i % 2 ? 0.4 : -0.4), 900 + i * 80]),
+    [T.gran + 0.25, "pop", 0.3], [T.feedW, "whoosh", 0.25], [T.dogW, "bark", 0.4], [T.dogW + 0.25, "crunch", 0.35],
+    [T.hide, "boom", 0.5], [T.hide, "chime", 0.3], [T.girlW, "sparkle", 0.3], [T.ask - 0.1, "pop", 0.3], [T.mW - 0.1, "pop", 0.3, 0, 900],
+    [T.flipW, "whoosh_big", 0.35], [T.flipW + 0.2, "win", 0.4], [T.coolW - 0.05, "pop", 0.3, 0, 500], [T.fW - 0.05, "whoosh_down", 0.35], [T.fW + 0.15, "boom", 0.6], [T.fW + 0.2, "boing", 0.35],
     ...[0, 1, 2].map((i) => [T.out + 0.25 + i * 0.25, "pop", 0.4, 0, 700 + 250 * i]),
   ],
 };
 
-const hideAll = () => { for (const c of [hero, ava, mayor, zoe, ollie]) c.root.visible = false; for (const s of [shMayor, shHero, shZoe]) s.g.visible = false; };
-const show = (c, S) => { S.add(c.root); c.root.visible = true; return c; };
-const sh = (s, S) => { S.add(s.g); s.g.visible = true; return s; };
 function street(t, T) {
-  const S = ST.S; hideAll(); const noon = t >= T.par && t < T.truth;
-  setTime(ST, noon ? "noon" : "sunset");
-  ST.walkers.forEach((c, i) => { const z = mix(-6 - i * 4, -2 - i * 4, (t * 0.05 + i * 0.1) % 1); c.at(c.root.position.x, 0.3, c.root.position.z, 0); c.walk(t, 7, i, 0.5); c.setFace(i % 2 ? "neutral" : "happy"); idle(c, t, i); c.sh.g.visible = !noon; if (!noon) { onGround(c.sh, c.root.position, 0, 2.6); c.sh.pose({ lz: i === 1 ? 2.6 + Math.sin(t * 6) * 0.4 : 0, rz: i === 3 ? -2.4 : 0, hx: i === 3 ? -0.5 : 0 }); c.sh.walk(t, 7, i, 0.5); if (i === 1) c.sh.armLPiv.rotation.z = 2.6 + Math.sin(t * 6) * 0.4; } });
-  ST.parkSign.visible = ST.lib.visible = ST.pool.visible = true; ST.closed1.visible = t >= T.closed + 0.25; ST.closed2.visible = t >= T.libW + 0.2;
-  if (t < T.zoe) shot(t, 0, T.zoe, V(3.2, 4.6, 0.8), V(3.8, 4.0, -1.4), V(6.4, 0.8, -9), V(6.4, 1.2, -11));
-  else if (t < T.mc) {
-    // Zoe and Ollie on the lawn, her shadow laughing on the house wall
-    show(zoe, S).at(9.4, 0.3, 0.6, Math.PI); show(ollie, S).at(9.4, 0.3, -2.0, 0); zoe.setFace("happy"); ollie.setFace("happy"); zoe.pose({ rx: -0.5 }); ollie.pose({ lz: 0.2, rz: -0.2 }); idle(zoe, t); idle(ollie, t, 1);
-    sh(shZoe, S); onWall(shZoe, V(11.75, 0.3, 1.8), -Math.PI / 2, 1.3); const lk = t >= T.herW - 0.4 ? 1 : 0; shZoe.pose({ rx: -2.0 * lk + -0.5 * (1 - lk), lx: -0.6 * lk, hx: -0.5 * lk }); shZoe.root.rotation.z = lk * Math.sin(t * 18) * 0.06; shZoe.root.position.y = lk * Math.abs(Math.sin(t * 9)) * 0.2;
-    shot(t, T.zoe, T.mc, V(1.6, 5.0, -1.4), V(2.2, 4.8, -1.4), V(10.6, 4.4, 0.4));
-  } else if (t < T.closed) {
-    // noon parade down the street: no shadow under the mayor
-    show(mayor, S).at(0.6, 0.3, mix(-18, -10, lin(t, T.par, T.closed)), 0); mayor.walk(t, 6, 0, 0.5); mayor.armRPiv.rotation.z = 2.6 + Math.sin(t * 6) * 0.3; mayor.setFace("happy"); idle(mayor, t);
-    shot(t, T.par, T.closed, V(-2.6, 5.4, 0.4), V(-2.2, 5.0, -0.6), V(0.6, 3.4, -12));
-  } else if (t < T.truth) {
-    show(mayor, S); mayor.root.visible = t >= T.goldW - 0.1; if (t < T.libW - 0.1) shot(t, T.closed, T.libW - 0.1, V(4.0, 4.6, 15.0), V(4.4, 4.4, 14.2), V(8.0, 3.0, 9.0));
-    else if (t < T.goldW - 0.1) shot(t, T.libW - 0.1, T.goldW - 0.1, V(-3.0, 4.4, 0.6), V(-3.4, 4.2, 0.0), V(-9.0, 2.8, -2.0));
-    else { mayor.at(11.0, 0.85, 6.0, 0); mayor.root.rotation.set(-Math.PI / 2 + 0.15, 0, 0); mayor.pose({ lz: 1.2, rz: -1.2 }); mayor.setFace("happy"); shot(t, T.goldW - 0.1, T.truth, V(8.2, 10.0, 12.6), V(8.6, 9.4, 11.6), V(11.0, 0.8, 6.0)); }
-  } else {
-    // me behind a bush, waiting for the sun
-    show(hero, S).at(6.4, 0.3, -4.2, Math.PI - 0.3); hero.setFace("locked_in"); hero.pose({}); hero.root.position.y = 0.3 - 1.0 + Math.sin(t * 2) * 0.1; idle(hero, t);
-    if (t >= T.sunW) setTime(ST, "sunset");
-    shot(t, T.truth, T.sneak, V(5.2, 3.4, -9.6), V(5.6, 3.3, -8.8), V(6.4, 2.6, -3.0));
-  }
-  follow(ST.sun, V(4, 0, -6), noon ? [2, 40, 3] : [-30, 7, -40]); R.render(S, cam);
+  const { nb, mower, crowd, shs } = ST;
+  let focus = V(0, 0, -46);
+  if (t >= T.out) shot(t, T.out, T.end, V(0, 12, -42), V(0, 11, -45), V(0, 1, -58));
+  else if (t < T.nb) shot(t, 0, T.nb, V(0, 24, -28), V(0, 15, -46), V(0, 0, -56), V(0, 0, -55.5));
+  else if (t < T.nap) { shot(t, T.nb, T.nap, V(-3.2, 6.4, -16.8), V(-4.2, 6.0, -18.0), V(-10.3, 2.4, -24.4)); focus = V(-10, 0, -25); }
+  else if (t < T.tch) { shot(t, T.nap, T.tch, V(-6.0, 14.0, -18.0), V(-6.6, 13.0, -19.0), V(-7.4, 0.3, -24.6)); focus = V(-8, 0, -25); }
+  else if (t < T.girl) shot(t, T.all, T.girl, V(-8, 13, -45), V(8, 13, -45), V(0, 0.3, -56));
+  else if (t < T.flip) { shot(t, T.girl, T.flip, V(-0.4, 7.4, -28.4), V(0.4, 7.0, -29.6), V(6.4, 2.2, -35.4)); focus = V(6, 0, -35); }
+  else { shot(t, T.flip, T.out, V(5.8, 13.0, -26.8), V(5.6, 12.0, -28.0), V(4.6, 0.5, -35.4)); focus = V(5, 0, -35); }
+  follow(ST.sun, focus);
+  // neighbour mows with a fake smile; his shadow naps
+  const mz = -24.5 + Math.sin(t * 1.4) * 1.0; nb.at(-10.4, 0, mz, 0); nb.walk(t, 7, 0, 0.35); nb.pose({ lx: -0.9, rx: -0.9, leg: Math.sin(t * 7) * 0.35 }); nb.setFace("happy");
+  mower.position.set(-10.4, 0, mz + 2.4); mower.rotation.y = Math.PI;
+  shs.nb.place(0.34); const n = shs.nb.sc; n.root.rotation.z = 0; n.pose({ lz: -2.7, rz: 2.7, hz: 0.3 }); n.legs[0].rotation.z = 0.25; n.legs[1].rotation.z = -0.05;
+  // the crowd: polite people, wild shadows
+  crowd.forEach((c, i) => { const happy = t >= T.all; c.pose({ hy: Math.sin(t * 0.7 + c.ph) * 0.15 }); c.setFace(happy ? (i % 2 ? "smirk" : "happy") : "neutral"); idle(c, t, c.ph);
+    const s = shs.crowd[i]; s.place(); const k = t * (7 + (i % 3)) + i; s.sc.pose({ lz: -1.6 - Math.sin(k) * 1.2, rz: 1.6 + Math.cos(k) * 1.2 }); s.sc.legs[0].rotation.z = Math.sin(k) * 0.4; s.sc.legs[1].rotation.z = -Math.sin(k) * 0.4; s.sc.root.position.y = Math.abs(Math.sin(k)) * 0.6; s.sc.root.rotation.z = i % 3 === 0 ? k * 0.9 : Math.sin(k) * 0.3; });
+  // the new girl and the hero
+  const walkK = lin(t, T.walk, T.ask - 0.2), hx = 7.3, hz = mix(-29.0, -33.8, ease(walkK));
+  hero.at(hx, 0.3, hz, Math.PI); hero.root.visible = t >= T.walk; if (walkK > 0 && walkK < 1) hero.walk(t, 9, 0, 0.5); else hero.pose({ lx: 0.1, rx: 0.1 });
+  hero.setFace(t >= T.coolW ? "smirk" : t >= T.girlW ? "worried" : "neutral"); if (t >= T.coolW) hero.pose({ lx: -0.3, rx: 0.1, lz: -0.6, hz: 0.1 });
+  girl.pose({ lx: 0.1, rx: 0.1, hy: t >= T.mW ? -0.25 : 0 }); girl.setFace(t >= T.mW ? "smirk" : "neutral"); idle(girl, t, 2); idle(hero, t);
+  shs.girl.place(); const g = shs.girl.sc, fk = lin(t, T.flipW - 0.1, T.flipW + 0.6); g.root.rotation.z = fk > 0 ? -ease(fk) * Math.PI * 2 : 0; g.root.position.y = Math.sin(fk * Math.PI) * 2.2; g.pose(fk > 0 ? { lz: -2.6, rz: 2.6 } : { lx: 0.1, rx: 0.1 });
+  if (t >= T.flipW + 0.6 && t < T.faint) { const k2 = t * 9; g.pose({ lz: -2.4 - Math.sin(k2) * 0.4, rz: 2.4 + Math.sin(k2) * 0.4 }); g.root.position.y = Math.abs(Math.sin(k2)) * 0.5; }
+  shs.hero.place(); const h = shs.hero.sc, ff = ease(lin(t, T.fW - 0.05, T.fW + 0.4)); h.root.rotation.z = ff * 1.5; h.root.position.x = ff * 1.2; h.pose(ff > 0 ? { lz: -1.3 * ff, rz: 1.3 * ff, hz: 0.5 * ff } : { lx: 0.1, rx: 0.1 }); if (walkK > 0 && walkK < 1) h.walk(t, 9, 0, 0.5);
+  R.render(ST.S, cam);
 }
-function tower(t, T) {
-  const S = TW.S; hideAll(); show(hero, S); show(ava, S);
-  if (!hero.fl) { hero.fl = flashlight(hero); ava.fl = flashlight(ava); }
-  hero.fl.visible = ava.fl.visible = true;
-  hero.at(-1.2, 0, 1.4, Math.PI - 0.2); ava.at(2.6, 0, 1.8, Math.PI + 0.4); hero.setFace("locked_in"); ava.setFace("worried");
-  const pull = ease(lin(t, T.backW - 0.4, T.backW + 0.2)); TW.arm.rotation.z = -0.6 + pull * 1.2;
-  hero.pose({ rx: -1.4 + Math.sin(t * 2) * 0.1, lx: t >= T.turn ? -2.0 : -0.2 }); ava.pose({ rx: -1.2 + Math.sin(t * 2.4) * 0.15 }); idle(hero, t); idle(ava, t, 1);
-  TW.gears.forEach((g, i) => (g.rotation.z = (i % 2 ? 1 : -1) * (t * 0.4 + (t > T.backW ? (t - T.backW) * 6 : 0)) / (i + 1)));
-  if (t < T.turn) shot(t, T.avaW + 0.6, T.turn, V(0.6, 5.6, 9.4), V(0.6, 5.2, 8.0), V(0.6, 3.6, -3.0));
-  else shot(t, T.turn, T.stage, V(0.6, 5.6, 7.6), V(0.6, 5.0, 6.4), V(0.6, 3.2, -3.0));
-  R.render(S, cam);
+function school(t, T) {
+  const { tch, papers, kids, sh } = SC;
+  if (t < T.thr) shot(t, T.tch, T.thr, V(5.4, 5.6, 5.6), V(4.4, 5.2, 4.2), V(1.4, 3.6, -4.4));
+  else shot(t, T.thr, T.gran, V(4.6, 13.0, 6.0), V(4.4, 12.0, 5.2), V(4.8, 0.3, -3.2));
+  follow(SC.sun, V(1.5, 0, -3));
+  tch.pose({ lx: -1.3, rx: -1.3, lz: -0.1, rz: 0.1, hz: 0.12 }); tch.setFace("happy"); idle(tch, t);
+  sh.place(); const s = sh.sc, k = lin(t, T.thrW - 0.15, T.thrW + 0.15);
+  if (t < T.thrW - 0.15) s.pose({ lx: -1.3, rx: -1.3 }); else { const w = t * 10; s.pose({ lz: -2.7 + Math.sin(w) * 0.3, rz: 2.7 - Math.sin(w) * 0.3 }); s.root.position.y = Math.abs(Math.sin(w)) * 0.5; }
+  const base = V(1.5, 0, -4.5), dir = V(Math.sin(1.3), 0, Math.cos(1.3));
+  papers.forEach((p, i) => { const u = t - T.thrW - i * 0.05; if (u < 0) { p.visible = false; return; } p.visible = true; const a = i * 0.7 - 2.8, d = Math.min(1, u * 0.8); const c = base.clone().add(dir.clone().multiplyScalar(6.4)); p.position.set(c.x + Math.sin(a) * (1 + d * 3.4), 0.06 + i * 0.002, c.z + Math.cos(a) * (1 + d * 3.4) * 0.8); p.rotation.z = u * (2 + i % 3); });
+  kids.forEach((c, i) => { c.setFace(t >= T.thrW + 0.3 ? "shocked" : "neutral"); idle(c, t, i); });
+  R.render(SC.S, cam);
 }
-function fair(t, T) {
-  const S = FA.S; hideAll(); FA.coins.forEach((c) => (c.position.y = -50)); FA.paper.forEach((p) => (p.position.y = -50));
-  const night = t >= T.sneak && t < T.stage, noon = t < T.stage; setTime(FA, night ? "night" : noon ? "noon" : "sunset"); FA.glow.material.opacity = noon ? 0 : 0.28;
-  FA.crowd.forEach((c, i) => { c.root.visible = !night; const shocked = t >= T.saw && t < T.made; const cheer = t >= T.mayorW && t < T.speech; c.setFace(shocked ? "shocked" : cheer || (noon && !night) ? "happy" : t >= T.crownW ? "shocked" : "neutral"); c.pose(cheer ? { lz: 0.5, rz: -0.5 } : {}); c.headGrp.rotation.x = t >= T.myW && t < T.out ? 0.5 : 0; c.root.position.y = cheer ? Math.abs(Math.sin(t * 8 + i)) * 0.4 : 0; idle(c, t, i); });
-  // the clock: noon until we turn it back; it really reads 6 at the speech
-  const clockH = t < T.sneak ? 12 + (t - T.mc) * 0.002 : t < T.stage ? 23.9 : 12 + (t - T.stage) * 0.01; FA.tower.set(clockH);
-  if (t < T.sneak) {
-    // noon speech: mayor grinning, no shadow at all
-    show(mayor, S).at(0, 1.2, -7.0, 0); mayor.setFace("happy"); mayor.pose({ rz: -2.4 + Math.sin(t * 5) * 0.3 }); idle(mayor, t);
-    if (t < T.noon) shot(t, T.mc, T.noon, V(0.0, 5.0, 1.4), V(0.0, 5.2, -1.4), V(0.0, 4.6, -7.0));
-    else shot(t, T.noon, T.par, V(-6.0, 9.0, 4.0), V(-8.0, 13.0, 2.0), V(-14, 12.5, -13));
-  } else if (t < T.stage) {
-    // night: two kids sneak into the clock tower
-    show(hero, S); show(ava, S); const k = lin(t, T.sneak, T.avaW + 0.6); hero.at(mix(-6, -13.4, k), 0, mix(2, -10.0, k), -2.6); ava.at(mix(-4.6, -12.0, k), 0, mix(3.2, -9.2, k), -2.6); hero.walk(t, 10, 0, 0.6); ava.walk(t, 10, 1, 0.6); hero.setFace("locked_in"); ava.setFace("worried"); idle(hero, t); idle(ava, t, 1);
-    if (hero.fl) hero.fl.visible = ava.fl.visible = false;
-    shot(t, T.sneak, T.avaW + 0.6, V(-4.0, 6.0, 8.0), V(-6.0, 6.4, 4.0), V(-14, 8.0, -13));
-  } else {
-    // the speech at "noon", really 6 p.m.
-    const gone = t >= T.ran; const mk = ease(lin(t, T.ran + 0.1, T.leftW + 0.2));
-    show(mayor, S); mayor.root.visible = t < T.made; mayor.at(mix(1.6, -9, mk), 1.2, -7.0, mk > 0 ? -Math.PI / 2 : 0); if (mk > 0) mayor.walk(t, 18, 0, 1.2); else mayor.pose({ rz: t < T.low ? -2.4 + Math.sin(t * 5) * 0.3 : 0 });
-    mayor.setFace(t >= T.saw ? "shocked" : "happy"); idle(mayor, t);
-    // his shadow, huge on the backdrop: it stays put when he runs
-    sh(shMayor, S); shMayor.g.visible = t < T.made; const grow = ease(lin(t, T.low, T.strW + 0.5)); onWall(shMayor, V(mix(-1.4, -3.0, grow), 1.2, -11.12), 0, mix(0.8, 1.12, grow));
-    if (t < T.stuff) shMayor.pose({ rz: -2.4 + Math.sin(t * 5) * 0.3 });
-    else if (t < T.tearW) { const s1 = Math.sin(t * 9); shMayor.pose({ rx: -0.8 + s1 * 0.5, lx: -0.8 - s1 * 0.5 }); FA.coins.forEach((c, i) => { const k = ((t - T.stuff) * 1.6 + i / 10) % 1; c.position.set(-2.8 + (i % 2 ? 1 : -1) * (2.4 - k * 1.8), 1.2 + 7.2 - k * 3.4, -11.08); }); }
-    else if (t < T.laughW) { const k = ease(lin(t, T.tearW, T.tearW + 0.4)); shMayor.pose({ lx: -1.6, rx: -1.6, lz: -k * 0.9, rz: k * 0.9 }); FA.paper.forEach((p, i) => p.position.set(-2.8 + (i ? 1 : -1) * (0.9 + k * 1.4), 1.2 + 5.2, -11.08)); }
-    else { shMayor.pose({ lz: 0.4, rz: -0.4, hx: -0.5 }); shMayor.root.position.y = Math.abs(Math.sin(t * 10)) * 0.15; shMayor.root.rotation.z = Math.sin(t * 14) * 0.04; }
-    // me on stage as the new mayor, and my shadow
-    if (t >= T.made) { show(hero, S).at(1.4, 1.2, -6.4, 0); hero.sash.visible = true; hero.setFace(t >= T.crownW ? "smirk" : "happy"); hero.pose(t >= T.mayorW && t < T.speech ? { lx: -2.6, rx: -2.6 } : {}); idle(hero, t); if (hero.fl) hero.fl.visible = false;
-      sh(shHero, S); onWall(shHero, V(-2.8, 1.2, -11.12), 0, 1.3); shHero.headGrp.children.forEach((m) => { if (m.geometry && (m.geometry.type === "CylinderGeometry" || m.geometry.type === "ConeGeometry")) m.visible = t >= T.crown - 0.05; }); if (shHero.bag) shHero.bag.visible = t >= T.crown - 0.05;
-      if (t >= T.crown - 0.05) { const rub = Math.sin(t * 12) * 0.25; shHero.pose({ lx: -1.2 + rub, rx: -1.2 - rub, lz: -0.5, rz: 0.5, hx: 0.1 }); } else shHero.pose(t >= T.mayorW && t < T.speech ? { lx: -2.6, rx: -2.6 } : {}); }
-    if (t < T.low) shot(t, T.stage, T.low, V(-1.2, 5.6, 2.0), V(-0.8, 5.2, 0.6), V(0, 4.0, -7.0));
-    else if (t < T.stuff) shot(t, T.low, T.stuff, V(0.4, 5.2, 2.0), V(0.0, 6.4, 1.2), V(0.0, 4.8, -9), V(-1.6, 5.6, -11));
-    else if (t < T.saw) shot(t, T.stuff, T.saw, V(1.8, 6.2, 1.0), V(1.2, 6.2, 0.0), V(-2.4, 5.6, -11));
-    else if (t < T.ran) shot(t, T.saw, T.ran, V(0, 8.6, 12.0), V(0, 8.0, 10.0), V(0, 3.0, 2.0));
-    else if (t < T.made) shot(t, T.ran, T.made, V(-1.0, 6.0, 2.4), V(-1.4, 6.0, 1.0), V(-2.6, 5.2, -11));
-    else if (t < T.look) shot(t, T.made, T.look, V(0.0, 5.4, 1.6), V(0.0, 5.2, 0.4), V(0, 4.2, -7.0));
-    else if (t < T.crown) shot(t, T.look, T.crown, V(0, 9.0, 10.0), V(0, 8.4, 8.6), V(0, 2.6, 0));
-    else shot(t, T.crown, T.out + 2, V(0.6, 5.4, 2.2), V(0.0, 5.8, 0.6), V(-1.6, 5.0, -11));
-  }
-  follow(FA.sun, V(0, 2, -6), noon ? [2, 40, 3] : [6, 6, 40]); R.render(S, cam);
+function kitchen(t, T) {
+  const { gran, D, food, sh } = KI;
+  if (t < T.feed) shot(t, T.gran, T.feed, V(1.0, 5.4, 9.4), V(1.6, 5.0, 8.2), V(3.4, 3.8, 0.6));
+  else shot(t, T.feed, T.all, V(-0.4, 12.0, 9.6), V(0.2, 11.0, 8.8), V(4.4, 0.3, 3.2));
+  gran.pose({ lx: -1.3, rx: -1.0 - Math.max(0, Math.sin(t * 4)) * 0.6, lz: -0.1, rz: 0.1, hz: 0.08 }); gran.setFace("happy"); idle(gran, t);
+  sh.place(); const s = sh.sc, k = ease(lin(t, T.feedW - 0.2, T.feedW + 0.3));
+  s.pose({ lx: -1.3 * (1 - k), rx: -1.3 * (1 - k), rz: 0.9 * k + Math.sin(t * 6) * 0.08 * k, lz: -0.2 * k, hz: -0.3 * k }); s.root.rotation.z = -0.25 * k;
+  // the plate's shadow slides from her hands to the dog
+  const hand = V(3.4 + 1.6, 0.05, 0.6 + 3.2), bowl = V(5.2, 0.05, 5.4); food.position.copy(vmix(hand, bowl, k)); food.position.y = 0.05;
+  D.tail.rotation.z = Math.sin(t * 14) * 0.5; D.head.rotation.x = t >= T.dogW ? 0.5 + Math.sin(t * 16) * 0.15 : 0;
+  R.render(KI.S, cam);
 }
