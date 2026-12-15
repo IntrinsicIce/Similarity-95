@@ -1,15 +1,20 @@
-0.35|In this town, your shadow does what you actually want to do.
-0.3|My neighbour says he loves mowing the lawn.
-0.4|His shadow is taking a nap.
-0.3|My teacher says she loves grading homework.
-0.4|Her shadow is throwing it in the air.
-0.3|And Grandma says she loves my cooking.
-0.45|Her shadow is feeding it to the dog.
-0.4|So in this town, nobody can hide how they really feel.
-0.35|Then a new girl moved in next door.
-0.35|I walked over and asked if she wanted to hang out.
-0.3|She said, maybe.
-0.45|Her shadow did a backflip.
-0.35|I said, cool.
-0.6|My shadow fainted.
-0.0|Follow for more.
+0.3|In this town, your shadow does what you're actually thinking.
+0.3|So nobody can hide anything.
+0.35|Zoe told Ollie she loves his haircut. Her shadow was laughing.
+0.3|Except Mayor McGrin. He's always smiling, and nobody has ever seen his shadow.
+0.3|Because he only comes out at exactly twelve noon.
+0.3|Every speech, noon. Every parade, noon.
+0.35|Then the park closed. The library closed. And the mayor got a gold swimming pool.
+0.3|His shadow would tell the truth. I just needed the sun to go down.
+0.3|So the night before his big speech, me and my best friend Ava snuck into the clock tower.
+0.4|And turned every clock in town back six hours.
+0.3|At noon, the mayor walked on stage. But it was really six p.m.
+0.35|The sun was low. His shadow stretched across the whole square.
+0.3|It was stuffing coins in its pockets. Tearing up the park. Laughing.
+0.35|The whole town saw it.
+0.4|He ran so fast, he left his shadow behind.
+0.35|They made me the new mayor.
+0.3|I gave a humble little speech. I just want what's best for everyone.
+0.4|Then everyone looked down at my shadow.
+0.35|It was wearing a crown.
+0.3|Follow for more.
