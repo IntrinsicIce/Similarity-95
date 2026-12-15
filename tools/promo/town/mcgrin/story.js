@@ -131,7 +131,7 @@ export default {
 };
 
 const hideAll = () => { for (const c of [hero, ava, mayor, zoe, ollie]) c.root.visible = false; for (const s of [shMayor, shHero, shZoe]) s.g.visible = false; };
-const show = (c, S) => { S.add(c.root); c.root.visible = true; return c; };
+const show = (c, S) => { S.add(c.root); c.root.visible = true; c.root.rotation.set(0, c.root.rotation.y, 0); return c; };
 const sh = (s, S) => { S.add(s.g); s.g.visible = true; return s; };
 function street(t, T) {
   const S = ST.S; hideAll(); const noon = t >= T.par && t < T.truth;
