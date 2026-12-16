@@ -154,6 +154,23 @@ def sad():  # trombone wah-wah-wahhh
         g = lowpass(tone(fv, dd, "saw"), 1100) * env(n, 0.03, 0.8) * np.minimum(1, (n - np.arange(n)) / (0.05 * SR)); i = int(k * 0.45 * SR); s[i:i + n] += g[: len(s) - i]
     return s * 0.7
 
+
+# real recordings (CC0, BigSoundBank) from the Shorts-creation repo: [t, "file", gain, pan, {"f": name, "ss": 0, "dur": 1, "rate": 1, "fi": 0.005, "fo": 0.05}]
+import os, subprocess
+BSB = os.environ.get("BSB", "/home/user/shorts-creation/assets/sounds/bsb")
+_fc = {}
+def sample(o):
+    key = json.dumps(o, sort_keys=True)
+    if key in _fc: return _fc[key]
+    rate = o.get("rate", 1.0); af = f"asetrate=48000*{rate},aresample=48000" if rate != 1 else "anull"
+    cmd = ["ffmpeg", "-nostdin", "-v", "error", "-ss", str(o.get("ss", 0)), "-t", str(o.get("dur", 1.0) * rate), "-i", f"{BSB}/{o['f']}.mp3", "-af", af, "-ac", "1", "-ar", "48000", "-f", "f32le", "-"]
+    x = np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.float32).astype(np.float64)
+    n = len(x); fi = int(o.get("fi", 0.005) * SR); fo = int(o.get("fo", 0.05) * SR)
+    if fi: x[:fi] *= np.linspace(0, 1, min(fi, n))
+    if fo and n > fo: x[-fo:] *= np.linspace(1, 0, fo)
+    pk = np.abs(x).max() or 1; x = x / pk * 0.8  # every sample at the same peak; cue gain sets the level
+    _fc[key] = x; return x
+
 LIB = dict(laugh=lambda a: laugh(*(a or [170, 6, 6.2])), stone=lambda a: stone(), whoosh=lambda a: whoosh(0.3), whoosh_big=lambda a: whoosh(0.5), whoosh_down=lambda a: whoosh(0.35, False), pop=lambda a: pop(0.1, a or 700),
     thump=lambda a: thump(0.22, a or 120), boom=lambda a: thump(0.4, 70), buzz=lambda a: buzz(), ding=lambda a: ding(a or 880, 0.8), tick=lambda a: tick(a or 2400),
     scratch=lambda a: scratch(), growl=lambda a: growl(), sparkle=lambda a: sparkle(a or 1200), chirp=lambda a: chirp(), clap=lambda a: clap(), boing=lambda a: boing(0.6),
@@ -178,6 +195,8 @@ for c in CUES:
     elif name == "rain":  # steady rain until arg
         n = int((arg - t0) * SR); x = lowpass(rs.randn(n), 5000) - lowpass(rs.randn(n), 400) * 0.3; k = np.arange(n) / SR
         add(t0, x * np.minimum(1, k / 0.6) * np.minimum(1, (arg - t0 - k) / 0.5) * 0.5, g)
+    elif name == "file": add(t0, sample(arg), g, pan)
+    elif name == "duck": pass  # music drop window, read by mix.sh
     elif name == "hum": add(t0, hum(t0, arg), 0.35 * g)
     elif name == "rise": add(t0, rise(t0, arg), 0.25 * g)
     else: add(t0, LIB[name](arg), g, pan)

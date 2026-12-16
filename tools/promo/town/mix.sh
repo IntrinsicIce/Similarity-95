@@ -5,8 +5,15 @@ SLUG=$1; O=output/town/$SLUG; W=$O/work; MUSIC=${MUSIC:-assets/numbers_temporex.
 DUR=$(ffprobe -v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 $W/video.mp4)
 FADE=$(python3 -c "print(f'{$DUR-0.8:.4f}')")
 echo "video $DUR s"
+# music drops from the story's "duck" cues: [t0, "duck", 1, 0, t1] -> volume to 0 with 0.2 s ramps
+DUCK=$(python3 -c "
+import json; c=[x for x in json.load(open('$W/cues.json')) if x[1]=='duck']
+e='1'
+for x in c:
+    a,b=x[0],x[4]; e=f'({e})*(1-clip((t-{a})/0.2,0,1)*clip(({b}-t)/0.2,0,1))'
+print(e)")
 ffmpeg -v error -y -i $W/voice_processed.wav -i $W/sfx.wav -stream_loop -1 -i "$MUSIC" -filter_complex "
-[2:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,highpass=f=40,volume=$GAIN[m];
+[2:a]atrim=0:$DUR,asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,highpass=f=40,volume=$GAIN,volume='$DUCK':eval=frame[m];
 [0:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:$DUR,asplit=2[v][vsc];
 [m][vsc]sidechaincompress=threshold=0.08:ratio=2.5:attack=20:release=300:makeup=1[md];
 [md]afade=t=out:st=$FADE:d=0.8[mf];

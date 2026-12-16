@@ -62,7 +62,7 @@ function collar(g, w, col) { g.fillStyle = col; g.beginPath(); g.moveTo(w / 2 - 
 const texCache = {};
 function shirtTex(kind, skin) {
   const key = kind + skin; if (texCache[key]) return texCache[key];
-  if (kind.includes("#") || ["apron", "cardigan", "suit"].includes(kind)) return (texCache[key] = shirtTex2(kind, skin));
+  if (kind.includes("#") || ["apron", "cardigan", "suit", "richsuit"].includes(kind)) return (texCache[key] = shirtTex2(kind, skin));
   const S = 256;
   const arm = (sleeveEnd, draw, cuff) => ctex(S, S, (g, w, h) => { draw(g, w, h); if (cuff) { g.fillStyle = cuff; g.fillRect(0, h * sleeveEnd - 16, w, 16); } g.fillStyle = skin; g.fillRect(0, h * sleeveEnd, w, h); speck(g, w, h * sleeveEnd, 0.06, 9, 300); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(0, h * sleeveEnd, w, 4); });
   let out;
@@ -244,9 +244,10 @@ function shirtTex2(kind, skin) {
       g.fillStyle = "#C8322A"; g.beginPath(); g.moveTo(118, 14); g.lineTo(138, 14); g.lineTo(144, 110); g.lineTo(128, 128); g.lineTo(112, 110); g.closePath(); g.fill();
       g.fillStyle = "#151A28"; g.beginPath(); g.moveTo(84, 0); g.lineTo(128, 130); g.lineTo(100, 130); g.lineTo(66, 0); g.closePath(); g.fill(); g.beginPath(); g.moveTo(172, 0); g.lineTo(128, 130); g.lineTo(156, 130); g.lineTo(190, 0); g.closePath(); g.fill();
       btn(g, 128, 160, 7, "#C9A04A"); btn(g, 128, 206, 7, "#C9A04A");
+      if (kind === "richsuit") { g.fillStyle = "#FFD866"; g.beginPath(); g.arc(200, 70, 20, 0, 7); g.fill(); g.fillStyle = "#8A5A00"; g.font = "900 28px Montserrat"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("$", 200, 72); } else {
       g.save(); g.translate(128, 128); g.rotate(-0.62); g.fillStyle = "#D7263D"; g.fillRect(-190, -26, 380, 52); g.fillStyle = "#FFD866"; g.fillRect(-190, -26, 380, 6); g.fillRect(-190, 20, 380, 6);
       g.font = "900 34px Montserrat"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#FFF8F2"; g.fillText("MAYOR", -6, 2); g.restore();
-      g.fillStyle = "#FFD866"; star(g, 200, 60, 16); g.fill();
+      g.fillStyle = "#FFD866"; star(g, 200, 60, 16); g.fill(); }
     }),
     side: ctex(S, S, jacket), arm: arm(0.88, jacket, "#FFFFFF"),
   };
